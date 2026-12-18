@@ -92,6 +92,27 @@ then collect them in the final report.
 
 **Task 10, deploy pipeline: in progress.** Commit e0b46dc and 167246f. `deploy.yml` (secrets check → verify → D1 migrations → deploy → live check on main; preview versions on other branches), `uptime.yml` (gated by the repo variable `UPTIME_CHECK=on`), "0 leads in 48 h" alert in season, README, D-015. Your secrets work: the first Deploy run on this branch ran the preview job, which correctly reports that previews start only after the first production deploy. **For you (local), after the PR merges:** (1) watch the first Deploy run on main; if attaching the custom domain fails for permissions, add Zone DNS Edit to the token (runbook step 1); (2) create the www → apex Redirect Rule and the proxied `AAAA www 100::` record (runbook step 3; `wrangler.jsonc` attaches only the apex, because Static Assets answer before the Worker so the Worker cannot redirect www, D-015); (3) `wrangler secret put IP_SALT` (step 2); (4) the checks in step 4, then set `UPTIME_CHECK=on`; (5) on Tri's PC, double-click a CSV export in Excel (R8). The whole-branch review and the PR come next.
 
+**Tasks 9–10 close-out and whole-branch review: done.** Commits 6e65f67, 2e406d6, f0fd6a7. A review of the whole branch plus a verification pass found 3 important problems, all fixed (D-016):
+- Code deploys now need Tri's approval in the `production` environment. Content-only pushes deploy on their own through `production-content`. The classifier compares with the last commit that went live and does not follow renames.
+- Worker pages have a strict CSP.
+- The spam-flood alert has a cap.
+- Withdrawing news consent covers every lead with the same phone.
+
+**Task 11, design critique: done.** Commits 9b62954, bb95403, 58c2f3b and 0c4c675 implement every critical and important item in `docs/design-critique.md` and most polish items (D-017..D-026):
+- Founder, address and legal details come from settings and stay hidden until cô Hà fills them in.
+- Thank-you step: the Zalo number, a tip to save it, and a "Lưu số Linglot" contact card (`/linglot.vcf`).
+- A desktop Zalo QR.
+- Results: a home preview led by Maths, the results page grouped by exam with prize lists, and a link to each result.
+- Each subpage hero shows that page's own proof.
+- The after-lesson note is shown as a chat thread.
+- A class-code ladder.
+- One fee sentence; fee terms appear only when the settings hold them.
+- Headings use font-display swap with preload (your ruling reverses R10).
+- Vietnamese words are kept together in headings.
+- Natural English headlines.
+
+An independent review followed: 4 reviewers (screenshots, copy, code, coverage), with each finding checked adversarially. It ran 3 fix rounds, commits 5614c5d, 6468482 and 02daeb0. Round 1 had 25 confirmed findings (6 important), round 2 had 13 (1 important), round 3 had 6 minor ones; all are fixed. One of the important ones was a real layout shift on `/en/online-classes` on slow phones. `npm run verify` is green and e2e has 269 passed. Waiting on owner facts, not code: the founder's name, street address, legal name, tax code, founding year and the confirmed Zalo number (the QR and the contact card use `settings.zalo`). Next: a final whole-branch review, then the PR.
+
 ## Notes carried from the local session
 
 - `verify` runs build → test → test:dist → lint:claims → check:budget (R4).
