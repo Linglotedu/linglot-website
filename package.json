@@ -9,8 +9,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
-    "test": "vitest run",
-    "test:dist": "vitest run tests/dist --passWithNoTests",
+    "test": "vitest run --project unit",
+    "test:dist": "vitest run --project dist",
     "e2e": "playwright test",
     "lint:claims": "node scripts/run-if-exists.mjs scripts/check-claims.ts",
     "check:budget": "node scripts/run-if-exists.mjs scripts/check-budget.ts",

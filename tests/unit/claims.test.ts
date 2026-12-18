@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findClaims } from '../../scripts/check-claims';
+import { findClaims, visibleText } from '../../scripts/check-claims';
 
 describe('findClaims', () => {
   it('flags Vietnamese superlatives', () => {
@@ -27,5 +27,49 @@ describe('findClaims', () => {
   });
   it('leaves facts alone', () => {
     expect(findClaims('IELTS 8.0 năm 2026')).toEqual([]);
+  });
+});
+
+describe('visibleText (R6: lint only what a visitor sees or hears)', () => {
+  const sample = [
+    '---',
+    "const best = 'top';",
+    '---',
+    '<section class="top-banner" data-x="best">',
+    '  <h2>Lớp nhỏ, thầy cô có tên</h2>',
+    '  <img src="/a.png" alt="Học sinh tốt nhất" />',
+    '  <p>Kết quả tốt nhất của học viên</p>',
+    '</section>',
+    '<style>',
+    '  .x { margin-top: 1rem; border-top: 0; }',
+    '</style>',
+    '<script>',
+    "  const top = window.scrollY;",
+    '</script>',
+  ].join('\n');
+
+  it('drops frontmatter, styles, scripts, tag names and ordinary attribute values', () => {
+    const text = visibleText(sample, '.astro');
+    expect(text).not.toMatch(/margin-top|top-banner|scrollY|const best/);
+    expect(text).toContain('Lớp nhỏ, thầy cô có tên');
+  });
+  it('keeps alt and aria-label text, which is seen or heard', () => {
+    expect(visibleText('<a aria-label="Trang tốt nhất" href="/">x</a>', '.astro')).toContain('Trang tốt nhất');
+    expect(visibleText(sample, '.astro')).toContain('Học sinh tốt nhất');
+  });
+  it('does not flag margin-top in an .astro <style> block', () => {
+    const astro = '<p>Lớp học nhỏ</p>\n<style>\n  p { margin-top: 1rem; }\n</style>';
+    expect(findClaims(visibleText(astro, '.astro'))).toEqual([]);
+  });
+  it('still flags a superlative in body text', () => {
+    expect(findClaims(visibleText(sample, '.astro'))).toEqual(['tốt nhất']);
+  });
+  it('keeps Markdown and YAML whole', () => {
+    expect(visibleText('a: top', '.yaml')).toBe('a: top');
+  });
+  it('keeps line numbers stable so the linter can point at the line', () => {
+    const lines = visibleText(sample, '.astro').split('\n');
+    expect(lines).toHaveLength(sample.split('\n').length);
+    expect(lines[6]).toContain('Kết quả tốt nhất');
   });
 });

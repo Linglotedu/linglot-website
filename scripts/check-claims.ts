@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Vietnamese phrases: matched as case-insensitive substrings.
@@ -39,6 +39,58 @@ export function findClaims(text: string): string[] {
   return found.filter((p) => p !== 'nhất' || !found.some((q) => q !== p && q.includes('nhất')));
 }
 
+/** Blank out a span but keep its line breaks, so line numbers stay true. */
+const blank = (s: string) => s.replace(/[^\n]/g, '');
+
+/** Attributes whose values are read on screen or aloud. */
+const SPOKEN = /\b(?:alt|aria-label|title|placeholder)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+
+/** Replace each HTML tag with only its spoken attribute values (tag names, classes, styles go). */
+function stripTags(src: string): string {
+  let out = '';
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (c === '<' && /[A-Za-z/!]/.test(src[i + 1] ?? '')) {
+      let j = i + 1;
+      let depth = 0;
+      let quote = '';
+      for (; j < src.length; j++) {
+        const d = src[j];
+        if (quote) { if (d === quote) quote = ''; continue; }
+        if (d === '"' || d === "'" || d === '`') quote = d;
+        else if (d === '{') depth++;
+        else if (d === '}') depth--;
+        else if (d === '>' && depth <= 0) break;
+      }
+      const tag = src.slice(i, j + 1);
+      const spoken = [...tag.matchAll(SPOKEN)].map((m) => m[1] ?? m[2]).join(' ');
+      out += (spoken ? ` ${spoken} ` : ' ') + blank(tag);
+      i = j + 1;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
+}
+
+/**
+ * The text of a source file a visitor can see or hear (ruling R6). For .astro files this drops the
+ * frontmatter, <style> and <script> blocks, comments, tag names and attribute values, keeping
+ * alt, aria-label, title and placeholder text. Other files are returned whole. Line breaks are
+ * kept, so a hit still points at its line.
+ */
+export function visibleText(source: string, ext: string): string {
+  if (ext !== '.astro') return source;
+  return stripTags(
+    source
+      .replace(/^---\r?\n[\s\S]*?\r?\n---/, blank)
+      .replace(/<!--[\s\S]*?-->/g, blank)
+      .replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, blank),
+  );
+}
+
 function* walk(dir: string): Generator<string> {
   let names: string[];
   try { names = readdirSync(dir); } catch { return; }
@@ -53,7 +105,7 @@ function main(): number {
   let bad = 0;
   for (const root of ['src/content', 'src/pages']) {
     for (const file of walk(root)) {
-      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+      const lines = visibleText(readFileSync(file, 'utf8'), extname(file)).split(/\r?\n/);
       lines.forEach((line, i) => {
         const hits = findClaims(line);
         if (hits.length) {
