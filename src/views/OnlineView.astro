@@ -138,7 +138,7 @@ const needs: Array<{ icon: IconName; text: string }> = vi
 
   {faq.length > 0 && (
     <section class="section">
-      <div class="container narrow"><Faq lang={lang} items={faq} /></div>
+      <div class="container"><div class="narrow"><Faq lang={lang} items={faq} /></div></div>
     </section>
   )}
 
@@ -156,7 +156,7 @@ const needs: Array<{ icon: IconName; text: string }> = vi
   .side { display: grid; gap: var(--space-10); align-content: start; }
   .side p { max-width: 52ch; }
   .side :global(.safe) p + p { margin-top: var(--space-3); }
-  .narrow { max-width: calc(48rem + 2 * var(--gutter)); }
+  .narrow { max-width: 48rem; }
   @media (min-width: 64rem) {
     .why { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-10); }
     .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }

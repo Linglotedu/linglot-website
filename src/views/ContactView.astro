@@ -86,7 +86,7 @@ const ways: Way[] = [
 
   {faq.length > 0 && (
     <section class="section">
-      <div class="container narrow"><Faq lang={lang} items={faq} /></div>
+      <div class="container"><div class="narrow"><Faq lang={lang} items={faq} /></div></div>
     </section>
   )}
 
@@ -101,7 +101,7 @@ const ways: Way[] = [
   .link { margin-top: var(--space-2); font-size: var(--step-1); font-weight: var(--w-semibold); overflow-wrap: anywhere; }
   .link a { display: inline-block; min-height: var(--tap); padding-block: 0.4em; }
   .note { margin-top: var(--space-1); color: var(--ink-soft); }
-  .narrow { max-width: calc(48rem + 2 * var(--gutter)); }
+  .narrow { max-width: 48rem; }
   @media (min-width: 48rem) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 64rem) { .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

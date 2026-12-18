@@ -19,11 +19,11 @@ const faq = await getCollection('faq');
     <Fragment slot="lead"><p>Chưa thấy câu hỏi của mình? Bố mẹ nhắn Zalo, Linglot trả lời trong 1–2 giờ, 8h–22h.</p></Fragment>
   </PageHero>
   <section class="section section--paper">
-    <div class="container narrow"><Faq lang="vi" items={faq} title={false} /></div>
+    <div class="container"><div class="narrow"><Faq lang="vi" items={faq} title={false} /></div></div>
   </section>
   <FormSection lang="vi" source="faq" />
 </Base>
 
 <style>
-  .narrow { max-width: calc(48rem + 2 * var(--gutter)); }
+  .narrow { max-width: 48rem; }
 </style>
