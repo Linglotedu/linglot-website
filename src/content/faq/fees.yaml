@@ -1,0 +1,8 @@
+q:
+  vi: "Học phí như thế nào?"
+  en: "How do fees work?"
+a:
+  vi: "Học phí tùy chương trình và số buổi mỗi tuần. Bố mẹ nhắn Zalo để nhận báo phí trong ngày."
+  en: "Fees depend on the programme and the number of lessons per week. Message us on Zalo and we will send the fees the same day."
+order: 5
+pages: ["home", "contact"]

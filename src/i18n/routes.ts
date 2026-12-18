@@ -1,8 +1,11 @@
 export type Lang = 'vi' | 'en';
 
-export type PageId =
-  | 'home' | 'online' | 'english' | 'english-exams' | 'ielts' | 'maths' | 'teachers'
-  | 'results' | 'about' | 'schedule' | 'faq' | 'contact' | 'privacy' | 'legal' | 'thanks';
+export type PageId = (typeof PAGE_IDS)[number];
+
+export const PAGE_IDS = [
+  'home', 'online', 'english', 'english-exams', 'ielts', 'maths', 'teachers',
+  'results', 'about', 'schedule', 'faq', 'contact', 'privacy', 'legal', 'thanks',
+] as const;
 
 export const SITE_ORIGIN = 'https://linglot.vn';
 

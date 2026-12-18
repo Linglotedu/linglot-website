@@ -1,0 +1,17 @@
+# Zalo number is provisional (first phone) until the centre confirms (question 11).
+zalo: "0961704435"
+phones:
+  - "096 170 44 35"
+  - "0869 026 403"
+messenger: https://m.me/linglotacademy
+facebook: https://www.facebook.com/linglotacademy
+email: ""
+replyPromise:
+  vi: Thường trả lời trong 1–2 giờ, 8h–22h
+  en: We usually reply within 1–2 hours, 8:00–22:00 (Vietnam time)
+company:
+  name: ""
+  taxCode: ""
+  address: ""
+  representative: ""
+offlineAddress: ""

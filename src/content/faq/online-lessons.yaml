@@ -1,0 +1,8 @@
+q:
+  vi: "Con học online như thế nào?"
+  en: "How do online lessons work?"
+a:
+  vi: "Con học trực tiếp với thầy cô qua Zoom theo lịch cố định hằng tuần. Bố mẹ nhắn Zalo để được gửi lịch học phù hợp với trình độ của con."
+  en: "Your child learns live with the teacher on Zoom on a fixed weekly timetable. Message us on Zalo and we will send a timetable that fits your child's level."
+order: 3
+pages: ["home", "online"]

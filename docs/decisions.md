@@ -25,3 +25,9 @@ Each entry: date, decision, why, alternatives considered.
 - Decision: All paths live in `src/i18n/routes.ts`; all UI strings in `src/i18n/ui.ts`, typed so a key missing in either language fails type-check and `ui.test.ts`. `hreflang` is emitted only for pages with a true English translation; `alternate()` falls back to the other language's home, so the language link never 404s.
 - Why: A single source for links and alternates prevents dead language links and wrong hreflang. English paths for `english-exams` and `ielts` point to `/en/english`, which is a nearby page and not a translation, so they get no hreflang.
 - Alternatives: Per-page hard-coded alternates (drift); emitting hreflang to a non-equivalent page (search engines may ignore or misread it).
+
+## D-005: One file per content entry, schemas kept apart from Astro
+- Date: 2026-12-18
+- Decision: Programmes, teachers, results and FAQ are one file each under `src/content/`; settings and stats are single YAML files. The zod schemas live in `src/content/schemas.ts` (no `astro:content` import) and `src/content.config.ts` only wires loaders to them. Teachers are seeded `draft: true` until the centre supplies details, and `published()` hides drafts and results without consent. `scripts/check-claims.ts` bans superlatives and guarantee wording in `src/content` and `src/pages`, allowing a stated highest score such as "Reading cao nhất 9.0".
+- Why: Small files keep CMS and agent edits reviewable and conflict-free; plain schemas can be unit-tested in Node; drafts and consent flags stop unconfirmed names or students from reaching a page.
+- Alternatives: one large YAML per collection (large diffs, merge conflicts); schemas inside `content.config.ts` (cannot be tested without Astro); a manual copy review instead of a linter (misses slips).

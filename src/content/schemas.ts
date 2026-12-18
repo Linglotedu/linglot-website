@@ -1,0 +1,96 @@
+import { z } from 'astro/zod';
+import { PAGE_IDS } from '../i18n/routes';
+
+/** A user-visible text: Vietnamese is required, English is optional until translated. */
+export const l10n = z.object({ vi: z.string(), en: z.string().optional() });
+export type L10n = z.infer<typeof l10n>;
+
+const pageId = z.enum(PAGE_IDS);
+const subject = z.enum(['english', 'maths']);
+const date = z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/, "YYYY, YYYY-MM or YYYY-MM-DD");
+
+export const settingsSchema = z.object({
+  zalo: z.string().regex(/^\d+$/, 'digits only'),
+  phones: z.array(z.string()),
+  messenger: z.string().url(),
+  facebook: z.string().url(),
+  email: z.string(),
+  replyPromise: l10n,
+  company: z.object({
+    name: z.string(),
+    taxCode: z.string(),
+    address: z.string(),
+    representative: z.string(),
+  }),
+  offlineAddress: z.union([l10n, z.literal('')]),
+});
+
+/** `image` is Astro's image() helper inside Astro; a plain string path in unit tests. */
+export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
+  programme: z.object({
+    id: z.string(),
+    subject,
+    title: l10n,
+    grades: z.string(),
+    goal: l10n,
+    groupSize: z.string().optional(),
+    sessions: z.string().optional(),
+    classCodes: z.array(z.string()),
+    order: z.number(),
+    pageId,
+    draft: z.boolean().default(false),
+    bodyEn: z.string().optional(),
+  }),
+  teacher: z.object({
+    name: z.string(),
+    role: l10n,
+    subjects: z.array(z.string()),
+    classes: z.array(z.string()),
+    credentials: z.array(z.object({ text: l10n, year: z.number().optional() })),
+    yearsTeaching: z.number().optional(),
+    voice: l10n,
+    photo: image.optional(),
+    order: z.number(),
+    draft: z.boolean().default(false),
+  }),
+  result: z.object({
+    student: z.string(),
+    school: z.string().optional(),
+    exam: z.enum(['ielts', 'hsg-anh', 'hsg-toan', 'chuyen', 'cambridge', 'other']),
+    label: l10n,
+    scores: z.object({ L: z.number(), R: z.number(), W: z.number(), S: z.number() }).optional(),
+    overall: z.string().optional(),
+    prize: z.string().optional(),
+    date,
+    classCode: z.string().optional(),
+    teacher: z.string().optional(),
+    sourceUrl: z.string().url().optional(),
+    photo: image.optional(),
+    consent: z.boolean(),
+    featured: z.boolean().default(false),
+  }),
+});
+
+const plain = makeSchemas();
+export const programmeSchema = plain.programme;
+export const teacherSchema = plain.teacher;
+export const resultSchema = plain.result;
+
+export const statsSchema = z.object({
+  items: z.array(
+    z.object({
+      value: z.string().min(1),
+      label: l10n,
+      period: z.string().min(1, 'every statistic needs a year or school year'),
+      subject: z.enum(['english', 'maths', 'both']),
+    }),
+  ),
+});
+
+export const faqSchema = z.object({
+  q: l10n,
+  a: l10n,
+  order: z.number(),
+  pages: z.array(pageId),
+  draft: z.boolean().default(false),
+});

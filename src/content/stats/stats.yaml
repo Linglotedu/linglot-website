@@ -1,0 +1,19 @@
+items:
+  - value: "12"
+    label:
+      vi: giải HSG Toán cấp tỉnh
+      en: provincial Maths HSG prizes
+    period: "2026"
+    subject: maths
+  - value: "4"
+    label:
+      vi: giải HSG Tiếng Anh cấp tỉnh (2 Nhì, 2 Ba)
+      en: provincial English HSG prizes (2 second, 2 third)
+    period: "2026"
+    subject: english
+  - value: "8.0"
+    label:
+      vi: IELTS, 3 học viên (Reading cao nhất 9.0)
+      en: IELTS band for 3 students (top Reading 9.0)
+    period: "2026"
+    subject: english
