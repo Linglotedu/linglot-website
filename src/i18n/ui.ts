@@ -51,6 +51,9 @@ const vi = {
   'error.consent': 'Anh/chị đánh dấu ô đồng ý để Linglot liên hệ thì mới gửi được đăng ký.',
   'error.server': 'Chưa gửi được đăng ký. Anh/chị thử lại sau ít phút, hoặc nhắn Zalo cho Linglot.',
   'error.tooMany': 'Có quá nhiều lượt gửi. Anh/chị vui lòng thử lại sau ít phút.',
+  'error.nameLong': 'Tên dài quá 80 ký tự. Anh/chị viết ngắn lại giúp.',
+  'error.grade': 'Anh/chị chọn lớp con đang học (từ lớp 6 đến lớp 12).',
+  'error.note': 'Ghi chú dài quá 1000 ký tự. Anh/chị viết ngắn lại, hoặc nhắn thêm qua Zalo.',
   // reply promise
   'reply.promise': 'Thường trả lời trong 1–2 giờ, 8h–22h',
   // thank-you
@@ -190,6 +193,9 @@ const en: Record<UiKey, string> = {
   'error.consent': 'We need your agreement to contact you before we can send the request.',
   'error.server': 'We could not send your request. Please try again in a few minutes, or message us on Zalo.',
   'error.tooMany': 'Too many requests. Please try again in a few minutes.',
+  'error.nameLong': 'The name is longer than 80 characters. Please shorten it.',
+  'error.grade': 'Please choose your child’s grade (6 to 12).',
+  'error.note': 'The note is longer than 1000 characters. Please shorten it, or send the rest on Zalo.',
   'reply.promise': 'We usually reply within 1–2 hours, 8:00–22:00 (Vietnam time)',
   'thanks.title': 'Thank you',
   'thanks.body': 'Linglot has your details and will call or message you on Zalo to arrange a time to talk.',
