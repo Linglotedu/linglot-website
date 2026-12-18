@@ -11,7 +11,7 @@ import Bubble from './Bubble.astro';
 import Icon from './Icon.astro';
 import { routes, type Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
-import { published } from '../content/query';
+import { byRank, published } from '../content/query';
 
 interface Props {
   lang: Lang;
@@ -28,7 +28,7 @@ const { lang, limit = 6, quote, more = true, intro } = Astro.props;
 const title = Astro.props.title ?? t(lang, 'results.title');
 
 const shown = published(Astro.props.results)
-  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.localeCompare(a.data.date))
+  .sort((a, b) => byRank(a.data, b.data))
   .slice(0, limit);
 
 const teachers = new Map(published(await getCollection('teachers')).map((e) => [e.id, e.data.name]));
@@ -89,6 +89,6 @@ const resultsHref = (lang === 'en' ? routes.results.en : undefined) ?? routes.re
   }
   @media (min-width: 64rem) {
     .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
-    .grid > :global(.featured) { grid-row: span 2; grid-column: span 1; justify-content: center; }
+    .grid > :global(.featured) { grid-row: span 2; grid-column: span 1; justify-content: flex-start; }
   }
 </style>

@@ -7,6 +7,7 @@ import Icon from './Icon.astro';
 import ClassChip from './ClassChip.astro';
 import type { Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
+import { isPostUrl } from '../lib/contact';
 
 type Scores = { L: number; R: number; W: number; S: number };
 export interface ResultData {
@@ -79,7 +80,7 @@ const skills = ['L', 'R', 'W', 'S'] as const;
   </div>
   {r.sourceUrl && (
     <a class="source" href={r.sourceUrl} rel="noopener">
-      {t(lang, 'results.source')}
+      {t(lang, isPostUrl(r.sourceUrl) ? 'results.source' : 'results.onFacebook')}
       <Icon name="external-link" size={16} />
     </a>
   )}

@@ -9,6 +9,7 @@ import { join, relative } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PAGE_IDS, hreflangs, routes, type Lang, type PageId } from '../../src/i18n/routes';
 import { findClaims } from '../../scripts/check-claims';
+import { isPostUrl } from '../../src/lib/contact';
 
 const DIST = join(process.cwd(), 'dist');
 
@@ -204,5 +205,31 @@ describe('sitemap', () => {
     expect(xml).toContain('<loc>https://linglot.vn/en/online-classes</loc>');
     expect(xml).toContain('<loc>https://linglot.vn/tieng-anh/ielts</loc>');
     expect(xml).not.toMatch(/cam-on|thank-you|404/);
+  });
+});
+
+describe('honest wording', () => {
+  it('states the reply time as "usually", never as a guarantee', () => {
+    for (const [f, html] of pages) {
+      const text = visible(html);
+      for (const m of text.matchAll(/trong 1–2 giờ/g))
+        expect(text.slice(Math.max(0, m.index! - 40), m.index), label(f)).toMatch(/thường/i);
+      for (const m of text.matchAll(/within 1–2 hours/g))
+        expect(text.slice(Math.max(0, m.index! - 60), m.index), label(f)).toMatch(/usually/i);
+    }
+  });
+
+  it('calls a result link "the original post" only when it points at a post', () => {
+    for (const [f, html] of pages) {
+      for (const m of html.matchAll(/<a class="source"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+        const text = visible(m[2]);
+        if (isPostUrl(decode(m[1]))) expect(text, label(f)).toMatch(/bài đăng gốc|original post/);
+        else expect(text, label(f)).toMatch(/Xem trên Facebook|See on Facebook/);
+      }
+    }
+  });
+
+  it('gives the 404 page no canonical link', () => {
+    expect(pages.get(join(DIST, '404.html'))).not.toMatch(/rel="canonical"/);
   });
 });

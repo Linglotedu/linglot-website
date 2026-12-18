@@ -15,3 +15,14 @@ company:
   address: ""
   representative: ""
 offlineAddress: ""
+# Fee terms for the "Học phí được tính thế nào" block (spec 8.6). Fill vi (and en) when the
+# centre confirms them; an empty field is not shown. Never put a price here.
+fees:
+  paymentModel:
+    vi: ""
+  makeup:
+    vi: ""
+  refund:
+    vi: ""
+  neverCharged:
+    vi: ""

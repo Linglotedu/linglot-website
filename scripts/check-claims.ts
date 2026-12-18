@@ -101,6 +101,11 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
+/**
+ * Lints the content files staff edit (src/content) and the page templates (src/pages). Copy that
+ * lives in src/views, src/components and src/i18n is checked where it matters, in the built HTML:
+ * tests/dist/pages.test.ts runs findClaims over every page's visible text, so that is the gate.
+ */
 function main(): number {
   let bad = 0;
   for (const root of ['src/content', 'src/pages']) {

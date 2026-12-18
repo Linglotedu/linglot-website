@@ -23,6 +23,15 @@ export const settingsSchema = z.object({
     representative: z.string(),
   }),
   offlineAddress: z.union([l10n, z.literal('')]),
+  /** Fee terms shown in the fee explainer (spec §8.6). Each is optional; an empty one is not shown. */
+  fees: z
+    .object({
+      paymentModel: l10n.optional(),
+      makeup: l10n.optional(),
+      refund: l10n.optional(),
+      neverCharged: l10n.optional(),
+    })
+    .default({}),
 });
 
 /** `image` is Astro's image() helper inside Astro; a plain string path in unit tests. */

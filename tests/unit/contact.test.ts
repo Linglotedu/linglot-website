@@ -15,3 +15,16 @@ describe('contact links', () => {
     expect(formatPhone('12345')).toBe('12345');
   });
 });
+
+describe('isPostUrl', () => {
+  it('tells a single post from the page itself', async () => {
+    const { isPostUrl } = await import('../../src/lib/contact');
+    expect(isPostUrl('https://www.facebook.com/linglotacademy')).toBe(false);
+    expect(isPostUrl('https://www.facebook.com/linglotacademy/')).toBe(false);
+    expect(isPostUrl('https://www.facebook.com/linglotacademy/posts/pfbid02abc')).toBe(true);
+    expect(isPostUrl('https://www.facebook.com/permalink.php?story_fbid=1&id=2')).toBe(true);
+    expect(isPostUrl('https://www.facebook.com/photo?fbid=123')).toBe(true);
+    expect(isPostUrl('https://www.facebook.com/share/p/1ABC/')).toBe(true);
+    expect(isPostUrl('not a url')).toBe(false);
+  });
+});

@@ -23,6 +23,15 @@ describe('seed content passes the schemas', () => {
     const s = settingsSchema.parse(yamlFile(join(dir('settings'), 'site.yaml')));
     expect(s.phones).toEqual(['096 170 44 35', '0869 026 403']);
     expect(s.messenger).toBe('https://m.me/linglotacademy');
+    expect(Object.keys(s.fees).sort()).toEqual(['makeup', 'neverCharged', 'paymentModel', 'refund']);
+  });
+  it('settings: fee terms are optional, one by one', () => {
+    const base = settingsSchema.parse(yamlFile(join(dir('settings'), 'site.yaml')));
+    const { fees: _omit, ...rest } = base;
+    expect(settingsSchema.parse(rest).fees).toEqual({});
+    const one = settingsSchema.parse({ ...rest, fees: { paymentModel: { vi: 'Đóng theo tháng' } } });
+    expect(one.fees.paymentModel?.vi).toBe('Đóng theo tháng');
+    expect(() => settingsSchema.parse({ ...rest, fees: { refund: { en: 'no vi' } } })).toThrow();
   });
   it('programmes', () => {
     const items = mdDir('programmes');

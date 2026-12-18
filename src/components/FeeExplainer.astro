@@ -1,8 +1,10 @@
 ---
 /**
- * How fees work (spec §8.6). Fees are not published, so this says what a fee depends on, what is
- * never charged, what parents get in writing before enrolment, and how to get a quote the same
- * day. No figures, ever.
+ * How fees work (spec §8.6). Fees are not published, so this always says what a fee depends on,
+ * that the level check is free, what parents get in writing before enrolment, and how to get a
+ * quote the same day. The payment model, make-up and refund rules and what is never charged
+ * extra come from `settings.fees` and appear only once the centre has filled them in.
+ * No figures, ever.
  */
 import Icon from './Icon.astro';
 import type { Lang } from '../i18n/routes';
@@ -18,6 +20,13 @@ interface Props {
 const { lang, as: H = 'h2', id } = Astro.props;
 const vi = lang === 'vi';
 const s = await getSettings();
+const pick = (x?: { vi: string; en?: string }) => (x ? (x[lang] ?? x.vi).trim() : '');
+const terms = [
+  { k: vi ? 'Cách đóng học phí' : 'How fees are paid', v: pick(s.fees.paymentModel) },
+  { k: vi ? 'Buổi nghỉ và học bù' : 'Missed lessons', v: pick(s.fees.makeup) },
+  { k: vi ? 'Hoàn phí' : 'Refunds', v: pick(s.fees.refund) },
+  { k: vi ? 'Không thu thêm' : 'Never charged extra', v: pick(s.fees.neverCharged) },
+].filter((x) => x.v);
 ---
 <div class="fees" id={id}>
   <H class="title">{vi ? 'Học phí được tính thế nào' : 'How fees work'}</H>
@@ -37,6 +46,7 @@ const s = await getSettings();
       <p class="sub">{vi ? 'Bố mẹ biết trước' : 'What you know up front'}</p>
       <ul>
         <li>{vi ? 'Buổi kiểm tra trình độ không mất phí.' : 'The level check is free.'}</li>
+        {terms.map((x) => <li><strong>{x.k}:</strong> {x.v}</li>)}
         <li>{vi
           ? 'Trước khi con vào lớp, Linglot gửi bố mẹ qua Zalo bản thông tin lớp: lịch học, thầy cô dạy, số buổi, học phí, cách đóng phí và cách xử lý buổi nghỉ.'
           : 'Before your child starts, we send you the class details on Zalo: timetable, teacher, number of lessons, the fee, how to pay and what happens if a lesson is missed.'}</li>

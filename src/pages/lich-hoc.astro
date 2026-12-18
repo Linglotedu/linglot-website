@@ -56,7 +56,8 @@ const steps = [
         <p>Xem thêm: <a href={pagePath('online', 'vi')}>một buổi học online diễn ra thế nào</a>.</p>
       </div>
       <div>
-        <h2 class="h">Các lớp đang mở</h2>
+        <h2 class="h">Một số mã lớp tại Linglot</h2>
+        <p class="hint">Mã lớp cho biết chương trình và trình độ. Lớp nào đang nhận học sinh và học giờ nào, Linglot gửi qua Zalo khi xếp lớp cho con.</p>
         <ul class="progs">
           {programmes.map((p) => (
             <li>
@@ -89,6 +90,7 @@ const steps = [
   .two { display: grid; gap: var(--space-12); }
   .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
   .two p + p { margin-top: var(--space-3); }
+  .hint { color: var(--ink-soft); margin-bottom: var(--space-6); }
   .progs { display: grid; gap: var(--space-6); }
   .progs h3 a { text-decoration: none; }
   .size { margin-top: var(--space-1); color: var(--ink-soft); }

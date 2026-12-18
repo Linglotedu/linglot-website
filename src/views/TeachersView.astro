@@ -25,8 +25,8 @@ const teachers = published(await getCollection('teachers')).sort((a, b) => a.dat
   pageId="teachers"
   title={vi ? 'Đội ngũ thầy cô Linglot' : 'Linglot teachers'}
   description={vi
-    ? 'Thầy cô Linglot dạy Tiếng Anh và Toán lớp 6–12: một thầy cô theo lớp suốt khóa, nhắn bố mẹ qua Zalo sau mỗi buổi, tự tay kiểm tra trình độ cho con.'
-    : 'Linglot teachers teach English and Maths for grades 6–12: one teacher stays with a class all course, messages parents after every lesson and runs the level check in person.'}
+    ? 'Thầy cô Linglot dạy Tiếng Anh và Toán lớp 6–12: một thầy cô theo lớp suốt khóa, nhắn bố mẹ qua Zalo sau mỗi buổi, trực tiếp kiểm tra trình độ cho con qua Zoom.'
+    : 'Linglot teachers teach English and Maths for grades 6–12: one teacher stays with a class all course, messages parents after every lesson and runs the level check live on Zoom.'}
 >
   <PageHero lang={lang} eyebrow={vi ? 'Đội ngũ' : 'Teachers'}>
     <Fragment slot="title">{vi ? 'Người dạy con là người bố mẹ biết tên' : 'You know who is teaching your child'}</Fragment>
