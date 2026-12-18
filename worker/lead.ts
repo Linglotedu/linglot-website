@@ -7,7 +7,7 @@
  *     logs carry ids and error text, never names or numbers; everything echoed back is escaped.
  *  3. Work without JavaScript. A missing or build-time `ts` is normal for no-JS visitors.
  */
-import { CONSENT_VERSION } from '../src/i18n/ui';
+import { CONSENT_VERSION, NOTE_MAX } from '../src/i18n/ui';
 import { readCapped } from './body';
 import type { Env } from './env';
 import { alertLead, type LeadRecord } from './mail';
@@ -78,7 +78,7 @@ function validate(v: FormValues, phone: string | null, name: string, note: strin
   else if (name.length > 80) e.parent_name = 'error.nameLong';
   const g = Number(v.grade);
   if (!/^\d{1,2}$/.test(v.grade) || g < 6 || g > 12) e.grade = 'error.grade';
-  if (note.length > 1000) e.note = 'error.note';
+  if (note.length > NOTE_MAX) e.note = 'error.note';
   if (!v.consent_contact) e.consent_contact = 'error.consent';
   return e;
 }

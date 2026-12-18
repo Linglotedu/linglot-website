@@ -27,13 +27,15 @@ Nếu yêu cầu cần sửa những chỗ này (ví dụ “thêm một trang m
 việc này cần anh Trí, và ghi lại yêu cầu.
 
 **Không bao giờ** đưa vào kho mã: mật khẩu, mã bí mật, số điện thoại hay tên phụ huynh để lại qua form
-đăng ký, ảnh chưa được gia đình đồng ý, ảnh giấy chứng nhận còn ngày sinh hay số báo danh.
+đăng ký, tên hay ảnh của học sinh khi gia đình chưa đồng ý, ảnh giấy chứng nhận (thành tích chưa có ô
+ảnh, nên mọi ảnh chứng nhận tải lên chỉ nằm trong kho mã công khai mà không hiện trên web).
 
 ## 2. Các bước mỗi lần sửa (bắt buộc)
 
 1. **Hiểu yêu cầu và hỏi lại khi thiếu.** Với thành tích luôn cần: họ tên học sinh, kỳ thi, kết quả,
-   năm (hoặc tháng, ngày thi), và **gia đình đã đồng ý đăng chưa**. Trường, mã lớp, link bài đăng
-   Facebook thì có càng tốt. Không tự đoán con số.
+   năm (hoặc tháng, ngày thi), và **gia đình đã đồng ý đăng chưa**. Chưa có đồng ý thì **chưa tạo
+   tệp** (kho mã là công khai). Trường, mã lớp, link bài đăng Facebook thì có càng tốt. Không tự đoán
+   con số.
 2. **Sửa hoặc thêm tệp** theo mẫu ở mục 4. Mỗi thành tích, giáo viên, câu hỏi là **một tệp riêng**.
 3. **Cập nhật mọi con số tổng** liên quan (mục 5). Website phải nói cùng một con số ở mọi trang.
 4. **Kiểm tra:**
@@ -124,8 +126,8 @@ featured: false
   `/posts/`). Khi đó thẻ hiện “Xem bài đăng gốc”.
 - `featured: true` cho kết quả được chọn trước trong nhóm kỳ thi của nó trên trang chủ (trang chủ lấy
   lần lượt Toán, IELTS, HSG Tiếng Anh). Chỉ để 2–3 kết quả nổi bật; hỏi người nhờ trước khi đổi.
-- `start` (không bắt buộc): trình độ khi con bắt đầu học, ví dụ `{ vi: "B1 (9/2025)" }`; thẻ hiện
-  “Đầu vào: …”. Chỉ ghi khi người nhờ nói rõ.
+- `start` (không bắt buộc): trình độ khi con bắt đầu học, ví dụ `{ vi: "B1 (9/2025)" }`; dưới tên học
+  sinh hiện “Đầu vào: …” (trên thẻ IELTS và trong bảng giải HSG). Chỉ ghi khi người nhờ nói rõ.
 - Trang Thành tích tự xếp theo kỳ thi (Toán trước) và tự đếm số giải từng nhóm; mỗi kết quả có link
   riêng `linglot.vn/thanh-tich#ket-qua-<tên tệp>` để dán vào bài Facebook.
 - `teacher`: tên tệp của giáo viên (ví dụ `co-ha`), chỉ khi hồ sơ giáo viên đó đã công khai.
@@ -134,14 +136,14 @@ featured: false
 
 Làm việc này trước mọi việc khác:
 
-1. **Xóa hẳn tệp** của thành tích đó trong `src/content/results/`, và ảnh của nó trong
-   `src/assets/uploads/` nếu có. (Đổi `consent: false` chỉ ẩn khỏi website; tên, trường và ảnh vẫn nằm
-   trong kho mã công khai trên GitHub, nên khi gia đình rút lại sự đồng ý thì phải xóa.)
+1. **Xóa hẳn tệp** của thành tích đó trong `src/content/results/`, và ảnh liên quan trong
+   `src/assets/uploads/` nếu có. (Đổi `consent: false` không đủ: tên và trường vẫn nằm trong kho mã
+   công khai trên GitHub, và `npm run verify` báo lỗi khi có tệp `consent: false`.)
 2. Cập nhật các con số tổng (mục 5), chạy `npm run verify`, đăng ngay.
 3. Báo anh Trí: lịch sử của kho mã vẫn còn bản cũ; anh Trí quyết định có cần xóa cả lịch sử không.
 
-`consent: false` chỉ dùng cho thành tích **chưa** được đồng ý (chưa đăng lần nào), để giữ chỗ trong
-lúc chờ gia đình trả lời.
+Thành tích **chưa** được gia đình đồng ý thì **chưa tạo tệp**, kể cả để giữ chỗ: ghi lại yêu cầu và
+tạo tệp khi người nhờ báo gia đình đã đồng ý. Không có tệp `consent: false` nào trong kho mã.
 
 ### Thêm hoặc sửa giáo viên
 
@@ -244,11 +246,11 @@ dồn nhiều năm mà không nói rõ.
 
 | Thông báo | Nguyên nhân thường gặp | Cách sửa |
 |---|---|---|
-| `line(s) with banned claims` kèm tên tệp và từ | dùng từ cấm ở mục 6.1 | viết lại câu bằng sự thật cụ thể |
+| `line(s) with banned claims` kèm tên tệp và từ | dùng từ cấm ở mục 6.1 | viết lại câu bằng sự thật cụ thể (chữ “Nhất” trong tên học sinh hay tên trường của một tệp thành tích không bị tính) |
 | `every page states the … total` hoặc `prize breakdowns`, kèm trang và số đúng trong ngoặc | thêm/gỡ thành tích nhưng chưa sửa con số tổng | sửa các chỗ ở mục 5 thành số trong ngoặc |
 | `the stats strip matches the result files` | `stats.yaml` lệch với số tệp thành tích | sửa `stats.yaml` |
 | lỗi schema (`Expected …`, `Required`) | thiếu trường bắt buộc, sai kiểu (`date` không có ngoặc kép, `exam` lạ) | so lại với mẫu ở mục 4 |
-| `consent` | thiếu dòng `consent:` | thêm `consent: true` khi đã có đồng ý |
+| `consent` | thiếu dòng `consent:`, hoặc `consent: false` | thêm `consent: true` khi đã có đồng ý; chưa có thì xóa tệp |
 | `đ/tháng`, `VND` | ghi giá tiền | bỏ giá |
 
 Nếu lỗi nằm ở phần không phải nội dung, không sửa mã: báo anh Trí.

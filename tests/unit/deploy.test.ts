@@ -2,7 +2,8 @@
  * The deploy pipeline (plan Task 10, D-015, D-016): main is checked, migrated and deployed in that
  * order; a push that changes only content deploys at once, anything else waits for a reviewer; the
  * Cloudflare token is only in the steps that need it and never in a job that runs unreviewed code
- * from another branch; without the secrets everything is skipped with a notice, never failed.
+ * from another branch; on main a missing secret fails the run (final review DEPLOY-2), the run stops
+ * unless the environments require a reviewer (DEPLOY-1), and a failure opens an issue (DEPLOY-3).
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -163,11 +164,87 @@ describe('deploy workflow', () => {
     }
   });
 
-  it('skips with a notice, not a failure, when the secrets are missing', () => {
+  it('fails, not skips, on main when the secrets are missing: a green job would record a deployment that never happened', () => {
     const ready = deploy.jobs.production.steps[0] as Step;
-    expect(ready.run).toContain('::notice');
-    expect(ready.run).not.toMatch(/exit 1/);
+    expect(ready.run).toContain('::error');
+    expect(ready.run).toMatch(/exit 1/);
     for (const s of deploy.jobs.production.steps.slice(1) as Step[]) expect(s.if).toBe("steps.ready.outputs.ready == 'true'");
+    const run = (token: string) => {
+      try {
+        execFileSync('bash', ['-c', ready.run!.replace(/\$\{\{[^}]*\}\}/g, 'production')], {
+          env: { ...process.env, TOKEN: token, ACCOUNT: token, GITHUB_OUTPUT: '/dev/null' },
+          stdio: 'ignore',
+        });
+        return 0;
+      } catch (e) {
+        return (e as { status: number }).status;
+      }
+    };
+    expect(run('x')).toBe(0);
+    expect(run('')).toBe(1);
+  });
+
+  describe('the environment guard (DEPLOY-1)', () => {
+    const classifyGuard = deploy.jobs.classify.steps[0] as Step;
+    const previewGuard = deploy.jobs.preview.steps[0] as Step;
+    const guard = (env: string, gh: string) => {
+      try {
+        execFileSync('bash', ['-c', `${gh}\n${classifyGuard.run}`], { env: { ...process.env, ENV_NAME: env, GITHUB_REPOSITORY: 'o/r' }, stdio: 'ignore' });
+        return 0;
+      } catch (e) {
+        return (e as { status: number }).status;
+      }
+    };
+    it('runs first in classify (production) and in preview (before checkout), with the same script', () => {
+      expect(classifyGuard.env!.ENV_NAME).toBe('production');
+      expect(previewGuard.env!.ENV_NAME).toBe('preview');
+      expect(previewGuard.run).toBe(classifyGuard.run);
+      expect(deploy.jobs.classify.permissions.actions).toBe('read');
+      expect(deploy.jobs.preview.permissions).toEqual({ contents: 'read', actions: 'read' });
+    });
+    it('passes only when the environment requires a reviewer; an unreadable or unprotected one stops the run', () => {
+      expect(guard('production', 'gh(){ echo "required_reviewers,branch_policy"; }')).toBe(0);
+      expect(guard('production', 'gh(){ echo "branch_policy"; }')).toBe(1);
+      expect(guard('production', 'gh(){ echo ""; }')).toBe(1);
+      expect(guard('production', 'gh(){ return 1; }')).toBe(1);
+    });
+  });
+
+  describe('failure alerts (DEPLOY-3)', () => {
+    const jobs: Array<[string, { needs: unknown; if: string; permissions: unknown; steps: Step[] }]> = [
+      ['deploy', deploy.jobs.alert],
+      ['uptime', uptime.jobs.alert],
+    ];
+    it.each(jobs)('%s: an alert job runs on failure with issues: write only and no secret', (_, job) => {
+      expect(job.if).toMatch(/^failure\(\)/);
+      expect(job.permissions).toEqual({ issues: 'write' });
+      expect(JSON.stringify(job)).not.toMatch(/secrets\./);
+    });
+    it('the deploy alert covers classify and production, on main only', () => {
+      expect(deploy.jobs.alert.needs).toEqual(['classify', 'production']);
+      expect(deploy.jobs.alert.if).toContain("github.ref == 'refs/heads/main'");
+    });
+    /** Runs an alert step with a `gh` stand-in; returns the gh calls it made. */
+    const alert = (step: Step, existing: string, assignee: string) => {
+      const dir = mkdtempSync(join(tmpdir(), 'alert-'));
+      const log = join(dir, 'log');
+      const gh = `gh(){ echo "$*" >> ${log}; case "$2" in *state=open*) echo "${existing}";; esac; }`;
+      execFileSync('bash', ['-c', `${gh}\n${step.run}`], {
+        env: { ...process.env, ...step.env, ASSIGNEE: assignee, GITHUB_REPOSITORY: 'o/r', GITHUB_SERVER_URL: 'https://github.com', GITHUB_RUN_ID: '9', GITHUB_SHA: 'a'.repeat(40), GITHUB_ACTOR: 'cms' },
+        stdio: 'ignore',
+      });
+      return readFileSync(log, 'utf8');
+    };
+    it.each(jobs)('%s: opens an issue assigned to ALERT_ASSIGNEE, or comments on the open one', (_, job) => {
+      const step = job.steps[0];
+      expect(step.env!.ASSIGNEE).toBe('${{ vars.ALERT_ASSIGNEE }}');
+      const first = alert(step, '', 'tri');
+      expect(first).toMatch(/repos\/o\/r\/issues -f title=.* -f assignees\[\]=tri/);
+      expect(first).toContain('actions/runs/9');
+      const again = alert(step, '7', 'tri');
+      expect(again).toMatch(/repos\/o\/r\/issues\/7\/comments -f body=/);
+      expect(again).not.toMatch(/-f title=/);
+    });
   });
 
   it('runs previews only by hand, in the reviewed preview environment, and never migrates or deploys from them', () => {

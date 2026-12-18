@@ -84,7 +84,7 @@ describe('totals agree with the published results', () => {
       name: 'HSG Toán',
       key: 'hsg-toan',
       count: (y: string) => provincial('hsg-toan', y),
-      patterns: [/(\d+) giải HSG Toán (?:cấp tỉnh|tỉnh Nghệ An)/, /(\d+) (?:Nghệ An )?provincial Maths HSG prizes/],
+      patterns: [/(\d+) giải HSG Toán (?:cấp tỉnh|tỉnh Nghệ An)/, /(\d+) (?:Nghệ An )?provincial Maths HSG prizes?/],
     },
     {
       name: 'HSG Tiếng Anh',
@@ -92,7 +92,7 @@ describe('totals agree with the published results', () => {
       count: (y: string) => provincial('hsg-anh', y),
       patterns: [
         /(\d+) giải HSG Tiếng Anh (?:cấp tỉnh|tỉnh Nghệ An)/,
-        /(\d+) (?:Nghệ An )?provincial English HSG prizes/,
+        /(\d+) (?:Nghệ An )?provincial English HSG prizes?/,
         /(\d+) học (?:viên|sinh) Linglot đạt giải HSG Tiếng Anh/,
         /(\d+) Linglot students won (?:Nghệ An )?provincial English/,
       ],
@@ -118,7 +118,7 @@ describe('totals agree with the published results', () => {
     const PRIZES: Record<string, string> = { Nhất: 'Giải Nhất', Nhì: 'Giải Nhì', Ba: 'Giải Ba', 'Khuyến khích': 'Giải Khuyến khích', first: 'Giải Nhất', second: 'Giải Nhì', third: 'Giải Ba', 'honourable mention': 'Giải Khuyến khích' };
     const wrong: string[] = [];
     for (const { page, text } of pages) {
-      for (const m of text.matchAll(/HSG (Toán|Tiếng Anh) (?:cấp tỉnh|tỉnh Nghệ An)[^.:]{0,12}:\s*([^.]*)|provincial (Maths|English) HSG prizes:\s*([^.]*)/g)) {
+      for (const m of text.matchAll(/HSG (Toán|Tiếng Anh) (?:cấp tỉnh|tỉnh Nghệ An)[^.:]{0,12}:\s*([^.]*)|provincial (Maths|English) HSG prizes?:\s*([^.]*)/g)) {
         const exam = (m[1] ?? m[3]) === 'Toán' || m[3] === 'Maths' ? 'hsg-toan' : 'hsg-anh';
         const year = nearbyYear(text, m.index!) ?? statFor(exam)?.period.slice(0, 4) ?? '';
         for (const b of (m[2] ?? m[4]).matchAll(/(\d+) (?:giải )?(Nhất|Nhì|Ba|Khuyến khích|first|second|third|honourable mention)/g)) {

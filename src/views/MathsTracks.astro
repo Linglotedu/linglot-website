@@ -2,6 +2,7 @@
 /** The four goals of the Maths programme (spec §6): core skills, grade 10 and chuyên entry, the graduation exam, HSG. */
 import type { Lang } from '../i18n/routes';
 import { getTotals } from '../lib/totals';
+import { prizeNoun } from '../lib/results';
 
 interface Props {
   lang: Lang;
@@ -21,7 +22,7 @@ const tracks = vi
       { tag: 'Grades 6–9', h: 'Solid foundations', p: 'Fill the gaps left from earlier years and learn to set out a solution clearly, so multi-step problems stop being scary.' },
       { tag: 'Grade 9', h: 'Grade 10 and selective high-school entry', p: 'Practise the question types in the grade 10 entrance and selective high-school Maths papers, with timed papers and careful marking.' },
       { tag: 'Grade 12', h: 'The graduation exam', p: 'Revise for the national graduation exam, following the format of its papers, build speed, and make fewer careless mistakes.' },
-      { tag: 'HSG', h: 'Maths competitions', p: `Topic-by-topic work and past provincial HSG papers.${hsgToan.count ? ` In ${hsgToan.year}, Linglot students won ${hsgToan.count} Nghệ An provincial Maths HSG prizes.` : ''}` },
+      { tag: 'HSG', h: 'Maths competitions', p: `Topic-by-topic work and past provincial HSG papers.${hsgToan.count ? ` In ${hsgToan.year}, Linglot students won ${hsgToan.count} ${prizeNoun('hsg-toan', 'en', hsgToan.count)}.` : ''}` },
     ];
 ---
 <section class="section">

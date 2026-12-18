@@ -24,14 +24,20 @@ function hasWord(text: string, word: string): boolean {
   return false;
 }
 
-/** Returns the banned phrases found in the text (each once). */
-export function findClaims(text: string): string[] {
+/**
+ * Returns the banned phrases found in the text (each once). `names`: students' and schools' names
+ * from the result files ("THCS Thống Nhất", "Lê Nhất Huy"); the bare word "nhất" inside one of them
+ * is a name, not a claim (final review C7). Every other phrase is still checked inside names.
+ */
+export function findClaims(text: string, names: readonly string[] = []): string[] {
   // "Giải Nhất" is the official name of a first prize, not a claim (it is what the certificate says).
   const t = norm(text).replace(/giải nhất/g, 'giải ');
+  let unnamed = t;
+  for (const n of names.map(norm).filter((n) => n.trim()).sort((a, b) => b.length - a.length)) unnamed = unnamed.split(n).join(' ');
   const found: string[] = [];
   for (const p of VI) {
     // "nhất" is only a claim as its own word; longer phrases above already cover compounds.
-    if (p === 'nhất' ? hasWord(t, p) : t.includes(norm(p))) found.push(p);
+    if (p === 'nhất' ? hasWord(unnamed, p) : t.includes(norm(p))) found.push(p);
   }
   if (/số 1(?!\d)/u.test(t)) found.push('số 1');
   for (const w of EN) if (hasWord(t, w)) found.push(w);
@@ -107,13 +113,27 @@ function* walk(dir: string): Generator<string> {
  * lives in src/views, src/components and src/i18n is checked where it matters, in the built HTML:
  * tests/dist/pages.test.ts runs findClaims over every page's visible text, so that is the gate.
  */
+/** The `student` and `school` values of every result file: names, exempt from the bare "nhất" rule. */
+export function resultNames(dir = 'src/content/results'): string[] {
+  const out: string[] = [];
+  let files: string[];
+  try { files = readdirSync(dir); } catch { return out; }
+  for (const f of files.filter((x) => /\.ya?ml$/.test(x))) {
+    for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/^(?:student|school):[ \t]*["']?(.*?)["']?[ \t]*$/gm)) {
+      if (m[1]) out.push(m[1]);
+    }
+  }
+  return out;
+}
+
 function main(): number {
   let bad = 0;
+  const names = resultNames();
   for (const root of ['src/content', 'src/pages']) {
     for (const file of walk(root)) {
       const lines = visibleText(readFileSync(file, 'utf8'), extname(file)).split(/\r?\n/);
       lines.forEach((line, i) => {
-        const hits = findClaims(line);
+        const hits = findClaims(line, names);
         if (hits.length) {
           bad++;
           console.error(`${file}:${i + 1}: ${hits.join(', ')}`);

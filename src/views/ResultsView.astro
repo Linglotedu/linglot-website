@@ -32,6 +32,8 @@ const results = published(await getCollection('results'));
 const groups = groupResults(results);
 const teachers = new Map(published(await getCollection('teachers')).map((e) => [e.id, e.data.name]));
 const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
+// "IELTS scores show all four skills" only while every IELTS result carries them (final review C11).
+const ieltsFull = results.filter((r) => r.data.exam === 'ielts').every((r) => !!r.data.scores);
 const examsWithManyYears = new Set(groups.map((g) => g.exam).filter((e, i, a) => a.indexOf(e) !== i));
 
 // Chip labels short enough that three chips fit a 360 px screen: "HSG Toán", and in English just
@@ -71,7 +73,7 @@ const ctaAfter = 0;
                 {/* The same words as the group heading below (visual-2-V6); the year on its own line,
                     so every tile has the same shape. */}
                 <span class="g-t">{g.provincial
-                  ? bindNames(prizeNoun(g.exam, lang))
+                  ? bindNames(prizeNoun(g.exam, lang, g.items.length))
                   : soleBand(g)
                     ? (vi ? `học sinh đạt IELTS ${soleBand(g)}` : `${g.items.length === 1 ? 'student' : 'students'} at IELTS ${soleBand(g)}`)
                     : vi ? `kết quả ${groupTitle(g.exam, g.provincial, lang)}` : `${groupTitle(g.exam, g.provincial, lang)} ${g.items.length === 1 ? 'result' : 'results'}`}<span class="g-y">{g.year}</span></span>
@@ -125,8 +127,8 @@ const ctaAfter = 0;
     <div class="container prose">
       <h2 class="h">{vi ? 'Linglot đăng kết quả thế nào' : 'How we publish results'}</h2>
       <p>{vi
-        ? 'Con số nào cũng đi kèm năm thi và phạm vi: giải nào ghi rõ cấp tỉnh hay cấp trường, điểm IELTS ghi đủ bốn kỹ năng. Linglot giữ bản gốc bảng điểm và giấy chứng nhận. Ảnh chụp đăng lên đều đã che ngày sinh và số báo danh.'
-        : 'Every number comes with its year and its scope: a provincial prize is called a provincial prize, and IELTS scores show all four skills. We keep the original score reports and certificates, and every photo we post has the date of birth and candidate number covered.'}</p>
+        ? `Con số nào cũng đi kèm năm thi và phạm vi: giải nào ghi rõ cấp tỉnh hay cấp trường${ieltsFull ? ', điểm IELTS ghi đủ bốn kỹ năng' : ''}. Linglot giữ bản gốc bảng điểm và giấy chứng nhận. Ảnh chụp đăng lên đều đã che ngày sinh và số báo danh.`
+        : `Every number comes with its year and its scope: a provincial prize is called a provincial prize${ieltsFull ? ', and IELTS scores show all four skills' : ''}. We keep the original score reports and certificates, and every photo we post has the date of birth and candidate number covered.`}</p>
       <p>{vi
         ? 'Gia đình muốn gỡ kết quả của con khỏi trang, chỉ cần nhắn Zalo cho Linglot.'
         : 'If a family would like a result taken down, they only need to message us on Zalo.'}</p>

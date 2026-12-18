@@ -75,6 +75,9 @@ button { cursor: pointer; }
 [hidden] { display: none !important; }
 
 html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+/* From 64rem the header sticks (76 px bar + 1 px border, Header.astro): every anchor target and
+   every focused element scrolls to below it, not under it (final review FE-2, WCAG 2.4.11). */
+@media (min-width: 64rem) { html { scroll-padding-top: calc(77px + var(--space-6)); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }

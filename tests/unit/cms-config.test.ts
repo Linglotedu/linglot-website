@@ -296,3 +296,33 @@ describe('saving from the CMS with empty optional fields left out', () => {
     expect(config.output?.omit_empty_optional_fields).toBe(true);
   });
 });
+
+describe('the CMS can save every current entry as it is (final review C2)', () => {
+  /** Fields Sveltia treats as required (no `required: false`) that hold an empty string or nothing. */
+  function emptyRequired(data: unknown, fields: Field[], path: string, out: string[]) {
+    if (!data || typeof data !== 'object') return;
+    const obj = data as Record<string, unknown>;
+    for (const f of fields) {
+      if (f.name === 'body') continue;
+      const v = obj[f.name];
+      const missing = v === undefined || v === null || v === '';
+      if (f.required !== false && missing && f.widget !== 'boolean') out.push(`${path}.${f.name}`);
+      if (f.fields && v && typeof v === 'object') {
+        for (const [i, item] of (Array.isArray(v) ? v : [v]).entries()) emptyRequired(item, f.fields, `${path}.${f.name}${Array.isArray(v) ? `[${i}]` : ''}`, out);
+      }
+    }
+  }
+  it('no entry has an empty value in a field the CMS requires', () => {
+    const bad: string[] = [];
+    for (const c of collections) {
+      if (c.folder && c.fields) {
+        for (const file of readdirSync(c.folder).filter((f) => f.endsWith(`.${c.extension}`))) {
+          const text = readFileSync(join(c.folder, file), 'utf8');
+          emptyRequired(c.format === 'frontmatter' ? frontmatter(text) : parse(text), c.fields, file, bad);
+        }
+      }
+      for (const f of c.files ?? []) emptyRequired(parse(readFileSync(f.file, 'utf8')), f.fields, f.name, bad);
+    }
+    expect(bad).toEqual([]);
+  });
+});

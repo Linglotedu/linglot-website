@@ -93,7 +93,7 @@ const company = [
               <dt>{vi ? 'Kết quả' : 'Results'}</dt>
               <dd>
                 <ul class="prize-lines">
-                  {prizeLines.map((x) => <li data-year={x.year}>{vi ? `Năm ${x.year}: ${x.n} ${bindNames(prizeNoun(x.exam, 'vi'))}` : `In ${x.year}: ${x.n} ${bindNames(prizeNoun(x.exam, 'en'))}`}</li>)}
+                  {prizeLines.map((x) => <li data-year={x.year}>{vi ? `Năm ${x.year}: ${x.n} ${bindNames(prizeNoun(x.exam, 'vi', x.n))}` : `In ${x.year}: ${x.n} ${bindNames(prizeNoun(x.exam, 'en', x.n))}`}</li>)}
                 </ul>
                 <a href={pagePath('results', lang)}>{vi ? 'Xem từng kết quả' : 'See every result'}</a>
               </dd>

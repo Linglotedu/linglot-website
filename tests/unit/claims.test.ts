@@ -37,6 +37,22 @@ describe('findClaims', () => {
   });
 });
 
+describe('names of students and schools (final review C7)', () => {
+  it('a name with the word "Nhất" is not a claim, but the rule still holds outside the name', () => {
+    const names = ['THCS Thống Nhất', 'Lê Nhất Huy'];
+    expect(findClaims('school: THCS Thống Nhất', names)).toEqual([]);
+    expect(findClaims('Lê Nhất Huy, Giải Nhì', names)).toEqual([]);
+    expect(findClaims('Lê Nhất Huy học ở trung tâm nhất', names)).toEqual(['nhất']);
+    expect(findClaims('THCS Thống Nhất', [])).toEqual(['nhất']);
+  });
+  it('reads the names from the result files', async () => {
+    const { resultNames } = await import('../../scripts/check-claims');
+    const { readFileSync } = await import('node:fs');
+    const student = readFileSync('src/content/results/ielts-nguyen-chuong.yaml', 'utf8').match(/^student: (.*)$/m)![1];
+    expect(resultNames()).toContain(student);
+  });
+});
+
 describe('visibleText (R6: lint only what a visitor sees or hears)', () => {
   const sample = [
     '---',

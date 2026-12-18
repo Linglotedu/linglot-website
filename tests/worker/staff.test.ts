@@ -185,8 +185,24 @@ describe('staff lead view: deleting a lead on request (spec §13.1)', () => {
     expect(res.headers.get('location')).toBe('/staff/leads?status=new&deleted=1');
     expect(await row(ID1)).toBeNull();
     const html = await (await get('/staff/leads?deleted=1')).text();
-    expect(html).toContain('Đã xóa vĩnh viễn một đăng ký');
+    expect(html).toContain('Đã xóa vĩnh viễn 1 đăng ký');
     expect(html).not.toContain('Nguyễn Thị Lan');
+  });
+
+  it('erases every lead from the same phone, since the request covers all the parent sent (final review SEC-4)', async () => {
+    const ID3 = '33333333-3333-4333-8333-333333333333';
+    await env.DB.prepare(
+      `INSERT INTO leads (id, created_at, parent_name, phone, grade, subjects, note, lang, page, page_path, in_app, suspect,
+        consent_contact, consent_news, consent_text_version, status, updated_at)
+       VALUES (?, 1, 'Lan', '0961704435', 8, 'maths', '', 'vi', 'home', '/', 0, 0, 1, 0, '2026-12-18', 'new', 1)`,
+    ).bind(ID3).run();
+    const res = await post(`/staff/leads/${ID1}/delete`, { confirm: 'on' });
+    expect(res.headers.get('location')).toBe('/staff/leads?deleted=2');
+    expect(await row(ID1)).toBeNull();
+    expect(await row(ID3)).toBeNull();
+    expect(await row(ID2)).not.toBeNull();
+    const html = await (await get('/staff/leads?deleted=2')).text();
+    expect(html).toContain('Đã xóa vĩnh viễn 2 đăng ký');
   });
 
   it('does nothing without the confirmation box', async () => {
@@ -211,6 +227,7 @@ describe('staff lead view: deleting a lead on request (spec §13.1)', () => {
     const html = await (await get('/staff/leads')).text();
     expect(html).toContain(`action="/staff/leads/${ID1}/delete"`);
     expect(html).toMatch(/<input type="checkbox" name="confirm" required/);
+    expect(html).toContain('mọi đăng ký từ số điện thoại này');
   });
 });
 

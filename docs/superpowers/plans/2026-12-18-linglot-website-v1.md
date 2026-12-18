@@ -1,6 +1,6 @@
 # Linglot website v1 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Work through the tasks in order. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the bilingual linglot.vn marketing site, with its lead form and staff lead view, ready
 to deploy to Cloudflare the moment the account exists.

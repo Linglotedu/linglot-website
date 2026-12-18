@@ -12,7 +12,8 @@ import type { Env } from './env';
 export const MAX_EVENT_BODY = 2048;
 const NAMES = new Set(['cta_click', 'form_start', 'form_submit', 'lang_switch']);
 const CHANNELS = new Set(['zalo', 'call', 'messenger', 'form']);
-const LOCATIONS = new Set(['hero', 'sticky', 'section', 'teacher', 'footer', 'header', 'form']);
+// Every data-loc value in src/ (tests/unit/beacon.test.ts checks): 'results' is the results-page call to action.
+export const LOCATIONS = new Set(['hero', 'sticky', 'section', 'teacher', 'footer', 'header', 'form', 'results']);
 
 const status = (code: number, text?: string) => new Response(text ?? null, { status: code });
 const pick = (allowed: Set<string>, ...xs: unknown[]) => {

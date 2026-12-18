@@ -87,11 +87,14 @@ export function groupTitle(exam: string, provincial: boolean, lang: Lang): strin
   return (names[exam] ?? names.other)[vi ? 0 : 1];
 }
 
-/** The noun after a provincial prize count, as the stats strip words it: "giải HSG Toán tỉnh Nghệ An". */
-export function prizeNoun(exam: string, lang: Lang): string {
+/**
+ * The noun after a provincial prize count `n`, as the stats strip words it: "giải HSG Toán tỉnh
+ * Nghệ An". English is singular for one prize (final review FE-5).
+ */
+export function prizeNoun(exam: string, lang: Lang, n: number): string {
   const vi = lang === 'vi';
   const subject = exam === 'hsg-toan' ? (vi ? 'Toán' : 'Maths') : vi ? 'Tiếng Anh' : 'English';
-  return vi ? `giải HSG ${subject} tỉnh ${PROVINCE}` : `${PROVINCE} provincial ${subject} HSG prizes`;
+  return vi ? `giải HSG ${subject} tỉnh ${PROVINCE}` : `${PROVINCE} provincial ${subject} HSG ${n === 1 ? 'prize' : 'prizes'}`;
 }
 
 /** The one IELTS overall band every result in a group shares ("8.0"), or undefined. */

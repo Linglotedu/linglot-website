@@ -15,7 +15,7 @@
   // could not redirect it. A zone Redirect Rule sends www to the apex instead (D-015,
   // docs/huong-dan/trien-khai.md step 3).
   "routes": [{ "pattern": "linglot.vn", "custom_domain": true }],
-  // Branches other than main upload preview versions (.github/workflows/deploy.yml).
+  // Preview versions of a branch, uploaded only by a manual, approved run (.github/workflows/deploy.yml).
   "preview_urls": true,
   // Writes worker/generated/settings.json (Zalo and phone numbers) from src/content/settings/site.yaml.
   "build": { "command": "node scripts/worker-settings.mjs" },

@@ -207,3 +207,43 @@ test('the IELTS hero card fills its column (visual-2-V8)', async ({ page }, info
   });
   expect(Math.abs(col - card)).toBeLessThan(1);
 });
+
+// Final review FE-2: from 1024 px the header is sticky, so an anchor target or a focused element
+// that scrolls to the top must land below it, not under it (WCAG 2.2 AA 2.4.11).
+test.describe('anchors and focus clear the sticky header', () => {
+  test.beforeEach(async ({ page }, info) => {
+    test.skip((info.project.use.viewport?.width ?? 0) < 1024, 'the header is sticky from 1024 px');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+  const headerBottom = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => document.querySelector('.site-header')!.getBoundingClientRect().bottom);
+
+  for (const [path, target] of [
+    ['/lich-hoc#hoc-phi', '#hoc-phi'],
+    ['/en/english#fees', '#fees'],
+    ['/', '#dang-ky'],
+  ] as const) {
+    test(`${path}: the target's heading is below the header`, async ({ page }) => {
+      await open(page, path.includes('#') ? path : `${path}${target}`);
+      await page.waitForTimeout(100);
+      const top = await page.evaluate((sel) => {
+        const t = document.querySelector(sel)!;
+        const h = t.matches('h1, h2, h3') ? t : t.querySelector('h2, h3') ?? t;
+        return h.getBoundingClientRect().top;
+      }, target);
+      expect(top).toBeGreaterThanOrEqual(await headerBottom(page));
+    });
+  }
+
+  test('a link focused above the screen scrolls to below the header', async ({ page }) => {
+    await open(page, '/toan');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const top = await page.evaluate(() => {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href]')).filter((a) => a.offsetParent);
+      const a = links[Math.floor(links.length / 3)];
+      a.focus();
+      return a.getBoundingClientRect().top;
+    });
+    expect(top).toBeGreaterThanOrEqual(await headerBottom(page));
+  });
+});

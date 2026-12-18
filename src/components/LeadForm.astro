@@ -10,7 +10,7 @@ import Icon from './Icon.astro';
 import ContactButtons from './ContactButtons.astro';
 import ZaloQr from './ZaloQr.astro';
 import { routes, type Lang } from '../i18n/routes';
-import { t, type UiKey } from '../i18n/ui';
+import { NOTE_MAX, t, type UiKey } from '../i18n/ui';
 import { getSettings } from '../lib/settings';
 import { PHONE_OK_JS } from '../lib/phone-check';
 import { replierOf } from '../lib/identity';
@@ -100,7 +100,7 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
 
       <div class="field">
         <label for={id('note')}>{t(lang, 'form.note')} <span class="opt">({t(lang, 'form.optional')})</span></label>
-        <textarea id={id('note')} name="note" rows="3" maxlength="500"></textarea>
+        <textarea id={id('note')} name="note" rows="3" maxlength={NOTE_MAX}></textarea>
       </div>
 
       <div class="consents">

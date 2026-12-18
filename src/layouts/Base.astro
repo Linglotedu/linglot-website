@@ -24,9 +24,11 @@ interface Props {
   description: string;
   ogImage?: OgImage;
   noindex?: boolean;
+  /** A sub-page's own path in both languages (a teacher profile): the language link and hreflang use it. */
+  translation?: { vi: string; en: string };
 }
 
-const { lang, pageId, title, description, ogImage, noindex } = Astro.props;
+const { lang, pageId, title, description, ogImage, noindex, translation } = Astro.props;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -35,7 +37,7 @@ const { lang, pageId, title, description, ogImage, noindex } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={font800} as="font" type="font/woff2" crossorigin />
-    <Seo lang={lang} pageId={pageId} title={title} description={description} ogImage={ogImage} noindex={noindex} />
+    <Seo lang={lang} pageId={pageId} title={title} description={description} ogImage={ogImage} noindex={noindex} translation={translation} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -45,11 +47,11 @@ const { lang, pageId, title, description, ogImage, noindex } = Astro.props;
   </head>
   <body class="has-sticky-bar">
     <a class="skip-link" href="#main">{t(lang, 'nav.skip')}</a>
-    <Header lang={lang} pageId={pageId} />
+    <Header lang={lang} pageId={pageId} translation={translation} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} pageId={pageId} />
+    <Footer lang={lang} pageId={pageId} translation={translation} />
     <StickyBar lang={lang} pageId={pageId} />
     <script>
       import '../scripts/beacon';

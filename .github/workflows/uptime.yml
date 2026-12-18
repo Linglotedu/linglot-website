@@ -1,7 +1,9 @@
 name: Uptime
 # Spec §14: an uptime check on the site and /api/lead. Runs every 30 minutes once the repository
 # variable UPTIME_CHECK is "on" (docs/huong-dan/trien-khai.md, step 8), so it stays quiet before
-# launch. A failed run emails whoever has GitHub Actions notifications turned on.
+# launch. GitHub's own failure email goes to whoever the run belongs to (for a schedule, whoever last
+# changed it), so a failure also opens or updates one issue assigned to ALERT_ASSIGNEE (final review
+# DEPLOY-3). GitHub turns schedules off after 60 days without activity in the repository.
 on:
   schedule:
     - cron: '7,37 * * * *'
@@ -33,3 +35,28 @@ jobs:
           echo "https://linglot.vn/staff/leads -> $staff (want anything but 200)"
           [ "$staff" != 200 ] || fail=1
           if [ "$fail" = 1 ]; then echo "::error::linglot.vn is not answering as expected."; exit 1; fi
+
+  alert:
+    needs: check
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          ASSIGNEE: ${{ vars.ALERT_ASSIGNEE }}
+          TITLE: 'linglot.vn không trả lời đúng'
+          WHAT: 'Lần kiểm tra hoạt động này lỗi: website hoặc /api/lead không trả lời như mong đợi.'
+        run: |
+          body="$WHAT Xem: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (commit ${GITHUB_SHA::7}, $GITHUB_ACTOR)."
+          num=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq "[.[] | select(.title == \"$TITLE\") | .number][0] // empty")
+          if [ -n "$num" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$num/comments" -f body="$body" > /dev/null
+          else
+            args=(-f title="$TITLE" -f body="$body")
+            if [ -n "$ASSIGNEE" ]; then args+=(-f "assignees[]=$ASSIGNEE"); fi
+            gh api "repos/$GITHUB_REPOSITORY/issues" "${args[@]}" > /dev/null
+          fi
+          if [ -z "$ASSIGNEE" ]; then echo "::warning::ALERT_ASSIGNEE is not set, so the issue is assigned to nobody (runbook step 8)."; fi

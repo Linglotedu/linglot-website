@@ -79,6 +79,47 @@ describe('seed content passes the schemas', () => {
   });
 });
 
+describe('links written into an href are https only (SEC-1, D-030)', () => {
+  const site = () => settingsSchema.parse(yamlFile(join(dir('settings'), 'site.yaml')));
+  const result = { student: 'A', exam: 'ielts', label: { vi: 'x' }, date: '2026-08', consent: true };
+  it.each([
+    'javascript:alert(document.domain)',
+    'JavaScript:alert(1)',
+    'data:text/html,<script>1</script>',
+    'http://www.facebook.com/linglotacademy',
+    'vbscript:x',
+    'https:/x',
+  ])('refuses %s in sourceUrl, messenger and facebook', (u) => {
+    expect(resultSchema.safeParse({ ...result, sourceUrl: u }).success).toBe(false);
+    expect(settingsSchema.safeParse({ ...site(), messenger: u }).success).toBe(false);
+    expect(settingsSchema.safeParse({ ...site(), facebook: u }).success).toBe(false);
+  });
+  it('accepts an https link', () => {
+    expect(resultSchema.safeParse({ ...result, sourceUrl: 'https://www.facebook.com/linglotacademy/posts/pfbid1' }).success).toBe(true);
+  });
+});
+
+describe('Markdown bodies carry no raw HTML (SEC-1, D-030)', () => {
+  // Astro passes raw HTML in Markdown through to the page, so a <script> or an on…= attribute in a
+  // programme or teacher body would run on linglot.vn from a content-only edit that deploys unreviewed.
+  for (const n of ['programmes', 'teachers']) {
+    it(n, () => {
+      for (const i of mdDir(n)) {
+        const fields = [i.body, typeof i.data.bodyEn === 'string' ? i.data.bodyEn : ''];
+        for (const f of fields) expect(f, `${n}/${i.slug}`).not.toMatch(/<\/?[a-z!?][^>]*>|<[a-z]/i);
+      }
+    });
+  }
+});
+
+describe('result files exist only with consent (C5, D-030)', () => {
+  it('no result file in the public repository has consent: false', () => {
+    for (const f of readdirSync(dir('results')).filter((x) => x.endsWith('.yaml'))) {
+      expect(yamlFile(join(dir('results'), f)).consent, `${f}: chưa có đồng ý thì chưa tạo tệp`).toBe(true);
+    }
+  });
+});
+
 describe('published()', () => {
   const base = {
     student: 'A', exam: 'ielts', label: { vi: 'x' }, date: '2026-08', featured: false,

@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import TeacherCard from '../components/TeacherCard.astro';
 import ResultsWall from '../components/ResultsWall.astro';
 import FormSection from '../components/FormSection.astro';
-import { pagePath, type Lang } from '../i18n/routes';
+import { pagePath, teacherPath, type Lang } from '../i18n/routes';
 
 interface Props {
   lang: Lang;
@@ -23,7 +23,8 @@ const results = (await getCollection('results')).filter(
 <Base
   lang={lang}
   pageId="teachers"
-  title={vi ? `${d.name}, ${role}` : `${d.name}, ${role}`}
+  title={[d.name, role].filter(Boolean).join(', ')}
+  translation={{ vi: teacherPath(teacher.id, 'vi'), en: teacherPath(teacher.id, 'en') }}
   description={vi ? `Hồ sơ của ${d.name} tại Linglot Academy: lớp đang dạy, bằng cấp và kết quả của học sinh.` : `${d.name} at Linglot Academy: classes taught, qualifications and students’ results.`}
 >
   <section class="section">

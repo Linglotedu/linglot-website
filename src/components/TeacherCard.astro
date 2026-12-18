@@ -50,7 +50,8 @@ const maths = d.subjects.some((s) => /maths|toán/i.test(s));
     )}
   </Bubble>
   <div class="body">
-    <h3 class="name">{d.name}</h3>
+    {/* On the profile page the name is already the h1 (final review FE-4). */}
+    {link && <h3 class="name">{d.name}</h3>}
     {pick(d.role) && <p class="role">{pick(d.role)}</p>}
     {d.classes.length > 0 && (
       <p class="classes">

@@ -1,5 +1,6 @@
 ---
 import { getTotals } from '../../lib/totals';
+import { prizeNoun } from '../../lib/results';
 import ProgrammeView from '../../views/ProgrammeView.astro';
 import MathsTracks from '../../views/MathsTracks.astro';
 const t = await getTotals();
@@ -9,7 +10,7 @@ const t = await getTotals();
   pageId="maths"
   programme="toan"
   title="Maths for grades 6–12, online classes of 3–5 students"
-  description={`Online Maths classes of 3–5 students: core skills for grades 6–9, the grade 10 entrance and selective high-school exams, the graduation exam, and HSG competitions.${t.hsgToan.count ? ` In ${t.hsgToan.year}, Linglot students won ${t.hsgToan.count} Nghệ An provincial Maths HSG prizes.` : ''}`}
+  description={`Online Maths classes of 3–5 students: core skills for grades 6–9, the grade 10 entrance and selective high-school exams, the graduation exam, and HSG competitions.${t.hsgToan.count ? ` In ${t.hsgToan.year}, Linglot students won ${t.hsgToan.count} ${prizeNoun('hsg-toan', 'en', t.hsgToan.count)}.` : ''}`}
   eyebrow="Maths · grades 6–12"
   exams={['hsg-toan']}
   hero="prizes"

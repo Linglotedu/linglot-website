@@ -16,12 +16,19 @@ export const l10nLoose = z
 const pageId = z.enum(PAGE_IDS);
 const subject = z.enum(['english', 'maths']);
 const date = z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/, "YYYY, YYYY-MM or YYYY-MM-DD");
+/**
+ * A link written into an href: https only (final review SEC-1, D-030). z.string().url() alone also
+ * accepted javascript: and data: URLs, which would run script on linglot.vn from a content-only edit.
+ */
+export const httpsUrl = z
+  .url({ protocol: /^https$/, error: 'Link phải bắt đầu bằng https://' })
+  .refine((u) => /^https:\/\/[^/\s]/i.test(u), { message: 'Link phải bắt đầu bằng https://' });
 
 export const settingsSchema = z.object({
   zalo: z.string().regex(/^\d+$/, 'digits only'),
   phones: z.array(z.string()),
-  messenger: z.string().url(),
-  facebook: z.string().url(),
+  messenger: httpsUrl,
+  facebook: httpsUrl,
   email: z.string().default(''),
   replyPromise: l10n,
   company: z
@@ -78,7 +85,8 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
     id: z.string(),
     subject,
     title: l10n,
-    grades: z.string(),
+    /** "Lớp 6–12"; empty until the centre confirms it (ProgrammeCard hides an empty one). */
+    grades: z.string().default(''),
     goal: l10n,
     groupSize: z.string().optional(),
     sessions: z.string().optional(),
@@ -113,8 +121,9 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
     teacher: z.string().optional(),
     /** Where the student started, e.g. "B1 (9/2025)" or "IELTS 6.5"; shown only when filled (spec §8.4). */
     start: l10nLoose.optional(),
-    sourceUrl: z.string().url().optional(),
-    photo: image.optional(),
+    sourceUrl: httpsUrl.optional(),
+    // No result photo yet (final review FE-3, D-030): nothing shows one, so an upload would only
+    // publish a student's certificate in the public repository. Add the field with the thumbnail.
     consent: z.boolean(),
     featured: z.boolean().default(false),
   }),

@@ -108,13 +108,12 @@ collections:
         label: Đầu vào (trình độ khi bắt đầu học ở Linglot)
         widget: object
         required: false
-        hint: 'Chỉ ghi khi biết chắc. Hiện trên thẻ kết quả là “Đầu vào: …”.'
+        hint: 'Chỉ ghi khi biết chắc. Hiện dưới tên học sinh là “Đầu vào: …” (trên thẻ IELTS và trong bảng giải HSG).'
         fields:
           - { name: vi, label: Tiếng Việt, widget: string, required: false, hint: 'Ví dụ: B1 (9/2025) hoặc IELTS 6.5 (3/2025)' }
           - { name: en, label: Tiếng Anh, widget: string, required: false }
       - { name: sourceUrl, label: Link bài đăng gốc trên Facebook, widget: string, required: false, hint: 'Mở bài đăng, bấm vào thời gian đăng, rồi chép đường link (có /posts/...).', pattern: ['^https://', 'Link phải bắt đầu bằng https://'] }
-      - { name: photo, label: Ảnh, widget: image, required: false, hint: 'Ảnh chứng chỉ phải che ngày sinh và số báo danh.' }
-      - { name: consent, label: Đã có sự đồng ý của gia đình, widget: boolean, required: true, default: false, hint: 'Chỉ bật khi phụ huynh và học sinh đã đồng ý đăng. Gia đình xin gỡ: xóa hẳn thành tích này và ảnh của nó (xem hướng dẫn).' }
+      - { name: consent, label: Đã có sự đồng ý của gia đình, widget: boolean, required: true, default: false, hint: 'Chỉ tạo thành tích khi phụ huynh và học sinh đã đồng ý đăng, rồi bật ô này. Chưa có đồng ý thì chưa tạo: kho mã là công khai, tắt ô này vẫn để lộ tên và trường. Gia đình xin gỡ: xóa hẳn thành tích này (xem hướng dẫn).' }
       - { name: featured, label: Nổi bật (ưu tiên lên trang chủ trong nhóm kỳ thi của mình), widget: boolean, required: false, default: false, hint: 'Trang chủ lấy lần lượt Toán, IELTS, HSG Tiếng Anh; kết quả nổi bật được chọn trước trong nhóm của nó. Chỉ chọn 2–3 kết quả.' }
 
   - name: teachers
@@ -184,7 +183,7 @@ collections:
         fields:
           - { name: vi, label: Tiếng Việt, widget: string }
           - { name: en, label: Tiếng Anh, widget: string, required: false }
-      - { name: grades, label: Dành cho lớp, widget: string, hint: 'Ví dụ: Lớp 6–12' }
+      - { name: grades, label: Dành cho lớp, widget: string, required: false, hint: 'Ví dụ: Lớp 6–12. Để trống nếu chưa chắc; website không hiện dòng này.' }
       - name: goal
         label: Mục tiêu
         widget: object
@@ -261,8 +260,8 @@ collections:
         fields:
           - { name: zalo, label: Số Zalo của trung tâm (chỉ chữ số), widget: string, pattern: ['^\d+$', 'Chỉ chữ số, ví dụ 0961704435'] }
           - { name: phones, label: Số điện thoại, widget: list, hint: 'Số đầu tiên là số chính, hiện ở nút Gọi.' }
-          - { name: messenger, label: Link Messenger, widget: string }
-          - { name: facebook, label: Link trang Facebook, widget: string }
+          - { name: messenger, label: Link Messenger, widget: string, pattern: ['^https://', 'Link phải bắt đầu bằng https://'] }
+          - { name: facebook, label: Link trang Facebook, widget: string, pattern: ['^https://', 'Link phải bắt đầu bằng https://'] }
           - { name: email, label: Email, widget: string, required: false }
           - name: replyPromise
             label: 'Lời hẹn trả lời (chỉ xem; muốn đổi giờ trả lời, báo anh Trí)'
@@ -284,7 +283,7 @@ collections:
             label: Người sáng lập (chỉ điền khi cô đồng ý được nêu tên trên website)
             widget: object
             required: false
-            hint: 'Để trống tên thì website không nêu tên ai, chỉ ghi “Linglot”.'
+            hint: 'Để trống tên thì website không nêu tên ai, chỉ ghi “Linglot” (riêng trang Chính sách bảo mật luôn ghi cô Hà là người phụ trách dữ liệu cá nhân).'
             fields:
               - name: name
                 label: Cách phụ huynh gọi (ví dụ Cô Hà / Ms Hà)

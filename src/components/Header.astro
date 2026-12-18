@@ -19,9 +19,10 @@ import { formatPhone, telHref, zaloHref } from '../lib/contact';
 interface Props {
   lang: Lang;
   pageId: PageId;
+  translation?: { vi: string; en: string };
 }
 
-const { lang, pageId } = Astro.props;
+const { lang, pageId, translation } = Astro.props;
 const s = await getSettings();
 const phone = s.phones[0] ?? s.zalo;
 const nav = mainNav(lang, pageId);
@@ -52,7 +53,7 @@ const nav = mainNav(lang, pageId);
         <Icon name="phone" size={18} />
         <span>{formatPhone(phone)}</span>
       </a>
-      <LangLink lang={lang} pageId={pageId} compact />
+      <LangLink lang={lang} pageId={pageId} translation={translation} compact />
       <a class="btn btn--primary btn--small zalo" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="header">{t(lang, 'header.zalo')}</a>
 
       <details class="menu" data-closable>

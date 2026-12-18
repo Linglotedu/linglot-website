@@ -12,9 +12,10 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 
 ## Ba quy tắc luôn nhớ
 
-- **Chỉ đăng thành tích khi gia đình đã đồng ý.** Ô “Đã có sự đồng ý của gia đình” phải được bật.
-  Gia đình xin gỡ: **xóa hẳn** thành tích đó (mở thành tích → nút **Xóa**) và xóa ảnh của nó trong mục
-  **Thư viện**, rồi báo anh Trí. Chỉ tắt ô đồng ý thì tên và ảnh vẫn nằm trong kho mã công khai.
+- **Chỉ tạo thành tích khi gia đình đã đồng ý**, rồi bật ô “Đã có sự đồng ý của gia đình”. Chưa có
+  đồng ý thì **chưa tạo**, kể cả để giữ chỗ: kho mã là công khai, tắt ô đồng ý vẫn để lộ tên và
+  trường trên GitHub (và website không cập nhật cho tới khi gỡ tệp đó). Gia đình xin gỡ: **xóa hẳn**
+  thành tích đó (mở thành tích → nút **Xóa**), rồi báo anh Trí.
 - **Mỗi con số có năm**, và cùng một con số ở mọi chỗ (ví dụ “12 giải HSG Toán cấp tỉnh năm 2026”).
   Khi thêm hoặc gỡ một giải làm đổi con số tổng, sửa cả “Số liệu nổi bật” và câu giới thiệu chương
   trình có con số đó. Nếu quên, website sẽ **không cập nhật** cho đến khi sửa xong (xem “Khi website
@@ -52,15 +53,21 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
    - **Link bài đăng gốc**: mở bài đăng trên Facebook, bấm vào dòng thời gian đăng bài, chép đường
      link trên thanh địa chỉ (có chữ `/posts/`);
    - **Đầu vào** (không bắt buộc): trình độ khi con bắt đầu học ở Linglot, ví dụ “B1 (9/2025)”. Chỉ
-     điền khi biết chắc; thẻ kết quả hiện “Đầu vào: …”;
+     điền khi biết chắc; dưới tên học sinh hiện “Đầu vào: …” (trên thẻ IELTS và trong bảng giải HSG);
    - bật **Đã có sự đồng ý của gia đình**.
-3. Bấm **Lưu**. Sau 5 phút, mở `https://linglot.vn/thanh-tich` để xem.
-4. Nếu con số tổng thay đổi (chỉ tính giải **cấp tỉnh**): vào **Thông tin chung** → **Số liệu nổi
+3. Bấm **Lưu**.
+4. Nếu con số tổng thay đổi (chỉ tính giải **cấp tỉnh**, hoặc điểm IELTS đúng mức trong số liệu nổi
+   bật của năm đó): thành tích mới **chưa** lên website cho tới khi sửa xong các chỗ dưới đây, vì
+   website kiểm tra mọi con số trước khi cập nhật. Vào **Thông tin chung** → **Số liệu nổi
    bật**, sửa con số, diễn giải và **Dòng phụ** (phần chia giải, ví dụ “6 Nhì · 4 Ba · 2 Khuyến
    khích”, hoặc “1 bạn đạt 9.0 kỹ năng Đọc”); vào **Chương trình học**, sửa câu “Năm …, học sinh
    Linglot đạt …” (ví dụ “… đạt giải HSG Tiếng Anh tỉnh Nghệ An”), kể cả phần chia giải, ở cả hai ô
    tiếng Việt và tiếng Anh. Các câu khác trên website tự đếm lại, không cần sửa. Báo anh Trí vẽ lại
    ảnh chia sẻ của trang Thành tích để ảnh hiện số mới.
+5. Sau lần lưu cuối khoảng 5 phút, mở `https://linglot.vn/thanh-tich` để xem. Mỗi kết quả có link
+   riêng để dán vào bài Facebook:
+   `https://linglot.vn/thanh-tich?utm_source=facebook&utm_medium=post#ket-qua-<tên tệp>`; tên tệp là
+   phần cuối địa chỉ khi mở thành tích đó trong CMS (ví dụ `ielts-nguyen-chuong`).
 
 “Nổi bật” chỉ đổi thứ tự trên **trang chủ**: trang chủ lấy lần lượt Toán, IELTS, HSG Tiếng Anh, và kết
 quả nổi bật được chọn trước trong nhóm kỳ thi của nó. Trang Thành tích không đổi thứ tự theo ô này
@@ -84,7 +91,8 @@ quả nổi bật được chọn trước trong nhóm kỳ thi của nó. Trang
     đó). Ô tên là cách phụ huynh gọi cô, ví dụ “Cô Hà” / “Ms Hà”. Khi có tên, trang Về Linglot hiện
     khối “Ai đứng sau Linglot” và trang chủ có một dòng giới thiệu cô. Bật **Cô trực tiếp trả lời tin
     nhắn Zalo** chỉ khi đúng là cô trả lời; khi bật, trang cảm ơn và cạnh form ghi tên cô thay cho
-    “Linglot”. Để trống tên thì website không nêu tên ai.
+    “Linglot”. Để trống tên thì website không nêu tên ai, trừ trang Chính sách bảo mật: trang đó
+    luôn ghi cô Hà là người phụ trách các yêu cầu về dữ liệu cá nhân.
   - **Địa chỉ học trực tiếp**: số nhà, đường, phường (theo tên mới). Khi có địa chỉ, chân trang và
     trang Liên hệ ghi địa chỉ thay cho “TP Vinh, Nghệ An”, kèm link Google Maps.
   - **Một buổi học** (trang Học online): số phút mỗi buổi, số phút nghỉ, số buổi mỗi tuần (chỉ chữ
@@ -93,9 +101,10 @@ quả nổi bật được chọn trước trong nhóm kỳ thi của nó. Trang
 
 ## Ảnh
 
-Ảnh tự được thu nhỏ còn tối đa 1600 px và đổi sang WebP khi tải lên; tệp gốc nên dưới 4 MB. Ảnh giấy
-chứng nhận phải **che ngày sinh và số báo danh** trước khi tải lên. Không dùng ảnh mạng, ảnh người
-nước ngoài hay ảnh do AI vẽ.
+Ảnh tự được thu nhỏ còn tối đa 1600 px và đổi sang WebP khi tải lên; tệp gốc nên dưới 4 MB. Không
+dùng ảnh mạng, ảnh người nước ngoài hay ảnh do AI vẽ. Thành tích chưa có ô ảnh: website chưa hiện ảnh
+giấy chứng nhận, nên đừng tải ảnh chứng nhận lên (mọi tệp tải lên đều nằm trong kho mã công khai).
+Khi có phần hiện ảnh, ảnh giấy chứng nhận phải **che ngày sinh và số báo danh** trước khi tải lên.
 
 ## Khi website không cập nhật sau 10 phút
 

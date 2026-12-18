@@ -3,12 +3,15 @@
  * navigator.sendBeacon; no cookies, no third parties. Cloudflare Web Analytics needs no code.
  */
 const inApp = /FBAN|FBAV|Zalo/i.test(navigator.userAgent);
+// The link's source tag, so a Zalo or Call tap from a tagged Facebook link is counted for it too
+// (spec §8.5, final review SPEC-1). Read from this page's address only; nothing is stored.
+const utm = new URLSearchParams(location.search).get('utm_source')?.slice(0, 100) || null;
 
 export function track(name: string, data: Record<string, string | null> = {}): void {
   try {
     navigator.sendBeacon(
       '/api/event',
-      JSON.stringify({ name, ...data, page: location.pathname, lang: document.documentElement.lang, in_app: inApp }),
+      JSON.stringify({ name, ...data, page: location.pathname, lang: document.documentElement.lang, in_app: inApp, utm_source: utm }),
     );
   } catch {
     /* analytics must never break the page */

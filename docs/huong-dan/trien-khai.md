@@ -33,6 +33,10 @@ khóa chỉ nằm trong ba “môi trường” của GitHub (D-016). Kho mã �
 4. Quay lại **Settings** → **Secrets and variables** → **Actions** → xóa hai mã ở mục **Repository
    secrets**.
 
+Nếu quên mục 1 (môi trường `production` chưa có người duyệt), lần chạy **Deploy** dừng ngay với thông
+báo “Deploy stopped” và không đưa gì lên; làm mục 1 rồi bấm **Re-run all jobs**. Nếu một môi trường
+thiếu hai mã, lần chạy báo lỗi “Deploy failed” (không còn âm thầm bỏ qua).
+
 Từ đó: một lần lưu chỉ đổi nội dung (thành tích, giáo viên, câu hỏi, ảnh, tài liệu) so với lần đưa lên
 gần nhất thì lên website ngay; mọi thay đổi khác chờ anh Trí bấm **Review deployments** → chọn
 `production` → **Approve and deploy** (GitHub gửi email). Khi một thay đổi đang chờ duyệt, các lần lưu
@@ -56,8 +60,10 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 npx wrangler secret put IP_SALT
 ```
 
-Dán chuỗi vừa in ra khi được hỏi. Không lưu chuỗi này ở đâu khác. (Thiếu `IP_SALT` thì website vẫn
-chạy, chỉ không đếm số lần gửi từ cùng một nơi để đánh dấu thư rác.)
+Dán chuỗi vừa in ra khi được hỏi. Không lưu chuỗi này ở đâu khác. Làm bước này **trước** bước 3, hoặc
+ngay sau lần triển khai đầu nếu Worker chưa có, và trước khi giới thiệu website. Thiếu `IP_SALT` thì
+website vẫn chạy, nhưng không đếm số lần gửi từ cùng một nơi: không đánh dấu thư rác, và cũng tắt
+giới hạn 20 email báo mỗi nơi gửi, nên một đợt gửi hàng loạt sẽ gửi email báo cho từng lần.
 
 Báo đăng ký qua Telegram (không bắt buộc): **trước khi bật**, nhờ trợ lý AI thêm Telegram (máy chủ ở
 nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt và tiếng Anh, vì tin báo chứa tên và số
@@ -82,7 +88,8 @@ nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt v
    `https://linglot.vn/toan?x=1`).
 
 Lần triển khai đầu chứa mã, nên chờ anh Trí duyệt: **Review deployments** → `production` → **Approve
-and deploy**.
+and deploy**. Nếu lần đầu chạy luôn mà **không** hỏi duyệt, bấm **Cancel workflow** ngay và làm lại
+bước 1.
 
 Bản xem trước của nhánh khác: Actions → **Deploy** → **Run workflow**, chọn nhánh, anh Trí duyệt trong
 `preview`; dòng “Preview URL” hiện trong lần chạy đó. Bản xem trước dùng chung cơ sở dữ liệu thật: form
@@ -157,12 +164,18 @@ GitHub → **Settings** → **Rules** → **Rulesets** → **New branch ruleset*
 và trợ lý AI lưu thẳng vào `main`. Nội dung lỗi không lên được website vì bước Deploy kiểm tra trước,
 và thay đổi mã chờ anh Trí duyệt (bước 1).
 
-GitHub → ảnh đại diện → **Settings** → **Notifications** → **Actions**: bật email khi workflow lỗi,
-để biết khi một lần triển khai hoặc kiểm tra hoạt động bị lỗi.
+Báo lỗi triển khai và kiểm tra hoạt động: kho mã → **Settings** → **Secrets and variables** →
+**Actions** → tab **Variables** → **New repository variable**: tên `ALERT_ASSIGNEE`, giá trị là tên tài
+khoản GitHub của anh Trí. Khi một lần triển khai trên `main` hoặc một lần kiểm tra hoạt động bị lỗi,
+GitHub mở (hoặc thêm bình luận vào) một issue giao cho anh Trí, và GitHub gửi email cho người được
+giao. Email “workflow lỗi” của GitHub chỉ đến người đẩy thay đổi (với lần lưu từ CMS là tài khoản của
+cô Hà hoặc ứng dụng CMS), nên không dựa vào nó. Sau khi bật `UPTIME_CHECK` dưới đây, chạy thử một lần
+**Uptime** bằng tay để chắc chắn không lỗi. GitHub tự tắt lịch kiểm tra nếu kho mã 60 ngày không có
+thay đổi nào; khi đó GitHub gửi email báo trước, và chỉ cần bật lại ở tab Actions.
 
 Bật kiểm tra website mỗi 30 phút (sau khi website đã chạy): kho mã → **Settings** → **Secrets and
 variables** → **Actions** → tab **Variables** → **New repository variable**: tên `UPTIME_CHECK`, giá
-trị `on`. Khi website không trả lời, GitHub gửi email báo lỗi. Ngoài ra, trong mùa tuyển sinh, website
+trị `on`. Khi website không trả lời, issue báo lỗi ở trên được mở và giao cho anh Trí. Ngoài ra, trong mùa tuyển sinh, website
 tự gửi email nếu 2 ngày liền không có đăng ký nào.
 
 ## 9. Tài khoản có hai người quản lý (anh Trí)
@@ -214,7 +227,10 @@ Ghi kết quả vào `docs/launch-checklist.md` (phiên làm việc trên máy a
 
 - Trang Facebook Linglot → **Chỉnh sửa nút** → **Tìm hiểu thêm** → `https://linglot.vn/?utm_source=facebook&utm_medium=page-button`.
 - Zalo OA (nếu có): menu → link `https://linglot.vn/?utm_source=zalo&utm_medium=oa-menu`.
-- Bài đăng thành tích mới: dẫn link tới `https://linglot.vn/thanh-tich?utm_source=facebook&utm_medium=post`.
+- Bài đăng thành tích mới: dẫn link tới đúng thẻ của kết quả đó,
+  `https://linglot.vn/thanh-tich?utm_source=facebook&utm_medium=post#ket-qua-<tên tệp>`. Tên tệp là
+  phần cuối địa chỉ khi mở thành tích đó trong CMS (ví dụ `ielts-nguyen-chuong`). Bài chung cho cả
+  nhóm giải thì bỏ phần `#ket-qua-…`.
 - Số Zalo của trung tâm: vào **Cài đặt** → **Quyền riêng tư** → cho phép người lạ tìm bằng số điện
   thoại. Nhờ một người chưa kết bạn thử tìm.
 - Tin nhắn tự động ngoài giờ (Zalo OA hoặc Zalo Business, và Messenger): “Linglot đã nhận tin nhắn

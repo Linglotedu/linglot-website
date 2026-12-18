@@ -11,9 +11,10 @@ import { companyParts, inPersonPlace } from '../lib/identity';
 interface Props {
   lang: Lang;
   pageId: PageId;
+  translation?: { vi: string; en: string };
 }
 
-const { lang, pageId } = Astro.props;
+const { lang, pageId, translation } = Astro.props;
 const s = await getSettings();
 const path = (id: PageId) => (lang === 'en' ? routes[id].en : undefined) ?? routes[id].vi;
 
@@ -68,7 +69,7 @@ const inPerson = inPersonPlace(s, lang);
   <div class="container legal">
     <ul class="legal-links">
       {more.map(([id, key]) => <li><a href={path(id)}>{t(lang, key)}</a></li>)}
-      <li><LangLink lang={lang} pageId={pageId} /></li>
+      <li><LangLink lang={lang} pageId={pageId} translation={translation} /></li>
     </ul>
     {company.length > 0 && <p class="company">{company.join(' · ')}</p>}
     <p class="company">© {year} {t(lang, 'footer.rights')}</p>

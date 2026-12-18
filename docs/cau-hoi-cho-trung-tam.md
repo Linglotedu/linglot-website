@@ -58,8 +58,8 @@ Web không đăng số tiền, chỉ ghi cách tính phí.
     - ngày thi hoặc năm;
     - thầy cô dạy;
     - link bài Facebook nếu có;
-    - nếu muốn hiện ảnh nhỏ của bài đăng cạnh kết quả: ảnh bảng điểm hoặc giấy chứng nhận đã che
-      ngày sinh và số báo danh.
+    - (sau này, khi website có phần hiện ảnh nhỏ cạnh kết quả: ảnh bảng điểm hoặc giấy chứng nhận đã
+      che ngày sinh và số báo danh. Hiện chưa cần gửi.)
 
     Ví dụ: *Nguyễn Chương – THPT ... – IELTS 8.0 (L 8.5, R 9.0, W 7.0, S 7.0) – 08/08/2026 – link FB.*
 16. Tổng số giải theo từng năm học. Ví dụ: "Năm học 2025–2026: 12 giải HSG Toán cấp tỉnh (… Nhất,

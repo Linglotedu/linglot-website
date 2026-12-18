@@ -8,10 +8,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PAGE_IDS, hreflangs, routes, type Lang, type PageId } from '../../src/i18n/routes';
-import { findClaims } from '../../scripts/check-claims';
+import { findClaims, resultNames } from '../../scripts/check-claims';
 import { isPostUrl } from '../../src/lib/contact';
 
 const DIST = join(process.cwd(), 'dist');
+const SITE = 'https://linglot.vn';
 
 /** "/" -> dist/index.html, "/en" -> dist/en.html, "/a/b" -> dist/a/b.html (build.format 'file'). */
 function fileFor(path: string): string {
@@ -87,7 +88,8 @@ describe('route pages', () => {
         href: m[0].match(/href="([^"]+)"/)?.[1],
       }))
       .filter((x) => x.hreflang);
-    expect(found).toEqual(hreflangs(id));
+    // The thank-you pages are noindex, so they carry none (FE-6).
+    expect(found).toEqual(id === 'thanks' ? [] : hreflangs(id));
   });
 });
 
@@ -151,7 +153,8 @@ describe('every built page', () => {
   });
 
   it('makes no banned claims in visible text', () => {
-    for (const [f, html] of pages) expect(findClaims(visible(html)), label(f)).toEqual([]);
+    const names = resultNames();
+    for (const [f, html] of pages) expect(findClaims(visible(html), names), label(f)).toEqual([]);
   });
 
   it('never shows placeholder wording or the wrong forms of address', () => {
@@ -169,6 +172,57 @@ describe('every built page', () => {
       expect(og, label(f)).toBeTruthy();
       expect(existsSync(join(DIST, og!)), `${label(f)}: ${og}`).toBe(true);
     }
+  });
+});
+
+describe('no script reaches a page from content (SEC-1, D-030)', () => {
+  // Content edits deploy without review, so the only script on a page is the four template
+  // scripts, each with one body site-wide; links never use a scheme that runs code.
+  const TEMPLATE_SCRIPTS: Array<[string, RegExp]> = [
+    ['lead form', /e\.ts\.value=Date\.now\(\)/],
+    ['beacon', /navigator\.sendBeacon/],
+    ['header menu', /details\[data-closable\]/],
+    ['sticky bar', /slot--third/],
+  ];
+
+  it('has only the template scripts, each with a single body across the site', () => {
+    const bodies = new Map<string, Set<string>>();
+    for (const [f, html] of pages) {
+      for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+        expect(m[1], `${label(f)}: external script`).not.toMatch(/\bsrc=/i);
+        const hit = TEMPLATE_SCRIPTS.filter(([, re]) => re.test(m[2]));
+        expect(hit.length, `${label(f)}: script not from a template: ${m[2].slice(0, 80)}`).toBe(1);
+        const name = hit[0][0];
+        bodies.set(name, (bodies.get(name) ?? new Set()).add(m[2]));
+      }
+    }
+    for (const [name, set] of bodies) expect(set.size, name).toBe(1);
+  });
+
+  it('has no event-handler attributes, embedded frames or code-running link schemes', () => {
+    for (const [f, html] of pages) {
+      const body = html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+      expect(body, label(f)).not.toMatch(/<[a-z][^>]*\son[a-z]+\s*=/i);
+      expect(body, label(f)).not.toMatch(/<(iframe|object|embed|frame|base)\b/i);
+      for (const m of body.matchAll(/\b(?:href|src|action|formaction|srcset)\s*=\s*"([^"]*)"/gi)) {
+        expect(decode(m[1]).trim(), label(f)).not.toMatch(/^(javascript|data|vbscript):/i);
+      }
+    }
+  });
+});
+
+describe('the note field (final review FE-7)', () => {
+  it('takes as many characters on the page as the Worker accepts and its message states', async () => {
+    const { NOTE_MAX, t } = await import('../../src/i18n/ui');
+    let forms = 0;
+    for (const [f, html] of pages) {
+      for (const m of html.matchAll(/<textarea[^>]*name="note"[^>]*>/g)) {
+        forms++;
+        expect(m[0], label(f)).toContain(`maxlength="${NOTE_MAX}"`);
+      }
+    }
+    expect(forms).toBeGreaterThan(0);
+    for (const lang of ['vi', 'en'] as const) expect(t(lang, 'error.note')).toContain(String(NOTE_MAX));
   });
 });
 
@@ -206,6 +260,32 @@ describe('sitemap', () => {
     expect(xml).toContain('<loc>https://linglot.vn/en/online-classes</loc>');
     expect(xml).toContain('<loc>https://linglot.vn/tieng-anh/ielts</loc>');
     expect(xml).not.toMatch(/cam-on|thank-you|404/);
+  });
+
+  it('gives every translated page the same alternates as its hreflang tags, x-default included (SPEC-5)', () => {
+    const xml = readdirSync(DIST)
+      .filter((f) => /^sitemap-\d+\.xml$/.test(f))
+      .map((f) => readFileSync(join(DIST, f), 'utf8'))
+      .join('');
+    const entries = new Map(
+      [...xml.matchAll(/<url><loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)].map((m) => [
+        m[1],
+        [...m[2].matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"\/>/g)].map((l) => ({ hreflang: l[1], href: l[2] })),
+      ]),
+    );
+    for (const path of routePaths) {
+      if (!entries.has(SITE + path)) continue;
+      expect(entries.get(SITE + path), path).toEqual(hreflangs(owned.get(path)!.id));
+    }
+  });
+});
+
+describe('noindex pages', () => {
+  it('carry no hreflang alternates (FE-6)', () => {
+    for (const path of [routes.thanks.vi, routes.thanks.en!]) {
+      expect(read(path), path).toMatch(/noindex/);
+      expect(read(path), path).not.toMatch(/rel="alternate"[^>]*hreflang/);
+    }
   });
 });
 
@@ -251,6 +331,13 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
       // One highlighter stroke per group, plus the hero phrase.
       expect((html.match(/<mark\b/g) ?? []).length, path).toBe(groups.length + 1);
     }
+  });
+
+  it('says IELTS scores show all four skills only while every IELTS result has them (C11)', () => {
+    const ielts = consented.map((id) => readFileSync(join('src/content/results', `${id}.yaml`), 'utf8')).filter((y) => /^exam: ielts$/m.test(y));
+    const full = ielts.every((y) => /^scores:/m.test(y));
+    expect(visible(read(routes.results.vi)).includes('điểm IELTS ghi đủ bốn kỹ năng')).toBe(full);
+    expect(visible(read(routes.results.en!)).includes('IELTS scores show all four skills')).toBe(full);
   });
 
   it('the Maths prizes on the results page are a roster table, not cards', () => {

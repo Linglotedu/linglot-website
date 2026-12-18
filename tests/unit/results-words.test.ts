@@ -24,7 +24,10 @@ describe('result wording', () => {
     expect(prizeShort('Giải Khuyến khích', 'en')).toBe('Honourable mention');
     expect(groupTitle('hsg-anh', true, 'vi')).toBe('HSG Tiếng Anh tỉnh Nghệ An');
     expect(groupTitle('hsg-toan', true, 'en')).toBe('Nghệ An provincial Maths HSG');
-    expect(prizeNoun('hsg-toan', 'vi')).toBe('giải HSG Toán tỉnh Nghệ An');
-    expect(prizeNoun('hsg-anh', 'en')).toBe('Nghệ An provincial English HSG prizes');
+    expect(prizeNoun('hsg-toan', 'vi', 12)).toBe('giải HSG Toán tỉnh Nghệ An');
+    expect(prizeNoun('hsg-anh', 'en', 4)).toBe('Nghệ An provincial English HSG prizes');
+    // One prize in a new year's group (final review FE-5).
+    expect(prizeNoun('hsg-toan', 'en', 1)).toBe('Nghệ An provincial Maths HSG prize');
+    expect(prizeNoun('hsg-toan', 'vi', 1)).toBe('giải HSG Toán tỉnh Nghệ An');
   });
 });

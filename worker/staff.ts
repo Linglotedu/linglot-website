@@ -128,7 +128,8 @@ async function staff(request: Request, env: Env): Promise<Response> {
     const status = url.searchParams.get('status');
     const view: View | null = url.searchParams.get('suspect') === '1' ? 'suspect' : isStatus(status) ? status : null;
     const saved = url.searchParams.get('saved');
-    const deleted = url.searchParams.get('deleted') === '1';
+    const d = url.searchParams.get('deleted');
+    const deleted = d && /^[1-9]\d{0,3}$/.test(d) ? Number(d) : 0;
     return html(await listPage(env, user.email, view, saved && UUID.test(saved) ? saved : null, deleted));
   }
   if (pathname === '/staff/leads.csv') {
@@ -177,8 +178,9 @@ async function updateLead(request: Request, env: Env, id: string, email: string)
 
 /**
  * Deletes a lead for good, when the parent asks for their data to be erased (spec §13.1). The
- * form carries a required confirmation box. Only the fact and who did it are logged, never the
- * parent's details.
+ * request is the parent's, so it covers every lead from that phone, as the news withdrawal does
+ * (final review SEC-4). The form carries a required confirmation box. Only the count and who did
+ * it are logged, never the parent's details.
  */
 async function deleteLead(request: Request, env: Env, id: string, email: string): Promise<Response> {
   if (!UUID.test(id)) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
@@ -186,16 +188,16 @@ async function deleteLead(request: Request, env: Env, id: string, email: string)
   if (!buf) return text('Payload too large', 413);
   const form = new URLSearchParams(new TextDecoder().decode(buf));
   if (form.get('confirm') !== 'on') return text('Chưa đánh dấu ô xác nhận nên chưa xóa. (Not confirmed.)', 400);
-  const res = await env.DB.prepare('DELETE FROM leads WHERE id = ?').bind(id).run();
+  const res = await env.DB.prepare('DELETE FROM leads WHERE phone = (SELECT phone FROM leads WHERE id = ?)').bind(id).run();
   if (!res.meta.changes) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
-  console.log(`lead deleted on request by ${email}`);
+  console.log(`${res.meta.changes} lead(s) deleted on request by ${email}`);
   const back = form.get('back');
   const q = new URLSearchParams(isView(back) ? viewQuery(back) : '');
-  q.set('deleted', '1');
+  q.set('deleted', String(res.meta.changes));
   return redirect(`/staff/leads?${q}`);
 }
 
-async function listPage(env: Env, email: string, filter: View | null, savedId: string | null, deleted = false): Promise<string> {
+async function listPage(env: Env, email: string, filter: View | null, savedId: string | null, deleted = 0): Promise<string> {
   const saved = savedId
     ? await env.DB.prepare('SELECT parent_name, status FROM leads WHERE id = ?').bind(savedId).first<{ parent_name: string; status: Status }>()
     : null;
@@ -221,7 +223,7 @@ export function renderList(
   email: string,
   filter: View | null,
   saved: { parent_name: string; status: Status } | null = null,
-  deleted = false,
+  deleted = 0,
 ): string {
   const total = STATUSES.reduce((a, s) => a + (n[s] ?? 0), 0);
   const shown = filter ? (n[filter] ?? 0) : total;
@@ -310,7 +312,7 @@ input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2px solid #
 </header>
 <nav aria-label="Lọc theo trạng thái">${tabs}</nav>
 ${saved ? `<p class="saved" role="status">Đã lưu: ${esc(saved.parent_name)} → ${STATUS_LABEL[saved.status]}</p>` : ''}
-${deleted ? '<p class="saved" role="status">Đã xóa vĩnh viễn một đăng ký theo yêu cầu của phụ huynh.</p>' : ''}
+${deleted ? `<p class="saved" role="status">Đã xóa vĩnh viễn ${deleted} đăng ký (mọi đăng ký từ số điện thoại đó) theo yêu cầu của phụ huynh.</p>` : ''}
 ${more}
 ${leads.length ? `<ol>${leads.map((l) => leadItem(l, filter)).join('\n')}</ol>` : empty}
 <datalist id="heard-list">${HEARD_SUGGESTIONS.map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
@@ -355,7 +357,7 @@ ${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}
 </form>
 <details class="erase"><summary>Xóa vĩnh viễn (khi phụ huynh yêu cầu)</summary>
 <form method="post" action="/staff/leads/${l.id}/delete">
-<label class="confirm"><input type="checkbox" name="confirm" required> Phụ huynh đã yêu cầu xóa. Tôi hiểu thông tin này sẽ mất hẳn, không khôi phục được.</label>
+<label class="confirm"><input type="checkbox" name="confirm" required> Phụ huynh đã yêu cầu xóa. Xóa mọi đăng ký từ số điện thoại này; tôi hiểu thông tin sẽ mất hẳn, không khôi phục được.</label>
 ${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}
 <button class="btn danger" type="submit">Xóa vĩnh viễn</button>
 </form>

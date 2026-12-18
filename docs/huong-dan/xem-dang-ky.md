@@ -68,7 +68,8 @@ Trả lời trong **2 ngày làm việc**. Người phụ trách: cô Hà, anh T
   vào ô “biết Linglot qua đâu” nếu cần, và không gọi hay nhắn lại. Gỡ số đó khỏi danh sách nhận tin
   trên Zalo.
 - **Yêu cầu xóa thông tin:** mở đăng ký → **Xóa vĩnh viễn (khi phụ huynh yêu cầu)** → đánh dấu ô xác
-  nhận → **Xóa vĩnh viễn**. Xóa cả trong các tệp CSV đã sao lưu, email báo đăng ký (và tin Telegram,
+  nhận → **Xóa vĩnh viễn**. Nút này xóa **mọi** đăng ký từ số điện thoại đó (phụ huynh gửi form nhiều
+  lần cũng xóa hết) và báo số đăng ký đã xóa. Xóa cả trong các tệp CSV đã sao lưu, email báo đăng ký (và tin Telegram,
   nếu có dùng) của phụ huynh đó. Bản khôi phục tự động của Cloudflare tự hết hạn sau 7 ngày. Nhắn phụ
   huynh rằng đã xóa xong.
 

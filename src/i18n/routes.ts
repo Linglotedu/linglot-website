@@ -54,6 +54,16 @@ export function hreflangs(id: PageId): Array<{ hreflang: 'vi' | 'en' | 'x-defaul
   ];
 }
 
+/** hreflang set for a sub-page that is a true translation, e.g. a teacher profile (final review FE-4). */
+export function pairHreflangs(pair: { vi: string; en: string }): ReturnType<typeof hreflangs> {
+  const abs = (p: string) => SITE_ORIGIN + p;
+  return [
+    { hreflang: 'vi', href: abs(pair.vi) },
+    { hreflang: 'en', href: abs(pair.en) },
+    { hreflang: 'x-default', href: abs(pair.vi) },
+  ];
+}
+
 /** The page's path in this language, or the Vietnamese page when it has no English version. */
 export function pagePath(id: PageId, lang: Lang): string {
   return (lang === 'en' ? routes[id].en : undefined) ?? routes[id].vi;

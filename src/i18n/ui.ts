@@ -2,6 +2,8 @@ import type { Lang } from './routes';
 
 /** Bump when the consent wording changes; stored with each lead. */
 export const CONSENT_VERSION = '2026-12-18';
+/** The longest note the form takes: the textarea's maxlength and the Worker's check (final review FE-7). */
+export const NOTE_MAX = 1000;
 
 const vi = {
   // navigation

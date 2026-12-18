@@ -12,14 +12,16 @@ interface Props {
   pageId: PageId;
   class?: string;
   compact?: boolean;
+  /** The same sub-page in both languages (a teacher profile), when there is one. */
+  translation?: { vi: string; en: string };
 }
 
-const { lang, pageId, class: cls, compact = false } = Astro.props;
+const { lang, pageId, class: cls, compact = false, translation } = Astro.props;
 const other: Lang = lang === 'vi' ? 'en' : 'vi';
 ---
 <a
   class:list={['lang-link', cls, { compact }]}
-  href={alternate(pageId, lang)}
+  href={translation ? translation[lang === 'vi' ? 'en' : 'vi'] : alternate(pageId, lang)}
   hreflang={other}
   lang={other}
   data-lang-switch

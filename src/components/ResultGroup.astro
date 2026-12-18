@@ -30,6 +30,8 @@ const { lang, group, teachers, level = 2 } = Astro.props;
 const vi = lang === 'vi';
 const H = level === 2 ? 'h2' : 'h3';
 const anchor = (id: string) => `ket-qua-${id}`;
+/** "Đầu vào" in the roster too, as on a card (final review C3): the language's own text only. */
+const startOf = (d: ResultData) => (vi ? d.start?.vi : d.start?.en)?.trim();
 
 const urls = [...new Set(group.items.map((e) => e.data.sourceUrl).filter(Boolean))] as string[];
 // One link in the header when the whole group was announced in a single post; otherwise a link per result.
@@ -46,7 +48,7 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
                 {/* The heading is the count with its scope and year: "12 giải HSG Toán tỉnh Nghệ An · 2026". */}
                 <H id={`${g.id}-h`}>
                   {g.provincial ? (
-                    <><span class="n"><mark class="stroke">{g.items.length}</mark></span> <span class="noun">{bindNames(prizeNoun(g.exam, lang))} · {g.year}</span></>
+                    <><span class="n"><mark class="stroke">{g.items.length}</mark></span> <span class="noun">{bindNames(prizeNoun(g.exam, lang, g.items.length))} · {g.year}</span></>
                   ) : g.bandOnly ? (
                     <><span class="n">{g.items.length}</span> <span class="noun">{vi ? `học sinh đạt IELTS ${g.bandOnly}` : `${g.items.length === 1 ? 'student' : 'students'} at IELTS ${g.bandOnly}`} · {g.year}</span></>
                   ) : (
@@ -89,6 +91,7 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
                             {e.data.classCode && <> <ClassChip code={e.data.classCode} subject={g.subject as 'english' | 'maths'} small /></>}
                             {e.data.school && <span class="sub school-sm">{e.data.school}</span>}
                             {e.data.teacher && teachers.get(e.data.teacher) && <span class="sub">{t(lang, 'results.teacher')}: {teachers.get(e.data.teacher)}</span>}
+                            {startOf(e.data) && <span class="sub">{t(lang, 'results.start')}: {startOf(e.data)}</span>}
                           </th>
                           <td class="school">{e.data.school}</td>
                           {!g.shared && (
@@ -183,8 +186,8 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
     .roster .school-sm { display: none; }
   }
   @media (min-width: 64rem) {
-    .group { scroll-margin-top: var(--space-24); }
-    .roster tbody tr, .roster tbody tr:first-child, .cards > :global(.result:first-child) { scroll-margin-top: var(--space-24); }
+    /* The page's scroll-padding already clears the sticky header (base.css). */
+    .group, .roster tbody tr, .roster tbody tr:first-child, .cards > :global(.result), .cards > :global(.result:first-child) { scroll-margin-top: 0; }
     .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
   }
 </style>

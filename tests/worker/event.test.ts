@@ -26,6 +26,11 @@ describe('POST /api/event', () => {
     expect((await events())[0]).toMatchObject({ name: 'form_start', channel: 'form', location: 'form', lang: 'en', utm_source: 'fb', in_app: 0 });
   });
 
+  it('stores the location of the results-page call to action', async () => {
+    await beacon(JSON.stringify({ name: 'cta_click', cta: 'zalo', loc: 'results', page: '/thanh-tich', lang: 'vi' }));
+    expect((await events())[0]).toMatchObject({ channel: 'zalo', location: 'results' });
+  });
+
   it('drops unknown channel, location and language values instead of storing them', async () => {
     await beacon(JSON.stringify({ name: 'lang_switch', channel: '<x>', location: 'evil', lang: 'fr', page: '/' }));
     expect((await events())[0]).toMatchObject({ channel: null, location: null, lang: null });

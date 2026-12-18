@@ -21,7 +21,7 @@ Ruling R3: teachers stay draft:true until cô Hà's details; Teachers page rende
 Ruling R4: pages.test.ts lives under tests/dist/ and runs via `npm run test:dist`; `verify` = build → test → test:dist → lint:claims → check:budget — cost: none.
 
 ## Tasks
-- Task 1 dispatched (base c020628, implementer aae3dd9ab7ef56736, sonnet)
+- Task 1 dispatched (base c020628)
 Task 1: complete (commits c020628..8926ed5, review clean; 5 minor)
 Note for T5: add a vitest 'dist' project for tests/dist/** (test:dist currently passes with no tests).
 Note for T6: worker needs its own tsconfig (root excludes worker); deps all in dependencies (minor, leave).
@@ -36,7 +36,7 @@ Task 3: minor (deferred): yaml devDependency used at build; multi-line phrase ma
 Task 3: fix round 1/5 (5 addressed, 0 open; commits 6ea5256..c0356f6)
 Task 3: complete (commits 4e37785..c0356f6, review clean after 1 round)
 Task 3: minor (deferred): no direct test for bare 'nhất' and positive 'số 1'.
-- Task 4 dispatched (base c0356f6, opus)
+- Task 4 dispatched (base c0356f6)
 Ruling R6: claims linter must scan visible text only (strip <style>/<script>, frontmatter code, attribute values in .astro) — fixes CSS 'margin-top' false hits; assign to T5. Stress heading lives in tests/e2e only.
 Note for T6: event data-loc values include header and form.
 Task 4: review 1 — spec ok w/ 2 small gaps, 1 Important (line-strong contrast); fix round 1 dispatched (resume implementer).
@@ -44,16 +44,16 @@ Note for T6: accept text/plain beacons (sendBeacon); no-JS ts = build time → n
 Task 4: minor (deferred): 11 minors in task-4-review.md (see file) for final review triage.
 Task 4: fix round 1/5 (3 addressed, 0 open; commits cc93752..8fa19b9)
 Task 4: complete (commits c0356f6..8fa19b9, review clean after 1 round)
-- Task 5 dispatched (base 8fa19b9, opus)
+- Task 5 dispatched (base 8fa19b9)
 Ruling R7 (Tri clearance 2026-12-18): logo variants + theme/colour are ours to refine; add Task 5b after T5: logo system (full colour horizontal + stacked, mark-only, single-colour blue, reversed white for dark/blue surfaces, favicon set, 1200x630 OG cards), a short brand sheet page in docs/brand.md, and a visual polish pass on palette/readability; must not change content or routes.
 Task 5: implementer done (8fa19b9..ec4133d). Controller visual findings for fix round: featured result card tall with empty top (1280); results order should rank prizes (Nhất>Nhì>Ba) and IELTS by overall then date; stat label 'IELTS 8.0, 3 học viên' repeats value — reword label to 'IELTS Overall, 3 học viên (Reading đến 9.0)'.
 Task 5: review 1 — spec ❌ (fee explainer §8.6), 5 Important + controller V-1..V-3; fix round 1 dispatched (resume implementer).
 Task 5: minor (deferred): remaining minors in task-5-review.md for final triage.
 Task 5: fix round 1/5 (all addressed; commits ec4133d..7d38e51)
 Task 5: complete (commits 8fa19b9..7d38e51, review clean after 1 round; M-12 non-building historical commit accepted)
-- Task 5b dispatched (base 7d38e51, opus)
+- Task 5b dispatched (base 7d38e51)
 Task 5b: complete (commits 7d38e51..f91b4ef, review clean; 4 minor deferred: brand.md white-on-ink wording, ICO before SVG favicon order, OG alt hard-coded stats, Logo svg replace fragility)
-- Task 6 dispatched (base f91b4ef, opus)
+- Task 6 dispatched (base f91b4ef)
 Task 6: automated security review flagged S-1 lead.ts body read before size cap (stream with running count, 413 early; also reject chunked bodies without CL beyond cap) and S-2 mail.ts free-text injection in alert (quote free text with '> ' per line, oneLine() page/UTM). Add to fix round.
 Task 6: review 1 — spec ✅ quality Approved (7 minor); controller confirmed S-1,S-2 (automated security) + M-1,M-4,M-5,M-6,M-7 + CSP for CF Web Analytics as gaps → fix round 1 dispatched. Deferred: M-2 consent page URL from Referer only; weekly D1 export owner (→ T10 runbook); Telegram privacy mention if enabled.
 PAUSE requested (via side session 'btw: Cloud session for development', on Tri's behalf): finish Task 6 incl. fix round + re-review, push, update ledger, dispatch nothing further. Remaining tasks (7,8,9,10) move to a cloud session via a committed handoff note.
@@ -97,3 +97,5 @@ Review of 2e406d6 (3 reviewers + 3 verifiers): 1 Critical (the classifier compar
 - Task 11: review round 1 (visual, copy, code and coverage reviewers, each finding verified): 6 Important (CLS 0.072 on /en/online-classes at 360 px, invisible class chips on tinted sections, staff guide not updated (two findings), dist tests that failed once a settings field was filled, Maths-on-Zoom part of item 14 dropped without a record) and 19 minor; all fixed or recorded (D-027). The CLS test now delays the fonts so the swap always follows the first paint.
 - Task 11: review round 2 (visual, copy, code and coverage reviewers, each finding verified): 1 Important (dist tests and settings helpers threw on site.yaml as a CMS save leaves it, which would stop the deploy after an ordinary content edit) and 12 minor (/toan H1 split, cramped sticky pill at 360 px, sign-up link on the thank-you page, duplicate HSG roster, results tiles wording, link-list indent, IELTS card width, four copy fixes, shy-child question); all fixed except the /lien-he QR card width, kept by design (D-028).
 - Task 11: review round 3 (visual, copy and code reviewers, each finding verified): 6 minor (FAQ questions and the results CTA splitting bound words, roster prize column too tight at 1280 px, results intros promising schools two IELTS results lack, English "Save" pill, the HSG page's results section and its link to every result lost in round 2); all fixed with tests (D-029).
+Note: ruling R9 was never issued; the rulings run R1–R8 and R10–R13.
+- Final review round 1 (security, deploy, frontend, content and spec reviewers, each finding verified): 9 Important (content links accepted javascript: URLs; the approval gate failed open if the environments were missing; a missing secret ended green and became the classifier's base; failure emails went to the pusher; desktop anchors and focus under the sticky header; AI names in the ledger and plan and commit authorship; consent placeholder files in a public repo; no UTM on beacon events) and 25 minor; all fixed or recorded (D-030). Not done: action SHA pins (SHAs not reachable from the session), an /api/event throttle (no new exposure beyond /api/lead), aria-current on teacher profiles. Commit authorship (23 commits authored as an assistant identity) needs a squash merge under the owner's identity; history was not rewritten on the shared branch.
