@@ -118,6 +118,39 @@ describe('CMS config', () => {
     expect(config.media_folder).toBe('src/assets/uploads');
   });
 
+  it('saves uploads where the build can resolve them, from every field that can take an image (FE5-1, CONTENT-5-5)', () => {
+    // Sveltia writes public_folder into the Markdown and image fields. Astro resolves a path relative
+    // to the content file; "~/..." has no alias and "/..." is left as a plain, missing URL. So every
+    // collection with an image or Markdown field sets the pair relative to src/content/<collection>/.
+    const takesImage = (fs: Field[] | undefined): boolean =>
+      (fs ?? []).some((f) => f.widget === 'image' || f.widget === 'markdown' || takesImage(f.fields) || takesImage(f.field ? [f.field] : undefined));
+    expect(String(config.public_folder ?? '')).not.toMatch(/^~/);
+    for (const c of collections) {
+      const fields = [...(c.fields ?? []), ...(c.files ?? []).flatMap((f) => f.fields)];
+      if (!takesImage(fields)) continue;
+      expect(c.folder, c.name).toMatch(/^src\/content\/[^/]+$/);
+      expect(c.media_folder, c.name).toBe('/src/assets/uploads');
+      expect(c.public_folder, c.name).toBe('../../assets/uploads');
+    }
+    // A programme's introduction is the page hero's lead: text only, no image button.
+    const body = byName('programmes').fields!.find((f) => f.name === 'body')!;
+    expect(body.editor_components, 'programmes.body').toEqual([]);
+  });
+
+  it('a result date has a real month and day, in the schema and in the CMS (FE5-4)', () => {
+    const field = byName('results').fields!.find((f) => f.name === 'date')!;
+    const cms = new RegExp((field.pattern as string[])[0]);
+    const dateOk = (d: string) => schemas.result.shape.date.safeParse(d).success;
+    for (const ok of ['2026', '2026-01', '2026-12', '2026-08-08', '2026-02-29', '2026-10-31']) {
+      expect(dateOk(ok), ok).toBe(true);
+      expect(cms.test(ok), ok).toBe(true);
+    }
+    for (const bad of ['2026-13', '2026-00', '2026-00-10', '2026-12-32', '2026-12-00', '2026-1', '26']) {
+      expect(dateOk(bad), bad).toBe(false);
+      expect(cms.test(bad), bad).toBe(false);
+    }
+  });
+
   it('points every folder collection at a folder that exists, and every file at a file that exists', () => {
     for (const c of collections) {
       if (c.folder) expect(existsSync(c.folder), c.folder).toBe(true);

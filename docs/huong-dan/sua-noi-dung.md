@@ -21,7 +21,9 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
   trình có con số đó. Nếu quên, website sẽ **không cập nhật** cho đến khi sửa xong (xem “Khi website
   không cập nhật”).
 - **Không dùng từ tuyệt đối, không ghi giá tiền.** Không “nhất”, “số 1”, “hàng đầu”, “cam kết”, “100%”
-  (được ghi “Giải Nhất” vì đó là tên giải). Không ghi học phí bằng tiền.
+  (được ghi “Giải Nhất” vì đó là tên giải). Không ghi học phí bằng tiền. Website cũng không cập nhật
+  khi có ba cách viết sau: “học viên” (viết “học sinh”), “báo phí”/“báo giá” (viết “nhắn Zalo để biết
+  học phí”), và “đang cập nhật” (để trống ô đó: website tự ẩn).
 
 ## Đăng nhập CMS
 
@@ -80,9 +82,14 @@ quả nổi bật được chọn trước trong nhóm kỳ thi của nó. Trang
 
 ## Sửa giáo viên
 
+**Bản nháp không hiện trên web nhưng nằm trong kho mã công khai trên GitHub**, cùng ảnh đã tải lên.
+Nên chỉ nhập bằng cấp, điểm, lời giáo viên và ảnh vào CMS **sau khi** chính giáo viên đã đọc và đồng ý
+bằng văn bản (gửi bản chữ cho thầy cô đọc qua Zalo hay giấy trước, không qua CMS). Thầy cô **đang dạy ở
+trường công lập**: chưa nhập gì vào CMS (kể cả bản nháp) cho tới khi anh Trí đồng ý.
+
 **Giáo viên** → chọn tên. Hồ sơ chỉ hiện trên web khi tắt **Bản nháp**. Chỉ tắt khi chính giáo viên đã
-đọc và đồng ý bằng văn bản. Thầy cô **đang dạy ở trường công lập**: hỏi anh Trí trước khi tắt Bản nháp,
-và bật ô **Đang dạy ở trường công lập**; khi đó trang hồ sơ không hiện thành tích của học sinh (để thầy
+đọc và đồng ý bằng văn bản. Thầy cô **đang dạy ở trường công lập** (sau khi anh Trí đồng ý): bật ô
+**Đang dạy ở trường công lập**; khi đó trang hồ sơ không hiện thành tích của học sinh (để thầy
 cô không bao giờ đứng cạnh kết quả của học sinh trường mình). Ảnh chân dung: cùng một buổi chụp, cùng
 nền cho mọi người, tệp .jpg, .png hoặc .webp (không dùng .svg: website không nhận tệp đó mà chưa có anh
 Trí duyệt). **Giới thiệu thêm** (không bắt buộc) hiện trên trang hồ sơ tiếng Việt, dưới thẻ giáo viên;

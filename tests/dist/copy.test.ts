@@ -11,6 +11,8 @@ import { describe, expect, it } from 'vitest';
 import { bindCompounds, bindHeadings } from '../../src/lib/nbsp';
 import { parse } from 'yaml';
 import { FEE_INTRO } from '../../src/lib/fees';
+import { published } from '../../src/content/query';
+import { loadFaq } from '../content';
 
 function htmlFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -48,7 +50,13 @@ describe('headings (item 17)', () => {
       for (const m of p.html.matchAll(/<p class="cta-text"[^>]*>([^<]*)<\/p>/g)) expect(bindCompounds(m[1]), `${p.page}: "${m[1]}"`).toBe(m[1]);
     }
     expect(questions).toBeGreaterThan(0);
-    expect(pages.find((p) => p.page === 'hoi-dap.html')!.html).toMatch(/<span[^>]*>Mỗi\u00a0lớp có bao nhiêu học\u00a0sinh\?<\/span>/);
+    // A bound question from the content, not a fixed one (final review CONTENT-5-2): rewording or
+    // removing a FAQ question in the CMS must not stop the deploy.
+    const bound = published(loadFaq())
+      .filter((f) => f.data.pages.includes('faq'))
+      .map((f) => f.data.q.vi)
+      .find((q) => bindCompounds(q) !== q && !/[&<>"']/.test(q));
+    if (bound) expect(pages.find((p) => p.page === 'hoi-dap.html')!.html).toContain(`>${bindCompounds(bound)}</span>`);
     expect(pages.find((p) => p.page === 'thanh-tich.html')!.html).toMatch(/<p class="cta-text"[^>]*>[^<]*trình\u00a0độ/);
   });
 });
@@ -103,7 +111,7 @@ describe('English copy (item 24, polish 12)', () => {
     expect(t('en/online-classes.html')).toContain('Online, and the teacher still knows exactly where your child is up to');
   });
 
-  it('results copy says "học sinh", not "học viên"', () => {
+  it('every Vietnamese page says "học sinh", not "học viên" (AGENTS.md §6)', () => {
     for (const p of pages.filter((x) => !x.en)) expect(p.text, p.page).not.toMatch(/học viên/i);
   });
 });

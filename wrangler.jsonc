@@ -48,5 +48,7 @@
     "ACCESS_TEAM_DOMAIN": "https://linglot.cloudflareaccess.com",
     "ACCESS_AUD": "8edefde6ed001f84403849bb10417f151a4dc620e3ea406e1d98ced9722b827a"
   },
-  "observability": { "enabled": true }
+  // Invocation logs would record each request URL, and a staff phone search is /staff/leads?q=<phone>
+  // (final review SEC5-3). Only the Worker's own console lines are kept: ids and error text, no numbers.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
 }

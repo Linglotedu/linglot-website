@@ -53,6 +53,16 @@ lên. Từ chối thì chưa đủ: sau khi từ chối, **hoàn tác commit đ�
 tác, `main` chỉ còn khác bản đang chạy ở phần nội dung (hoặc không khác gì), nên lần chạy của chính
 commit hoàn tác và các lần lưu nội dung sau lại lên ngay, không chờ duyệt.
 
+Các lần chạy **Deploy** đi lần lượt từng lần một: một lần chờ duyệt giữ chỗ, mọi lần sau xếp hàng sau
+nó. Nên trước khi đẩy commit hoàn tác, mở Actions → **Deploy** và **từ chối** (hoặc **Cancel workflow**)
+**mọi** lần chạy khác đang chờ duyệt hay đang xếp hàng: một lần lưu nội dung xếp hàng trong lúc thay
+đổi mã chờ duyệt cũng chứa đoạn mã đó, nên khi đến lượt nó lại chờ duyệt và giữ chỗ trước lần chạy hoàn
+tác. Nội dung của những lần đó không mất: lần chạy hoàn tác đưa lên cả nhánh `main`.
+
+Từ chối cũng làm GitHub mở (hoặc thêm bình luận vào) issue “Deploy lỗi trên linglot.vn” giao cho anh
+Trí, với câu “lỗi trước khi đưa gì lên, website vẫn chạy bản cũ”: đó là do lần từ chối, không phải sự
+cố. Đóng issue sau khi lần chạy hoàn tác lên xanh.
+
 **Chạy lại một lần chạy: luôn bấm Re-run all jobs**, không bấm **Re-run failed jobs**. Chạy lại một lần
 chạy cũ khi đã có bản mới hơn lên website sẽ dừng với thông báo “Deploy stopped … newer than this run's
 commit”: đó là đúng, vì đưa lên sẽ quay website về bản cũ. Khi đó bấm **Re-run all jobs** ở lần chạy mới
@@ -94,13 +104,26 @@ nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt v
 
 ## 3. Lần triển khai đầu (anh Trí bấm hợp nhất)
 
-1. Trước khi hợp nhất: đẩy (push) nhánh `build/site-v1` lên GitHub và chờ lần chạy **CI** của
-   commit cuối cùng trên nhánh báo xanh cả hai job `verify` và `e2e` (tab **Checks** của PR). Chưa
-   xanh thì chưa hợp nhất: `npm run verify` cũng là cửa của lần triển khai đầu.
-2. Hợp nhất PR từ `build/site-v1` vào `main` trên GitHub bằng **Squash and merge** (không dùng
+1. Trước khi hợp nhất, gom cả nhánh thành **một commit** mang tên anh Trí, trên một nhánh mới, vì
+   `build/site-v1` có commit mang tên tác giả khác và kho mã là công khai (tab **Commits** của một PR
+   vẫn giữ tên tác giả từng commit sau khi hợp nhất). Trên máy anh Trí, trong thư mục kho mã:
+
+   ```bash
+   git fetch origin
+   git switch -c site-v1 origin/main
+   git merge --squash origin/build/site-v1
+   git commit -m "Website linglot.vn bản 1"
+   git push -u origin site-v1
+   ```
+
+   Mở PR từ `site-v1` (không mở PR từ `build/site-v1`) và chờ lần chạy **CI** báo xanh cả hai job
+   `verify` và `e2e` (tab **Checks** của PR). Chưa xanh thì chưa hợp nhất: `npm run verify` cũng là cửa
+   của lần triển khai đầu.
+2. Hợp nhất PR từ `site-v1` vào `main` trên GitHub bằng **Squash and merge** (không dùng
    **Create a merge commit** hay **Rebase and merge**). Trước khi bấm **Confirm squash and merge**, xóa
-   hết các dòng `Co-authored-by:` trong ô nội dung commit, và để tác giả là tài khoản của anh Trí:
-   nhánh này có commit mang tên tác giả khác, và kho mã là công khai.
+   hết các dòng `Co-authored-by:` trong ô nội dung commit, và để tác giả là tài khoản của anh Trí. Sau
+   khi hợp nhất, xóa cả hai nhánh `site-v1` và `build/site-v1` trên GitHub (trang **Branches** → biểu
+   tượng thùng rác; hoặc trên máy: `git push origin --delete site-v1 build/site-v1`).
 3. GitHub Actions chạy **Deploy**: kiểm tra toàn bộ, tạo bảng trong D1
    (`wrangler d1 migrations apply`), triển khai Worker và gắn tên miền `linglot.vn` (Cloudflare tự tạo
    bản ghi DNS và chứng chỉ), rồi tự kiểm tra trang chủ và `/api/lead`. Mất khoảng 5 phút.
@@ -116,8 +139,8 @@ nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt v
    `https://linglot.vn/toan?x=1`).
 
 Lần triển khai đầu chứa mã, nên chờ anh Trí duyệt: **Review deployments** → `production` → **Approve
-and deploy**. Nếu lần đầu chạy luôn mà **không** hỏi duyệt, bấm **Cancel workflow** ngay và làm lại
-bước 1 của mục này.
+and deploy**. Nếu lần đầu chạy luôn mà **không** hỏi duyệt, bấm **Cancel workflow** ngay, làm lại
+mục 1 (Khóa triển khai cho GitHub), ý 1–4, rồi bấm **Re-run all jobs**.
 
 Bản xem trước của nhánh khác: Actions → **Deploy** → **Run workflow**, chọn nhánh, anh Trí duyệt trong
 `preview`; dòng “Preview URL” hiện trong lần chạy đó. Bản xem trước dùng chung cơ sở dữ liệu thật: form

@@ -49,6 +49,8 @@ function values(fd: FormData): FormValues {
     const v = fd.get(k);
     return typeof v === 'string' ? v.slice(0, max) : '';
   };
+  // One-line values: line breaks collapse to a space, so they cannot start a new CSV row (SEC5-2).
+  const line = (k: string, max: number) => str(k, max).replace(/\s*[\r\n]+\s*/g, ' ').trim();
   const subjects = [...fd.getAll('subjects[]'), ...fd.getAll('subjects')].filter(
     (s): s is Subject => typeof s === 'string' && (SUBJECTS as readonly string[]).includes(s),
   );
@@ -62,12 +64,12 @@ function values(fd: FormData): FormValues {
     note: str('note', 1200),
     consent_contact: fd.get('consent_contact') !== null,
     consent_news: fd.get('consent_news') !== null,
-    page: str('page', 60).trim(),
-    path: str('path', 200).trim(),
+    page: line('page', 60),
+    path: line('path', 200),
     ts: str('ts', 20).trim(),
-    utm_source: str('utm_source', 100).trim(),
-    utm_medium: str('utm_medium', 100).trim(),
-    utm_campaign: str('utm_campaign', 100).trim(),
+    utm_source: line('utm_source', 100),
+    utm_medium: line('utm_medium', 100),
+    utm_campaign: line('utm_campaign', 100),
   };
 }
 
@@ -176,11 +178,16 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
   // Only a ts set by the page's script counts; a no-JS visitor sends the build time, which is old.
   // A ts in the future means the phone's clock is ahead, not a bot.
   if (v.ts && Number.isFinite(ts) && now - ts >= 0 && now - ts < MIN_FILL_MS) reasons.push('gửi trong vòng 3 giây sau khi mở trang');
-  // A form auto-submitted from another website's page (final review SEC4-4). Stored, never refused
-  // (D-010), but marked and sent without an alert. No Origin, or "null" (privacy settings, some
-  // in-app browsers), is normal.
+  // A form auto-submitted from another website's page (final review SEC4-4, SEC5-1). Stored, never
+  // refused (D-010), but marked and sent without an alert. Foreign when the Origin is another site's,
+  // or when the browser says Sec-Fetch-Site: cross-site, which a page cannot change: a hostile page
+  // with referrer policy no-referrer, or a sandboxed iframe, sends Origin "null". No Origin, or
+  // "null" (privacy settings, some in-app browsers), without a cross-site Sec-Fetch-Site is normal,
+  // so old browsers that send no Sec-Fetch-Site keep the earlier behaviour.
   const from = request.headers.get('Origin');
-  const foreign = !!from && from !== 'null' && from !== new URL(request.url).origin;
+  const foreign =
+    (!!from && from !== 'null' && from !== new URL(request.url).origin) ||
+    request.headers.get('Sec-Fetch-Site') === 'cross-site';
   if (foreign) reasons.push('gửi từ một trang web khác');
 
   const lead: LeadRecord = {

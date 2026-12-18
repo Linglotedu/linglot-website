@@ -28,7 +28,9 @@ việc này cần anh Trí, và ghi lại yêu cầu.
 
 **Không bao giờ** đưa vào kho mã: mật khẩu, mã bí mật, số điện thoại hay tên phụ huynh để lại qua form
 đăng ký, tên hay ảnh của học sinh khi gia đình chưa đồng ý, ảnh giấy chứng nhận (thành tích chưa có ô
-ảnh, nên mọi ảnh chứng nhận tải lên chỉ nằm trong kho mã công khai mà không hiện trên web).
+ảnh, nên mọi ảnh chứng nhận tải lên chỉ nằm trong kho mã công khai mà không hiện trên web), bằng cấp,
+điểm, lời hay ảnh của một giáo viên khi chính giáo viên chưa đồng ý bằng văn bản (`draft: true` chỉ ẩn
+trên web, tệp vẫn công khai trên GitHub).
 
 ## 2. Các bước mỗi lần sửa (bắt buộc)
 
@@ -62,7 +64,7 @@ anh Trí kèm thông báo lỗi.
 
 | Nội dung | Tệp | Ghi chú |
 |---|---|---|
-| Thành tích học viên (bảng vàng) | `src/content/results/<kỳ-thi>-<ten-khong-dau>.yaml` | một tệp mỗi kết quả |
+| Thành tích học sinh (bảng vàng) | `src/content/results/<kỳ-thi>-<ten-khong-dau>.yaml` | một tệp mỗi kết quả |
 | Giáo viên | `src/content/teachers/<ten-khong-dau>.md` | `draft: true` = chưa hiện trên web |
 | Chương trình học | `src/content/programmes/{tieng-anh-cambridge,thi-chuyen-hsg-anh,ielts,toan}.md` | chỉ có 4, không thêm hay xóa |
 | Câu hỏi thường gặp | `src/content/faq/<ten>.yaml` | một tệp mỗi câu |
@@ -152,11 +154,15 @@ tạo tệp khi người nhờ báo gia đình đã đồng ý. Không có tệp
 
 ### Thêm hoặc sửa giáo viên
 
-`src/content/teachers/nguyen-thu-ha.md`:
+Bốn hồ sơ giáo viên đã có sẵn (`co-ha`, `huong-giang`, `lam-nhi`, `thai-huu-tri`, chỉ có tên): sửa
+đúng tệp đó, không tạo tệp mới cho cùng người. Mẫu dưới đây dùng một tên và số liệu **bịa**: không
+bao giờ chép bằng cấp, điểm hay số năm của mẫu vào hồ sơ thật; chỉ ghi điều chính giáo viên đã cung cấp.
+
+`src/content/teachers/tran-thi-mai.md`:
 
 ```markdown
 ---
-name: Nguyễn Thu Hà
+name: Trần Thị Mai
 role:
   vi: Giáo viên Tiếng Anh, phụ trách lớp IELTS
   en: English teacher, IELTS classes
@@ -169,15 +175,18 @@ yearsTeaching: 8
 voice:
   vi: "Hai đến ba câu giáo viên tự viết về cách dạy."
   en: "Two or three sentences in the teacher's own words."
-photo: ../../assets/uploads/nguyen-thu-ha.webp
+photo: ../../assets/uploads/tran-thi-mai.webp
 order: 1
 draft: true
 ---
 ```
 
-Hồ sơ chỉ công khai (`draft: false`) khi chính giáo viên đã đọc và đồng ý bằng văn bản. Giáo viên
-đang dạy ở trường công lập: hỏi anh Trí trước khi công khai, và thêm `publicSchool: true` (trang hồ sơ
-khi đó không hiện thành tích của học sinh). Phần sau dấu `---` thứ hai (không bắt buộc) là lời giới
+Hồ sơ chỉ công khai (`draft: false`) khi chính giáo viên đã đọc và đồng ý bằng văn bản. **Bản nháp
+không riêng tư:** `draft: true` chỉ ẩn trên web, còn tệp và ảnh nằm trong kho mã công khai trên GitHub
+ngay khi commit. Nên chỉ ghi bằng cấp, điểm, lời giáo viên và ảnh vào tệp **sau khi** giáo viên đã đồng
+ý (cho giáo viên đọc bản chữ ngoài kho mã trước). Giáo viên đang dạy ở trường công lập: chưa sửa tệp
+(kể cả bản nháp) cho tới khi anh Trí đồng ý; khi đó thêm `publicSchool: true` (trang hồ sơ không hiện
+thành tích của học sinh). Phần sau dấu `---` thứ hai (không bắt buộc) là lời giới
 thiệu thêm, hiện trên trang hồ sơ tiếng Việt; không viết thẻ HTML trong đó. Ảnh chỉ dùng .jpg, .png,
 .webp hoặc .avif (tệp .svg chờ anh Trí duyệt và bị `npm run verify` từ chối).
 
@@ -250,12 +259,13 @@ dồn nhiều năm mà không nói rõ.
    như “Reading 9.0”. `npm run lint:claims` kiểm tra việc này.
 2. **Mỗi con số có năm** và phạm vi (cấp tỉnh, kỳ thi nào).
 3. **Không ghi học phí bằng tiền** ở bất kỳ đâu (không “đ/tháng”, “VNĐ”, “000đ”). Chỉ giải thích học phí
-   phụ thuộc vào gì và mời nhắn Zalo.
+   phụ thuộc vào gì và mời nhắn Zalo. Không viết “báo phí” hay “báo giá” (viết “nhắn Zalo để biết học
+   phí”). Không viết “đang cập nhật”: ô chưa có thông tin thì để trống, web tự ẩn khối đó.
 4. **Chỉ đăng khi gia đình đã đồng ý** (`consent: true`). Không đăng ngày sinh, số báo danh, ảnh giấy
    chứng nhận chưa che.
 5. **Tiếng Việt viết trước**, giọng phụ huynh miền Bắc – Trung: “phụ huynh” ở tiêu đề và form, “anh/chị”
    khi nói với phụ huynh trong form, “bố mẹ” trong đoạn văn, “con” để chỉ học sinh. Không dùng “bé”,
-   “ba mẹ”. Trung tâm tự xưng “Linglot” hoặc “thầy cô Linglot”.
+   “ba mẹ”, “học viên” (viết “học sinh”). Trung tâm tự xưng “Linglot” hoặc “thầy cô Linglot”.
 6. **Tiếng Anh** viết tự nhiên, không dịch từng chữ, không nói điều tiếng Việt không nói. Gọi học sinh
    là “students” hoặc “teens”, không dùng “kids”. Bản tiếng Anh cần anh Trí hoặc cô Hà duyệt.
 7. **Không so sánh với trung tâm khác** bằng tên.
@@ -270,6 +280,9 @@ dồn nhiều năm mà không nói rõ.
 | lỗi schema (`Expected …`, `Required`) | thiếu trường bắt buộc, sai kiểu (`date` không có ngoặc kép, `exam` lạ) | so lại với mẫu ở mục 4 |
 | `consent` | thiếu dòng `consent:`, hoặc `consent: false` | thêm `consent: true` khi đã có đồng ý; chưa có thì xóa tệp |
 | `đ/tháng`, `VND` | ghi giá tiền | bỏ giá |
+| `never says "báo phí" or "báo giá"`, kèm tên trang | viết “báo phí” hoặc “báo giá” (mục 6.3) | viết “nhắn Zalo để biết học phí” |
+| `every Vietnamese page says "học sinh", not "học viên"`, kèm tên trang | viết “học viên” trên trang tiếng Việt (mục 6.5) | viết “học sinh” |
+| `never shows placeholder wording`, kèm tên trang | viết “đang cập nhật” hoặc chữ tạm (mục 6.3) | xóa chữ đó, để trống ô |
 
 Nếu lỗi nằm ở phần không phải nội dung, không sửa mã: báo anh Trí.
 

@@ -23,8 +23,10 @@ jobs:
           # `|| true`: under bash -e a connection error would end the step before the other checks
           # and the error line (final review DEPLOY4-1); it reads as 000 and fails the check instead.
           fail=0
+          # Worst case when every address hangs: 4 x (2 x 10 s + 5 s) + 10 s = 110 s, well inside the
+          # job's 5 minutes; a job over its limit ends cancelled, not failed (final review DEPLOY5-1).
           check() {
-            got=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 "$1") || true
+            got=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --retry 1 --retry-delay 5 "$1") || true
             echo "$1 -> $got (want $2)"
             [ "$got" = "$2" ] || fail=1
           }
@@ -33,14 +35,16 @@ jobs:
           check https://linglot.vn/lien-he 200
           check https://linglot.vn/api/lead 303
           # The staff list must never answer 200 without Cloudflare Access.
-          staff=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://linglot.vn/staff/leads) || true
+          staff=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://linglot.vn/staff/leads) || true
           echo "https://linglot.vn/staff/leads -> $staff (want anything but 200)"
           [ "$staff" != 200 ] || fail=1
           if [ "$fail" = 1 ]; then echo "::error::linglot.vn is not answering as expected."; exit 1; fi
 
   alert:
     needs: check
-    if: failure()
+    # A check over its time limit ends cancelled, not failed, and still means the site did not answer
+    # (DEPLOY5-1). Skipped (UPTIME_CHECK off) and success stay quiet.
+    if: always() && needs.check.result != 'success' && needs.check.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

@@ -126,6 +126,9 @@ const ways: Way[] = [
   .note { margin-top: var(--space-1); color: var(--ink-soft); }
   .narrow { max-width: 48rem; }
   .qr-card { justify-self: start; padding: var(--space-6); border-radius: var(--radius-card); background: var(--blue-tint); }
+  /* The QR shows only where the device can hover (ZaloQr); without it the tinted card would be empty
+     on a wide touch screen (final review FE5-2). */
+  @media (hover: none) { .qr-card { display: none; } }
   @media (min-width: 48rem) {
     .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     /* Zalo, the main way in, spans the row; an odd last card does too. */

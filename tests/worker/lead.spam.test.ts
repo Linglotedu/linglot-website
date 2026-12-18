@@ -103,12 +103,34 @@ describe('a form posted from another website (final review SEC4-4)', () => {
     expect(e.MAIL.send).not.toHaveBeenCalled();
   });
 
-  it('a missing Origin, "null" or the site itself is normal', async () => {
-    for (const [i, origin] of [undefined, 'null', ORIGIN].entries()) {
+  it('a missing Origin, "null" or the site itself is normal when the browser does not say cross-site', async () => {
+    const cases: Array<[string | undefined, string | undefined]> = [
+      [undefined, undefined], ['null', undefined], [ORIGIN, undefined],
+      [undefined, 'same-origin'], ['null', 'same-origin'], [ORIGIN, 'same-origin'], ['null', 'none'],
+    ];
+    for (const [i, [origin, site]] of cases.entries()) {
       const e = mailEnv();
-      await postLead(noJsForm({ phone: `091234567${i}` }), { headers: origin ? { Origin: origin } : {}, env: e as never });
-      expect((await leads()).at(-1)!.suspect, String(origin)).toBe(0);
-      expect(e.MAIL.send, String(origin)).toHaveBeenCalledTimes(1);
+      const headers: Record<string, string> = { 'CF-Connecting-IP': `203.0.113.${20 + i}` };
+      if (origin) headers.Origin = origin;
+      if (site) headers['Sec-Fetch-Site'] = site;
+      await postLead(noJsForm({ phone: `09123456${String(i).padStart(2, '0')}` }), { headers, env: e as never });
+      const label = `${origin} ${site}`;
+      expect((await leads()).at(-1)!.suspect, label).toBe(0);
+      expect(e.MAIL.send, label).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('"null" or no Origin from a cross-site page is marked too (final review SEC5-1)', async () => {
+    // A hostile page with referrer policy no-referrer, or a sandboxed iframe, sends Origin: null;
+    // the browser still says Sec-Fetch-Site: cross-site, which a page cannot change.
+    for (const [i, origin] of ['null', undefined, 'https://evil.example'].entries()) {
+      const e = mailEnv();
+      const headers: Record<string, string> = { 'Sec-Fetch-Site': 'cross-site' };
+      if (origin) headers.Origin = origin;
+      await postLead(noJsForm({ phone: `098765432${i}` }), { headers, env: e as never });
+      const row = (await leads()).at(-1)!;
+      expect(row.suspect, String(origin)).toBe(1);
+      expect(e.MAIL.send, String(origin)).not.toHaveBeenCalled();
     }
   });
 });

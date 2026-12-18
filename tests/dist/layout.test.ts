@@ -13,7 +13,7 @@ import { routes, type PageId } from '../../src/i18n/routes';
 import { lessonFacts } from '../../src/lib/lesson';
 import { groupResults, published } from '../../src/content/query';
 import { prizeBreakdown } from '../../src/lib/results';
-import { showMathsCodes } from '../../src/lib/classes';
+import { classLadder, showMathsCodes } from '../../src/lib/classes';
 import { loadFaq, loadProgrammes, loadResults } from '../content';
 
 const DIST = join(process.cwd(), 'dist');
@@ -151,14 +151,19 @@ describe('after-lesson note (item 9)', () => {
 });
 
 describe('class codes (items 16, 23)', () => {
-  it('/tieng-anh shows the ladder A2 → B1 → B2 → C1 in the hero and explains the codes', () => {
+  it('/tieng-anh shows the ladder of the levels that have classes in the hero and explains the codes', () => {
+    // Expected values follow the programme files (final review CONTENT-5-1): adding or closing a
+    // class in the CMS changes the ladder and must not stop the deploy.
+    const ladder = classLadder(published(loadProgrammes()).map((x) => x.data));
+    const sentence = 'Số sau dấu chấm để phân biệt các lớp cùng trình độ';
     for (const p of [routes.english.vi, routes.english.en!]) {
-      const ladder = part(html(p), /<figure class="ladder[\s\S]*?<\/figure>/);
-      const levels = [...ladder.matchAll(/<span class="code"[^>]*>([A-C]\d)<\/span>/g)].map((m) => m[1]);
-      expect(levels, p).toEqual(['A2', 'B1', 'B2', 'C1']);
-      expect(text(html(p)), p).toMatch(/A2 ≈ bậc 2, B1 ≈ bậc 3, B2 ≈ bậc 4, C1 ≈ bậc 5/);
+      const fig = part(html(p), /<figure class="ladder[\s\S]*?<\/figure>/);
+      const levels = [...fig.matchAll(/<span class="code"[^>]*>([A-C]\d)<\/span>/g)].map((m) => m[1]);
+      expect(levels, p).toEqual(ladder.map((s) => s.level));
+      if (ladder.length > 0) expect(text(html(p)), p).toContain(ladder.map((s) => `${s.level} ≈ bậc ${s.bac}`).join(', '));
     }
-    expect(text(html(routes.english.vi))).toContain('Số sau dấu chấm để phân biệt các lớp cùng trình độ');
+    if (ladder.some((s) => s.codes.length > 1)) expect(text(html(routes.english.vi))).toContain(sentence);
+    else expect(text(html(routes.english.vi))).not.toContain(sentence);
   });
 
   it('/toan shows no lone Maths chip, and says how Maths classes are grouped', () => {

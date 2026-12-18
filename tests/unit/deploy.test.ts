@@ -369,7 +369,8 @@ describe('deploy workflow', () => {
       ['uptime', uptime.jobs.alert],
     ];
     it.each(jobs)('%s: an alert job runs on failure with issues: write only and no secret', (_, job) => {
-      expect(job.if).toMatch(/^failure\(\)/);
+      // The uptime alert also runs when the check was cancelled by its time limit (DEPLOY5-1).
+      expect(job.if).toMatch(/^failure\(\)|^always\(\) && needs\.check\.result != 'success'/);
       expect(job.permissions).toEqual({ issues: 'write' });
       expect(JSON.stringify(job)).not.toMatch(/secrets\./);
     });
@@ -438,6 +439,29 @@ describe('uptime workflow', () => {
     expect(all).toContain('https://linglot.vn/api/lead 303');
     expect(all).toContain('https://linglot.vn/staff/leads');
   });
+
+  it('finishes well inside its own time limit when every address hangs (final review DEPLOY5-1)', () => {
+    const script: string = uptime.jobs.check.steps[0].run;
+    const perCall = (line: string) => {
+      const n = (flag: string) => Number(line.match(new RegExp(`--${flag} (\\d+)`))?.[1] ?? 0);
+      return (n('retry') + 1) * n('max-time') + n('retry') * n('retry-delay');
+    };
+    const checkCalls = script.split('\n').filter((l) => /^\s*check https:/.test(l)).length;
+    const lines = script.split('\n').filter((l) => /\bcurl\b/.test(l));
+    const checkLine = lines.find((l) => l.includes('"$1"'))!;
+    const others = lines.filter((l) => l !== checkLine);
+    for (const l of lines) expect(l, l).toMatch(/--max-time \d+/);
+    const worst = checkCalls * perCall(checkLine) + others.reduce((t, l) => t + perCall(l), 0);
+    // Under two thirds of the limit, leaving room for the runner to start.
+    expect(worst).toBeLessThan((uptime.jobs.check['timeout-minutes'] * 60 * 2) / 3);
+  });
+
+  it('opens the issue when the check is cancelled by its time limit too, but stays quiet while it is off', () => {
+    const cond: string = uptime.jobs.alert.if;
+    expect(cond).toContain('always()');
+    expect(cond).toContain("needs.check.result != 'success'");
+    expect(cond).toContain("needs.check.result != 'skipped'");
+  });
 });
 
 describe('wrangler.jsonc', () => {
@@ -445,6 +469,11 @@ describe('wrangler.jsonc', () => {
     expect(wrangler.routes).toEqual([{ pattern: 'linglot.vn', custom_domain: true }]);
     expect(wrangler.workers_dev).toBe(false);
     expect(wrangler.preview_urls).toBe(true);
+  });
+
+  it('keeps request URLs (a staff phone search carries ?q=<phone>) out of Workers Logs (final review SEC5-3)', () => {
+    expect(wrangler.observability?.enabled).toBe(true);
+    expect(wrangler.observability?.logs?.invocation_logs).toBe(false);
   });
 
   it('holds no secret values', () => {

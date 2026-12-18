@@ -55,6 +55,12 @@ describe('POST /api/lead without JavaScript', () => {
     expect([r.utm_source, r.utm_medium, r.utm_campaign]).toEqual(['facebook', 'post', 'k10']);
   });
 
+  it('stores UTM tags and the page as one line (final review SEC5-2)', async () => {
+    await postLead(noJsForm({ utm_source: 'fb\r\n=1+1;', utm_medium: 'a\nb', utm_campaign: 'k10\n@x', page: 'home\n-1' }));
+    const r = (await leads())[0];
+    expect([r.utm_source, r.utm_medium, r.utm_campaign, r.page]).toEqual(['fb =1+1;', 'a b', 'k10 @x', 'home -1']);
+  });
+
   it('never stores the raw IP', async () => {
     await postLead(noJsForm());
     const r = (await leads())[0];

@@ -371,4 +371,13 @@ describe('staff lead view: CSV formulas behind a separator (final review SEC4-3)
     expect(csvCell('lớp 9; -')).toBe("lớp 9; '-");
     expect(csvCell('Lan; Hà')).toBe('Lan; Hà');
   });
+
+  it('defuses a formula that follows a line break inside a cell (final review SEC5-2)', async () => {
+    const { csvCell } = await import('../../worker/staff');
+    expect(csvCell('con hoc lop 9\n=HYPERLINK(A1);')).toBe(`"con hoc lop 9\n'=HYPERLINK(A1);"`);
+    expect(csvCell('fb\r\n@SUM(1);')).toBe(`"fb\r\n'@SUM(1);"`);
+    expect(csvCell('lop 9\n-1;')).toBe(`"lop 9\n'-1;"`);
+    expect(csvCell('lop 9\n  +1;')).toBe(`"lop 9\n  '+1;"`);
+    expect(csvCell('dong 1\ndong 2')).toBe(`"dong 1\ndong 2"`);
+  });
 });

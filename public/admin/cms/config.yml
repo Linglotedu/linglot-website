@@ -27,8 +27,9 @@ display_url: https://linglot.vn
 logo:
   src: /favicon.svg
 
+# Each collection that takes an image sets its own public_folder relative to its content files
+# (../../assets/uploads), which Astro resolves; a global one cannot be relative (final review FE5-1).
 media_folder: src/assets/uploads
-public_folder: ~/assets/uploads
 media_libraries:
   default:
     config:
@@ -101,7 +102,7 @@ collections:
           - { name: S, label: Speaking, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
       - { name: overall, label: Điểm IELTS tổng (Overall), widget: string, required: false, hint: 'Ví dụ: 8.0', pattern: ['^\d\.[05]$', 'Viết như 7.5 hoặc 8.0 (luôn có số sau dấu chấm)'] }
       - { name: prize, label: Giải, widget: select, required: false, options: [Giải Nhất, Giải Nhì, Giải Ba, Giải Khuyến khích] }
-      - { name: date, label: Thời gian, widget: string, hint: 'Năm (2026), năm-tháng (2026-12) hoặc ngày thi (2026-08-08).', pattern: ['^\d{4}(-\d{2}(-\d{2})?)?$', 'Viết như 2026, 2026-12 hoặc 2026-08-08'] }
+      - { name: date, label: Thời gian, widget: string, hint: 'Năm (2026), năm-tháng (2026-12) hoặc ngày thi (2026-08-08).', pattern: ['^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$', 'Viết như 2026, 2026-12 hoặc 2026-08-08 (tháng 01–12, ngày 01–31)'] }
       - { name: classCode, label: Mã lớp, widget: string, required: false, hint: 'Ví dụ: B2.5, C1.1, Toán 9.1' }
       - { name: teacher, label: Giáo viên dạy, widget: relation, collection: teachers, value_field: '{{slug}}', search_fields: [name], display_fields: [name], filters: [{ field: draft, values: [false] }], required: false, hint: 'Chỉ hiện giáo viên đã công khai hồ sơ. Thầy cô đang dạy ở trường công lập không bao giờ được ghi tên trên thành tích, kể cả khi chọn ở đây.' }
       - name: start
@@ -120,8 +121,9 @@ collections:
     label: Giáo viên
     label_singular: giáo viên
     description: >-
-      Hồ sơ chỉ hiện trên web khi tắt "Bản nháp". Mỗi giáo viên đọc và đồng ý bằng văn bản trước.
-      Thầy cô đang dạy ở trường công lập: hỏi anh Trí trước khi công khai, và bật "Đang dạy ở trường công lập".
+      Hồ sơ chỉ hiện trên web khi tắt "Bản nháp", nhưng bản nháp và ảnh vẫn nằm trong kho mã công khai trên GitHub.
+      Chỉ nhập bằng cấp, điểm, lời giáo viên và ảnh sau khi chính giáo viên đã đọc và đồng ý bằng văn bản.
+      Thầy cô đang dạy ở trường công lập: chưa nhập gì cho tới khi anh Trí đồng ý, rồi bật "Đang dạy ở trường công lập".
     folder: src/content/teachers
     extension: md
     format: frontmatter
@@ -162,7 +164,7 @@ collections:
           - { name: en, label: Tiếng Anh, widget: text, required: false }
       - { name: photo, label: Ảnh chân dung, widget: image, required: false, accept: 'image/jpeg,image/png,image/webp,image/avif', hint: 'Ảnh .jpg, .png hoặc .webp (không dùng .svg).' }
       - { name: order, label: Thứ tự hiển thị, widget: number, value_type: int, default: 10 }
-      - { name: draft, label: Bản nháp (chưa hiện trên web), widget: boolean, default: true }
+      - { name: draft, label: Bản nháp (chưa hiện trên web), widget: boolean, default: true, hint: 'Bản nháp không hiện trên web nhưng vẫn công khai trên GitHub: chỉ nhập điều giáo viên đã đồng ý.' }
       - { name: publicSchool, label: Đang dạy ở trường công lập, widget: boolean, required: false, default: false, hint: 'Bật nếu thầy cô đang dạy ở trường công lập: hồ sơ không hiện thành tích của học sinh. Hỏi anh Trí trước khi tắt Bản nháp.' }
       - { name: body, label: 'Giới thiệu thêm (không bắt buộc, tiếng Việt)', widget: markdown, required: false, hint: 'Hiện trên trang hồ sơ tiếng Việt, dưới thẻ giáo viên.' }
 
@@ -176,6 +178,8 @@ collections:
     create: false
     delete: false
     identifier_field: id
+    media_folder: /src/assets/uploads
+    public_folder: ../../assets/uploads
     summary: '{{title.vi}}'
     fields:
       - { name: id, label: Mã (không sửa), widget: string, readonly: true }
@@ -194,7 +198,7 @@ collections:
         widget: select
         readonly: true
         options: [home, online, english, english-exams, ielts, maths, teachers, results, about, schedule, faq, contact, privacy, legal, thanks]
-      - { name: body, label: Giới thiệu (tiếng Việt), widget: markdown }
+      - { name: body, label: Giới thiệu (tiếng Việt), widget: markdown, editor_components: [], hint: 'Đoạn mở đầu của trang, chỉ có chữ.' }
       - { name: bodyEn, label: Giới thiệu (tiếng Anh), widget: text, required: false }
 
   - name: faq

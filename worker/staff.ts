@@ -394,8 +394,9 @@ export function csvCell(v: unknown): string {
   let s = v === null || v === undefined ? '' : String(v);
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   // Excel set to ";" as its list separator (common on Vietnamese Windows, ruling R8) splits a line at
-  // ";" whatever the quotes say, so a formula after a ";" or a tab starts a cell too (SEC4-3).
-  s = s.replace(/([;\t]\s*)(?=[=+\-@])/g, "$1'");
+  // ";" whatever the quotes say, so a formula after a ";", a tab or a line break starts a cell too
+  // (SEC4-3, SEC5-2: a line break inside quotes ends the row there).
+  s = s.replace(/([;\t\r\n]\s*)(?=[=+\-@])/g, "$1'");
   return /[",\r\n]|^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

@@ -11,6 +11,16 @@ import { describe, expect, it } from 'vitest';
 import { rasterKind } from '../../scripts/raster';
 
 const DIR = 'src/assets/uploads';
+/**
+ * The names the deploy classifier counts as content (deploy.yml CONTENT_PATHS): lower case, no
+ * accents, a lower-case extension. Any other name passes the build but waits for Tri's approval with
+ * no message, so verify says it first (final review DEPLOY5-5).
+ */
+const UPLOAD_NAME = /^[a-z0-9][a-z0-9._-]*\.(jpe?g|png|webp|avif)$/;
+const nameProblem = (f: string) =>
+  UPLOAD_NAME.test(f)
+    ? null
+    : `${f}: đổi tên ảnh thành chữ thường, không dấu, nối bằng gạch ngang, đuôi .jpg, .png, .webp hoặc .avif viết thường (ví dụ nguyen-minh-anh.webp)`;
 
 describe('uploads are raster images only (SEC2-1)', () => {
   it('every uploaded file is a JPEG, PNG, WebP or AVIF, by extension and by content', () => {
@@ -18,9 +28,22 @@ describe('uploads are raster images only (SEC2-1)', () => {
       if (f === '.gitkeep') continue;
       const ext = f.toLowerCase().match(/\.(jpe?g|png|webp|avif)$/)?.[1];
       expect(ext, `${f}: chỉ tải lên ảnh .jpg, .png, .webp hoặc .avif`).toBeTruthy();
+      expect(nameProblem(f)).toBeNull();
       const kind = rasterKind(readFileSync(join(DIR, f)));
       expect(kind, `${f}: nội dung không phải ảnh ${ext}`).toBe(ext === 'jpeg' ? 'jpg' : ext);
     }
+  });
+
+  it('accepts only the file names the deploy classifier counts as content (DEPLOY5-5)', () => {
+    for (const ok of ['nguyen-minh-anh.webp', 'img_2031.jpg', 'a1.jpeg', 'x.png', 'y.avif']) expect(nameProblem(ok), ok).toBeNull();
+    for (const bad of ['IMG_2031.JPG', 'anh.Webp', 'Nguyễn Minh Anh.jpg', 'nguyen minh anh.png', 'ảnh.webp', '.hidden.png'])
+      expect(nameProblem(bad), bad).toMatch(/đổi tên ảnh/);
+    // The same names match the classifier's pattern for uploads.
+    const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
+    const pattern = deploy.match(/CONTENT_PATHS: '([^']+)'/)![1];
+    const classifier = new RegExp(pattern);
+    for (const ok of ['nguyen-minh-anh.webp', 'img_2031.jpg', 'a1.jpeg']) expect(classifier.test(`src/assets/uploads/${ok}`), ok).toBe(true);
+    expect(classifier.test('src/assets/uploads/IMG_2031.JPG')).toBe(false);
   });
 
   it('recognises raster images by their first bytes and refuses SVG and HTML', () => {
