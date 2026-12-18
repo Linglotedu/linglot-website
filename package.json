@@ -8,13 +8,16 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
-    "test": "vitest run --project unit",
+    "build": "astro check && astro build && npm run typecheck:worker",
+    "test": "vitest run --project unit --project worker",
     "test:dist": "vitest run --project dist",
     "e2e": "playwright test",
     "lint:claims": "node scripts/run-if-exists.mjs scripts/check-claims.ts",
     "check:budget": "node scripts/run-if-exists.mjs scripts/check-budget.ts",
-    "verify": "npm run build && npm test && npm run test:dist && npm run lint:claims && npm run check:budget"
+    "verify": "npm run build && npm test && npm run test:dist && npm run lint:claims && npm run check:budget",
+    "test:worker": "vitest run --project worker",
+    "typecheck:worker": "node scripts/worker-settings.mjs && tsc -p worker/tsconfig.json",
+    "dev:worker": "npm run build && wrangler d1 migrations apply linglot-leads --local && wrangler dev"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
@@ -25,8 +28,11 @@
     "vitest": "5.1.2"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.0",
+    "@cloudflare/workers-types": "5.20261217.1",
     "@fontsource/be-vietnam-pro": "5.3.1",
     "lucide-static": "1.94.0",
+    "wrangler": "4.176.0",
     "yaml": "2.9.1"
   }
 }

@@ -1,0 +1,46 @@
+// One Worker serves the built site (dist/) and handles /api/* and /staff/*.
+// No secret values live in this file. Set secrets once per environment with:
+//   npx wrangler secret put IP_SALT          (a long random string; salts the hashed IP)
+//   npx wrangler secret put TELEGRAM_TOKEN   (optional: Telegram lead alerts)
+//   npx wrangler secret put TELEGRAM_CHAT    (optional: Telegram chat id)
+// For `npm run dev:worker`, put the same names in a local .dev.vars file (git-ignored).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "linglot-website",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  // Writes worker/generated/settings.json (Zalo and phone numbers) from src/content/settings/site.yaml.
+  "build": { "command": "node scripts/worker-settings.mjs" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/staff/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "linglot-leads",
+      // PLACEHOLDER: replace with the id printed by `npx wrangler d1 create linglot-leads`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Lead alerts by email through Cloudflare Email Routing. The sender (ALERT_FROM) must be on a
+  // domain with Email Routing on, and ALERT_TO must be a verified destination address. Once
+  // ALERT_TO is known, add "destination_address": "<same address>" here to lock the binding to it.
+  "send_email": [{ "name": "MAIL" }],
+  // 00:00 UTC = 07:00 Vietnam time: retention clean-up and the morning digest of unanswered leads.
+  "triggers": { "crons": ["0 0 * * *"] },
+  "vars": {
+    // Who receives lead alerts and the morning digest, and the sender address. Empty = no email.
+    "ALERT_TO": "",
+    "ALERT_FROM": "",
+    // Cloudflare Access for /staff/* (Task 7): team domain (https://<team>.cloudflareaccess.com) and
+    // the application's AUD tag. Empty = /staff/* stays closed.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
+  },
+  "observability": { "enabled": true }
+}

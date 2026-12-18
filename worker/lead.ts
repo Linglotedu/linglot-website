@@ -1,0 +1,182 @@
+/**
+ * POST /api/lead: the form's plain POST (spec §8.2). The rules, in order of importance:
+ *  1. Never lose an enquiry. Spam signals only mark a lead `suspect`; nothing is rejected for them.
+ *     If D1 fails, the alert carries the lead instead, and the parent only sees an error when both
+ *     D1 and every alert channel failed.
+ *  2. Never leak data. No raw IP is stored (only SHA-256(ip + IP_SALT), in `rate`, kept a day);
+ *     logs carry ids and error text, never names or numbers; everything echoed back is escaped.
+ *  3. Work without JavaScript. A missing or build-time `ts` is normal for no-JS visitors.
+ */
+import { CONSENT_VERSION } from '../src/i18n/ui';
+import type { Env } from './env';
+import { alertLead, type LeadRecord } from './mail';
+import { normalizePhone } from './phone';
+import { SUBJECTS, renderFormPage, type FieldErrors, type FormValues, type Subject } from './thanks';
+
+export const MAX_LEAD_BODY = 32 * 1024;
+const MIN_FILL_MS = 3000;
+const RATE_WINDOW_MS = 10 * 60_000;
+const RATE_LIMIT = 5;
+const DEDUPE_MS = 10 * 60_000;
+const IN_APP_UA = /FBAN|FBAV|FB_IAB|FBIOS|Zalo/i;
+
+const thanksPath = (lang: 'vi' | 'en') => (lang === 'en' ? '/en/thank-you' : '/cam-on');
+
+function html(body: string, status: number): Response {
+  return new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+async function readForm(request: Request): Promise<FormData | Response> {
+  const declared = Number(request.headers.get('Content-Length') ?? '0');
+  if (declared > MAX_LEAD_BODY) return new Response('Payload too large', { status: 413 });
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > MAX_LEAD_BODY) return new Response('Payload too large', { status: 413 });
+  const type = request.headers.get('Content-Type') ?? '';
+  if (!/^(application\/x-www-form-urlencoded|multipart\/form-data)/i.test(type)) return new FormData();
+  try {
+    return await new Response(buf, { headers: { 'Content-Type': type } }).formData();
+  } catch {
+    return new FormData();
+  }
+}
+
+function values(fd: FormData): FormValues {
+  const str = (k: string, max: number) => {
+    const v = fd.get(k);
+    return typeof v === 'string' ? v.slice(0, max) : '';
+  };
+  const subjects = [...fd.getAll('subjects[]'), ...fd.getAll('subjects')].filter(
+    (s): s is Subject => typeof s === 'string' && (SUBJECTS as readonly string[]).includes(s),
+  );
+  return {
+    lang: str('lang', 5) === 'en' ? 'en' : 'vi',
+    parent_name: str('parent_name', 200),
+    phone: str('phone', 40).trim(),
+    grade: str('grade', 4).trim(),
+    subjects: SUBJECTS.filter((s) => subjects.includes(s)),
+    // Kept a little past the limit so the parent gets their text back with the error.
+    note: str('note', 1200),
+    consent_contact: fd.get('consent_contact') !== null,
+    consent_news: fd.get('consent_news') !== null,
+    page: str('page', 60).trim(),
+    ts: str('ts', 20).trim(),
+    utm_source: str('utm_source', 100).trim(),
+    utm_medium: str('utm_medium', 100).trim(),
+    utm_campaign: str('utm_campaign', 100).trim(),
+  };
+}
+
+function validate(v: FormValues, phone: string | null, name: string, note: string): FieldErrors {
+  const e: FieldErrors = {};
+  if (!phone) e.phone = 'error.phone';
+  if (!name) e.parent_name = 'error.name';
+  else if (name.length > 80) e.parent_name = 'error.nameLong';
+  const g = Number(v.grade);
+  if (!/^\d{1,2}$/.test(v.grade) || g < 6 || g > 12) e.grade = 'error.grade';
+  if (note.length > 1000) e.note = 'error.note';
+  if (!v.consent_contact) e.consent_contact = 'error.consent';
+  return e;
+}
+
+async function sha256Hex(s: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function samePath(request: Request): string | null {
+  try {
+    const ref = new URL(request.headers.get('Referer') ?? '');
+    return ref.origin === new URL(request.url).origin ? ref.pathname.slice(0, 200) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Records this post for the IP-rate signal; true when it is the 6th or later in 10 minutes. */
+async function overRate(env: Env, request: Request, now: number): Promise<boolean> {
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (!ip) return false;
+  if (!env.IP_SALT) {
+    console.error('IP_SALT is not set: the per-IP spam signal is off');
+    return false;
+  }
+  const hash = await sha256Hex(ip + env.IP_SALT);
+  const [count] = await env.DB.batch<{ n: number }>([
+    env.DB.prepare('SELECT COUNT(*) AS n FROM rate WHERE ip_hash = ? AND created_at > ?').bind(hash, now - RATE_WINDOW_MS),
+    env.DB.prepare('INSERT INTO rate (ip_hash, created_at) VALUES (?, ?)').bind(hash, now),
+  ]);
+  return (count.results[0]?.n ?? 0) >= RATE_LIMIT;
+}
+
+/** Inserts the lead unless the same phone sent the same details in the last 10 minutes. */
+async function insertLead(env: Env, l: LeadRecord, suspect: boolean): Promise<boolean> {
+  const subjects = l.subjects.join(',');
+  const res = await env.DB.prepare(
+    `INSERT INTO leads (id, created_at, parent_name, phone, grade, subjects, note, lang, page, page_path,
+       utm_source, utm_medium, utm_campaign, in_app, suspect, consent_contact, consent_news, consent_text_version, updated_at)
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, 1, ?16, ?17, ?2
+     WHERE NOT EXISTS (
+       SELECT 1 FROM leads WHERE phone = ?4 AND created_at > ?18
+         AND parent_name = ?3 AND grade = ?5 AND subjects = ?6 AND note = ?7)`,
+  )
+    .bind(
+      l.id, l.created_at, l.parent_name, l.phone, l.grade, subjects, l.note, l.lang, l.page, l.page_path,
+      l.utm_source, l.utm_medium, l.utm_campaign, l.in_app ? 1 : 0, suspect ? 1 : 0, l.consent_news ? 1 : 0,
+      CONSENT_VERSION, l.created_at - DEDUPE_MS,
+    )
+    .run();
+  return res.meta.changes === 1;
+}
+
+export async function handleLead(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const fd = await readForm(request);
+  if (fd instanceof Response) return fd;
+  const v = values(fd);
+  const phone = normalizePhone(v.phone);
+  const name = v.parent_name.replace(/\s+/g, ' ').trim();
+  const note = v.note.trim();
+  const errors = validate(v, phone, name, note);
+  if (Object.keys(errors).length > 0) return html(renderFormPage(v, errors), 400);
+
+  const now = Date.now();
+  const ts = Number(v.ts);
+  const reasons: string[] = [];
+  if ((fd.get('website') ?? '') !== '') reasons.push('ô ẩn (honeypot) có nội dung');
+  // Only a ts set by the page's script counts; a no-JS visitor sends the build time, which is old.
+  // A ts in the future means the phone's clock is ahead, not a bot.
+  if (v.ts && Number.isFinite(ts) && now - ts >= 0 && now - ts < MIN_FILL_MS) reasons.push('gửi trong vòng 3 giây sau khi mở trang');
+
+  const lead: LeadRecord = {
+    id: crypto.randomUUID(),
+    created_at: now,
+    parent_name: name,
+    phone: phone!,
+    grade: Number(v.grade),
+    subjects: v.subjects,
+    note,
+    lang: v.lang,
+    page: v.page,
+    page_path: samePath(request),
+    utm_source: v.utm_source || null,
+    utm_medium: v.utm_medium || null,
+    utm_campaign: v.utm_campaign || null,
+    in_app: IN_APP_UA.test(request.headers.get('User-Agent') ?? ''),
+    consent_news: v.consent_news,
+    suspect_reasons: reasons,
+  };
+  const origin = new URL(request.url).origin;
+  const done = new Response(null, { status: 303, headers: { Location: thanksPath(v.lang) } });
+
+  try {
+    if (await overRate(env, request, now)) reasons.push('hơn 5 đăng ký từ cùng một địa chỉ mạng trong 10 phút');
+    const inserted = await insertLead(env, lead, reasons.length > 0);
+    if (inserted) ctx.waitUntil(alertLead(env, lead, origin, true));
+    return done;
+  } catch (e) {
+    console.error(`lead ${lead.id}: could not store in D1:`, String(e));
+    // The alert is now the only copy, so wait for it before answering.
+    if (await alertLead(env, lead, origin, false)) return done;
+    console.error(`lead ${lead.id}: no alert could be sent either; asking the parent to retry`);
+    return html(renderFormPage(v, {}, { serverError: true }), 503);
+  }
+}
