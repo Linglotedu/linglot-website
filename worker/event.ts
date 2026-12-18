@@ -1,9 +1,12 @@
 /**
  * POST /api/event: the first-party click and form beacon (spec §8.5, src/scripts/beacon.ts).
  * sendBeacon posts a JSON string as text/plain; application/json is accepted too. Only known
- * event names are stored; unknown channel, location or language values are stored as null, so
- * the table never holds free text from the internet. No IP, user agent or identifier is kept.
+ * event names are stored, and channel, location and language only from their allow-lists (other
+ * values become null). The two remaining strings are bounded: `page` must look like a URL path
+ * (letters, digits and - _ . ~ % /, up to 200 characters) and `utm_source` is cut to 100
+ * characters. No IP, user agent or identifier is kept.
  */
+import { readCapped } from './body';
 import type { Env } from './env';
 
 export const MAX_EVENT_BODY = 2048;
@@ -20,9 +23,9 @@ const pick = (allowed: Set<string>, ...xs: unknown[]) => {
 export async function handleEvent(request: Request, env: Env): Promise<Response> {
   const origin = request.headers.get('Origin');
   if (origin && origin !== 'null' && origin !== new URL(request.url).origin) return status(403, 'Forbidden');
-  if (Number(request.headers.get('Content-Length') ?? '0') > MAX_EVENT_BODY) return status(413, 'Payload too large');
-  const body = await request.text();
-  if (new TextEncoder().encode(body).byteLength > MAX_EVENT_BODY) return status(413, 'Payload too large');
+  const bytes = await readCapped(request, MAX_EVENT_BODY);
+  if (!bytes) return status(413, 'Payload too large');
+  const body = new TextDecoder().decode(bytes);
 
   let e: Record<string, unknown>;
   try {
@@ -34,7 +37,7 @@ export async function handleEvent(request: Request, env: Env): Promise<Response>
   }
   if (typeof e.name !== 'string' || !NAMES.has(e.name)) return status(400, 'Unknown event');
 
-  const page = typeof e.page === 'string' && e.page.startsWith('/') ? e.page.slice(0, 200) : null;
+  const page = typeof e.page === 'string' && /^\/[A-Za-z0-9\-_.~%/]{0,199}$/.test(e.page) ? e.page : null;
   const lang = e.lang === 'vi' || e.lang === 'en' ? e.lang : null;
   const utm = typeof e.utm_source === 'string' && e.utm_source ? e.utm_source.slice(0, 100) : null;
   const inApp = e.in_app === true || e.in_app === 1 || e.in_app === '1' ? 1 : 0;

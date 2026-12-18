@@ -24,14 +24,28 @@ function secure(res: Response, privatePath: boolean): Response {
 const text = (body: string, status: number, headers: Record<string, string> = {}) =>
   new Response(body, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...headers } });
 
+function refererIsEnglish(request: Request, origin: string): boolean {
+  try {
+    const ref = new URL(request.headers.get('Referer') ?? '');
+    return ref.origin === origin && (ref.pathname === '/en' || ref.pathname.startsWith('/en/'));
+  } catch {
+    return false;
+  }
+}
+
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const { pathname } = new URL(request.url);
+  const url = new URL(request.url);
+  const { pathname } = url;
   const m = request.method;
 
   if (pathname === '/api/lead') {
     if (m === 'POST') return handleLead(request, env, ctx);
-    // A refresh or a shared link of the form's target: send the parent to the form.
-    if (m === 'GET' || m === 'HEAD') return new Response(null, { status: 303, headers: { Location: '/lien-he#dang-ky' } });
+    // A refresh or a shared link of the form's target: send the parent to the form, in English
+    // when they came from an English page (or ?lang=en).
+    if (m === 'GET' || m === 'HEAD') {
+      const en = url.searchParams.get('lang') === 'en' || refererIsEnglish(request, url.origin);
+      return new Response(null, { status: 303, headers: { Location: en ? '/en/contact#dang-ky' : '/lien-he#dang-ky' } });
+    }
     return text('Method not allowed', 405, { Allow: 'POST' });
   }
   if (pathname === '/api/event') {

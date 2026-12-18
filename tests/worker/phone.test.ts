@@ -14,4 +14,12 @@ describe('normalizePhone', () => {
     'rejects %j',
     (input) => expect(normalizePhone(input)).toBeNull(),
   );
+  it('reads 84 as the country code only when 9 subscriber digits follow', () => {
+    expect(normalizePhone('845123456')).toBe('0845123456');
+    expect(normalizePhone('840961704435')).toBe('0961704435');
+    expect(normalizePhone('+84 0961 704 435')).toBe('0961704435');
+    expect(normalizePhone('8496170443')).toBeNull();
+    expect(normalizePhone('+1 961 704 435')).toBeNull();
+    expect(normalizePhone('+0961704435')).toBeNull();
+  });
 });

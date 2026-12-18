@@ -41,4 +41,9 @@ describe('POST /api/event', () => {
   it('rejects events posted from another site', async () => {
     expect((await beacon(JSON.stringify({ name: 'form_start', page: '/' }), { Origin: 'https://evil.example' })).status).toBe(403);
   });
+  it('stores page only when it looks like a URL path', async () => {
+    await call(new Request(`${ORIGIN}/api/event`, { method: 'POST', body: JSON.stringify({ name: 'form_start', page: '/x <b>hi</b>' }) }));
+    await call(new Request(`${ORIGIN}/api/event`, { method: 'POST', body: JSON.stringify({ name: 'form_start', page: '/tieng-anh/ielts' }) }));
+    expect((await events()).map((e) => e.page)).toEqual([null, '/tieng-anh/ielts']);
+  });
 });

@@ -56,4 +56,10 @@ describe('POST /api/lead validation', () => {
     expect(html).toContain('tel:+84961704435');
     expect(html).toContain('role="alert"');
   });
+  it('ties the grade error to the whole grade group', async () => {
+    const html = await (await postLead(noJsForm({ grade: undefined }))).text();
+    expect(html).toMatch(/<fieldset class="field" role="radiogroup" aria-invalid="true" aria-describedby="e-grade">/);
+    expect(html).toContain('id="e-grade"');
+    expect(html).not.toMatch(/name="grade"[^>]*aria-describedby/);
+  });
 });

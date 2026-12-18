@@ -41,11 +41,19 @@ export function vnTime(ms: number): string {
   return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
 
-const oneLine = (s: string, max = 120) => s.replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
+/** Free text from the form on one line: line breaks and control characters collapsed, length capped. */
+export const oneLine = (s: string, max = 120) =>
+  s.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+/** The parent's note as a quoted block, so nothing in it can pass for a line written by the site. */
+export const quoted = (s: string) =>
+  s.split(/\r\n|\r|\n|\u2028|\u2029/).map((l) => '> ' + l.replace(/[\u0000-\u001f\u007f]/g, ' ').trimEnd()).join('\n');
 const subjectNames = (s: Subject[]) => s.map((x) => t('vi', SUBJECT_KEYS[x])).join(', ');
 
 export function leadAlert(lead: LeadRecord, origin: string, saved: boolean): Message {
   const phone = displayPhone(lead.phone);
+  const name = oneLine(lead.parent_name, 80);
+  const utm = [lead.utm_source, lead.utm_medium, lead.utm_campaign].map((x) => (x ? oneLine(x, 100) : '-'));
   const suspect = lead.suspect_reasons.length > 0;
   const prefix = (saved ? '' : '[CHƯA LƯU] ') + (suspect ? '[Nghi spam] ' : '');
   const lines = [
@@ -57,26 +65,26 @@ export function leadAlert(lead: LeadRecord, origin: string, saved: boolean): Mes
           '',
         ]),
     suspect ? `Nghi spam: ${lead.suspect_reasons.join('; ')}. Vẫn nên kiểm tra số điện thoại.` : '',
-    `Phụ huynh: ${lead.parent_name}`,
+    `Phụ huynh: ${name}`,
     `Số điện thoại / Zalo: ${phone}`,
     `  Gọi: tel:+84${lead.phone.slice(1)}`,
     `  Zalo: https://zalo.me/${lead.phone}`,
     `Lớp: Lớp ${lead.grade}`,
     `Muốn học: ${lead.subjects.length ? subjectNames(lead.subjects) : '(chưa chọn)'}`,
-    `Ghi chú: ${lead.note || '(không có)'}`,
+    ...(lead.note ? ['Ghi chú của phụ huynh (nguyên văn):', quoted(lead.note)] : ['Ghi chú: (không có)']),
     `Nhận tin khai giảng qua Zalo: ${lead.consent_news ? 'Có' : 'Không'}`,
     '',
-    `Gửi từ: form "${lead.page}"${lead.page_path ? ` trên trang ${lead.page_path}` : ''}, bản ${lead.lang === 'en' ? 'tiếng Anh' : 'tiếng Việt'}`,
+    `Gửi từ: form "${oneLine(lead.page, 60)}"${lead.page_path ? ` trên trang ${oneLine(lead.page_path, 200)}` : ''}, bản ${lead.lang === 'en' ? 'tiếng Anh' : 'tiếng Việt'}`,
     `Trình duyệt trong Facebook/Zalo: ${lead.in_app ? 'Có' : 'Không'}`,
     lead.utm_source || lead.utm_medium || lead.utm_campaign
-      ? `UTM: ${[lead.utm_source, lead.utm_medium, lead.utm_campaign].map((x) => x ?? '-').join(' / ')}`
+      ? `UTM: ${utm.join(' / ')}`
       : '',
     `Lúc: ${vnTime(lead.created_at)} (giờ Việt Nam)`,
     '',
     `Xem và cập nhật trạng thái: ${origin}/staff/leads`,
   ];
   return {
-    subject: oneLine(`${prefix}Đăng ký mới: ${lead.parent_name}, lớp ${lead.grade}, ${phone}`, 160),
+    subject: oneLine(`${prefix}Đăng ký mới: ${name}, lớp ${lead.grade}, ${phone}`, 160),
     text: lines.filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== '')).join('\n'),
   };
 }

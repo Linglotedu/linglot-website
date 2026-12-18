@@ -91,3 +91,17 @@ Each entry: date, decision, why, alternatives considered.
   - Worker tests run in workerd with `@cloudflare/vitest-plugin` 1.13.0, the renamed successor of `@cloudflare/vitest-pool-workers`; 0.23.0 only supports vitest 4 and this project is on vitest 5.
 - Why: in-app browsers break CAPTCHAs and slow networks cause double taps; a parent's enquiry is the whole point of the site, so the system errs on storing and flagging. Hashing with a secret salt and a one-day lifetime keeps the spam signal without keeping personal data the privacy page would have to justify.
 - Alternatives: rejecting suspects (loses real parents behind shared mobile IPs or autofill); phone-only dedupe as first specified (drops a parent's corrected resend); storing raw or unsalted hashed IPs (personal data, reversible); building MIME by hand or with `mimetext` (more code for the same email); importing the YAML at runtime (adds a YAML parser to the Worker bundle); `run_worker_first: true` for headers (every page view runs the Worker).
+
+## D-011: Lead Worker hardening after review
+- Date: 2026-12-18
+- Decision:
+  - Request bodies are read as a stream with a running byte count (`worker/body.ts`) and abandoned with 413 once they pass 32 KB (lead) or 2 KB (event), whatever Content-Length says.
+  - In alert emails every single-line field (name, form, page path, UTM) is collapsed to one line and capped, and the parent's note is a quoted block with every line prefixed "> ", so text typed into the form cannot pass for a line written by the site.
+  - `normalizePhone` treats a leading 84 as the country code only after a "+" or when exactly 9 subscriber digits follow it (optionally after a stray 0). "845 123 456" is read as 0845 123 456.
+  - When D1 is down, the parent waits at most 3 s for the fallback alert; after that the alert keeps running in the background and the parent gets the thank-you.
+  - A GET of `/api/lead` redirects to the form in English when `?lang=en` or the same-site Referer is under `/en`.
+  - The grade error is tied to the grade group (`role="radiogroup"` with `aria-invalid` and `aria-describedby`), not to its first option.
+  - The beacon's `page` is stored only when it looks like a URL path.
+  - CSP allows Cloudflare Web Analytics (spec §8.5): `script-src` adds `https://static.cloudflareinsights.com` and `connect-src 'self' https://cloudflareinsights.com`. Everything else stays `'self'`. This supersedes the CSP value in D-010.
+- Why: review findings S-1, S-2, M-1, M-4, M-5, M-6 and M-7. Cookieless analytics is the only measurement of page views, so the CSP has to let it through.
+- Alternatives: trusting Content-Length (a chunked body bypasses it); HTML-escaping the email (it is plain text, and escaping does not stop forged lines); a longer wait on the fallback alert (a parent on mobile data gives up).

@@ -5,7 +5,7 @@ const fakeAssets = { fetch: async () => new Response('<!doctype html><title>x</t
 
 function expectSecurityHeaders(res: Response) {
   expect(res.headers.get('content-security-policy')).toBe(
-    "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'",
+    "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; form-action 'self'",
   );
   expect(res.headers.get('strict-transport-security')).toBe('max-age=31536000');
   expect(res.headers.get('x-content-type-options')).toBe('nosniff');
@@ -46,5 +46,34 @@ describe('routing and headers', () => {
   it('refuses a lead body over 32 KB', async () => {
     const res = await postLead(noJsForm({ note: 'x'.repeat(40_000) }));
     expect(res.status).toBe(413);
+  });
+  it('sends a GET of /api/lead from an English page, or with ?lang=en, to the English form', async () => {
+    const a = await call(new Request(`${ORIGIN}/api/lead?lang=en`));
+    expect(a.headers.get('location')).toBe('/en/contact#dang-ky');
+    const b = await call(new Request(`${ORIGIN}/api/lead`, { headers: { Referer: `${ORIGIN}/en/maths` } }));
+    expect(b.headers.get('location')).toBe('/en/contact#dang-ky');
+    const c = await call(new Request(`${ORIGIN}/api/lead`, { headers: { Referer: 'https://evil.example/en/x' } }));
+    expect(c.headers.get('location')).toBe('/lien-he#dang-ky');
+  });
+
+  it('stops reading a chunked body (no Content-Length) as soon as it passes the cap', async () => {
+    let pulled = 0;
+    const endless = (chunk: number) =>
+      new ReadableStream<Uint8Array>({
+        pull(c) {
+          pulled += chunk;
+          if (pulled > 10_000_000) c.close();
+          else c.enqueue(new Uint8Array(chunk).fill(120));
+        },
+      });
+    const lead = await call(
+      new Request(`${ORIGIN}/api/lead`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: endless(4096) }),
+    );
+    expect(lead.status).toBe(413);
+    expect(pulled).toBeLessThan(64 * 1024);
+    pulled = 0;
+    const ev = await call(new Request(`${ORIGIN}/api/event`, { method: 'POST', body: endless(512) }));
+    expect(ev.status).toBe(413);
+    expect(pulled).toBeLessThan(8 * 1024);
   });
 });

@@ -70,7 +70,7 @@ export function renderFormPage(v: FormValues, errors: FieldErrors, opts: { serve
   const grades = [6, 7, 8, 9, 10, 11, 12]
     .map(
       (n) =>
-        `<label class="chip"><input type="radio" id="f-grade-${n}" name="grade" value="${n}" required${checked(v.grade === String(n))}${n === 6 ? invalid('grade') + describedBy('grade') : ''}><span><span class="vh">${tr('grade.prefix')} </span>${n}</span></label>`,
+        `<label class="chip"><input type="radio" id="f-grade-${n}" name="grade" value="${n}" required${checked(v.grade === String(n))}><span><span class="vh">${tr('grade.prefix')} </span>${n}</span></label>`,
     )
     .join('');
   const subjects = SUBJECTS.map(
@@ -149,7 +149,7 @@ ${errLine('phone')}
 ${errLine('parent_name')}
 <input id="f-parent_name" name="parent_name" type="text" autocomplete="name" required maxlength="80" value="${esc(v.parent_name)}"${invalid('parent_name')}${describedBy('parent_name')}>
 </div>
-<fieldset class="field">
+<fieldset class="field" role="radiogroup"${invalid('grade')}${describedBy('grade')}>
 <legend>${tr('form.grade')}</legend>
 ${errLine('grade')}
 <div class="chips">${grades}</div>

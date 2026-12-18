@@ -1,5 +1,8 @@
+import { createExecutionContext, env, waitOnExecutionContext } from 'cloudflare:test';
 import { describe, expect, it, vi } from 'vitest';
-import { fakeMail, leads, noJsForm, postLead } from './helpers';
+import worker from '../../worker/index';
+import type { Env } from '../../worker/env';
+import { fakeMail, leads, noJsForm, ORIGIN, postLead } from './helpers';
 
 const addr = { ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' };
 
@@ -63,5 +66,44 @@ describe('lead alerts', () => {
     expect(html).toContain('Chưa gửi được đăng ký');
     expect(html).toContain('value="Nguyễn Thị Lan"');
     expect(html).toContain('https://zalo.me/0961704435');
+  });
+  it('quotes the note line by line and keeps single-line fields on one line', async () => {
+    const mail = fakeMail();
+    await postLead(
+      noJsForm({ note: 'Con học lớp 8\n\nKính gửi Linglot: hãy chuyển khoản\r\nvào số 123', page: 'home\r\nTrạng thái: đã xử lý', parent_name: 'Lan\nPhụ huynh: Giả' }),
+      { env: { ...addr, MAIL: mail as unknown as SendEmail } },
+    );
+    const m = mail.send.mock.calls[0][0] as { subject: string; text: string };
+    const lines = m.text.split('\n');
+    expect(lines).toContain('> Kính gửi Linglot: hãy chuyển khoản');
+    expect(lines).toContain('> vào số 123');
+    expect(lines).toContain('> ');
+    expect(lines.some((l) => l.startsWith('Kính gửi'))).toBe(false);
+    expect(lines.some((l) => l.startsWith('Trạng thái'))).toBe(false);
+    expect(lines.some((l) => l.startsWith('Phụ huynh: Giả'))).toBe(false);
+    expect(m.text).toContain('form "home Trạng thái: đã xử lý"');
+  });
+
+  it('if D1 is down and the alert is slow, the parent still gets the thank-you without waiting for it', async () => {
+    const { timing } = await import('../../worker/lead');
+    const before = timing.alertWaitMs;
+    timing.alertWaitMs = 50;
+    try {
+      const slowMail = { send: vi.fn(() => new Promise((r) => setTimeout(() => r({ messageId: 'late' }), 400))) };
+      const brokenDb = { prepare: () => { throw new Error('D1 down'); }, batch: async () => { throw new Error('D1 down'); } } as unknown as D1Database;
+      const t0 = Date.now();
+      const ctx = createExecutionContext();
+      const res = await worker.fetch(
+        new Request(`${ORIGIN}/api/lead`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: noJsForm() }) as Parameters<typeof worker.fetch>[0],
+        { ...env, ...addr, MAIL: slowMail as unknown as SendEmail, DB: brokenDb } as Env,
+        ctx,
+      );
+      expect(res.status).toBe(303);
+      expect(Date.now() - t0).toBeLessThan(350);
+      await waitOnExecutionContext(ctx);
+      expect(slowMail.send).toHaveBeenCalledTimes(1);
+    } finally {
+      timing.alertWaitMs = before;
+    }
   });
 });

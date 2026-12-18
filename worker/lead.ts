@@ -8,6 +8,7 @@
  *  3. Work without JavaScript. A missing or build-time `ts` is normal for no-JS visitors.
  */
 import { CONSENT_VERSION } from '../src/i18n/ui';
+import { readCapped } from './body';
 import type { Env } from './env';
 import { alertLead, type LeadRecord } from './mail';
 import { normalizePhone } from './phone';
@@ -20,6 +21,9 @@ const RATE_LIMIT = 5;
 const DEDUPE_MS = 10 * 60_000;
 const IN_APP_UA = /FBAN|FBAV|FB_IAB|FBIOS|Zalo/i;
 
+/** How long a parent waits for the fallback alert when D1 is down (tests shorten it). */
+export const timing = { alertWaitMs: 3000 };
+
 const thanksPath = (lang: 'vi' | 'en') => (lang === 'en' ? '/en/thank-you' : '/cam-on');
 
 function html(body: string, status: number): Response {
@@ -27,10 +31,8 @@ function html(body: string, status: number): Response {
 }
 
 async function readForm(request: Request): Promise<FormData | Response> {
-  const declared = Number(request.headers.get('Content-Length') ?? '0');
-  if (declared > MAX_LEAD_BODY) return new Response('Payload too large', { status: 413 });
-  const buf = await request.arrayBuffer();
-  if (buf.byteLength > MAX_LEAD_BODY) return new Response('Payload too large', { status: 413 });
+  const buf = await readCapped(request, MAX_LEAD_BODY);
+  if (!buf) return new Response('Payload too large', { status: 413 });
   const type = request.headers.get('Content-Type') ?? '';
   if (!/^(application\/x-www-form-urlencoded|multipart\/form-data)/i.test(type)) return new FormData();
   try {
@@ -174,8 +176,18 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
     return done;
   } catch (e) {
     console.error(`lead ${lead.id}: could not store in D1:`, String(e));
-    // The alert is now the only copy, so wait for it before answering.
-    if (await alertLead(env, lead, origin, false)) return done;
+    // The alert is now the only copy, so wait for it before answering, but never longer than
+    // timing.alertWaitMs: a slow mail service must not leave the parent on a spinning page. On a
+    // timeout the alert keeps running and the parent gets the thank-you.
+    const alert = alertLead(env, lead, origin, false);
+    ctx.waitUntil(alert);
+    let timer = 0 as unknown as ReturnType<typeof setTimeout>;
+    const outcome = await Promise.race([
+      alert,
+      new Promise<'timeout'>((r) => (timer = setTimeout(() => r('timeout'), timing.alertWaitMs))),
+    ]);
+    clearTimeout(timer);
+    if (outcome !== false) return done;
     console.error(`lead ${lead.id}: no alert could be sent either; asking the parent to retry`);
     return html(renderFormPage(v, {}, { serverError: true }), 503);
   }
