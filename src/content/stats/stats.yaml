@@ -1,8 +1,8 @@
 items:
   - value: "12"
     label:
-      vi: giải HSG Toán cấp tỉnh
-      en: provincial Maths HSG prizes
+      vi: giải HSG Toán cấp tỉnh (6 Nhì, 4 Ba, 2 Khuyến khích)
+      en: provincial Maths HSG prizes (6 second, 4 third, 2 honourable mentions)
     period: "2026"
     subject: maths
   - value: "4"

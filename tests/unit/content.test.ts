@@ -48,9 +48,20 @@ describe('seed content passes the schemas', () => {
   });
   it('results', () => {
     const items = yamlDir('results').map((r) => resultSchema.parse(r));
-    expect(items.length).toBe(7);
+    expect(items.length).toBe(19);
     expect(items.every((r) => r.consent)).toBe(true);
     expect(items.filter((r) => r.featured).length).toBe(3);
+    // Every result links to its own Facebook post, not just to the page.
+    for (const r of items) expect(r.sourceUrl, r.student).toMatch(/^https:\/\/www\.facebook\.com\/linglotacademy\/posts\/pfbid/);
+  });
+  it('the Maths HSG 2026 prizes agree with the stat: 12 prizes, 6 Nhì, 4 Ba, 2 Khuyến khích', () => {
+    const toan = yamlDir('results').map((r) => resultSchema.parse(r)).filter((r) => r.exam === 'hsg-toan');
+    const count = (p: string) => toan.filter((r) => r.prize === p).length;
+    expect(toan.length).toBe(12);
+    expect([count('Giải Nhì'), count('Giải Ba'), count('Giải Khuyến khích')]).toEqual([6, 4, 2]);
+    const stat = statsSchema.parse(yamlFile(join(dir('stats'), 'stats.yaml'))).items.find((i) => i.subject === 'maths')!;
+    expect(stat.value).toBe('12');
+    expect(stat.label.vi).toContain('6 Nhì, 4 Ba, 2 Khuyến khích');
   });
   it('faq', () => {
     const items = yamlDir('faq').map((r) => faqSchema.parse(r));
