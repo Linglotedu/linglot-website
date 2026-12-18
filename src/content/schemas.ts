@@ -30,8 +30,23 @@ export const settingsSchema = z.object({
       taxCode: z.string().default(''),
       address: z.string().default(''),
       representative: z.string().default(''),
+      /** Year the centre was founded, e.g. "2019"; shown in the footer and on the legal page. */
+      founded: z.string().regex(/^(\d{4})?$/, 'YYYY').default(''),
     })
-    .default({ name: '', taxCode: '', address: '', representative: '' }),
+    .default({ name: '', taxCode: '', address: '', representative: '', founded: '' }),
+  /**
+   * The founder, named only once she agrees (critique item 1). Empty: no founder block, no name in
+   * the thank-you copy or beside the form. `name` is how parents address her ("Cô Hà" / "Ms Hà").
+   */
+  founder: z
+    .object({
+      name: l10nLoose.default({ vi: '' }),
+      role: l10nLoose.default({ vi: '' }),
+      voice: l10nLoose.default({ vi: '' }),
+      /** She replies to parents' Zalo messages herself: her name goes in the thank-you and form copy. */
+      repliesOnZalo: z.boolean().default(false),
+    })
+    .default({ name: { vi: '' }, role: { vi: '' }, voice: { vi: '' }, repliesOnZalo: false }),
   offlineAddress: z.union([l10nLoose, z.literal('')]).default(''),
   /** Fee terms shown in the fee explainer (spec §8.6). Each is optional; an empty one is not shown. */
   fees: z

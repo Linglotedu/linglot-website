@@ -29,7 +29,7 @@ const count = published(results).length;
     ? 'Kết quả IELTS, giải HSG Tiếng Anh và Toán cấp tỉnh của học viên Linglot, có tên học sinh, trường và năm thi.'
     : 'IELTS scores and provincial HSG prizes in English and Maths won by Linglot students, with names, schools and exam years.'}
 >
-  <PageHero lang={lang} eyebrow={vi ? 'Thành tích' : 'Results'}>
+  <PageHero lang={lang} eyebrow={vi ? 'Thành tích' : 'Results'} note={false}>
     <Fragment slot="title">{vi ? 'Bảng vàng Linglot' : 'Linglot results'}</Fragment>
     <Fragment slot="lead">
       <p>{vi

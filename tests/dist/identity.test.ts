@@ -1,0 +1,140 @@
+/**
+ * Identity, contact and the thank-you step in the built site (critique items 1, 2, 4, 7, 19, 21):
+ * the desktop Zalo QR encodes the settings' Zalo link, the thank-you pages say who replies from
+ * which number and offer the contact card, the in-person city is stated, the level-check note sits
+ * only under the level-check button, the reply time is not stamped on every hero, header and
+ * footer, and blocks that need facts the centre has not given yet stay hidden.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'yaml';
+import { describe, expect, it } from 'vitest';
+import { routes } from '../../src/i18n/routes';
+import { formatPhone, telHref, zaloHref } from '../../src/lib/contact';
+
+const DIST = join(process.cwd(), 'dist');
+const fileFor = (path: string) => (path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`));
+const html = (path: string) => readFileSync(fileFor(path), 'utf8');
+const decode = (s: string) =>
+  s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'");
+const text = (h: string) =>
+  decode(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+const part = (h: string, re: RegExp) => h.match(re)?.[0] ?? '';
+
+const site = parse(readFileSync('src/content/settings/site.yaml', 'utf8'));
+const zaloLink = zaloHref(site.zalo);
+const all = Object.values(routes).flatMap((r) => [r.vi, r.en]).filter((p): p is string => !!p);
+const unique = [...new Set(all)];
+const contact = [routes.contact.vi, routes.contact.en!];
+const hasForm = (h: string) => /<form[^>]*action="\/api\/lead"/.test(h);
+
+describe('desktop Zalo QR (item 19)', () => {
+  it('sits beside every form except on the contact pages, and encodes the settings Zalo link', () => {
+    for (const p of unique) {
+      const h = html(p);
+      if (!hasForm(h) || contact.includes(p)) continue;
+      const side = part(h, /<aside class="lead-side[\s\S]*?<\/aside>/);
+      expect(side, p).toContain(`data-qr="${zaloLink}"`);
+      expect(side, p).toMatch(/<path d="M4 4h7v1h-7z[^"]+"/);
+      expect(text(side), p).toMatch(/Quét bằng Zalo trên điện thoại|Scan with Zalo on your phone/);
+    }
+  });
+
+  it('on the contact pages the QR is in the Zalo card and the form has no duplicate aside', () => {
+    for (const p of contact) {
+      const h = html(p);
+      expect(h).not.toContain('class="lead-side');
+      expect(part(h, /<li class="way-zalo[\s\S]*?<\/li>/)).toContain(`data-qr="${zaloLink}"`);
+      expect(h.match(/data-qr=/g)).toHaveLength(1);
+    }
+    expect(text(html(routes.contact.vi))).toContain('Hoặc để lại số, Linglot nhắn lại');
+    expect(text(html(routes.contact.en!))).toContain('Or leave your number and we’ll message you');
+  });
+});
+
+describe('thank-you pages (item 4)', () => {
+  it('say when, from which number, ask to save it, and offer Zalo, call and the contact card', () => {
+    for (const [p, re] of [
+      [routes.thanks.vi, /Thường trong 1–2 giờ \(8h–22h\), Linglot sẽ nhắn Zalo từ số (\d{4} \d{3} \d{3}) để hẹn giờ kiểm tra trình độ cho con/],
+      [routes.thanks.en!, /Usually within 1–2 hours \(8am–10pm\), we will message you on Zalo from (\d{4} \d{3} \d{3}) to arrange your child’s free level check/],
+    ] as const) {
+      const h = html(p);
+      expect(text(h).match(re)?.[1], p).toBe(formatPhone(site.zalo));
+      expect(text(h), p).toMatch(/Tin nhắn từ người lạ|Messages from strangers/);
+      expect(text(h), p).not.toMatch(/tư vấn/);
+      expect(h, p).toContain(`href="${zaloLink}"`);
+      expect(h, p).toContain(`href="${telHref(site.phones[0])}"`);
+      expect(h, p).toMatch(/href="\/linglot\.vcf"/);
+    }
+  });
+
+  it('builds the contact card from the settings', () => {
+    const v = readFileSync(join(DIST, 'linglot.vcf'), 'utf8');
+    expect(v).toMatch(/^BEGIN:VCARD\r\n/);
+    expect(v).toContain(`TEL;TYPE=CELL,PREF:${telHref(site.zalo).slice(4)}\r\n`);
+    expect(v).toContain('FN:Linglot Academy');
+  });
+});
+
+describe('where Linglot is (item 2)', () => {
+  it('states the in-person city in every footer and on the contact pages', () => {
+    for (const p of unique) {
+      const f = text(part(html(p), /<footer[\s\S]*?<\/footer>/));
+      expect(f, p).toMatch(/Lớp trực tiếp tại TP Vinh, Nghệ An|In-person classes in Vinh, Nghệ An/);
+    }
+    expect(text(part(html(routes.contact.vi), /<li class="way-place[\s\S]*?<\/li>/))).toMatch(/Lớp học trực tiếp TP Vinh, Nghệ An Phần lớn/);
+  });
+
+  it('shows no map link, founder block or legal line while those settings are empty', () => {
+    expect(site.offlineAddress).toBe('');
+    expect(site.founder.name.vi).toBe('');
+    expect(site.company.name).toBe('');
+    for (const p of unique) {
+      const h = html(p);
+      expect(h, p).not.toContain('google.com/maps');
+      expect(text(h), p).not.toMatch(/Ai đứng sau Linglot|Who runs Linglot|MST |thành lập \d{4}/);
+    }
+  });
+
+  it('never shows a placeholder in angle brackets', () => {
+    for (const p of unique) expect(text(html(p)), p).not.toMatch(/<[^<>]{1,30}>/);
+  });
+});
+
+describe('level-check note and reply time (items 7, 21)', () => {
+  const quiet = [routes.results.vi, routes.results.en!, routes.contact.vi, routes.contact.en!, routes.faq.vi, routes.about.vi, routes.about.en!];
+
+  it('ties the Zalo report note to the level-check button, and leaves it out where "kết quả" means exam results', () => {
+    for (const p of unique) {
+      const hero = part(html(p), /<section[^>]*data-hero[\s\S]*?<\/section>/);
+      if (!hero) continue;
+      const t = text(hero);
+      if (quiet.includes(p)) expect(t, p).not.toMatch(/gửi qua Zalo|sent on Zalo/);
+      else if (/Kiểm tra trình độ miễn phí|Book a free level check/.test(t))
+        expect(t, p).toMatch(/Kiểm tra miễn phí · kết quả gửi qua Zalo|Free · level report sent on Zalo/);
+      // The reply time belongs to the contact pages and the form button (item 21).
+      if (!contact.includes(p)) expect(t, p).not.toMatch(/1–2 giờ|1–2 hours/);
+    }
+  });
+
+  it('keeps the reply time out of the header and footer, and says "(Vietnam time)" only on /en/contact', () => {
+    for (const p of unique) {
+      const h = html(p);
+      expect(text(part(h, /<header[\s\S]*?<\/header>/)), p).not.toMatch(/1–2 giờ|1–2 hours/);
+      expect(text(part(h, /<footer[\s\S]*?<\/footer>/)), p).not.toMatch(/1–2 giờ|1–2 hours/);
+      if (p !== routes.contact.en) expect(text(h), p).not.toContain('Vietnam time');
+    }
+    expect(text(html(routes.contact.en!))).toContain('(Vietnam time)');
+  });
+
+  it('puts the reply promise next to every form button', () => {
+    for (const p of unique) {
+      const h = html(p);
+      if (!hasForm(h)) continue;
+      const form = part(h, /<form[^>]*action="\/api\/lead"[\s\S]*?<\/form>/);
+      expect(text(form), p).toMatch(/Thường trả lời trong 1–2 giờ, 8h–22h|Usually replies within 1–2 hours, 8am–10pm/);
+    }
+  });
+});
+
+it('the dist folder exists', () => expect(existsSync(join(DIST, 'index.html'))).toBe(true));

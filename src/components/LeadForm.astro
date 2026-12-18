@@ -8,10 +8,12 @@
  */
 import Icon from './Icon.astro';
 import ContactButtons from './ContactButtons.astro';
+import ZaloQr from './ZaloQr.astro';
 import { routes, type Lang } from '../i18n/routes';
 import { t, type UiKey } from '../i18n/ui';
 import { getSettings } from '../lib/settings';
 import { PHONE_OK_JS } from '../lib/phone-check';
+import { replierOf } from '../lib/identity';
 
 interface Props {
   lang: Lang;
@@ -19,12 +21,15 @@ interface Props {
   source: string;
   title?: string;
   intro?: string;
+  /** The "talk now" column with Zalo, call and the desktop QR. Off where the page already has them (/lien-he). */
+  aside?: boolean;
 }
 
-const { lang, source } = Astro.props;
+const { lang, source, aside = true } = Astro.props;
 const title = Astro.props.title ?? t(lang, 'form.title');
 const intro = Astro.props.intro ?? t(lang, 'form.intro');
 const s = await getSettings();
+const replier = replierOf(s, lang);
 const privacy = (lang === 'en' ? routes.privacy.en : undefined) ?? routes.privacy.vi;
 const grades = [6, 7, 8, 9, 10, 11, 12];
 const subjects: Array<[string, UiKey]> = [
@@ -41,7 +46,7 @@ function show(b){er.hidden=!b;if(b){ph.setAttribute('aria-invalid','true');ph.se
 f.addEventListener('submit',function(v){if(!ok(ph.value)){v.preventDefault();v.stopImmediatePropagation();show(true);ph.focus()}});
 ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})})();`;
 ---
-<div class="lead-form" id="dang-ky">
+<div class:list={['lead-form', { 'no-side': !aside }]} id="dang-ky">
   <div class="lead-main">
     <h2 class="lead-title">{title}</h2>
     <p class="lead-intro">{intro}</p>
@@ -94,7 +99,7 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
       </fieldset>
 
       <div class="field">
-        <label for={id('note')}>{t(lang, 'form.note')}</label>
+        <label for={id('note')}>{t(lang, 'form.note')} <span class="opt">({t(lang, 'form.optional')})</span></label>
         <textarea id={id('note')} name="note" rows="3" maxlength="500"></textarea>
       </div>
 
@@ -130,11 +135,18 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
     <script is:inline set:html={formScript} />
   </div>
 
-  <aside class="lead-side">
-    <p class="side-title">{t(lang, 'form.direct')}</p>
-    <p class="side-body">{t(lang, 'form.directBody')}</p>
-    <ContactButtons lang={lang} loc="form" stack />
-  </aside>
+  {aside && (
+    <aside class="lead-side">
+      <p class="side-title">{t(lang, 'form.direct')}</p>
+      <p class="side-body">{t(lang, 'form.directBody')}</p>
+      <ContactButtons lang={lang} loc="form" stack />
+      <ZaloQr
+        lang={lang}
+        class="side-qr"
+        note={replier ? (lang === 'vi' ? `${replier[0].toUpperCase()}${replier.slice(1)} trả lời tin nhắn, 8h–22h` : `${replier} answers messages, 8am–10pm`) : undefined}
+      />
+    </aside>
+  )}
 </div>
 
 <style>
@@ -168,7 +180,8 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
     transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
   }
   textarea { resize: vertical; min-height: 96px; }
-  input::placeholder, textarea::placeholder { color: #6B7489; }
+  /* Lighter than typed text so the example never looks filled in, still 4.5:1 on white. */
+  input::placeholder, textarea::placeholder { color: #6E7689; opacity: 1; /* 4.55:1 */ }
   input[type='tel']:focus, input[type='text']:focus, textarea:focus {
     outline: none;
     border-color: var(--blue);
@@ -224,6 +237,7 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
   }
   .side-title { font-size: var(--step-1); font-weight: var(--w-bold); }
   .side-body { margin-block: var(--space-2) var(--space-5); color: var(--ink-soft); }
+  .lead-side :global(.side-qr) { margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--line); }
 
   @media (min-width: 48rem) {
     .lead-main { padding: var(--space-10); }
@@ -232,6 +246,7 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
   }
   @media (min-width: 64rem) {
     .lead-form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-10); align-items: start; }
-    .lead-side { position: sticky; top: 100px; }
+    .lead-side { position: sticky; top: 96px; }
+    .no-side { grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
   }
 </style>

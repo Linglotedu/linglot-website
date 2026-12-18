@@ -67,7 +67,6 @@ const nav = items.map((i) => ({
             ))}
             <li><a href={(lang === 'en' ? routes.contact.en : undefined) ?? routes.contact.vi}>{t(lang, 'nav.contact')}</a></li>
           </ul>
-          <p class="menu-reply">{t(lang, 'reply.promise')}</p>
         </nav>
       </details>
     </div>
@@ -139,7 +138,6 @@ const nav = items.map((i) => ({
     border-bottom: 1px solid var(--line);
   }
   .menu-list a[aria-current='page'] { color: var(--blue); }
-  .menu-reply { margin-top: var(--space-4); color: var(--ink-soft); font-size: var(--step-n1); }
 
   @media (max-width: 389px) {
     .bar :global(.brand) { --logo-h: 34px; }

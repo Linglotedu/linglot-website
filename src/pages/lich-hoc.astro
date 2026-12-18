@@ -14,12 +14,13 @@ import FormSection from '../components/FormSection.astro';
 import { published } from '../content/query';
 import { pagePath } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
+import { inPersonPlace } from '../lib/identity';
 
 const s = await getSettings();
 const programmes = published(await getCollection('programmes')).sort((a, b) => a.data.order - b.data.order);
-const offline = s.offlineAddress ? s.offlineAddress.vi : '';
+const place = inPersonPlace(s, 'vi').text;
 const steps = [
-  { h: 'Nhắn Zalo hoặc để lại số', p: 'Cho Linglot biết con học lớp mấy và muốn học gì. Linglot thường trả lời trong 1–2 giờ, 8h–22h.' },
+  { h: 'Nhắn Zalo hoặc để lại số', p: 'Cho Linglot biết con học lớp mấy và muốn học gì, rồi chờ tin nhắn hẹn giờ kiểm tra.' },
   { h: 'Kiểm tra trình độ miễn phí', p: 'Khoảng 30–45 phút qua Zoom với một thầy cô Linglot, vào giờ thuận tiện cho con.' },
   { h: 'Nhận kết quả qua Zalo', p: 'Trình độ của con, lớp nên học, các khung giờ còn chỗ và báo phí, gửi trong một tin nhắn.' },
   { h: 'Vào lớp', p: 'Trước buổi đầu, Linglot gửi bố mẹ thông tin lớp và đường link Zoom. Nếu lớp còn chỗ, con có thể học thử một buổi trước.' },
@@ -52,7 +53,7 @@ const steps = [
       <div>
         <h2 class="h">Lịch học</h2>
         <p>Mỗi lớp học theo lịch cố định trong tuần, giữ nguyên suốt khóa. Lịch các lớp thay đổi theo từng khóa, nên Linglot gửi lịch đang áp dụng qua Zalo thay vì đăng lên đây.</p>
-        <p>Lớp online học qua Zoom, con học ở nhà. {offline ? `Lớp học trực tiếp ở ${offline}.` : 'Linglot cũng có lớp học trực tiếp; bố mẹ nhắn Zalo để hỏi lịch và địa điểm.'}</p>
+        <p>Lớp online học qua Zoom, con học ở nhà. Lớp học trực tiếp ở {place}; bố mẹ nhắn Zalo để hỏi lịch.</p>
         <p>Xem thêm: <a href={pagePath('online', 'vi')}>một buổi học online diễn ra thế nào</a>.</p>
       </div>
       <div>

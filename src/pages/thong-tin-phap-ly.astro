@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import { pagePath } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { formatPhone, telHref, zaloHref } from '../lib/contact';
+import { inPersonPlace } from '../lib/identity';
 
 const s = await getSettings();
 const c = s.company;
@@ -12,8 +13,10 @@ const identity = [
   { k: 'Mã số thuế', v: c.taxCode },
   { k: 'Địa chỉ', v: c.address },
   { k: 'Người đại diện', v: c.representative },
+  { k: 'Năm thành lập', v: c.founded },
   { k: 'Email', v: s.email },
 ].filter((x) => x.v);
+const place = inPersonPlace(s, 'vi').text;
 ---
 <Base
   lang="vi"
@@ -26,7 +29,7 @@ const identity = [
       <h1>Thông tin pháp lý</h1>
 
       <h2>Đơn vị vận hành website</h2>
-      <p>Website linglot.vn do Linglot Academy vận hành.</p>
+      <p>{c.name ? `Website linglot.vn do ${c.name} vận hành, dưới tên Linglot Academy.` : 'Website linglot.vn do Linglot Academy vận hành.'} Lớp học trực tiếp ở {place}.</p>
       {identity.length > 0 && (
         <dl>
           {identity.map((x) => (<><dt>{x.k}</dt><dd>{x.v}</dd></>))}
@@ -36,15 +39,15 @@ const identity = [
 
       <h2>Điều khoản sử dụng</h2>
       <ul>
-        <li>Website giới thiệu các chương trình học của Linglot và nhận đăng ký tư vấn. Website không bán khóa học và không nhận thanh toán.</li>
+        <li>Website giới thiệu các chương trình học của Linglot và nhận đăng ký kiểm tra trình độ. Website không bán khóa học và không nhận thanh toán.</li>
         <li>Thông tin về lớp học, lịch học và học phí chỉ có hiệu lực khi Linglot xác nhận với gia đình qua Zalo hoặc bằng văn bản trước khi con vào lớp.</li>
-        <li>Kết quả học tập trên website là kết quả thật của học viên, được đăng khi học sinh và gia đình đã đồng ý. Kết quả của mỗi học viên phụ thuộc vào nhiều yếu tố, nên Linglot không hứa trước điểm số hay giải thưởng.</li>
+        <li>Kết quả học tập trên website là kết quả thật của học sinh Linglot, được đăng khi học sinh và gia đình đã đồng ý. Kết quả thi của mỗi con còn phụ thuộc vào nhiều yếu tố, nên Linglot không hứa trước điểm số hay giải thưởng.</li>
         <li>Nội dung, hình ảnh và logo trên website thuộc về Linglot Academy. Muốn dùng lại, anh/chị vui lòng hỏi Linglot trước.</li>
         <li>Cách Linglot xử lý thông tin cá nhân được nói rõ trong <a href={pagePath('privacy', 'vi')}>Chính sách bảo mật</a>.</li>
       </ul>
 
       <h2>Góp ý và khiếu nại</h2>
-      <p>Anh/chị có điều chưa hài lòng về lớp học, về cách tư vấn hay về website, xin nhắn Zalo, gọi điện{s.email ? ' hoặc gửi email' : ''} cho Linglot. Linglot ghi nhận ngay và trả lời trong 2 ngày làm việc. Nếu cần thêm thời gian để tìm hiểu, Linglot sẽ báo lại cho anh/chị thời điểm có câu trả lời.</p>
+      <p>Nếu chưa hài lòng về lớp học, về cách Linglot trao đổi với gia đình hay về website, anh/chị nhắn Zalo{s.email ? ', gửi email' : ''} hoặc gọi cho Linglot. Linglot ghi nhận ngay và trả lời trong 2 ngày làm việc. Việc cần thêm thời gian tìm hiểu thì Linglot báo lại cho anh/chị ngày có câu trả lời.</p>
       <p class="more"><a href={pagePath('contact', 'vi')}>Xem tất cả cách liên hệ</a></p>
     </div>
   </article>
@@ -58,4 +61,5 @@ const identity = [
   dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); }
   dt { color: var(--ink-soft); }
   dd { margin: 0; }
+  .doc a[href^="tel:"], .doc a[href^="https://zalo.me"] { white-space: nowrap; }
 </style>

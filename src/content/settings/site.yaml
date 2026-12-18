@@ -8,12 +8,24 @@ facebook: https://www.facebook.com/linglotacademy
 email: ""
 replyPromise:
   vi: Thường trả lời trong 1–2 giờ, 8h–22h
-  en: We usually reply within 1–2 hours, 8:00–22:00 (Vietnam time)
+  en: Usually replies within 1–2 hours, 8am–10pm
 company:
   name: ""
   taxCode: ""
   address: ""
   representative: ""
+  founded: ""
+# The founder: fill only once she agrees to be named on the website. While the name is empty the
+# site shows no founder block and says "Linglot" where her name would go.
+founder:
+  name:
+    vi: ""
+  role:
+    vi: ""
+  voice:
+    vi: ""
+  repliesOnZalo: false
+# Full address of the in-person classes (street, ward). Empty: the site says "TP Vinh, Nghệ An".
 offlineAddress: ""
 # Fee terms for the "Học phí được tính thế nào" block (spec 8.6). Fill vi (and en) when the
 # centre confirms them; an empty field is not shown. Never put a price here.

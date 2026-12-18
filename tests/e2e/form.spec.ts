@@ -65,10 +65,24 @@ test('the form works from the keyboard alone', async ({ page }) => {
 });
 
 test('the phone and Zalo are printed next to every form', async ({ page }) => {
-  await page.goto('/lien-he');
+  await page.goto('/toan');
   const side = page.locator('.lead-side').first();
   await expect(side.locator('a[href^="https://zalo.me/"]')).toBeVisible();
   await expect(side.locator('a[href^="tel:+84"]')).toBeVisible();
+  // /lien-he drops the aside: the contact cards right above the form carry both (critique item 19).
+  await page.goto('/lien-he');
+  await expect(page.locator('.lead-side')).toHaveCount(0);
+  await expect(page.locator('.ways a[href^="https://zalo.me/"]')).toBeVisible();
+  await expect(page.locator('.ways a[href^="tel:+84"]').first()).toBeVisible();
+});
+
+test('the thank-you page offers the contact card as a vCard built from the settings', async ({ page, request }) => {
+  await page.goto('/cam-on');
+  await expect(page.locator('a[href="/linglot.vcf"]')).toBeVisible();
+  const res = await request.get('/linglot.vcf');
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toMatch(/^text\/(x-)?vcard/);
+  expect(await res.text()).toContain('TEL;TYPE=CELL,PREF:+84');
 });
 
 test('the footer shows the current year and the FAQ uses native details', async ({ page }) => {

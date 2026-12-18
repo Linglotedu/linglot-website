@@ -1,12 +1,18 @@
 ---
 /**
- * The static thank-you page. The Worker renders its own thank-you after a POST (Task 6); this one
- * is for links and previews. Not indexed.
+ * The thank-you page after the form (/cam-on, /en/thank-you; the Worker sends a 303 here). Says
+ * who replies, from which number and when, asks the parent to save the number so the first Zalo
+ * message does not land in "strangers", and offers Zalo, call and the contact card (critique
+ * item 4, spec §8.2). The replier's name appears only once it is filled in the settings.
+ * Not indexed.
  */
 import Base from '../layouts/Base.astro';
-import ContactButtons from '../components/ContactButtons.astro';
+import Icon from '../components/Icon.astro';
 import { t } from '../i18n/ui';
 import { pagePath, type Lang } from '../i18n/routes';
+import { getSettings } from '../lib/settings';
+import { formatPhone, telHref, zaloHref } from '../lib/contact';
+import { replierOf } from '../lib/identity';
 
 interface Props {
   lang: Lang;
@@ -14,21 +20,62 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
+const s = await getSettings();
+const zalo = formatPhone(s.zalo);
+const phone = s.phones[0] ?? s.zalo;
+const who = replierOf(s, lang) ?? (vi ? 'Linglot' : 'we');
+const lead = vi ? 'Linglot đã nhận số của anh/chị.' : 'We have your number.';
+const when = vi
+  ? `Thường trong 1–2 giờ (8h–22h), ${who} sẽ nhắn Zalo từ số ${zalo} để hẹn giờ kiểm tra trình độ cho con.`
+  : `Usually within 1–2 hours (8am–10pm), ${who} will message you on Zalo from ${zalo} to arrange your child’s free level check.`;
+const save = vi
+  ? 'Anh/chị lưu số này vào danh bạ để tin nhắn không bị vào mục “Tin nhắn từ người lạ”.'
+  : 'Save the number in your contacts so the message doesn’t land in “Messages from strangers”.';
+const late = vi ? 'Gửi sau 22h thì sáng hôm sau Linglot nhắn ạ.' : 'If you sent this after 10pm, we’ll message you the next morning.';
 ---
 <Base lang={lang} pageId="thanks" title={t(lang, 'thanks.title')} description={t(lang, 'thanks.body')} noindex>
   <section class="section">
-    <div class="container prose box">
+    <div class="container box">
       <h1>{t(lang, 'thanks.title')}</h1>
-      <p class="lead">{t(lang, 'thanks.body')}</p>
-      <p>{t(lang, 'reply.promise')}.</p>
-      <p>{vi ? 'Muốn nói chuyện ngay, anh/chị nhắn Zalo hoặc gọi luôn:' : 'If you would rather talk now, message us on Zalo or call:'}</p>
-      <ContactButtons lang={lang} loc="section" />
-      <p><a href={pagePath('home', lang)}>{t(lang, 'thanks.back')}</a></p>
+      <p class="lead">{lead} {when}</p>
+      <p class="save"><Icon name="badge-check" size={20} />{save}</p>
+      <p class="late">{late}</p>
+
+      <div class="actions">
+        <a class="btn btn--primary big" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
+          <Icon name="message-circle" />{t(lang, 'thanks.zalo')}
+        </a>
+        <a class="btn btn--secondary big" href={telHref(phone)} data-cta="call" data-loc="section">
+          <Icon name="phone" /><span>{t(lang, 'thanks.call')} <span class="num">{formatPhone(phone)}</span></span>
+        </a>
+        <a class="btn btn--secondary big" href="/linglot.vcf" download="Linglot.vcf" data-save-contact>
+          <Icon name="users" />{t(lang, 'thanks.save')}
+        </a>
+      </div>
+
+      <p class="back"><a href={pagePath('home', lang)}>{t(lang, 'thanks.back')}</a></p>
     </div>
   </section>
 </Base>
 
 <style>
   .box { max-width: 40rem; }
-  .box > :global(* + *) { margin-top: var(--space-4); }
+  .box > * + * { margin-top: var(--space-4); }
+  .lead { font-size: var(--step-1); line-height: 1.5; }
+  .save {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+    background: var(--blue-tint);
+    border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) var(--radius-tail);
+    padding: var(--space-4) var(--space-5);
+  }
+  .save :global(svg) { color: var(--blue); margin-top: 0.2em; }
+  .late { color: var(--ink-soft); }
+  .box > .actions { margin-top: var(--space-8); display: grid; gap: var(--space-3); }
+  .big { min-height: 56px; justify-content: center; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .box > .back { margin-top: var(--space-8); }
+  @media (min-width: 40rem) { .box > .actions { max-width: 28rem; } }
 </style>

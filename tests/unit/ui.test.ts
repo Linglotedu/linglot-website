@@ -17,12 +17,12 @@ describe('ui strings', () => {
   });
   it('uses the exact reply promise and language links', () => {
     expect(t('vi', 'reply.promise')).toBe('Thường trả lời trong 1–2 giờ, 8h–22h');
-    expect(t('en', 'reply.promise')).toBe('We usually reply within 1–2 hours, 8:00–22:00 (Vietnam time)');
+    expect(t('en', 'reply.promise')).toBe('Usually replies within 1–2 hours, 8am–10pm');
     expect(t('vi', 'lang.switch')).toBe('English');
     expect(t('en', 'lang.switch')).toBe('Tiếng Việt');
   });
   it('the reply promise in the settings file is the same as the one written across the site', () => {
-    // The CMS shows it read-only: it also appears in the hero, menu, thank-you page and prose.
+    // The CMS shows it read-only: it also appears beside every form button and in /lien-he prose.
     const site = parse(readFileSync('src/content/settings/site.yaml', 'utf8'));
     expect(site.replyPromise.vi).toBe(t('vi', 'reply.promise'));
     expect(site.replyPromise.en).toBe(t('en', 'reply.promise'));

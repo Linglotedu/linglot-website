@@ -21,6 +21,7 @@ import { published } from '../content/query';
 import { pagePath, type Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { zaloHref } from '../lib/contact';
+import { founderOf, inPersonPlace } from '../lib/identity';
 
 interface Props {
   lang: Lang;
@@ -33,7 +34,14 @@ const results = await getCollection('results');
 const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
 const programmes = published(await getCollection('programmes'));
 const sized = programmes.filter((p) => p.data.groupSize);
-const offline = s.offlineAddress ? (s.offlineAddress[lang] || s.offlineAddress.vi) : '';
+const inPerson = inPersonPlace(s, lang);
+const place = inPerson.text;
+const founder = founderOf(s, lang);
+// One line under the hero note naming the founder, only once she has agreed (critique item 1).
+const founderLine = founder
+  ? [founder.name, founder.role].filter(Boolean).join(', ') +
+    (s.founder.repliesOnZalo ? (vi ? ', trực tiếp trả lời tin nhắn Zalo của bố mẹ.' : ', answers parents’ Zalo messages herself.') : '.')
+  : '';
 const subjectName = (x: 'english' | 'maths') => (vi ? (x === 'maths' ? 'Toán' : 'Tiếng Anh') : x === 'maths' ? 'Maths' : 'English');
 
 const facts = [
@@ -76,8 +84,8 @@ const facts = [
     icon: 'video' as const,
     h: vi ? 'Online hay tại lớp' : 'Online or in person',
     p: vi
-      ? `Linglot ưu tiên lớp online qua Zoom: con học ở nhà, ở tỉnh nào cũng học được. Linglot cũng có lớp học trực tiếp${offline ? ` tại ${offline}` : ''}; bố mẹ nhắn Zalo để hỏi lịch.`
-      : `Online classes on Zoom come first: your child learns from home, wherever you live. We also run in-person classes${offline ? ` at ${offline}` : ''}; message us on Zalo for times.`,
+      ? `Linglot ưu tiên lớp online qua Zoom: con học ở nhà, ở tỉnh nào cũng học được. Linglot cũng có lớp học trực tiếp tại ${place}; bố mẹ nhắn Zalo để hỏi lịch.`
+      : `Online classes on Zoom come first: your child learns from home, wherever you live. We also run in-person classes ${inPerson.street ? 'at' : 'in'} ${place}; message us on Zalo for times.`,
   },
 ];
 ---
@@ -100,7 +108,10 @@ const facts = [
         ? 'Tiếng Anh theo trình độ, luyện IELTS, ôn thi HSG và vào 10 chuyên; Toán từ lớp 6 đến lớp 12. Hết mỗi buổi, thầy cô nhắn bố mẹ qua Zalo con đã học gì, làm được gì, cần ôn gì.'
         : 'English by level, IELTS, selective high-school entry and HSG (the provincial competitions for gifted students), and Maths from grade 6 to 12. After every lesson the teacher messages you on Zalo: what your child covered, what went well, what to practise.'}</p>
     </Fragment>
-    <ParentNote slot="aside" lang={lang} />
+    <div slot="aside">
+      <ParentNote lang={lang} />
+      {founderLine && <p class="founder-line">{founderLine}</p>}
+    </div>
   </PageHero>
 
   <ProofStrip lang={lang} />
@@ -175,6 +186,7 @@ const facts = [
 </Base>
 
 <style>
+  .founder-line { margin-top: var(--space-4); font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--ink-soft); max-width: 30rem; }
   .cards { display: grid; gap: var(--space-4); }
   .more { margin-top: var(--space-8); }
   .more a { font-weight: var(--w-semibold); }

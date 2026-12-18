@@ -161,7 +161,7 @@ ${errLine('grade')}
 <div class="chips">${subjects}</div>
 </fieldset>
 <div class="field">
-<label for="f-note">${tr('form.note')}</label>
+<label for="f-note">${tr('form.note')} (${tr('form.optional')})</label>
 ${errLine('note')}
 <textarea id="f-note" name="note" rows="3"${invalid('note')}${describedBy('note')}>${esc(v.note)}</textarea>
 </div>

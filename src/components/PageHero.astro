@@ -22,10 +22,17 @@ interface Props {
   actions?: boolean;
   tone?: 'white' | 'paper' | 'tint';
   size?: 'large' | 'normal';
+  /**
+   * The "free · report on Zalo" line under the level-check button. It belongs to that button only
+   * (critique item 7), so it is left out when the button says something else, and on pages where
+   * "kết quả" would read as exam results or the hero is not about booking (results, contact, FAQ, about).
+   */
+  note?: boolean;
 }
 
 const { lang, eyebrow, formHref = '#dang-ky', actions = true, tone = 'white', size = 'normal' } = Astro.props;
 const primary = Astro.props.primary ?? t(lang, 'cta.levelCheck');
+const showNote = (Astro.props.note ?? true) && primary === t(lang, 'cta.levelCheck');
 const s = await getSettings();
 const hasAside = Astro.slots.has('aside');
 ---
@@ -43,7 +50,7 @@ const hasAside = Astro.slots.has('aside');
               <Icon name="message-circle" size={20} />{t(lang, 'contact.zalo')}
             </a>
           </div>
-          <p class="note"><Icon name="check" size={18} />{t(lang, 'cta.levelCheckNote')} · {t(lang, 'reply.promise')}</p>
+          {showNote && <p class="note"><Icon name="check" size={18} />{t(lang, 'cta.levelCheckNote')}</p>}
         </>
       )}
     </div>

@@ -1,0 +1,54 @@
+---
+/**
+ * The Zalo QR for desktop visitors (spec §8.1, critique item 19): drawn at build time from the
+ * settings' Zalo link as one inline SVG path, so it costs no request and no script. A parent on a
+ * laptop scans it with Zalo on their phone. Hidden on small screens, where the Zalo button is the
+ * way in (you cannot scan your own screen).
+ */
+import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/routes';
+import { getSettings } from '../lib/settings';
+import { zaloHref } from '../lib/contact';
+import { qrSvg } from '../lib/qr';
+
+interface Props {
+  lang: Lang;
+  /** A line under the caption, e.g. who answers. */
+  note?: string;
+  class?: string;
+}
+
+const { lang, note, class: cls } = Astro.props;
+const s = await getSettings();
+const qr = qrSvg(zaloHref(s.zalo));
+---
+<figure class:list={['zalo-qr', cls]}>
+  <svg
+    viewBox={`0 0 ${qr.size} ${qr.size}`}
+    width="160"
+    height="160"
+    role="img"
+    aria-label={lang === 'vi' ? 'Mã QR mở Zalo của Linglot' : 'QR code that opens Linglot on Zalo'}
+    data-qr={qr.text}
+    shape-rendering="crispEdges"
+  >
+    <rect width={qr.size} height={qr.size} fill="#fff" />
+    <path d={qr.path} fill="#14213D" />
+  </svg>
+  <figcaption>
+    <span class="cap">{t(lang, 'form.qr')}</span>
+    {note && <span class="qr-note">{note}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .zalo-qr { display: none; margin: 0; }
+  .zalo-qr svg { display: block; width: 160px; height: 160px; border-radius: 8px; flex: none; }
+  figcaption { display: grid; gap: var(--space-1); font-size: var(--step-n1); }
+  .cap { font-weight: var(--w-semibold); }
+  .qr-note { color: var(--ink-soft); }
+  /* Only where a parent is likely on a laptop or desktop. */
+  @media (min-width: 64rem) and (hover: hover) {
+    .zalo-qr { display: grid; gap: var(--space-3); justify-items: start; }
+  }
+</style>

@@ -271,8 +271,37 @@ collections:
               - { name: taxCode, label: Mã số thuế, widget: string, required: false }
               - { name: address, label: Địa chỉ đăng ký, widget: string, required: false }
               - { name: representative, label: Người đại diện, widget: string, required: false }
+              - { name: founded, label: Năm thành lập, widget: string, required: false, pattern: ['^\d{4}$', 'Bốn chữ số, ví dụ 2019'] }
+          - name: founder
+            label: Người sáng lập (chỉ điền khi cô đồng ý được nêu tên trên website)
+            widget: object
+            required: false
+            hint: 'Để trống tên thì website không nêu tên ai, chỉ ghi “Linglot”.'
+            fields:
+              - name: name
+                label: Cách phụ huynh gọi (ví dụ Cô Hà / Ms Hà)
+                widget: object
+                required: false
+                fields:
+                  - { name: vi, label: Tiếng Việt, widget: string, required: false }
+                  - { name: en, label: Tiếng Anh, widget: string, required: false }
+              - name: role
+                label: Vai trò (ví dụ người sáng lập, dạy Tiếng Anh)
+                widget: object
+                required: false
+                fields:
+                  - { name: vi, label: Tiếng Việt, widget: string, required: false }
+                  - { name: en, label: Tiếng Anh, widget: string, required: false }
+              - name: voice
+                label: Một câu cô tự viết về cách Linglot dạy
+                widget: object
+                required: false
+                fields:
+                  - { name: vi, label: Tiếng Việt, widget: text, required: false }
+                  - { name: en, label: Tiếng Anh, widget: text, required: false }
+              - { name: repliesOnZalo, label: Cô trực tiếp trả lời tin nhắn Zalo của phụ huynh, widget: boolean, required: false, default: false, hint: 'Bật thì trang cảm ơn và cạnh form đăng ký ghi tên cô là người nhắn lại.' }
           - name: offlineAddress
-            label: Địa chỉ học trực tiếp
+            label: Địa chỉ học trực tiếp (số nhà, đường, phường; để trống thì ghi “TP Vinh, Nghệ An”)
             widget: object
             required: false
             fields:

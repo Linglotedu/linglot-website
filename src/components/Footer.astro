@@ -1,11 +1,12 @@
 ---
-/** Site footer: who we are, pages, every contact route with the reply promise, legal links. */
+/** Site footer: who we are and where, pages, every contact route, legal identity and links. */
 import Logo from './Logo.astro';
 import LangLink from './LangLink.astro';
 import { routes, type Lang, type PageId } from '../i18n/routes';
 import { t, type UiKey } from '../i18n/ui';
 import { getSettings } from '../lib/settings';
 import { formatPhone, telHref, zaloHref } from '../lib/contact';
+import { companyParts, inPersonPlace } from '../lib/identity';
 
 interface Props {
   lang: Lang;
@@ -32,14 +33,15 @@ const more: Array<[PageId, UiKey]> = [
   ...(lang === 'vi' ? ([['legal', 'footer.legal']] as Array<[PageId, UiKey]>) : []),
 ];
 const year = new Date().getFullYear();
-const c = s.company;
+const company = companyParts(s, lang);
+const inPerson = inPersonPlace(s, lang);
 ---
 <footer class="site-footer" data-surface="blue">
   <div class="container grid">
     <div class="about">
       <Logo lang={lang} tone="white" class="footer-logo" />
       <p>{t(lang, 'footer.about')}</p>
-      <p class="reply">{s.replyPromise[lang] || s.replyPromise.vi}</p>
+      <p class="place">{lang === 'vi' ? `Lớp trực tiếp tại ${inPerson.text}` : `In-person classes ${inPerson.street ? 'at' : 'in'} ${inPerson.text}`}</p>
     </div>
 
     <nav aria-label={t(lang, 'footer.pages')}>
@@ -68,11 +70,8 @@ const c = s.company;
       {more.map(([id, key]) => <li><a href={path(id)}>{t(lang, key)}</a></li>)}
       <li><LangLink lang={lang} pageId={pageId} /></li>
     </ul>
-    <p class="company">
-      © {year} {c.name || t(lang, 'footer.rights')}
-      {c.name && c.taxCode && <span> · {t(lang, 'footer.taxCode')} {c.taxCode}</span>}
-      {c.address && <span> · {c.address}</span>}
-    </p>
+    {company.length > 0 && <p class="company">{company.join(' · ')}</p>}
+    <p class="company">© {year} {t(lang, 'footer.rights')}</p>
   </div>
 </footer>
 
@@ -84,7 +83,7 @@ const c = s.company;
   }
   .grid { display: grid; gap: var(--space-10); }
   .about p { margin-top: var(--space-4); max-width: 38ch; }
-  .reply { color: var(--on-blue-soft); }
+  .about .place { margin-top: var(--space-2); }
   .site-footer :global(.footer-logo) { --logo-h: 48px; }
   .col-title {
     font-size: var(--step-n1);
