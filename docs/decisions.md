@@ -19,3 +19,9 @@ Each entry: date, decision, why, alternatives considered.
 - Decision: Pages build to `/lien-he.html` and are served at `/lien-he`.
 - Why: Clean URLs with no redirect hop, so a link opened in the Facebook or Zalo in-app browser loads in one request and canonical URLs stay stable.
 - Alternatives: `format: 'directory'` (produces `/lien-he/` and a redirect to or from the slash form).
+
+## D-004: One typed route map and UI string table
+- Date: 2026-12-18
+- Decision: All paths live in `src/i18n/routes.ts`; all UI strings in `src/i18n/ui.ts`, typed so a key missing in either language fails type-check and `ui.test.ts`. `hreflang` is emitted only for pages with a true English translation; `alternate()` falls back to the other language's home, so the language link never 404s.
+- Why: A single source for links and alternates prevents dead language links and wrong hreflang. English paths for `english-exams` and `ielts` point to `/en/english`, which is a nearby page and not a translation, so they get no hreflang.
+- Alternatives: Per-page hard-coded alternates (drift); emitting hreflang to a non-equivalent page (search engines may ignore or misread it).
