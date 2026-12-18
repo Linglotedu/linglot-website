@@ -2,8 +2,8 @@
 id: tieng-anh-cambridge
 subject: english
 title:
-  vi: Tiếng Anh theo khung Cambridge
-  en: English by Cambridge level
+  vi: Tiếng Anh theo trình độ
+  en: English by level
 grades: ""
 goal:
   vi: Học tiếng Anh theo từng trình độ, từ A2 lên B2 và C1.

@@ -27,6 +27,13 @@ founder:
   repliesOnZalo: false
 # Full address of the in-person classes (street, ward). Empty: the site says "TP Vinh, Nghệ An".
 offlineAddress: ""
+# How a lesson runs, for "Một buổi học cụ thể" on /hoc-online. Fill only what the centre confirms;
+# the block appears once one field is filled. Minutes and lessons per week are numbers only.
+lesson:
+  minutes: ""
+  breakMinutes: ""
+  perWeek: ""
+  notes: []
 # Fee terms for the "Học phí được tính thế nào" block (spec 8.6). Fill vi (and en) when the
 # centre confirms them; an empty field is not shown. Never put a price here.
 fees:

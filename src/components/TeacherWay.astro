@@ -2,9 +2,8 @@
 /**
  * How Linglot's teachers work (ruling R3): shown on the teachers pages whatever the number of
  * published profiles, so the page says something true even before profiles are approved.
+ * Principles, not steps: one column with bold lead-ins, no icon columns (critique items 11, 18).
  */
-import Icon from './Icon.astro';
-import type { IconName } from './Icon.astro';
 import type { Lang } from '../i18n/routes';
 
 interface Props {
@@ -15,37 +14,31 @@ interface Props {
 const { lang } = Astro.props;
 const vi = lang === 'vi';
 const title = Astro.props.title ?? (vi ? 'Thầy cô Linglot làm việc thế nào' : 'How Linglot teachers work');
-const points: Array<{ icon: IconName; h: string; p: string }> = vi
+const points: Array<{ h: string; p: string }> = vi
   ? [
       {
-        icon: 'users',
         h: 'Một thầy cô theo lớp suốt khóa',
         p: 'Lớp của con do một thầy cô dạy từ buổi đầu đến buổi cuối. Thầy cô biết con vững phần nào, hay vấp ở đâu, nên không buổi nào phải làm quen lại từ đầu.',
       },
       {
-        icon: 'message-circle',
         h: 'Nhắn bố mẹ sau mỗi buổi',
         p: 'Hết giờ học, thầy cô gửi bố mẹ vài dòng qua Zalo: hôm nay con học gì, làm tốt phần nào, cần ôn gì trước buổi sau.',
       },
       {
-        icon: 'badge-check',
         h: 'Thầy cô trực tiếp kiểm tra trình độ',
         p: 'Buổi kiểm tra đầu vào do một thầy cô Linglot làm trực tiếp với con qua Zoom. Bố mẹ biết tên người kiểm tra và nhận kết quả qua Zalo.',
       },
     ]
   : [
       {
-        icon: 'users',
-        h: 'One teacher, all course long',
+        h: 'The same teacher from start to finish',
         p: 'Your child’s class has the same teacher from the first lesson to the last. The teacher knows what your child is sure of and where they tend to slip, so no lesson starts from scratch.',
       },
       {
-        icon: 'message-circle',
         h: 'A note to you after every lesson',
         p: 'When class ends, the teacher sends you a few lines on Zalo: what was covered, what went well and what to practise before next time.',
       },
       {
-        icon: 'badge-check',
         h: 'Level checks run by a teacher',
         p: 'The level check is done live on Zoom by a Linglot teacher. You know who is assessing your child, and the result comes to you on Zalo.',
       },
@@ -54,21 +47,13 @@ const points: Array<{ icon: IconName; h: string; p: string }> = vi
 <div class="way">
   <h2 class="title">{title}</h2>
   <ul class="points">
-    {points.map((x) => (
-      <li>
-        <span class="icon"><Icon name={x.icon} size={24} /></span>
-        <h3>{x.h}</h3>
-        <p>{x.p}</p>
-      </li>
-    ))}
+    {points.map((x) => <li><strong>{x.h}.</strong> {x.p}</li>)}
   </ul>
 </div>
 
 <style>
-  .title { max-width: 24ch; margin-bottom: var(--space-8); }
-  .points { display: grid; gap: var(--space-8); }
-  .icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--blue-tint); color: var(--blue); }
-  h3 { margin-top: var(--space-3); }
-  p { margin-top: var(--space-2); color: var(--ink-soft); max-width: 44ch; }
-  @media (min-width: 64rem) { .points { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-10); } }
+  .title { max-width: 24ch; margin-bottom: var(--space-6); }
+  .points { display: grid; gap: var(--space-5); max-width: 62ch; }
+  li { padding-left: var(--space-4); border-left: 3px solid var(--blue-tint); }
+  strong { font-weight: var(--w-bold); }
 </style>

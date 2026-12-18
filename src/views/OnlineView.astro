@@ -13,6 +13,9 @@ import type { IconName } from '../components/Icon.astro';
 import Bubble from '../components/Bubble.astro';
 import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
+import ParentNote from '../components/ParentNote.astro';
+import { getSettings } from '../lib/settings';
+import { lessonFacts } from '../lib/lesson';
 import type { Lang } from '../i18n/routes';
 
 interface Props {
@@ -22,6 +25,8 @@ interface Props {
 const { lang } = Astro.props;
 const vi = lang === 'vi';
 const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('online'));
+// "Một buổi học cụ thể" (critique item 14): only what the centre has filled in the settings.
+const lesson = lessonFacts(await getSettings(), lang);
 
 const why: Array<{ h: string; p: string }> = vi
   ? [
@@ -82,13 +87,23 @@ const needs: Array<{ icon: IconName; text: string }> = vi
         ? 'Con học trực tiếp với thầy cô qua Zoom, cùng vài bạn cùng trình độ, ai cũng bật camera. Hết buổi, bố mẹ nhận tin nhắn Zalo kể lại con đã học gì.'
         : 'Your child learns live on Zoom with a few classmates at the same level, cameras on. After class, you get a Zalo message telling you what they covered.'}</p>
     </Fragment>
+    <ParentNote slot="aside" lang={lang} />
   </PageHero>
 
   <section class="section section--tint">
     <div class="container">
-      <OnlineSteps lang={lang} title={vi ? 'Từ buổi kiểm tra đến tin nhắn đầu tiên' : 'From the level check to your first note'} />
+      <OnlineSteps lang={lang} note={false} title={vi ? 'Từ buổi kiểm tra đến tin nhắn đầu tiên' : 'From the level check to your first note'} />
     </div>
   </section>
+
+  {lesson.length > 0 && (
+    <section class="section" aria-labelledby="mot-buoi-hoc">
+      <div class="container">
+        <h2 id="mot-buoi-hoc" class="h">{vi ? 'Một buổi học cụ thể' : 'A lesson, in practice'}</h2>
+        <ul class="lesson">{lesson.map((x) => <li><Icon name="check" /><span>{x}</span></li>)}</ul>
+      </div>
+    </section>
+  )}
 
   <section class="section">
     <div class="container">
@@ -97,10 +112,7 @@ const needs: Array<{ icon: IconName; text: string }> = vi
       </div>
       <ul class="why">
         {why.map((w) => (
-          <li>
-            <h3>{w.h}</h3>
-            <p>{w.p}</p>
-          </li>
+          <li><strong>{w.h}.</strong> {w.p}</li>
         ))}
       </ul>
     </div>
@@ -146,8 +158,13 @@ const needs: Array<{ icon: IconName; text: string }> = vi
 </Base>
 
 <style>
-  .why { display: grid; gap: var(--space-8); }
-  .why p { margin-top: var(--space-2); color: var(--ink-soft); max-width: 46ch; }
+  /* Principles, not steps: one column, bold lead-ins, no numbers (critique item 18). */
+  .why { display: grid; gap: var(--space-5); max-width: 62ch; }
+  .why li { padding-left: var(--space-4); border-left: 3px solid var(--blue-tint); }
+  .why strong { font-weight: var(--w-bold); color: var(--ink); }
+  .lesson { display: grid; gap: var(--space-3); max-width: 62ch; }
+  .lesson li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); }
+  .lesson li :global(svg) { color: var(--success); margin-top: 0.25em; }
   .two { display: grid; gap: var(--space-12); }
   .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
   .needs { display: grid; gap: var(--space-4); }
@@ -158,7 +175,6 @@ const needs: Array<{ icon: IconName; text: string }> = vi
   .side :global(.safe) p + p { margin-top: var(--space-3); }
   .narrow { max-width: 48rem; }
   @media (min-width: 64rem) {
-    .why { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-10); }
     .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
   }
 </style>

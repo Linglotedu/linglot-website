@@ -1,0 +1,55 @@
+---
+/**
+ * The classes Linglot teaches, by subject (critique items 6, 11): the real English class codes in
+ * level order and the Maths codes (or, with only one, the honest sentence), with the class size
+ * where it is known. Used where profiles are not approved yet, so the teachers page still shows
+ * the centre's real structure instead of empty portrait frames.
+ */
+import { getCollection } from 'astro:content';
+import ClassChip from './ClassChip.astro';
+import ClassCodes from './ClassCodes.astro';
+import { published } from '../content/query';
+import { classLadder } from '../lib/classes';
+import { pagePath, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const programmes = published(await getCollection('programmes')).map((p) => p.data);
+const english = classLadder(programmes).flatMap((s) => s.codes);
+const maths = programmes.find((p) => p.subject === 'maths');
+const englishSize = programmes.find((p) => p.pageId === 'english')?.groupSize;
+---
+<div class="classes">
+  <p class="cap">{vi ? 'Các lớp ở Linglot' : 'Linglot’s classes'}</p>
+  {english.length > 0 && (
+    <div class="subj english">
+      <p class="name"><a href={pagePath('english', lang)}>{vi ? 'Tiếng Anh' : 'English'}</a>{englishSize && <span class="size"> · {englishSize} {vi ? 'học sinh mỗi lớp' : 'students per class'}</span>}</p>
+      <p class="chips">{english.map((c) => <ClassChip code={c} subject="english" />)}</p>
+    </div>
+  )}
+  {maths && (
+    <div class="subj maths">
+      <p class="name"><a href={pagePath('maths', lang)}>{vi ? 'Toán' : 'Maths'}</a>{maths.groupSize && <span class="size"> · {maths.groupSize} {vi ? 'học sinh mỗi lớp' : 'students per class'}</span>}</p>
+      <ClassCodes lang={lang} subject="maths" codes={maths.classCodes} />
+    </div>
+  )}
+  <p class="foot">{vi
+    ? 'Mỗi lớp một thầy cô theo suốt khóa. Sau buổi kiểm tra trình độ, Linglot giới thiệu thầy cô của lớp hợp với con.'
+    : 'Each class has one teacher for the whole course. After the level check, we introduce you to the teacher of the class that suits your child.'}</p>
+</div>
+
+<style>
+  .classes { padding: var(--space-6); border-radius: var(--radius-card); background: var(--white); border: 1px solid var(--line); }
+  .cap { font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--ink-soft); }
+  .subj { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .name { font-weight: var(--w-bold); font-size: var(--step-1); }
+  .maths .name a { color: var(--teal); }
+  .size { font-weight: var(--w-regular); font-size: var(--step-n1); color: var(--ink-soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+  .subj :global(.explain) { margin-top: var(--space-2); }
+  .foot { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line); color: var(--ink-soft); font-size: var(--step-n1); }
+</style>

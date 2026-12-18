@@ -86,7 +86,7 @@
   /* Shape */
   --radius-sm: 8px;
   --radius-card: 16px;
-  --radius-bubble: 28px;
+  --radius-bubble: 16px;  /* Spec §10 and the critique ruling: 16 px, like cards; the tail corner sets bubbles apart. */
   --radius-tail: 4px;
   --radius-pill: 999px;
   --tap: 48px;

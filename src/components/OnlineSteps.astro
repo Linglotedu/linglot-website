@@ -94,10 +94,12 @@ const note = Astro.props.note === undefined
   @media (min-width: 64rem) {
     .layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-16); }
     .note-wrap { position: sticky; top: 110px; padding-top: var(--space-2); }
-    /* Without the note, the three steps sit side by side. */
+    /* Without the note, the three steps are a horizontal timeline: the numbers on one line,
+       joined by a rule, the text under each (critique item 18: numbers only for this real process). */
     .single { grid-template-columns: minmax(0, 1fr); }
     .single .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
-    .single .step { grid-template-columns: minmax(0, 1fr); align-content: start; padding-bottom: 0; }
-    .single .step::before { display: none; }
+    .single .step { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); padding-bottom: 0; }
+    .single .step:not(:last-child)::before { left: 60px; right: calc(-1 * var(--space-8) + 12px); top: 23px; bottom: auto; width: auto; height: 2px; }
+    .single .step h3 { padding-top: 0; }
   }
 </style>

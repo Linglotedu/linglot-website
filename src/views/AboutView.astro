@@ -1,6 +1,6 @@
 ---
 /** About Linglot (spec §6): what it is, how it teaches, what it does for parents. */
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Bubble from '../components/Bubble.astro';
@@ -8,6 +8,10 @@ import FormSection from '../components/FormSection.astro';
 import { pagePath, type Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { founderOf, inPersonPlace } from '../lib/identity';
+import { getTotals } from '../lib/totals';
+import { published } from '../content/query';
+import { isPostUrl } from '../lib/contact';
+import { bindNames, prizeNoun } from '../lib/results';
 
 interface Props {
   lang: Lang;
@@ -20,6 +24,21 @@ const c = s.company;
 const founder = founderOf(s, lang);
 const inPerson = inPersonPlace(s, lang);
 const mathsSize = (await getEntry('programmes', 'toan'))?.data.groupSize;
+const totals = await getTotals();
+const results = published(await getCollection('results'));
+const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
+// The hero's right column (critique item 6): the founder once she agrees to be named, otherwise
+// Linglot in a few lines, every one already true and stated elsewhere on the site.
+const prizeLines = [
+  totals.hsgToan.count && { n: totals.hsgToan.count, exam: 'hsg-toan', year: totals.hsgToan.year },
+  totals.hsgAnh.count && { n: totals.hsgAnh.count, exam: 'hsg-anh', year: totals.hsgAnh.year },
+].filter(Boolean) as Array<{ n: number; exam: string; year: string }>;
+const facts = [
+  { k: vi ? 'Dạy' : 'Subjects', v: vi ? 'Tiếng Anh và Toán, lớp 6–12' : 'English and Maths, grades 6–12' },
+  { k: vi ? 'Lớp học' : 'Classes', v: vi ? `Online qua Zoom; lớp trực tiếp tại ${inPerson.text}` : `Live on Zoom; in-person ${inPerson.street ? 'at' : 'in'} ${inPerson.text}` },
+  ...(mathsSize ? [{ k: vi ? 'Lớp Toán' : 'Maths', v: vi ? `${mathsSize} học sinh mỗi lớp` : `${mathsSize} students per class` }] : []),
+  ...(c.founded ? [{ k: vi ? 'Thành lập' : 'Founded', v: c.founded }] : []),
+];
 
 const ways = vi
   ? [
@@ -27,14 +46,14 @@ const ways = vi
       { h: 'Lớp nhỏ', p: `${mathsSize ? `Lớp Toán ${mathsSize} học sinh, lớp Tiếng Anh cũng nhỏ.` : 'Lớp Toán và Tiếng Anh đều nhỏ.'} Đủ ít để buổi nào thầy cô cũng nghe con nói, xem con làm bài.` },
       { h: 'Một thầy cô cả khóa', p: 'Lớp không đổi người dạy giữa chừng. Thầy cô theo con từ buổi đầu, nên biết con cần gì.' },
       { h: 'Bố mẹ biết con học gì', p: 'Sau mỗi buổi, thầy cô nhắn bố mẹ qua Zalo: con học gì, làm tốt phần nào, cần ôn gì.' },
-      { h: 'Kết quả ghi rõ ràng', p: 'Mỗi kết quả Linglot đăng có tên học sinh, năm thi và điểm hoặc giải cụ thể. Nhiều kết quả có bài đăng trên trang Facebook của Linglot.' },
+      { h: 'Kết quả ghi rõ ràng', p: `Mỗi kết quả Linglot đăng có tên học sinh, năm thi và điểm hoặc giải cụ thể. ${allLinked ? 'Kết quả nào cũng có link tới bài đăng gốc trên trang Facebook của Linglot.' : 'Nhiều kết quả có bài đăng trên trang Facebook của Linglot.'}` },
     ]
   : [
       { h: 'Placed by real level', p: 'Every student starts with a level check with a teacher and joins the class that fits them, not the one that matches their school year.' },
       { h: 'Small classes', p: `${mathsSize ? `Maths classes have ${mathsSize} students, and English classes are small too:` : 'Maths and English classes are both small:'} few enough that the teacher hears every student speak and sees their work in every lesson.` },
-      { h: 'One teacher all course', p: 'The teacher does not change halfway. They know your child from the first lesson, so they know what your child needs.' },
+      { h: 'The same teacher from start to finish', p: 'The teacher does not change halfway. They know your child from the first lesson, so they know what your child needs.' },
       { h: 'Parents know what was learnt', p: 'After every lesson the teacher messages you on Zalo: what was covered, what went well, what to practise.' },
-      { h: 'Results you can check', p: 'Every result we publish has the student’s name, the exam year and the exact score or prize. Many were also posted on Linglot’s Facebook page.' },
+      { h: 'Results you can check', p: `Every result we publish has the student’s name, the exam year and the exact score or prize. ${allLinked ? 'Each one links to the original post on Linglot’s Facebook page.' : 'Many were also posted on Linglot’s Facebook page.'}` },
     ];
 const company = [
   c.name && { k: vi ? 'Tên doanh nghiệp' : 'Company', v: c.name },
@@ -57,45 +76,53 @@ const company = [
         ? `Lớp học chủ yếu online qua Zoom, để học sinh ở đâu cũng học được với thầy cô Linglot. Ngoài ra có lớp học trực tiếp tại ${inPerson.text}.`
         : `Most classes are live on Zoom, so students can learn with Linglot teachers wherever they live. We also run in-person classes ${inPerson.street ? 'at' : 'in'} ${inPerson.text}.`}</p>
     </Fragment>
-  </PageHero>
-
-  {founder && (
-    <section class="section founder-sec">
-      <div class="container">
-        <Bubble tone="tint" tail="bl" class="founder">
-          <h2 class="h">{vi ? 'Ai đứng sau Linglot' : 'Who runs Linglot'}</h2>
-          <p class="f-name">{founder.name}</p>
-          {founder.role && <p class="f-role">{founder.role}</p>}
-          {founder.voice && <blockquote class="f-voice"><p>{founder.voice}</p></blockquote>}
-        </Bubble>
+    {founder ? (
+      <Bubble slot="aside" tone="tint" tail="bl" class="founder">
+        <h2 class="h">{vi ? 'Ai đứng sau Linglot' : 'Who runs Linglot'}</h2>
+        <p class="f-name">{founder.name}</p>
+        {founder.role && <p class="f-role">{founder.role}</p>}
+        {founder.voice && <blockquote class="f-voice"><p>{founder.voice}</p></blockquote>}
+      </Bubble>
+    ) : (
+      <div slot="aside" class="facts-card">
+        <p class="facts-title">{vi ? 'Linglot trong vài dòng' : 'Linglot at a glance'}</p>
+        <dl class="facts">
+          {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+          {prizeLines.length > 0 && (
+            <div>
+              <dt>{vi ? 'Kết quả' : 'Results'}</dt>
+              <dd>
+                <ul class="prize-lines">
+                  {prizeLines.map((x) => <li data-year={x.year}>{vi ? `Năm ${x.year}: ${x.n} ${bindNames(prizeNoun(x.exam, 'vi'))}` : `In ${x.year}: ${x.n} ${bindNames(prizeNoun(x.exam, 'en'))}`}</li>)}
+                </ul>
+                <a href={pagePath('results', lang)}>{vi ? 'Xem từng kết quả' : 'See every result'}</a>
+              </dd>
+            </div>
+          )}
+        </dl>
       </div>
-    </section>
-  )}
+    )}
+  </PageHero>
 
   <section class="section section--paper">
     <div class="container">
       <div class="section-head"><h2>{vi ? 'Cách Linglot dạy' : 'How we teach'}</h2></div>
-      <ol class="ways">
-        {ways.map((w, i) => (
-          <li>
-            <span class="n" aria-hidden="true">{i + 1}</span>
-            <div><h3>{w.h}</h3><p>{w.p}</p></div>
-          </li>
-        ))}
-      </ol>
+      <ul class="ways">
+        {ways.map((w) => <li><strong>{w.h}.</strong> {w.p}</li>)}
+      </ul>
     </div>
   </section>
 
   <section class="section">
     <div class="container two">
       <Bubble tone="tint" tail="br" class="promise">
-        <h2 class="h">{vi ? 'Linglot làm gì cho phụ huynh' : 'What we do for parents'}</h2>
+        <h2 class="h">{vi ? 'Linglot không hứa trước điểm số' : 'What we promise, and what we don’t'}</h2>
         <p>{vi
-          ? 'Linglot không hứa trước điểm số hay giải thưởng, vì kết quả thi còn ở con và ở đề thi năm đó.'
+          ? 'Kết quả thi còn ở con và ở đề thi năm đó, nên Linglot không hứa trước điểm số hay giải thưởng.'
           : 'We don’t promise scores or prizes in advance: an exam result depends on the student and on that year’s paper.'}</p>
         <p>{vi
-          ? 'Điều Linglot làm được là cách dạy: lớp nhỏ, một thầy cô theo lớp cả khóa, tin nhắn cho bố mẹ sau mỗi buổi, và thường trả lời bố mẹ trong 1–2 giờ.'
-          : 'What we can do is how we teach: small classes, one teacher all course, a message to you after every lesson, and usually a reply to your questions within 1–2 hours.'}</p>
+          ? 'Linglot chỉ hứa những gì nằm trong tay mình: lớp nhỏ, một thầy cô cả khóa, tin nhắn sau mỗi buổi và thường trả lời bố mẹ trong 1–2 giờ.'
+          : 'We only promise what is in our hands: small classes, the same teacher for the whole course, a message after every lesson, and usually a reply within 1–2 hours.'}</p>
       </Bubble>
       <div>
         <h2 class="h">{vi ? 'Xem thêm' : 'See for yourself'}</h2>
@@ -118,17 +145,22 @@ const company = [
 </Base>
 
 <style>
-  .ways { display: grid; gap: var(--space-6); }
-  .ways li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-4); }
-  .n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--white); font-weight: var(--w-bold); }
-  .ways h3 { padding-top: 0.3em; }
-  .ways p { margin-top: var(--space-1); color: var(--ink-soft); max-width: 52ch; }
+  /* Principles, not steps: one column, bold lead-ins, no numbers (critique item 18). */
+  .ways { display: grid; gap: var(--space-5); max-width: 62ch; }
+  .ways li { padding-left: var(--space-4); border-left: 3px solid var(--blue-tint); }
+  .ways strong { font-weight: var(--w-bold); }
+  .facts-card { padding: var(--space-6); border-radius: var(--radius-card); background: var(--paper); }
+  .facts-title { font-weight: var(--w-semibold); color: var(--ink-soft); font-size: var(--step-n1); margin-bottom: var(--space-3); }
+  .facts { display: grid; gap: var(--space-3); margin: 0; }
+  .facts > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+  .facts dt { color: var(--ink-soft); }
+  .facts dd { margin: 0; font-weight: var(--w-semibold); }
+  .prize-lines { display: grid; gap: var(--space-1); }
+  .facts dd a { display: inline-flex; align-items: center; min-height: var(--tap); }
   .two { display: grid; gap: var(--space-12); }
   .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
   .two :global(.promise) p + p { margin-top: var(--space-3); }
   .links { padding-left: 1.2em; display: grid; gap: var(--space-2); }
-  .founder-sec { padding-top: 0; }
-  .founder-sec :global(.founder) { max-width: 44rem; }
   .f-name { font-size: var(--step-2); font-weight: var(--w-bold); }
   .f-role { color: var(--ink-soft); }
   .f-voice { margin: var(--space-4) 0 0; font-size: var(--step-1); line-height: 1.5; }
@@ -136,7 +168,6 @@ const company = [
   dd { margin: 0; }
   dt { color: var(--ink-soft); }
   @media (min-width: 64rem) {
-    .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-12); }
     .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
   }
 </style>

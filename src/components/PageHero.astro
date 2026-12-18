@@ -3,7 +3,7 @@
  * The top of every content page: eyebrow, the page's one <h1>, a lead paragraph, and the two
  * first actions (free level check, Zalo). Marked [data-hero] so the mobile sticky bar stays
  * hidden while these buttons are on screen. An optional aside (slot "aside") sits beside the
- * text on desktop and below it on phones. An optional "proof" slot (the home page's stats strip)
+ * text on desktop and below it on phones (each subpage puts its own proof there, critique item 6). An optional "proof" slot (the home page's stats strip)
  * sits under both on desktop and straight after the buttons on phones, before the aside, so a
  * result is inside the first phone screen (critique item 12).
  */
@@ -32,9 +32,14 @@ interface Props {
   note?: boolean;
   /** Less space under the hero, when the page's own content starts right after it (results page). */
   tight?: boolean;
+  /**
+   * Show the aside from 64rem only: for an artefact that is only useful on a computer (the Zalo
+   * QR) or that would push the page's first content down on a phone (the results groups).
+   */
+  asideDesktopOnly?: boolean;
 }
 
-const { lang, eyebrow, formHref = '#dang-ky', actions = true, tone = 'white', size = 'normal', tight = false } = Astro.props;
+const { lang, eyebrow, formHref = '#dang-ky', actions = true, tone = 'white', size = 'normal', tight = false, asideDesktopOnly = false } = Astro.props;
 const primary = Astro.props.primary ?? t(lang, 'cta.levelCheck');
 const showNote = (Astro.props.note ?? true) && primary === t(lang, 'cta.levelCheck');
 const s = await getSettings();
@@ -60,7 +65,7 @@ const hasProof = Astro.slots.has('proof');
       )}
     </div>
     {hasProof && <div class="proof-slot"><slot name="proof" /></div>}
-    {hasAside && <div class="aside"><slot name="aside" /></div>}
+    {hasAside && <div class:list={['aside', { 'desktop-only': asideDesktopOnly }]} data-hero-aside><slot name="aside" /></div>}
   </div>
 </section>
 
@@ -82,6 +87,11 @@ const hasProof = Astro.slots.has('proof');
   .note { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-4); color: var(--ink-soft); font-size: var(--step-n1); }
   .note :global(svg) { color: var(--success); flex: none; margin-top: 0.2em; }
   .has-proof { row-gap: var(--space-8); }
+  /* The page's own artefact (critique item 6): after the buttons on a phone, the right column on desktop. */
+  .aside { min-width: 0; }
+  @media (max-width: 63.99rem) {
+    .desktop-only { display: none; }
+  }
   @media (min-width: 48rem) {
     .primary { padding-inline: var(--space-8); font-size: var(--step-1); }
     .lead-text { font-size: var(--step-1); }

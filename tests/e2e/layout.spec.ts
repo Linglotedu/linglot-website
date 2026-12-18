@@ -81,3 +81,36 @@ for (const p of PAGES) {
     expect(small).toEqual([]);
   });
 }
+
+test('the programmes submenu opens without JavaScript, and Escape closes it when script runs', async ({ browser }, info) => {
+  const desktop = info.project.name === 'desktop';
+  const ctx = await browser.newContext({ ...info.project.use, javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await open(page, '/');
+  // Desktop: "Chương trình" is a <details> in the bar; phone: the Menu <details> lists the group.
+  await page.locator(desktop ? '.nav-desktop .sub summary' : '.menu summary').click();
+  const panel = page.locator(desktop ? '.sub-panel' : '.menu-panel');
+  for (const name of ['Tiếng Anh', 'Toán', 'Học online']) await expect(panel.getByRole('link', { name, exact: true })).toBeVisible();
+  await expect(page.locator(desktop ? '.nav-desktop' : '.menu-panel').getByRole('link', { name: 'Lịch học & đăng ký' })).toBeVisible();
+  await ctx.close();
+
+  if (!desktop) return;
+  const p2 = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await open(p2, '/');
+  await p2.locator('.nav-desktop .sub summary').click();
+  await expect(p2.locator('.sub-panel')).toBeVisible();
+  await p2.keyboard.press('Escape');
+  await expect(p2.locator('.sub-panel')).toBeHidden();
+  await p2.close();
+});
+
+test('under 400 px the header shows "EN" and keeps "Nhắn Zalo" on one line', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await open(page, '/');
+  await expect(page.locator('.site-header .lang-link')).toHaveText(/^EN\s*English$/);
+  await expect(page.locator('.site-header .lang-link .short')).toBeVisible();
+  const zalo = page.locator('.site-header .zalo');
+  await expect(zalo).toHaveText('Nhắn Zalo');
+  const box = await zalo.boundingBox();
+  expect(box!.height).toBeLessThan(56);
+});

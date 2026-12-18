@@ -1,42 +1,38 @@
 ---
 /**
- * A class-code chip (B1.7, B2.5, C1.1, Toán 9.1), coloured by subject (signature 3).
- * English is blue, Maths is teal; the subject is guessed from the code when not given.
+ * A class-code chip (B1.7, B2.5, C1.1, Toán 9.1), coloured by subject (signature 3, critique
+ * item 16): body size, 600, 36 px tall, fully round; blue tint for English, teal tint for Maths.
+ * `small` is the quieter chip inside result cards, rosters and teacher cards.
+ * The subject is guessed from the code when not given.
  */
 interface Props {
   code: string;
   subject?: 'english' | 'maths';
   href?: string;
+  small?: boolean;
 }
 
-const { code, href } = Astro.props;
+const { code, href, small = false } = Astro.props;
 const subject = Astro.props.subject ?? (/^(toán|toan|math)/i.test(code) ? 'maths' : 'english');
 const Tag = href ? 'a' : 'span';
 ---
-<Tag class:list={['chip', subject]} href={href}>{code}</Tag>
+<Tag class:list={['chip', subject, { small }]} href={href}>{code}</Tag>
 
 <style>
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.4em;
-    min-height: 28px;
-    padding: 0.15em 0.75em;
+    min-height: 36px;
+    padding: 0.2em 1em;
     border-radius: var(--radius-pill);
-    font-size: var(--step-n1);
+    font-size: var(--step-0);
     font-weight: var(--w-semibold);
     font-variant-numeric: tabular-nums;
     line-height: 1.3;
     white-space: nowrap;
     text-decoration: none;
   }
-  .chip::before {
-    content: '';
-    width: 0.5em;
-    height: 0.5em;
-    border-radius: 50%;
-    background: currentColor;
-  }
+  .small { min-height: 26px; padding: 0.1em 0.65em; font-size: var(--step-n1); }
   .english { background: var(--blue-tint); color: var(--blue); }
   .maths { background: var(--teal-tint); color: var(--teal); }
   a.chip:hover { text-decoration: underline; }

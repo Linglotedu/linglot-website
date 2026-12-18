@@ -1,14 +1,18 @@
 ---
 /**
- * Site header: logo, five nav items, the language link and a Zalo button that is never hidden
- * in the menu. The mobile menu is a <details>, so it opens without JavaScript. Desktop also
- * shows the phone number (spec §8.1).
+ * Site header: logo, the five §6 nav items (critique item 11), the language link and a Zalo
+ * button that is never hidden in the menu. "Chương trình" opens a submenu (Tiếng Anh, Toán, Học
+ * online) that is a <details>, like the mobile menu, so both open without JavaScript; a few lines
+ * of script only close them on Escape or a click elsewhere. Desktop also shows the phone number
+ * (spec §8.1). Under 400 px the language link reads "EN" so "Nhắn Zalo" keeps its room (polish 6).
  */
 import Logo from './Logo.astro';
 import LangLink from './LangLink.astro';
 import Icon from './Icon.astro';
-import { routes, type Lang, type PageId } from '../i18n/routes';
-import { t, type UiKey } from '../i18n/ui';
+import type { Lang, PageId } from '../i18n/routes';
+import { t } from '../i18n/ui';
+import NavA from './NavLink.astro';
+import { mainNav } from '../lib/nav';
 import { getSettings } from '../lib/settings';
 import { formatPhone, telHref, zaloHref } from '../lib/contact';
 
@@ -20,19 +24,7 @@ interface Props {
 const { lang, pageId } = Astro.props;
 const s = await getSettings();
 const phone = s.phones[0] ?? s.zalo;
-
-const items: Array<{ id: PageId; key: UiKey; also?: PageId[] }> = [
-  { id: 'online', key: 'nav.online' },
-  { id: 'english', key: 'nav.english', also: ['english-exams', 'ielts'] },
-  { id: 'maths', key: 'nav.maths' },
-  { id: 'teachers', key: 'nav.teachers' },
-  { id: 'results', key: 'nav.results' },
-];
-const nav = items.map((i) => ({
-  href: (lang === 'en' ? routes[i.id].en : undefined) ?? routes[i.id].vi,
-  label: t(lang, i.key),
-  current: i.id === pageId || (i.also ?? []).includes(pageId),
-}));
+const nav = mainNav(lang, pageId);
 ---
 <header class="site-header">
   <div class="container bar">
@@ -40,8 +32,17 @@ const nav = items.map((i) => ({
 
     <nav class="nav-desktop" aria-label={t(lang, 'nav.primary')}>
       <ul class="nav-list">
-        {nav.map((n) => (
-          <li><a href={n.href} aria-current={n.current ? 'page' : undefined}>{n.label}</a></li>
+        {nav.map((n) => 'items' in n ? (
+          <li>
+            <details class="sub" data-closable>
+              <summary class:list={{ current: n.current }}>{n.label}<Icon name="chevron-down" size={16} class="chev" /></summary>
+              <ul class="sub-panel">
+                {n.items.map((i) => <li><a href={i.href} aria-current={i.current ? 'page' : undefined}>{i.label}</a></li>)}
+              </ul>
+            </details>
+          </li>
+        ) : (
+          <li><NavA link={n} /></li>
         ))}
       </ul>
     </nav>
@@ -51,10 +52,10 @@ const nav = items.map((i) => ({
         <Icon name="phone" size={18} />
         <span>{formatPhone(phone)}</span>
       </a>
-      <LangLink lang={lang} pageId={pageId} />
-      <a class="btn btn--primary btn--small zalo" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="header">Zalo</a>
+      <LangLink lang={lang} pageId={pageId} compact />
+      <a class="btn btn--primary btn--small zalo" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="header">{t(lang, 'header.zalo')}</a>
 
-      <details class="menu">
+      <details class="menu" data-closable>
         <summary>
           <Icon name="menu" size={22} class="i-open" />
           <Icon name="x" size={22} class="i-close" />
@@ -62,16 +63,25 @@ const nav = items.map((i) => ({
         </summary>
         <nav class="menu-panel" aria-label={t(lang, 'nav.primary')}>
           <ul class="menu-list">
-            {nav.map((n) => (
-              <li><a href={n.href} aria-current={n.current ? 'page' : undefined}>{n.label}</a></li>
+            {nav.map((n) => 'items' in n ? (
+              <li class="menu-group">
+                <span class="group-label">{n.label}</span>
+                <ul class="menu-sub">{n.items.map((i) => <li><NavA link={i} /></li>)}</ul>
+              </li>
+            ) : (
+              <li><NavA link={n} /></li>
             ))}
-            <li><a href={(lang === 'en' ? routes.contact.en : undefined) ?? routes.contact.vi}>{t(lang, 'nav.contact')}</a></li>
           </ul>
         </nav>
       </details>
     </div>
   </div>
 </header>
+<script is:inline>
+(function(){var d=document,all=function(){return d.querySelectorAll('details[data-closable][open]')};
+d.addEventListener('click',function(e){all().forEach(function(x){if(!x.contains(e.target))x.open=false})});
+d.addEventListener('keydown',function(e){if(e.key==='Escape')all().forEach(function(x){x.open=false;x.querySelector('summary').focus()})})})();
+</script>
 
 <style>
   .site-header {
@@ -92,12 +102,14 @@ const nav = items.map((i) => ({
   .nav-desktop { display: none; }
   .actions { display: flex; align-items: center; gap: var(--space-2); }
   .phone { display: none; }
-  .zalo { padding-inline: var(--space-4); }
+  .zalo { padding-inline: var(--space-4); white-space: nowrap; }
+
+  summary { list-style: none; cursor: pointer; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
 
   /* Mobile menu */
   .menu { position: static; }
   .menu summary {
-    list-style: none;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -109,10 +121,7 @@ const nav = items.map((i) => ({
     color: var(--ink);
     font-weight: var(--w-semibold);
     font-size: var(--step-n1);
-    cursor: pointer;
-    user-select: none;
   }
-  .menu summary::-webkit-details-marker { display: none; }
   .menu summary:hover { background: var(--blue-tint); }
   .menu :global(.i-close) { display: none; }
   .menu[open] :global(.i-open) { display: none; }
@@ -127,9 +136,10 @@ const nav = items.map((i) => ({
     box-shadow: var(--shadow-2);
     padding: var(--space-2) var(--gutter) var(--space-6);
   }
-  .menu-list a {
+  .menu-list :global(a) {
     display: flex;
     align-items: center;
+    gap: var(--space-2);
     min-height: 52px;
     font-size: var(--step-1);
     font-weight: var(--w-semibold);
@@ -137,23 +147,35 @@ const nav = items.map((i) => ({
     text-decoration: none;
     border-bottom: 1px solid var(--line);
   }
-  .menu-list a[aria-current='page'] { color: var(--blue); }
+  .menu-list :global(a[aria-current='page']) { color: var(--blue); }
+  .group-label { display: block; padding-top: var(--space-4); font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--ink-soft); }
+  .menu-sub { padding-left: var(--space-4); }
 
   @media (max-width: 389px) {
-    .bar :global(.brand) { --logo-h: 34px; }
+    .bar :global(.brand) { --logo-h: 32px; }
+    .bar { gap: var(--space-1); }
     .zalo { padding-inline: var(--space-3); }
     .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
 
+  /* From 1024 px the header sticks and shows the phone (spec §8.1). The five nav items need
+     1200 px beside the phone, language link and Zalo button; between the two the Menu button
+     stays (the programme submenu made the nav wider, critique item 11). */
   @media (min-width: 64rem) {
     .site-header { position: sticky; top: 0; }
-    .bar { min-height: 76px; gap: var(--space-6); }
-    .bar :global(.brand) { --logo-h: 46px; margin-right: 0; }
+    .bar { min-height: 76px; gap: var(--space-4); }
+    .bar :global(.brand) { --logo-h: 46px; }
+    .actions { gap: var(--space-3); }
+  }
+  @media (min-width: 75rem) {
+    .bar { gap: var(--space-6); }
+    .bar :global(.brand) { margin-right: 0; }
     .nav-desktop { display: block; margin-right: auto; }
-    .nav-list { display: flex; gap: var(--space-1); }
-    .nav-list a {
+    .nav-list { display: flex; align-items: center; gap: var(--space-1); }
+    .nav-list :global(a), .sub summary {
       display: inline-flex;
       align-items: center;
+      gap: var(--space-1);
       min-height: var(--tap);
       padding-inline: var(--space-3);
       border-radius: var(--radius-pill);
@@ -161,18 +183,36 @@ const nav = items.map((i) => ({
       font-weight: var(--w-semibold);
       font-size: var(--step-n1);
       text-decoration: none;
+      white-space: nowrap;
       transition: background-color var(--dur) var(--ease);
     }
-    .nav-list a:hover { background: var(--blue-tint); }
-    .nav-list a[aria-current='page'] { color: var(--blue); box-shadow: inset 0 -3px 0 var(--blue); border-radius: 0; }
+    .nav-list :global(a:hover), .sub summary:hover { background: var(--blue-tint); }
+    .nav-list > li > :global(a[aria-current='page']), .sub summary.current { color: var(--blue); box-shadow: inset 0 -3px 0 var(--blue); border-radius: 0; }
+    .sub { position: relative; }
+    .sub :global(.chev) { transition: transform var(--dur) var(--ease); }
+    .sub[open] :global(.chev) { transform: rotate(180deg); }
+    .sub-panel {
+      position: absolute;
+      left: 0;
+      top: calc(100% + var(--space-2));
+      min-width: 14rem;
+      padding: var(--space-2);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-2);
+      display: grid;
+    }
+    .sub-panel :global(a) { display: flex; width: 100%; border-radius: var(--radius-sm); }
+    .sub-panel :global(a[aria-current='page']) { color: var(--blue); background: var(--blue-tint); }
     .actions { gap: var(--space-4); }
     .menu { display: none; }
   }
-  /* The phone shows from 1024 px (spec §8.1); nav pills are tighter until 1200 px so it fits. */
-  @media (min-width: 64rem) and (max-width: 74.99rem) {
-    .bar { gap: var(--space-4); }
-    .nav-list a { padding-inline: var(--space-2); }
-    .actions { gap: var(--space-3); }
+  /* Nav items are tighter until 1280 px so they fit beside the phone. */
+  @media (min-width: 75rem) and (max-width: 79.99rem) {
+    .bar { gap: var(--space-3); }
+    .nav-list :global(a), .sub summary { padding-inline: var(--space-2); }
+    .actions { gap: var(--space-2); }
   }
   @media (min-width: 64rem) {
     .phone {

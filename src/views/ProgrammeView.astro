@@ -9,7 +9,10 @@
 import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import ClassChip from '../components/ClassChip.astro';
+import ClassCodes from '../components/ClassCodes.astro';
+import ClassLadder from '../components/ClassLadder.astro';
+import HeroPrizes from '../components/HeroPrizes.astro';
+import ResultCard from '../components/ResultCard.astro';
 import LevelCheck from '../components/LevelCheck.astro';
 import FeeExplainer from '../components/FeeExplainer.astro';
 import ResultGroup from '../components/ResultGroup.astro';
@@ -19,6 +22,7 @@ import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
 import ProofStrip from '../components/ProofStrip.astro';
 import { groupResults, published } from '../content/query';
+import { showMathsCodes } from '../lib/classes';
 import { t } from '../i18n/ui';
 import { pagePath, type Lang, type PageId } from '../i18n/routes';
 
@@ -35,9 +39,15 @@ interface Props {
   /** Exams whose results appear on this page. */
   exams: Exam[];
   resultsIntro?: string;
+  /**
+   * The page's own artefact in the hero's right column (critique item 6): the English class-code
+   * ladder, a provincial prize block (with the winners listed: `prizes-rows`), or the top IELTS
+   * card. A page whose hero shows its own result drops the stats strip, which would repeat it.
+   */
+  hero?: 'ladder' | 'prizes' | 'prizes-rows' | 'ielts';
 }
 
-const { lang, pageId, title, description, eyebrow, exams, resultsIntro } = Astro.props;
+const { lang, pageId, title, description, eyebrow, exams, resultsIntro, hero } = Astro.props;
 const vi = lang === 'vi';
 const entry = await getEntry('programmes', Astro.props.programme);
 if (!entry) throw new Error(`programme ${Astro.props.programme} is missing`);
@@ -53,14 +63,29 @@ const teachers = published(await getCollection('teachers'))
 const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes(pageId));
 const stats = ((await getEntry('stats', 'stats'))?.data.items ?? []).filter((s) => s.subject === p.subject || s.subject === 'both');
 const source = Astro.props.programme;
+const prizeGroup = hero === 'prizes' || hero === 'prizes-rows' ? groups.find((g) => g.provincial) : undefined;
+// The IELTS group lists the highest overall first, then the best single skill (the 8.0 with Reading 9.0).
+const topIelts = hero === 'ielts' ? groups.find((g) => g.exam === 'ielts')?.items[0] : undefined;
+const ieltsCount = groups.find((g) => g.exam === 'ielts')?.items.length ?? 0;
+const showStrip = !prizeGroup && !topIelts;
+// A lone Maths code is not shown (critique item 16), so the section then talks about classes, not codes.
+const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMathsCodes(p.classCodes));
 ---
 <Base lang={lang} pageId={pageId} title={title} description={description}>
   <PageHero lang={lang} eyebrow={eyebrow}>
     <Fragment slot="title"><slot name="h1" /></Fragment>
     <Fragment slot="lead">{vi ? <Content /> : <p>{p.bodyEn}</p>}</Fragment>
+    {hero === 'ladder' && <ClassLadder slot="aside" lang={lang} explainHref="#ma-lop" />}
+    {prizeGroup && <HeroPrizes slot="aside" lang={lang} group={prizeGroup} rows={hero === 'prizes-rows'} href="#results-title" />}
+    {topIelts && (
+      <div slot="aside" class="hero-card">
+        <ResultCard lang={lang} result={topIelts.data} />
+        {ieltsCount > 1 && <a class="hero-more" href="#results-title">{vi ? `Xem cả ${ieltsCount} kết quả IELTS` : `See all ${ieltsCount} IELTS results`}</a>}
+      </div>
+    )}
   </PageHero>
 
-  <ProofStrip lang={lang} items={stats} />
+  {showStrip && <ProofStrip lang={lang} items={stats} />}
 
   <section class="section">
     <div class="container two">
@@ -80,15 +105,13 @@ const source = Astro.props.programme;
   {(p.classCodes.length > 0 || p.groupSize) && (
     <section class="section section--tint">
       <div class="container">
-        <h2 class="h">{vi ? 'Mã lớp và sĩ số' : 'Class codes and class size'}</h2>
-        {p.classCodes.length > 0 && (
-          <>
-            <p class="body">{vi
+        <h2 class="h" id="ma-lop">{codesShown ? (vi ? 'Mã lớp và sĩ số' : 'Class codes and class size') : (vi ? 'Xếp lớp và sĩ số' : 'Classes and class size')}</h2>
+        {codesShown && (
+          <p class="body">{vi
               ? 'Mỗi lớp có một mã riêng. Bố mẹ dùng mã lớp khi nhắn Linglot để hỏi lịch hay hỏi về việc học của con.'
               : 'Each class has its own code. Quote it when you message us about the timetable or your child’s progress.'}</p>
-            <p class="chips">{p.classCodes.map((c) => <ClassChip code={c} subject={p.subject} />)}</p>
-          </>
         )}
+        {p.classCodes.length > 0 && <ClassCodes lang={lang} subject={p.subject} codes={p.classCodes} chips={hero !== 'ladder'} />}
         <p class="body size">{p.groupSize
           ? (vi ? `Sĩ số: ${p.groupSize} học sinh mỗi lớp.` : `Class size: ${p.groupSize} students per class.`)
           : (vi ? 'Lớp nhỏ. Sĩ số cụ thể của từng lớp, Linglot báo khi bố mẹ nhắn Zalo.' : 'Classes are small. We confirm the exact size of each class when you message us on Zalo.')}</p>
@@ -144,7 +167,9 @@ const source = Astro.props.programme;
   .two { display: grid; gap: var(--space-12); }
   .body { max-width: 60ch; }
   .body :global(ul) { padding-left: 1.2em; display: grid; gap: var(--space-2); }
-  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+  #ma-lop, #results-title { scroll-margin-top: var(--space-24); }
+  .hero-card { display: grid; gap: var(--space-2); max-width: 26rem; }
+  .hero-more { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: var(--w-semibold); }
   .size { margin-top: var(--space-6); font-weight: var(--w-semibold); }
   .cards { display: grid; gap: var(--space-4); }
   .narrow { max-width: 48rem; }

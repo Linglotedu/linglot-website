@@ -7,7 +7,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import ClassChip from '../components/ClassChip.astro';
+import ClassCodes from '../components/ClassCodes.astro';
 import LevelCheck from '../components/LevelCheck.astro';
 import FeeExplainer from '../components/FeeExplainer.astro';
 import FormSection from '../components/FormSection.astro';
@@ -19,6 +19,8 @@ import { inPersonPlace } from '../lib/identity';
 const s = await getSettings();
 const programmes = published(await getCollection('programmes')).sort((a, b) => a.data.order - b.data.order);
 const place = inPersonPlace(s, 'vi').text;
+// What an English class code means is explained once, under the first English programme.
+const firstEnglish = programmes.find((p) => p.data.subject === 'english' && p.data.classCodes.length > 0)?.id;
 const steps = [
   { h: 'Nhắn Zalo hoặc để lại số', p: 'Cho Linglot biết con học lớp mấy và muốn học gì, rồi chờ tin nhắn hẹn giờ kiểm tra.' },
   { h: 'Kiểm tra trình độ miễn phí', p: 'Khoảng 30–45 phút qua Zoom với một thầy cô Linglot, vào giờ thuận tiện cho con.' },
@@ -64,7 +66,7 @@ const steps = [
             <li>
               <h3><a href={pagePath(p.data.pageId, 'vi')}>{p.data.title.vi}</a></h3>
               {p.data.groupSize && <p class="size">{p.data.groupSize} học sinh mỗi lớp</p>}
-              <p class="chips">{p.data.classCodes.map((c) => <ClassChip code={c} subject={p.data.subject} />)}</p>
+              <ClassCodes lang="vi" subject={p.data.subject} codes={p.data.classCodes} explain={p.id === firstEnglish} />
             </li>
           ))}
         </ul>
@@ -95,7 +97,6 @@ const steps = [
   .progs { display: grid; gap: var(--space-6); }
   .progs h3 a { text-decoration: none; }
   .size { margin-top: var(--space-1); color: var(--ink-soft); }
-  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
   @media (min-width: 64rem) {
     .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }

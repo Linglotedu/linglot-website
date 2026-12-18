@@ -15,7 +15,7 @@ import Icon from '../components/Icon.astro';
 import FormSection from '../components/FormSection.astro';
 import { groupResults, published } from '../content/query';
 import { isPostUrl, zaloHref } from '../lib/contact';
-import { examShort, groupTitle } from '../lib/results';
+import { bindNames, examShort, groupTitle, prizeNoun } from '../lib/results';
 import { getSettings } from '../lib/settings';
 import type { Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
@@ -49,13 +49,31 @@ const ctaAfter = 0;
     ? 'Kết quả IELTS, giải HSG Tiếng Anh và Toán tỉnh Nghệ An của học sinh Linglot, có tên, trường và năm thi.'
     : 'IELTS scores and Nghệ An provincial HSG prizes in English and Maths won by Linglot students, with names, schools and exam years.'}
 >
-  <PageHero lang={lang} eyebrow={vi ? 'Thành tích' : 'Results'} actions={false} tight>
+  <PageHero lang={lang} eyebrow={vi ? 'Thành tích' : 'Results'} actions={false} tight asideDesktopOnly>
     <Fragment slot="title">{vi ? 'Bảng vàng Linglot' : 'Linglot results'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
         ? <>Tên thật, năm thi, điểm từng kỹ năng; <Highlight>chỉ đăng khi gia đình đồng ý</Highlight>.</>
         : <>Real names, exam years and every skill score, <Highlight>published only with the family’s agreement</Highlight>.</>}</p>
     </Fragment>
+    {/* Desktop only (critique items 6, 20): the groups with their counts, as links. On a phone the
+        sticky chips below do this, and the first result stays near the top. */}
+    {view.length > 1 && (
+      <nav slot="aside" class="groups-nav" aria-label={vi ? 'Nhóm kết quả' : 'Result groups'}>
+        <ul class="groups-list">
+          {view.map((g) => (
+            <li data-year={g.year}>
+              <a class:list={['group-link', g.subject]} href={`#${g.id}`}>
+                <span class="g-n">{g.items.length}</span>
+                <span class="g-t">{g.provincial
+                  ? bindNames(prizeNoun(g.exam, lang))
+                  : vi ? `kết quả ${groupTitle(g.exam, g.provincial, lang)}` : `${groupTitle(g.exam, g.provincial, lang)} ${g.items.length === 1 ? 'result' : 'results'}`}<span class="g-y"> · {g.year}</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
   </PageHero>
 
   {groups.length > 0 && (
@@ -139,8 +157,29 @@ const ctaAfter = 0;
   .cta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
   .zalo { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: var(--w-semibold); }
 
+  .groups-list { display: grid; gap: var(--space-2); }
+  .group-link {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 72px;
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-card);
+    background: var(--blue-tint);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform var(--dur) var(--ease);
+  }
+  .group-link.maths { background: var(--teal-tint); }
+  .group-link:hover { transform: translateX(2px); }
+  .g-n { font-size: var(--step-4); font-weight: var(--w-bold); line-height: var(--lh-tight); color: var(--blue); font-variant-numeric: tabular-nums; }
+  .maths .g-n { color: var(--teal); }
+  .g-t { font-weight: var(--w-semibold); line-height: 1.4; }
+  .g-y { font-weight: var(--w-regular); color: var(--ink-soft); }
   @media (min-width: 64rem) {
-    .jump { position: static; margin-inline: 0; padding-inline: 0; }
+    /* The hero's group links do this on desktop. */
+    .jump { display: none; }
     .cta { grid-template-columns: 1fr auto; align-items: center; }
   }
 </style>

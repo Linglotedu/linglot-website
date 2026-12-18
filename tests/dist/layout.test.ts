@@ -1,0 +1,140 @@
+/**
+ * Pages and layout in the built site (critique items 6, 9, 11, 14, 16, 18, 23): the §6 navigation
+ * with its no-JS programmes submenu, a page-specific artefact in every subpage hero, the
+ * after-lesson note as an example chat thread, the class codes as a ladder with their meaning,
+ * no lone Maths chip, the settings-only lesson block, and principles that are not numbered.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'yaml';
+import { describe, expect, it } from 'vitest';
+import { routes, type PageId } from '../../src/i18n/routes';
+
+const DIST = join(process.cwd(), 'dist');
+const fileFor = (path: string) => (path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`));
+const html = (path: string) => readFileSync(fileFor(path), 'utf8');
+const decode = (s: string) =>
+  s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'");
+const text = (h: string) =>
+  decode(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const part = (h: string, re: RegExp) => h.match(re)?.[0] ?? '';
+const all = [...new Set(Object.values(routes).flatMap((r) => [r.vi, r.en]).filter((p): p is string => !!p))];
+const site = parse(readFileSync('src/content/settings/site.yaml', 'utf8'));
+
+describe('main navigation (item 11)', () => {
+  const desktopNav = (h: string) => part(h, /<nav class="nav-desktop[\s\S]*?<\/nav>/);
+
+  it('is the §6 menu on every page, with the programmes in a <details> submenu', () => {
+    for (const p of all) {
+      const h = html(p);
+      const nav = desktopNav(h);
+      const en = /<html[^>]*lang="en"/.test(h);
+      const labels = en
+        ? ['Programmes', 'English', 'Maths', 'Online classes', 'Teachers', 'Results', 'Timetable & sign-up', 'Contact']
+        : ['Chương trình', 'Tiếng Anh', 'Toán', 'Học online', 'Giáo viên', 'Thành tích', 'Lịch học & đăng ký', 'Liên hệ'];
+      let at = 0;
+      const t = text(nav);
+      for (const l of labels) {
+        const i = t.indexOf(l, at);
+        expect(i, `${p}: "${l}" in order`).toBeGreaterThanOrEqual(0);
+        at = i + l.length;
+      }
+      const sub = part(nav, /<details class="sub[\s\S]*?<\/details>/);
+      for (const id of ['english', 'maths', 'online'] as PageId[]) expect(sub, p).toContain(`href="${(en ? routes[id].en : routes[id].vi)}"`);
+      // The phone menu lists the same links.
+      const menu = part(h, /<nav class="menu-panel[\s\S]*?<\/nav>/);
+      expect(text(menu), p).toContain(en ? 'Timetable & sign-up' : 'Lịch học & đăng ký');
+    }
+  });
+
+  it('on the English site, the Vietnamese-only timetable page is linked and marked as Vietnamese', () => {
+    const nav = desktopNav(html(routes.home.en!));
+    expect(nav).toMatch(/<a href="\/lich-hoc"[^>]*hreflang="vi"/);
+    expect(text(nav)).toContain('(in Vietnamese)');
+  });
+});
+
+describe('subpage heroes (item 6)', () => {
+  const pages: PageId[] = ['maths', 'english', 'ielts', 'english-exams', 'online', 'contact', 'about', 'teachers', 'results'];
+  const aside = (p: string) => part(part(html(p), /<section class="hero[\s\S]*?<\/section>\s*(?=<section|<div|<main|$)/), /<div[^>]*data-hero-aside[\s\S]*$/);
+
+  it('every subpage hero has its own artefact in the right column', () => {
+    for (const id of pages) for (const p of [routes[id].vi, routes[id].en].filter(Boolean) as string[]) expect(html(p), p).toContain('data-hero-aside');
+  });
+
+  it('puts each page’s own proof there', () => {
+    expect(text(aside(routes.maths.vi))).toMatch(/12 giải HSG Toán tỉnh Nghệ An 2026 · 6 Nhì · 4 Ba · 2 Khuyến khích/);
+    expect(text(aside(routes['english-exams'].vi))).toMatch(/4 giải HSG Tiếng Anh tỉnh Nghệ An/);
+    expect(text(aside(routes.ielts.vi))).toMatch(/8\.0/);
+    expect(aside(routes.ielts.vi)).toMatch(/<dd[^>]*>9\.0<\/dd>/);
+    expect(aside(routes.contact.vi)).toContain('data-qr=');
+    expect(text(aside(routes.online.vi))).toContain('Cô chào anh chị ạ. Hôm nay lớp B1.7 học');
+  });
+
+  it('a hero that shows its own result drops the stats strip that would repeat it', () => {
+    for (const p of [routes.maths.vi, routes.ielts.vi, routes['english-exams'].vi, routes.maths.en!]) expect(html(p), p).not.toContain('class="proof');
+    expect(html(routes.english.vi)).toContain('class="proof');
+  });
+});
+
+describe('after-lesson note (item 9)', () => {
+  it('is an example chat thread: sender, time, the note, a parent reply and an example caption', () => {
+    for (const p of [routes.home.vi, routes.online.vi]) {
+      const note = text(part(html(p), /<figure class="note[\s\S]*?<\/figure>/));
+      expect(note, p).toMatch(/^Cô Cô giáo lớp B1\.7 21:05 · Thứ Ba Cô chào anh chị ạ\. Hôm nay lớp B1\.7 học/);
+      expect(note, p).toContain('Dạ em cảm ơn cô ạ.');
+      expect(note, p).toMatch(/Ví dụ tin nhắn sau buổi học, đã ẩn tên học sinh$/);
+    }
+  });
+});
+
+describe('class codes (items 16, 23)', () => {
+  it('/tieng-anh shows the ladder A2 → B1 → B2 → C1 in the hero and explains the codes', () => {
+    for (const p of [routes.english.vi, routes.english.en!]) {
+      const ladder = part(html(p), /<figure class="ladder[\s\S]*?<\/figure>/);
+      const levels = [...ladder.matchAll(/<span class="code"[^>]*>([A-C]\d)<\/span>/g)].map((m) => m[1]);
+      expect(levels, p).toEqual(['A2', 'B1', 'B2', 'C1']);
+      expect(text(html(p)), p).toMatch(/A2 ≈ bậc 2, B1 ≈ bậc 3, B2 ≈ bậc 4, C1 ≈ bậc 5/);
+    }
+    expect(text(html(routes.english.vi))).toContain('Số sau dấu chấm để phân biệt các lớp cùng trình độ');
+  });
+
+  it('/toan shows no lone Maths chip, and says how Maths classes are grouped', () => {
+    for (const p of [routes.maths.vi, routes.schedule.vi, routes.teachers.vi]) {
+      expect(html(p), p).not.toMatch(/class="chip[^"]*maths[^"]*"[^>]*>Toán 9\.1</);
+      expect(text(html(p)), p).toContain('Lớp Toán xếp theo khối; sau buổi kiểm tra, Linglot báo lớp còn chỗ.');
+    }
+  });
+
+  it('chips are the large ones outside results and teacher cards', () => {
+    const ladder = part(html(routes.english.vi), /<figure class="ladder[\s\S]*?<\/figure>/);
+    expect(ladder).toMatch(/class="chip english/);
+    expect(ladder).not.toMatch(/class="chip[^"]*small/);
+  });
+});
+
+describe('lesson block and FAQ on /hoc-online (item 14)', () => {
+  it('shows no "Một buổi học cụ thể" while the lesson settings are empty', () => {
+    expect(site.lesson.minutes).toBe('');
+    expect(site.lesson.perWeek).toBe('');
+    expect(site.lesson.notes).toEqual([]);
+    expect(text(html(routes.online.vi))).not.toContain('Một buổi học cụ thể');
+    expect(text(html(routes.online.en!))).not.toContain('A lesson, in practice');
+  });
+
+  it('answers the setup, Zoom-account and sit-in questions', () => {
+    const t = text(html(routes.online.vi));
+    for (const q of ['Con cần chuẩn bị gì để học online?', 'Con có phải tạo tài khoản Zoom không?', 'Bố mẹ có ngồi dự một buổi học được không?', 'Nếu con nghỉ một buổi thì sao?'])
+      expect(t).toContain(q);
+  });
+});
+
+describe('numbers only for real steps (item 18)', () => {
+  it('principles on /ve-linglot, /hoc-online and /doi-ngu are unnumbered lists with bold lead-ins', () => {
+    for (const p of [routes.about.vi, routes.online.vi, routes.teachers.vi, routes.about.en!, routes.online.en!, routes.teachers.en!]) {
+      const h = html(p);
+      expect(h, p).not.toMatch(/<ol class="ways/);
+      expect(h, p).toMatch(/<ul class="(ways|why|points)[^"]*"[^>]*>\s*<li[^>]*><strong/);
+    }
+  });
+});

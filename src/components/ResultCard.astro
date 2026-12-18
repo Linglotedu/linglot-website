@@ -75,7 +75,7 @@ const skills = ['L', 'R', 'W', 'S'] as const;
     {(r.school || r.classCode) && (
       <p class="meta">
         {r.school && <span>{r.school}</span>}
-        {r.classCode && <ClassChip code={r.classCode} subject={subject} />}
+        {r.classCode && <ClassChip code={r.classCode} subject={subject} small />}
       </p>
     )}
     {teacherName && <p class="meta extra">{t(lang, 'results.teacher')}: {teacherName}</p>}

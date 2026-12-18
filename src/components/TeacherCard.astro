@@ -55,7 +55,7 @@ const maths = d.subjects.some((s) => /maths|toán/i.test(s));
     {d.classes.length > 0 && (
       <p class="classes">
         <span class="visually-hidden">{t(lang, 'teacher.classes')}: </span>
-        {d.classes.map((c) => <ClassChip code={c} />)}
+        {d.classes.map((c) => <ClassChip code={c} small />)}
       </p>
     )}
     {(d.credentials.length > 0 || d.yearsTeaching) && (

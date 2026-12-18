@@ -65,7 +65,8 @@ anh Trí kèm thông báo lỗi.
 | Chương trình học | `src/content/programmes/{tieng-anh-cambridge,thi-chuyen-hsg-anh,ielts,toan}.md` | chỉ có 4, không thêm hay xóa |
 | Câu hỏi thường gặp | `src/content/faq/<ten>.yaml` | một tệp mỗi câu |
 | Số liệu nổi bật (đầu trang chủ) | `src/content/stats/stats.yaml` | mỗi số phải có năm |
-| Liên hệ, Zalo, công ty, cách tính học phí | `src/content/settings/site.yaml` | |
+| Liên hệ, Zalo, công ty, cách tính học phí, một buổi học (số phút, số buổi mỗi tuần) | `src/content/settings/site.yaml` | ô trống thì web không hiện khối đó |
+| Mã lớp | trường `classCodes` của từng chương trình | thang A2 → C1 trên trang Tiếng Anh tự lấy từ đây; Toán chỉ hiện mã khi có từ hai mã trở lên |
 | Ảnh | `src/assets/uploads/` | tối đa khoảng 1600 px, dưới 4 MB |
 
 Tên tệp: chữ thường, không dấu, nối bằng gạch ngang. “Nguyễn Minh Anh” → `nguyen-minh-anh`; “Đặng” →
@@ -193,8 +194,9 @@ thoại đầu tiên trong `phones` là số hiện ở nút “Gọi”.
 
 ## 5. Con số tổng: sửa ở đâu khi thêm hoặc gỡ thành tích
 
-Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, khối “Bốn mục tiêu”
-của trang Toán và chữ mô tả ảnh chia sẻ **tự đếm** từ các tệp thành tích, theo năm của số liệu tương
+Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, khối “Con đang ôn cho
+kỳ thi nào?” của trang Toán, khối giải ở đầu trang Toán và trang thi chuyên/HSG, khung “Linglot trong vài
+dòng” của trang Về Linglot, các nhóm kết quả và chữ mô tả ảnh chia sẻ **tự đếm** từ các tệp thành tích, theo năm của số liệu tương
 ứng trong `stats.yaml` (trường `key`). Những chỗ viết tay sau thì phải sửa khi số thành tích thay đổi
 (lệnh `npm run verify` báo lỗi và chỉ ra trang nào còn ghi số cũ):
 

@@ -65,7 +65,7 @@ describe('seed content passes the schemas', () => {
   });
   it('faq', () => {
     const items = yamlDir('faq').map((r) => faqSchema.parse(r));
-    expect(items.length).toBe(6);
+    expect(items.length).toBe(9);
   });
   it('every stats item has a non-empty period', () => {
     const s = statsSchema.parse(yamlFile(join(dir('stats'), 'stats.yaml')));

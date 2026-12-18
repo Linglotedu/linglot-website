@@ -48,6 +48,19 @@ export const settingsSchema = z.object({
     })
     .default({ name: { vi: '' }, role: { vi: '' }, voice: { vi: '' }, repliesOnZalo: false }),
   offlineAddress: z.union([l10nLoose, z.literal('')]).default(''),
+  /**
+   * How a lesson runs (critique item 14), for "Một buổi học cụ thể" on /hoc-online: shown only
+   * once filled. Numbers only in the first three; `notes` holds lines the centre confirms in its
+   * own words (how Maths working is checked, a monthly test…).
+   */
+  lesson: z
+    .object({
+      minutes: z.string().regex(/^(\d{2,3})?$/, 'Chỉ số phút, ví dụ 90').default(''),
+      breakMinutes: z.string().regex(/^(\d{1,2})?$/, 'Chỉ số phút, ví dụ 5').default(''),
+      perWeek: z.string().regex(/^(\d(–\d)?)?$/, 'Ví dụ 2 hoặc 2–3').default(''),
+      notes: z.array(l10nLoose).default([]),
+    })
+    .default({ minutes: '', breakMinutes: '', perWeek: '', notes: [] }),
   /** Fee terms shown in the fee explainer (spec §8.6). Each is optional; an empty one is not shown. */
   fees: z
     .object({

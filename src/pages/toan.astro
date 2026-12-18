@@ -12,6 +12,7 @@ const t = await getTotals();
   description={`Lớp Toán online 3–5 học sinh: chắc nền tảng lớp 6–9, ôn thi vào 10 và thi chuyên, ôn thi tốt nghiệp THPT, luyện đề HSG.${t.hsgToan.count ? ` Năm ${t.hsgToan.year}, học sinh Linglot đạt ${t.hsgToan.count} giải HSG Toán tỉnh Nghệ An.` : ''}`}
   eyebrow="Toán · lớp 6–12"
   exams={['hsg-toan']}
+  hero="prizes"
 >
   <Fragment slot="h1">Toán lớp 6–12, mỗi lớp 3–5 học sinh</Fragment>
   <Fragment slot="who">

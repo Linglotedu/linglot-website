@@ -11,6 +11,7 @@ const t = await getTotals();
   description={`Ôn thi vào lớp 10 chuyên Anh và thi học sinh giỏi Tiếng Anh cấp tỉnh, lớp online nhỏ.${t.hsgAnh.count ? ` Năm ${t.hsgAnh.year}, ${t.hsgAnh.count} học sinh Linglot đạt giải HSG Tiếng Anh tỉnh Nghệ An.` : ''}`}
   eyebrow="Tiếng Anh · thi chuyên, HSG"
   exams={['hsg-anh', 'chuyen']}
+  hero="prizes-rows"
   resultsIntro="Giải HSG Tiếng Anh tỉnh Nghệ An của học sinh Linglot, kèm trường, năm thi và mã lớp các bạn đã học."
 >
   <Fragment slot="h1">Ôn thi vào 10 chuyên Anh và thi HSG Tiếng Anh</Fragment>

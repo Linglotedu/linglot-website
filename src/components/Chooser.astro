@@ -45,7 +45,7 @@ const uid = `ch-${Math.random().toString(36).slice(2, 7)}`;
 {goals.length > 0 && (
   <div class="chooser">
     <fieldset class="grades">
-      <legend class="step-label"><span class="step-n">1</span>{t(lang, 'chooser.grade')}</legend>
+      <legend class="step-label">{t(lang, 'chooser.grade')}</legend>
       <div class="chips">
         {grades.map((n) => (
           <label class="grade">
@@ -57,7 +57,7 @@ const uid = `ch-${Math.random().toString(36).slice(2, 7)}`;
     </fieldset>
 
     <div class="goals-wrap">
-      <p class="step-label" id={`${uid}-goal`}><span class="step-n">2</span>{t(lang, 'chooser.goal')}</p>
+      <p class="step-label" id={`${uid}-goal`}>{t(lang, 'chooser.goal')}</p>
       <ul class="goals" aria-labelledby={`${uid}-goal`}>
         {goals.map((g) => (
           <li class:list={['goal', g.subject, fits(g)]}>
@@ -74,38 +74,35 @@ const uid = `ch-${Math.random().toString(36).slice(2, 7)}`;
 )}
 
 <style>
-  .chooser { display: grid; gap: var(--space-8); }
+  /* One centred column: the grade row above the goals (critique polish 3). No numbered discs:
+     numbers are kept for the real three-step process (item 18). */
+  .chooser { display: grid; gap: var(--space-8); max-width: 45rem; margin-inline: auto; }
   .grades { border: 0; padding: 0; margin: 0; min-width: 0; }
   .step-label {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
+    display: block;
     font-weight: var(--w-semibold);
     margin-bottom: var(--space-4);
     padding: 0;
   }
-  .step-n {
-    display: inline-grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--white);
-    font-size: var(--step-n1);
-    font-weight: var(--w-bold);
+  /* Seven 48 px circles in one row where they fit; below 400 px, 6–9 (THCS) over 10–12 (THPT). */
+  .chips { display: grid; grid-template-columns: repeat(4, 48px); gap: var(--space-3) var(--space-3); }
+  @media (min-width: 25rem) {
+    .chips { grid-template-columns: repeat(7, 48px); gap: var(--space-2); }
   }
-  .chips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); max-width: 30rem; }
-  .grade { position: relative; }
+  @media (min-width: 30rem) {
+    .chips { gap: var(--space-3); }
+  }
+  .grade { position: relative; width: 48px; height: 48px; }
   .grade input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
   .grade > span {
     display: grid;
     place-items: center;
-    min-height: var(--tap);
-    border-radius: var(--radius-pill);
-    border: 2px solid var(--line-strong);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
     background: var(--white);
-    font-weight: var(--w-bold);
+    font-weight: var(--w-semibold);
     font-variant-numeric: tabular-nums;
     transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
   }
@@ -155,7 +152,6 @@ const uid = `ch-${Math.random().toString(36).slice(2, 7)}`;
   .chooser:has(input:checked) .hint { visibility: hidden; }
 
   @media (min-width: 64rem) {
-    .chooser { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
     .goal a:hover { transform: translateX(2px); }
   }
 </style>

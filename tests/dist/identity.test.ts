@@ -40,11 +40,12 @@ describe('desktop Zalo QR (item 19)', () => {
     }
   });
 
-  it('on the contact pages the QR is in the Zalo card and the form has no duplicate aside', () => {
+  it('on the contact pages the QR is in the hero’s right column (item 6) and the form has no duplicate aside', () => {
     for (const p of contact) {
       const h = html(p);
       expect(h).not.toContain('class="lead-side');
-      expect(part(h, /<li class="way-zalo[\s\S]*?<\/li>/)).toContain(`data-qr="${zaloLink}"`);
+      const hero = part(h, /<section[^>]*data-hero[\s\S]*?<\/section>/);
+      expect(part(hero, /<div[^>]*data-hero-aside[\s\S]*$/)).toContain(`data-qr="${zaloLink}"`);
       expect(h.match(/data-qr=/g)).toHaveLength(1);
     }
     expect(text(html(routes.contact.vi))).toContain('Hoặc để lại số, Linglot nhắn lại');

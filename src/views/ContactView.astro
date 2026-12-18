@@ -75,13 +75,15 @@ const ways: Way[] = [
     ? 'Nhắn Zalo, gọi điện hoặc nhắn Messenger cho Linglot Academy. Thường trả lời trong 1–2 giờ, 8h–22h.'
     : 'Message Linglot Academy on Zalo or Messenger, or call us. We usually reply within 1–2 hours, 8am–10pm (Vietnam time).'}
 >
-  <PageHero lang={lang} eyebrow={vi ? 'Liên hệ' : 'Contact'} note={false}>
+  <PageHero lang={lang} eyebrow={vi ? 'Liên hệ' : 'Contact'} note={false} asideDesktopOnly>
     <Fragment slot="title">{vi ? 'Nói chuyện với Linglot' : 'Talk to Linglot'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
         ? 'Bố mẹ nhắn Zalo, gọi điện hay để lại số đều được. Thường trong 1–2 giờ (8h–22h) sẽ có trả lời; tin nhắn gửi đêm muộn được trả lời sáng hôm sau.'
         : 'Message us on Zalo, call, or leave your number. We usually reply within 1–2 hours, 8am–10pm (Vietnam time); messages sent late at night are answered the next morning.'}</p>
     </Fragment>
+    {/* On a computer the hero's right column is the Zalo QR (critique items 6, 19); a phone has the Zalo button. */}
+    <div slot="aside" class="qr-card"><ZaloQr lang={lang} note={`Zalo ${formatPhone(s.zalo)}`} /></div>
   </PageHero>
 
   <section class="section section--paper">
@@ -98,7 +100,6 @@ const ways: Way[] = [
               ))}
               {w.note && <p class="note">{w.note}</p>}
             </div>
-            {w.key === 'zalo' && <ZaloQr lang={lang} />}
           </li>
         ))}
       </ul>
@@ -124,10 +125,10 @@ const ways: Way[] = [
   .place { padding-block: 0.4em; }
   .note { margin-top: var(--space-1); color: var(--ink-soft); }
   .narrow { max-width: 48rem; }
-  .way-zalo { display: flex; flex-wrap: wrap; gap: var(--space-6); justify-content: space-between; align-items: center; }
+  .qr-card { justify-self: start; padding: var(--space-6); border-radius: var(--radius-card); background: var(--blue-tint); }
   @media (min-width: 48rem) {
     .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    /* Zalo, the main way in, spans the row (with its QR on desktop); an odd last card does too. */
+    /* Zalo, the main way in, spans the row; an odd last card does too. */
     .ways .way-zalo, .ways li:last-child:nth-child(even) { grid-column: 1 / -1; }
   }
 </style>

@@ -1,0 +1,57 @@
+/**
+ * Class codes (critique items 16, 23). An English code starts with its CEFR level (A2, B1.7,
+ * C1.1); the number after the dot tells classes of one level apart. The centre has not said what
+ * the number means beyond that, so the site says no more (orchestrator brief: say less rather than
+ * invent). A Maths code ("Toán 9.1") is shown only when there is more than one: a lone code reads
+ * as a lone class under a "lớp 6–12" promise.
+ */
+export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+export type CefrLevel = (typeof CEFR_LEVELS)[number];
+
+/** The MOET six-level framework (bậc 1–6) lines up with CEFR A1–C2 one to one. */
+const BAC: Record<CefrLevel, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
+
+export function levelOf(code: string): { level: CefrLevel; bac: number } | null {
+  const m = code.trim().match(/^(A1|A2|B1|B2|C1|C2)(?:\.\d+)?$/);
+  if (!m) return null;
+  const level = m[1] as CefrLevel;
+  return { level, bac: BAC[level] };
+}
+
+const stage = (code: string) => Number(code.split('.')[1] ?? 0);
+
+interface ProgrammeLike {
+  subject: 'english' | 'maths';
+  pageId: string;
+  classCodes: string[];
+}
+
+export interface LadderStep {
+  level: CefrLevel;
+  bac: number;
+  codes: string[];
+  /** Exam programmes (page ids, not the core English page) that list a code of this level. */
+  uses: string[];
+}
+
+/** Every English class code of every programme, one step per CEFR level, lowest first. */
+export function classLadder(programmes: ProgrammeLike[]): LadderStep[] {
+  const english = programmes.filter((p) => p.subject === 'english');
+  const steps = new Map<CefrLevel, LadderStep>();
+  for (const p of english) {
+    for (const code of p.classCodes) {
+      const l = levelOf(code);
+      if (!l) continue;
+      const step = steps.get(l.level) ?? { level: l.level, bac: l.bac, codes: [], uses: [] };
+      if (!step.codes.includes(code)) step.codes.push(code);
+      if (p.pageId !== 'english' && !step.uses.includes(p.pageId)) step.uses.push(p.pageId);
+      steps.set(l.level, step);
+    }
+  }
+  return CEFR_LEVELS.filter((l) => steps.has(l)).map((l) => {
+    const s = steps.get(l)!;
+    return { ...s, codes: [...s.codes].sort((a, b) => stage(a) - stage(b)) };
+  });
+}
+
+export const showMathsCodes = (codes: string[]) => codes.length > 1;

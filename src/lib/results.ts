@@ -112,3 +112,15 @@ export function examShort(exam: string, lang: Lang): string {
   };
   return (names[exam] ?? names.other)[vi ? 0 : 1];
 }
+
+/** The prize breakdown as the stats strip words it: "6 Nhì · 4 Ba · 2 Khuyến khích" / "6 second · 2 honourable mentions". */
+export function prizeBreakdown(prizes: Array<[string, number]>, lang: Lang): string {
+  return bindNames(
+    prizes
+      .map(([prize, n]) => {
+        const p = prizeShort(prize, lang);
+        return lang === 'vi' ? `${n} ${p}` : `${n} ${p.toLowerCase()}${n > 1 && /mention$/i.test(p) ? 's' : ''}`;
+      })
+      .join(' · '),
+  );
+}
