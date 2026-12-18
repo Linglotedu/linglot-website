@@ -1,0 +1,27 @@
+{
+  "name": "linglot-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "test": "vitest run",
+    "test:dist": "vitest run tests/dist --passWithNoTests",
+    "e2e": "playwright test",
+    "lint:claims": "node scripts/run-if-exists.mjs scripts/check-claims.ts",
+    "check:budget": "node scripts/run-if-exists.mjs scripts/check-budget.ts",
+    "verify": "npm run build && npm test && npm run test:dist && npm run lint:claims && npm run check:budget"
+  },
+  "dependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.2",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
