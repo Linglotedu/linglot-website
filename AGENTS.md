@@ -66,6 +66,7 @@ anh Trí kèm thông báo lỗi.
 | Câu hỏi thường gặp | `src/content/faq/<ten>.yaml` | một tệp mỗi câu |
 | Số liệu nổi bật (đầu trang chủ) | `src/content/stats/stats.yaml` | mỗi số phải có năm |
 | Liên hệ, Zalo, công ty, cách tính học phí, một buổi học (số phút, số buổi mỗi tuần) | `src/content/settings/site.yaml` | ô trống thì web không hiện khối đó |
+| Người sáng lập (`founder`), địa chỉ học trực tiếp (`offlineAddress`), năm thành lập (`company.founded`) | `src/content/settings/site.yaml` | để trống tới khi trung tâm xác nhận; tên người sáng lập chỉ điền khi cô đồng ý (mục 4) |
 | Mã lớp | trường `classCodes` của từng chương trình | thang A2 → C1 trên trang Tiếng Anh tự lấy từ đây; Toán chỉ hiện mã khi có từ hai mã trở lên |
 | Ảnh | `src/assets/uploads/` | tối đa khoảng 1600 px, dưới 4 MB |
 
@@ -192,10 +193,17 @@ trả lời): câu này còn nằm trong `src/i18n/ui.ts` và nhiều đoạn v�
 Trí. `zalo` chỉ gồm chữ số. Số điện
 thoại đầu tiên trong `phones` là số hiện ở nút “Gọi”.
 
+**Người sáng lập** (`founder` trong `site.yaml`): chỉ điền tên khi chính cô đã đồng ý được nêu tên trên
+website; nếu người nhờ không nói rõ là cô đã đồng ý, hỏi lại trước. `name` là cách phụ huynh gọi cô
+(`vi: Cô Hà`, `en: Ms Hà`). `repliesOnZalo: true` chỉ khi cô trực tiếp trả lời Zalo; khi đó trang cảm ơn
+và cạnh form ghi tên cô thay cho “Linglot”. Địa chỉ (`offlineAddress`), năm thành lập
+(`company.founded`), và các ô của `lesson` (số phút, số buổi mỗi tuần, ghi chú) chỉ điền điều trung tâm
+đã xác nhận; không điền số mẫu. Ô trống là đúng: web không hiện khối đó và vẫn triển khai bình thường.
+
 ## 5. Con số tổng: sửa ở đâu khi thêm hoặc gỡ thành tích
 
-Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, khối “Con đang ôn cho
-kỳ thi nào?” của trang Toán, khối giải ở đầu trang Toán và trang thi chuyên/HSG, khung “Linglot trong vài
+Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, khối “Con cần học Toán
+cho mục tiêu nào?” của trang Toán, khối giải ở đầu trang Toán và trang thi chuyên/HSG, khung “Linglot trong vài
 dòng” của trang Về Linglot, các nhóm kết quả và chữ mô tả ảnh chia sẻ **tự đếm** từ các tệp thành tích, theo năm của số liệu tương
 ứng trong `stats.yaml` (trường `key`). Những chỗ viết tay sau thì phải sửa khi số thành tích thay đổi
 (lệnh `npm run verify` báo lỗi và chỉ ra trang nào còn ghi số cũ):

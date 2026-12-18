@@ -57,7 +57,7 @@ export const settingsSchema = z.object({
     .object({
       minutes: z.string().regex(/^(\d{2,3})?$/, 'Chỉ số phút, ví dụ 90').default(''),
       breakMinutes: z.string().regex(/^(\d{1,2})?$/, 'Chỉ số phút, ví dụ 5').default(''),
-      perWeek: z.string().regex(/^(\d(–\d)?)?$/, 'Ví dụ 2 hoặc 2–3').default(''),
+      perWeek: z.string().regex(/^(\d([-–]\d)?)?$/, 'Ví dụ 2 hoặc 2–3').default(''),
       notes: z.array(l10nLoose).default([]),
     })
     .default({ minutes: '', breakMinutes: '', perWeek: '', notes: [] }),

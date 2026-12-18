@@ -12,7 +12,7 @@ const tracks = [
   {
     tag: 'Cambridge A2–C1',
     h: 'English by level',
-    p: 'The core programme: listening, speaking, reading and writing, with grammar and vocabulary pitched at your child’s actual level, step by step up the Cambridge scale.',
+    p: 'The core programme: listening, speaking, reading and writing, with grammar and vocabulary pitched at your child’s actual level, step by step up the CEFR levels that Cambridge exams use.',
   },
   ...(exams && !exams.data.draft ? [{ tag: 'Selective entry and HSG', h: 'Selective-school and HSG English', p: exams.data.bodyEn ?? '' }] : []),
   ...(ielts && !ielts.data.draft ? [{ tag: 'IELTS', h: 'IELTS for teens', p: ielts.data.bodyEn ?? '' }] : []),
@@ -27,7 +27,7 @@ const tracks = [
   eyebrow="English · grades 6–12"
   exams={['cambridge', 'hsg-anh', 'chuyen', 'ielts']}
   hero="ladder"
-  resultsIntro="Results from Linglot’s English students: IELTS, HSG and selective-school entry, each with the exam year."
+  resultsIntro="Results from Linglot’s English students: HSG prizes and IELTS scores, each with the exam year."
 >
   <Fragment slot="h1">English by Cambridge level, from A2 to C1</Fragment>
   <Fragment slot="who">

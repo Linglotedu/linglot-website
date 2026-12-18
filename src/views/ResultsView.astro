@@ -33,9 +33,11 @@ const teachers = new Map(published(await getCollection('teachers')).map((e) => [
 const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
 const examsWithManyYears = new Set(groups.map((g) => g.exam).filter((e, i, a) => a.indexOf(e) !== i));
 
+// Chip labels short enough that three chips fit a 360 px screen: "HSG Toán", and in English just
+// "Maths" / "English" (the group heading right below names the prize in full).
 const shortTitle = (exam: string, provincial: boolean) => {
   if (!exam.startsWith('hsg') || !provincial) return groupTitle(exam, provincial, lang);
-  return examShort(exam, lang);
+  return vi ? examShort(exam, lang) : examShort(exam, lang).replace(/ HSG$/, '');
 };
 
 const view = groups.map((g) => ({ ...g, subject: g.exam === 'hsg-toan' ? 'maths' : 'english' }));
@@ -135,13 +137,13 @@ const ctaAfter = 0;
   .intro { color: var(--ink-soft); max-width: var(--measure); }
 
   .jump { position: sticky; top: 0; z-index: 5; margin: var(--space-4) calc(-1 * var(--gutter)) 0; padding: var(--space-2) var(--gutter); background: var(--white); border-bottom: 1px solid var(--line); }
-  .jump-list { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+  .jump-list { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
   .jump-list li { flex: none; }
   .jump-chip {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-2);
     border-radius: var(--radius-pill);
     background: var(--blue-tint);
     color: var(--blue);

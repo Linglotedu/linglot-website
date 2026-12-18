@@ -34,7 +34,7 @@ const prizeLines = [
   totals.hsgAnh.count && { n: totals.hsgAnh.count, exam: 'hsg-anh', year: totals.hsgAnh.year },
 ].filter(Boolean) as Array<{ n: number; exam: string; year: string }>;
 const facts = [
-  { k: vi ? 'Dạy' : 'Subjects', v: vi ? 'Tiếng Anh và Toán, lớp 6–12' : 'English and Maths, grades 6–12' },
+  { k: vi ? 'Môn học' : 'Subjects', v: vi ? 'Tiếng Anh và Toán, lớp 6–12' : 'English and Maths, grades 6–12' },
   { k: vi ? 'Lớp học' : 'Classes', v: vi ? `Online qua Zoom; lớp trực tiếp tại ${inPerson.text}` : `Live on Zoom; in-person ${inPerson.street ? 'at' : 'in'} ${inPerson.text}` },
   ...(mathsSize ? [{ k: vi ? 'Lớp Toán' : 'Maths', v: vi ? `${mathsSize} học sinh mỗi lớp` : `${mathsSize} students per class` }] : []),
   ...(c.founded ? [{ k: vi ? 'Thành lập' : 'Founded', v: c.founded }] : []),
@@ -118,7 +118,7 @@ const company = [
       <Bubble tone="tint" tail="br" class="promise">
         <h2 class="h">{vi ? 'Linglot không hứa trước điểm số' : 'What we promise, and what we don’t'}</h2>
         <p>{vi
-          ? 'Kết quả thi còn ở con và ở đề thi năm đó, nên Linglot không hứa trước điểm số hay giải thưởng.'
+          ? 'Kết quả thi còn tùy vào sức học của con và đề thi năm đó, nên Linglot không hứa trước điểm số hay giải thưởng.'
           : 'We don’t promise scores or prizes in advance: an exam result depends on the student and on that year’s paper.'}</p>
         <p>{vi
           ? 'Linglot chỉ hứa những gì nằm trong tay mình: lớp nhỏ, một thầy cô cả khóa, tin nhắn sau mỗi buổi và thường trả lời bố mẹ trong 1–2 giờ.'

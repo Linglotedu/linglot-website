@@ -177,12 +177,16 @@ const facts = [
             </dd>
           </div>
         ))}
+        {/* The sixth cell, so five facts never leave an empty slot in the 2- and 3-column grid. */}
+        <div class="fact fact--ask">
+          <dt><Icon name="messages-square" />{vi ? 'Còn điều muốn hỏi' : 'Anything else?'}</dt>
+          <dd>
+            <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
+              <Icon name="message-circle" />{vi ? 'Nhắn Zalo hỏi học phí' : 'Ask about fees'}
+            </a>
+          </dd>
+        </div>
       </dl>
-      <p class="zalo-line">
-        <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
-          <Icon name="message-circle" />{vi ? 'Nhắn Zalo hỏi học phí' : 'Ask about fees'}
-        </a>
-      </p>
     </div>
   </section>
 
@@ -201,7 +205,7 @@ const facts = [
   dt { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--w-bold); font-size: var(--step-1); }
   dt :global(svg) { color: var(--blue); flex: none; }
   dd { margin: var(--space-2) 0 0; color: var(--ink-soft); max-width: calc(48 * var(--ch)); }
-  .zalo-line { margin-top: var(--space-10); }
+  .fact--ask dd { margin-top: var(--space-4); }
   @media (min-width: 48rem) {
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-10); }
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

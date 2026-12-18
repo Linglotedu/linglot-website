@@ -2,7 +2,8 @@
 /**
  * A class-code chip (B1.7, B2.5, C1.1, Toán 9.1), coloured by subject (signature 3, critique
  * item 16): body size, 600, 36 px tall, fully round; blue tint for English, teal tint for Maths.
- * `small` is the quieter chip inside result cards, rosters and teacher cards.
+ * `small` is the quieter chip inside result cards, rosters and teacher cards. On a tinted section
+ * the chip turns white with a coloured outline.
  * The subject is guessed from the code when not given.
  */
 interface Props {
@@ -35,5 +36,8 @@ const Tag = href ? 'a' : 'span';
   .small { min-height: 26px; padding: 0.1em 0.65em; font-size: var(--step-n1); }
   .english { background: var(--blue-tint); color: var(--blue); }
   .maths { background: var(--teal-tint); color: var(--teal); }
+  /* On a tinted section the tint fill would vanish into the background: white fill with an
+     outline in the subject colour, so the chip still reads as a chip. */
+  :global(.section--tint) .chip { background: var(--white); box-shadow: inset 0 0 0 1.5px currentColor; }
   a.chip:hover { text-decoration: underline; }
 </style>

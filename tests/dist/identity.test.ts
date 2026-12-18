@@ -11,6 +11,7 @@ import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { routes } from '../../src/i18n/routes';
 import { formatPhone, telHref, zaloHref } from '../../src/lib/contact';
+import { companyParts, founderOf, inPersonPlace, mapsHref, replierOf } from '../../src/lib/identity';
 
 const DIST = join(process.cwd(), 'dist');
 const fileFor = (path: string) => (path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`));
@@ -55,9 +56,12 @@ describe('desktop Zalo QR (item 19)', () => {
 
 describe('thank-you pages (item 4)', () => {
   it('say when, from which number, ask to save it, and offer Zalo, call and the contact card', () => {
+    // The name of the person who replies once the settings give it, else "Linglot" / "we" (item 4).
+    const who = { vi: replierOf(site, 'vi') ?? 'Linglot', en: replierOf(site, 'en') ?? 'we' };
+    const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     for (const [p, re] of [
-      [routes.thanks.vi, /Thường trong 1–2 giờ \(8h–22h\), Linglot sẽ nhắn Zalo từ số (\d{4} \d{3} \d{3}) để hẹn giờ kiểm tra trình độ cho con/],
-      [routes.thanks.en!, /Usually within 1–2 hours \(8am–10pm\), we will message you on Zalo from (\d{4} \d{3} \d{3}) to arrange your child’s free level check/],
+      [routes.thanks.vi, new RegExp(`Thường trong 1–2 giờ \\(8h–22h\\), ${esc(who.vi)} sẽ nhắn Zalo từ số (\\d{4} \\d{3} \\d{3}) để hẹn giờ kiểm tra trình độ cho con`)],
+      [routes.thanks.en!, new RegExp(`Usually within 1–2 hours \\(8am–10pm\\), ${esc(who.en)} will message you on Zalo from (\\d{4} \\d{3} \\d{3}) to arrange your child’s free level check`)],
     ] as const) {
       const h = html(p);
       expect(text(h).match(re)?.[1], p).toBe(formatPhone(site.zalo));
@@ -81,19 +85,36 @@ describe('where Linglot is (item 2)', () => {
   it('states the in-person city in every footer and on the contact pages', () => {
     for (const p of unique) {
       const f = text(part(html(p), /<footer[\s\S]*?<\/footer>/));
-      expect(f, p).toMatch(/Lớp trực tiếp tại TP Vinh, Nghệ An|In-person classes in Vinh, Nghệ An/);
+      // The city until the street address is filled, then the address (inPersonPlace).
+      const en = /<html[^>]*lang="en"/.test(html(p));
+      const at = inPersonPlace(site, en ? 'en' : 'vi');
+      expect(f, p).toContain(en ? `In-person classes ${at.street ? 'at' : 'in'} ${at.text}` : `Lớp trực tiếp tại ${at.text}`);
     }
-    expect(text(part(html(routes.contact.vi), /<li class="way-place[\s\S]*?<\/li>/))).toMatch(/Lớp học trực tiếp TP Vinh, Nghệ An Phần lớn/);
+    expect(text(part(html(routes.contact.vi), /<li class="way-place[\s\S]*?<\/li>/))).toContain(`Lớp học trực tiếp ${inPersonPlace(site, 'vi').text} ${mapsHref(site) ? 'Xem trên Google Maps ' : ''}Phần lớn`);
   });
 
-  it('shows no map link, founder block or legal line while those settings are empty', () => {
-    expect(site.offlineAddress).toBe('');
-    expect(site.founder.name.vi).toBe('');
-    expect(site.company.name).toBe('');
+  it('shows the map link, founder block and legal line only once their settings are filled', () => {
+    // Empty until the centre fills them in the CMS (D-017): absent while empty, shown once filled,
+    // so filling a field never fails the deploy check.
+    const maps = mapsHref(site);
+    const founder = founderOf(site, 'vi');
+    const company = { vi: companyParts(site, 'vi'), en: companyParts(site, 'en') };
     for (const p of unique) {
       const h = html(p);
-      expect(h, p).not.toContain('google.com/maps');
-      expect(text(h), p).not.toMatch(/Ai đứng sau Linglot|Who runs Linglot|MST |thành lập \d{4}/);
+      const en = /<html[^>]*lang="en"/.test(h);
+      if (!maps) expect(h, p).not.toContain('google.com/maps');
+      if (!founder) expect(text(h), p).not.toMatch(/Ai đứng sau Linglot|Who runs Linglot/);
+      const legal = company[en ? 'en' : 'vi'];
+      const footer = text(part(h, /<footer[\s\S]*?<\/footer>/));
+      if (legal.length) expect(footer, p).toContain(legal.join(' · '));
+      else expect(footer, p).not.toMatch(/MST |Tax code |thành lập \d{4}|founded \d{4}/);
+    }
+    for (const p of contact) {
+      if (maps) expect(html(p), p).toContain(`href="${maps.replace(/&/g, '&amp;')}"`);
+    }
+    for (const [p, lang] of [[routes.about.vi, 'vi'], [routes.about.en!, 'en']] as const) {
+      const f = founderOf(site, lang);
+      if (f) expect(text(html(p)), p).toMatch(new RegExp(`(Ai đứng sau Linglot|Who runs Linglot) ${f.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     }
   });
 

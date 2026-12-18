@@ -4,11 +4,12 @@
  * after-lesson note as an example chat thread, the class codes as a ladder with their meaning,
  * no lone Maths chip, the settings-only lesson block, and principles that are not numbered.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { routes, type PageId } from '../../src/i18n/routes';
+import { lessonFacts } from '../../src/lib/lesson';
 
 const DIST = join(process.cwd(), 'dist');
 const fileFor = (path: string) => (path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`));
@@ -114,12 +115,16 @@ describe('class codes (items 16, 23)', () => {
 });
 
 describe('lesson block and FAQ on /hoc-online (item 14)', () => {
-  it('shows no "Một buổi học cụ thể" while the lesson settings are empty', () => {
-    expect(site.lesson.minutes).toBe('');
-    expect(site.lesson.perWeek).toBe('');
-    expect(site.lesson.notes).toEqual([]);
-    expect(text(html(routes.online.vi))).not.toContain('Một buổi học cụ thể');
-    expect(text(html(routes.online.en!))).not.toContain('A lesson, in practice');
+  it('shows "Một buổi học cụ thể" only once a lesson setting is filled, with the lines from the settings', () => {
+    for (const [p, lang, heading] of [[routes.online.vi, 'vi', 'Một buổi học cụ thể'], [routes.online.en!, 'en', 'A lesson, in practice']] as const) {
+      const lines = lessonFacts(site, lang);
+      const t = text(html(p));
+      if (!lines.length) expect(t, p).not.toContain(heading);
+      else {
+        expect(t, p).toContain(heading);
+        for (const l of lines) expect(t, p).toContain(l);
+      }
+    }
   });
 
   it('answers the setup, Zoom-account and sit-in questions', () => {
@@ -136,5 +141,34 @@ describe('numbers only for real steps (item 18)', () => {
       expect(h, p).not.toMatch(/<ol class="ways/);
       expect(h, p).toMatch(/<ul class="(ways|why|points)[^"]*"[^>]*>\s*<li[^>]*><strong/);
     }
+  });
+});
+
+describe('review round 1 polish', () => {
+  it('the home "before you sign up" grid has six cells, so no row is left with an empty slot', () => {
+    for (const p of [routes.home.vi, routes.home.en!]) {
+      const dl = part(html(p), /<dl class="facts[\s\S]*?<\/dl>/);
+      expect(dl.match(/<div class="fact[ "]/g)?.length, p).toBe(6);
+    }
+  });
+
+  it('the English results intro names only exams that have results', () => {
+    const exams = new Set(
+      readdirSync('src/content/results').map((f) => parse(readFileSync(join('src/content/results', f), 'utf8')).exam as string),
+    );
+    if (!exams.has('chuyen')) {
+      expect(text(html(routes.english.vi))).not.toMatch(/IELTS, HSG và thi chuyên/);
+      expect(text(html(routes.english.en!))).not.toMatch(/selective-school entry, each with/);
+    }
+  });
+
+  it('/tieng-anh speaks of one framework in the lead and the explanation (CEFR)', () => {
+    expect(text(html(routes.english.vi))).not.toContain('khung Cambridge');
+    expect(text(html(routes.english.en!))).not.toContain('Cambridge scale');
+  });
+
+  it('the privacy pages describe the request as a level check, not "tư vấn" or advice', () => {
+    expect(html(routes.privacy.vi)).not.toMatch(/đăng ký tư vấn|Zalo tư vấn/);
+    expect(html(routes.privacy.en!)).not.toMatch(/ask for advice|with advice about/);
   });
 });

@@ -74,7 +74,7 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
                   <table class="roster">
                     <thead>
                       <tr>
-                        <th scope="col">{vi ? 'Giải' : 'Prize'}</th>
+                        <th scope="col" class="prize-h">{vi ? 'Giải' : 'Prize'}</th>
                         <th scope="col">{vi ? 'Học sinh' : 'Student'}</th>
                         <th scope="col" class="school">{vi ? 'Trường' : 'School'}</th>
                         {!g.shared && <th scope="col"><span class="visually-hidden">{vi ? 'Bài đăng' : 'Post'}</span></th>}
@@ -150,7 +150,11 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
   .roster thead th { font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--ink-soft); padding-block: var(--space-2); }
   .roster tbody tr { height: 48px; scroll-margin-top: calc(var(--tap) + var(--space-8)); }
   .roster tbody tr:target { background: var(--amber-tint); outline: 2px solid var(--amber-dark); outline-offset: -2px; }
-  .roster .prize { font-weight: var(--w-bold); width: 1%; padding-left: var(--space-2); }
+  .roster .prize { font-weight: var(--w-bold); width: 1%; }
+  /* The prize column header has the same inset as its cells, so "Giải" sits above "Nhì". */
+  .roster :is(.prize, .prize-h) { padding-left: var(--space-2); }
+  /* "Khuyến khích" stays on one line; English "Honourable mention" may wrap on a phone. */
+  .roster .prize:lang(vi) { white-space: nowrap; }
   .roster tbody th { font-weight: var(--w-semibold); }
   .roster .name :global(.chip) { margin-left: var(--space-1); vertical-align: 0.1em; }
   .roster .sub { display: block; font-size: var(--step-n1); font-weight: var(--w-regular); color: var(--ink-soft); }
@@ -161,17 +165,23 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
   .roster .link .source { justify-content: center; min-width: var(--tap); }
 
   .cards { display: grid; gap: var(--space-4); }
+  /* A link to the first result of a group (from a Facebook post) also shows the group heading
+     under the sticky chips on a phone: room for the heading block above a first card, and for the
+     heading, figures and table header above a first roster row. */
+  .cards > :global(.result:first-child) { scroll-margin-top: calc(var(--tap) + var(--space-8) + 8rem); }
+  .roster tbody tr:first-child { scroll-margin-top: calc(var(--tap) + var(--space-8) + 15rem); }
 
 
   @media (min-width: 40rem) {
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .roster .prize { padding-left: var(--space-4); white-space: nowrap; }
+    .roster :is(.prize, .prize-h) { padding-left: var(--space-4); }
+    .roster .prize { white-space: nowrap; }
     .roster .school { display: table-cell; }
     .roster .school-sm { display: none; }
   }
   @media (min-width: 64rem) {
     .group { scroll-margin-top: var(--space-24); }
-    .roster tbody tr { scroll-margin-top: var(--space-24); }
+    .roster tbody tr, .roster tbody tr:first-child, .cards > :global(.result:first-child) { scroll-margin-top: var(--space-24); }
     .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
   }
 </style>

@@ -51,14 +51,20 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
    - **Thời gian**: `2027`, `2027-03` hoặc `2027-03-15`;
    - **Link bài đăng gốc**: mở bài đăng trên Facebook, bấm vào dòng thời gian đăng bài, chép đường
      link trên thanh địa chỉ (có chữ `/posts/`);
+   - **Đầu vào** (không bắt buộc): trình độ khi con bắt đầu học ở Linglot, ví dụ “B1 (9/2025)”. Chỉ
+     điền khi biết chắc; thẻ kết quả hiện “Đầu vào: …”;
    - bật **Đã có sự đồng ý của gia đình**.
 3. Bấm **Lưu**. Sau 5 phút, mở `https://linglot.vn/thanh-tich` để xem.
 4. Nếu con số tổng thay đổi (chỉ tính giải **cấp tỉnh**): vào **Thông tin chung** → **Số liệu nổi
-   bật**, sửa con số và diễn giải; vào **Chương trình học**, sửa câu “Năm …, học viên … đạt … giải”
-   ở cả hai ô tiếng Việt và tiếng Anh. Các câu khác trên website tự đếm lại, không cần sửa. Báo anh
-   Trí vẽ lại ảnh chia sẻ của trang Thành tích để ảnh hiện số mới.
+   bật**, sửa con số, diễn giải và **Dòng phụ** (phần chia giải, ví dụ “6 Nhì · 4 Ba · 2 Khuyến
+   khích”, hoặc “3 học sinh đạt IELTS 8.0”); vào **Chương trình học**, sửa câu “Năm …, học sinh
+   Linglot đạt …” (ví dụ “… đạt giải HSG Tiếng Anh tỉnh Nghệ An”), kể cả phần chia giải, ở cả hai ô
+   tiếng Việt và tiếng Anh. Các câu khác trên website tự đếm lại, không cần sửa. Báo anh Trí vẽ lại
+   ảnh chia sẻ của trang Thành tích để ảnh hiện số mới.
 
-“Nổi bật” đưa kết quả lên đầu bảng vàng và trang chủ: chỉ để 2–3 kết quả, hỏi anh Trí trước khi đổi.
+“Nổi bật” chỉ đổi thứ tự trên **trang chủ**: trang chủ lấy lần lượt Toán, IELTS, HSG Tiếng Anh, và kết
+quả nổi bật được chọn trước trong nhóm kỳ thi của nó. Trang Thành tích không đổi thứ tự theo ô này
+(xếp theo giải, điểm và ngày thi). Chỉ để 2–3 kết quả nổi bật, hỏi anh Trí trước khi đổi.
 
 ## Sửa giáo viên
 
@@ -71,8 +77,19 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 - **Lời hẹn trả lời** (“Thường trả lời trong 1–2 giờ, 8h–22h”) chỉ xem, không sửa ở CMS: câu này còn
   nằm trong nhiều chỗ trên website. Muốn đổi giờ trả lời, báo anh Trí.
 - **Thông tin chung** → **Liên hệ, công ty, học phí**: số Zalo (chỉ chữ số), số điện thoại (số đầu
-  tiên hiện ở nút “Gọi”), tên công ty, mã số thuế, địa chỉ, và cách tính học phí (đóng theo tháng hay
-  khóa, học bù, hoàn phí, những khoản không thu thêm). Ô nào để trống thì website không hiện.
+  tiên hiện ở nút “Gọi”), tên công ty, mã số thuế, địa chỉ, **năm thành lập**, và cách tính học phí
+  (đóng theo tháng hay khóa, học bù, hoàn phí, những khoản không thu thêm). Ô nào để trống thì
+  website không hiện. Chỉ điền điều trung tâm đã chốt; không điền thử hay điền tạm.
+  - **Người sáng lập**: chỉ điền khi cô đồng ý được nêu tên trên website (anh Trí ghi lại sự đồng ý
+    đó). Ô tên là cách phụ huynh gọi cô, ví dụ “Cô Hà” / “Ms Hà”. Khi có tên, trang Về Linglot hiện
+    khối “Ai đứng sau Linglot” và trang chủ có một dòng giới thiệu cô. Bật **Cô trực tiếp trả lời tin
+    nhắn Zalo** chỉ khi đúng là cô trả lời; khi bật, trang cảm ơn và cạnh form ghi tên cô thay cho
+    “Linglot”. Để trống tên thì website không nêu tên ai.
+  - **Địa chỉ học trực tiếp**: số nhà, đường, phường (theo tên mới). Khi có địa chỉ, chân trang và
+    trang Liên hệ ghi địa chỉ thay cho “TP Vinh, Nghệ An”, kèm link Google Maps.
+  - **Một buổi học** (trang Học online): số phút mỗi buổi, số phút nghỉ, số buổi mỗi tuần (chỉ chữ
+    số, ví dụ `90`, `5`, `2` hoặc `2-3`), và các dòng ghi chú do trung tâm viết (ví dụ cách thầy cô
+    xem bài Toán con làm qua Zoom). Khối “Một buổi học cụ thể” hiện khi có ít nhất một ô.
 
 ## Ảnh
 

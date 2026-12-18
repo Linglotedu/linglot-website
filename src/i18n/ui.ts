@@ -155,7 +155,6 @@ const vi = {
   'online.noteReply': 'Dạ em cảm ơn cô ạ.',
   'online.noteReplyFrom': 'Phụ huynh',
   // footer extras
-  'footer.taxCode': 'Mã số thuế',
   'footer.follow': 'Theo dõi Linglot trên Facebook',
 } as const;
 
@@ -295,7 +294,6 @@ const en: Record<UiKey, string> = {
   'online.noteBody': 'Good evening. Today class B1.7 did a listening lesson on travel. Your child got 8 of 10 answers right, and their pronunciation is clearly improving. They need more practice with the present perfect; homework is Workbook page 32. Next lesson: Thursday, 19:30.',
   'online.noteReply': 'Thank you so much!',
   'online.noteReplyFrom': 'Parent',
-  'footer.taxCode': 'Tax code',
   'footer.follow': 'Follow Linglot on Facebook',
 };
 

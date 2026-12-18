@@ -7,6 +7,7 @@
  */
 import { formatPhone, telHref, zaloHref } from '../src/lib/contact';
 import { pagePath, type Lang } from '../src/i18n/routes';
+import { bindCompounds } from '../src/lib/nbsp';
 import { t, type UiKey } from '../src/i18n/ui';
 import { settings } from './settings';
 
@@ -65,7 +66,7 @@ export function renderFormPage(v: FormValues, errors: FieldErrors, opts: { serve
 
   const summary = opts.serverError
     ? `<div class="summary" role="alert"><p>${tr('error.server')}</p></div>`
-    : `<div class="summary" role="alert"><h2>${tr('error.summary')}</h2><ul>${listed
+    : `<div class="summary" role="alert"><h2>${bindCompounds(tr('error.summary'))}</h2><ul>${listed
         .map((f) => `<li><a href="#${fieldId(f)}">${tr(err(f)!)}</a></li>`)
         .join('')}</ul></div>`;
 
@@ -83,6 +84,7 @@ export function renderFormPage(v: FormValues, errors: FieldErrors, opts: { serve
     .map((k) => `<input type="hidden" name="${k}" value="${esc(v[k])}">`)
     .join('');
 
+  // Headings keep Vietnamese words together, as src/middleware.ts does for the static pages (item 17).
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -137,7 +139,7 @@ button.primary{width:100%;font-size:19px}
 <div class="wrap">
 <header><a href="${pagePath('home', lang)}"><img src="/favicon.svg" alt="" width="36" height="36">Linglot Academy</a></header>
 <main>
-<h1>${tr('form.title')}</h1>
+<h1>${bindCompounds(tr('form.title'))}</h1>
 ${summary}
 <form method="post" action="/api/lead">
 <div class="field">

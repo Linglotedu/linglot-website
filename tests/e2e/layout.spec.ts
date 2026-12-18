@@ -57,6 +57,13 @@ for (const p of PAGES) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Network.enable');
     await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 90_000 });
+    // Hold the font files back as well, so the swap always lands after the first paint. Without
+    // this, whether a fast machine draws the page before the fonts arrive is down to timing, and a
+    // rewrap that a parent's phone shows on every load (0.07 on /en/online-classes) can pass here.
+    await page.route('**/*.woff2', async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    });
     await open(page, p.path, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
@@ -97,6 +104,32 @@ for (const p of PAGES) {
     expect(small).toEqual([]);
   });
 }
+
+test('class-code chips stand out from the section behind them (critique item 16)', async ({ page }) => {
+  const problems: string[] = [];
+  for (const path of ['/tieng-anh', '/tieng-anh/ielts', '/tieng-anh/thi-chuyen-hsg', '/en/english', '/lich-hoc', '/doi-ngu', '/thanh-tich']) {
+    await open(page, path);
+    problems.push(
+      ...(await page.evaluate(() => {
+        const out: string[] = [];
+        for (const chip of Array.from(document.querySelectorAll<HTMLElement>('.chip'))) {
+          if (!chip.offsetParent) continue;
+          const own = getComputedStyle(chip);
+          let el = chip.parentElement;
+          let behind = 'rgb(255, 255, 255)';
+          for (; el; el = el.parentElement) {
+            const bg = getComputedStyle(el).backgroundColor;
+            if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') { behind = bg; break; }
+          }
+          if (own.backgroundColor === behind && own.boxShadow === 'none' && own.borderStyle === 'none')
+            out.push(`${location.pathname}: chip "${chip.textContent}" has the same fill as its background`);
+        }
+        return out;
+      })),
+    );
+  }
+  expect(problems).toEqual([]);
+});
 
 test('the programmes submenu opens without JavaScript, and Escape closes it when script runs', async ({ browser }, info) => {
   const desktop = info.project.name === 'desktop';

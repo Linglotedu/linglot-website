@@ -18,8 +18,12 @@ export function lessonFacts(s: LessonSettings, lang: Lang): string[] {
   if (minutes) {
     parts.push(vi ? `Mỗi buổi ${minutes} phút` : `Each lesson is ${minutes} minutes`);
     if (breakMinutes) parts[0] += vi ? `, nghỉ ${breakMinutes} phút giữa giờ` : ` with a ${breakMinutes}-minute break`;
+  } else if (breakMinutes) {
+    parts.push(vi ? `Nghỉ ${breakMinutes} phút giữa giờ` : `A ${breakMinutes}-minute break in each lesson`);
   }
-  if (perWeek) parts.push(vi ? `${perWeek} buổi mỗi tuần` : `${perWeek} lessons a week`);
+  // Editors may type "2-3" with a hyphen; it is shown with an en dash.
+  const week = perWeek.replace('-', '–');
+  if (week) parts.push(vi ? `${week} buổi mỗi tuần` : `${week} ${week === '1' ? 'lesson' : 'lessons'} a week`);
   const first = parts.length ? [`${parts.join(', ')}.`] : [];
   const own = notes.map((n) => (vi ? n.vi : n.en ?? '').trim()).filter(Boolean);
   return [...first, ...own];

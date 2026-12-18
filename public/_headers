@@ -15,7 +15,7 @@
   X-Robots-Tag: noindex, nofollow
 
 # Astro's built files have a content hash in their name, so a browser may keep them for a year
-# without asking again. This also lets the heading font (font-display: optional, ruling R10) come
-# straight from the cache on every page after the first.
+# without asking again. The self-hosted fonts (one file per weight, D-024) then come straight from
+# the cache on every page after the first, so they swap in only on a parent's first visit.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
