@@ -36,6 +36,11 @@
   --on-ink-soft: #C9D2E3;
   --ink-line: #2E3B5A;
 
+  /* On a Linglot Blue surface (the footer band, [data-surface="blue"]) */
+  --on-blue: #FFFFFF;
+  --on-blue-soft: #D3DDF0;
+  --on-blue-line: #FFFFFF3D;
+
   /* Shadows use 8-digit hex (ink at low alpha) to keep the hex-only rule. */
   --shadow-1: 0 1px 2px #14213D0F, 0 2px 8px #14213D0A;
   --shadow-2: 0 2px 4px #14213D12, 0 10px 28px #14213D14;

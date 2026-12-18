@@ -31,6 +31,12 @@ const shown = published(Astro.props.results)
   .sort((a, b) => byRank(a.data, b.data))
   .slice(0, limit);
 
+// The featured card widens to fill its row, so the grid never leaves a hole: with n other cells,
+// it spans whatever brings the first row to a full count (3 columns from 64rem, 2 from 40rem).
+const cells = shown.length + (quote && shown.length > 2 ? 1 : 0);
+const others = cells - 1;
+const span = { md: others % 2 === 0 ? 2 : 1, lg: [3, 2, 1][others % 3] };
+
 const teachers = new Map(published(await getCollection('teachers')).map((e) => [e.id, e.data.name]));
 const resultsHref = (lang === 'en' ? routes.results.en : undefined) ?? routes.results.vi;
 ---
@@ -49,6 +55,7 @@ const resultsHref = (lang === 'en' ? routes.results.en : undefined) ?? routes.re
               lang={lang}
               result={r.data}
               featured={r.data.featured && i === 0}
+              span={r.data.featured && i === 0 ? span : undefined}
               teacherName={r.data.teacher ? teachers.get(r.data.teacher) : undefined}
             />
             {quote && i === 2 && (
@@ -85,10 +92,12 @@ const resultsHref = (lang === 'en' ? routes.results.en : undefined) ?? routes.re
 
   @media (min-width: 40rem) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid > :global(.featured) { grid-column: span 2; }
+    .grid > :global(.md-2) { grid-column: span 2; }
   }
   @media (min-width: 64rem) {
     .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
-    .grid > :global(.featured) { grid-row: span 2; grid-column: span 1; justify-content: flex-start; }
+    .grid > :global(.md-2) { grid-column: auto; }
+    .grid > :global(.lg-2) { grid-column: span 2; }
+    .grid > :global(.lg-3) { grid-column: 1 / -1; }
   }
 </style>

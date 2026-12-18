@@ -34,10 +34,10 @@ const more: Array<[PageId, UiKey]> = [
 const year = new Date().getFullYear();
 const c = s.company;
 ---
-<footer class="site-footer">
+<footer class="site-footer" data-surface="blue">
   <div class="container grid">
     <div class="about">
-      <Logo lang={lang} class="footer-logo" />
+      <Logo lang={lang} tone="white" class="footer-logo" />
       <p>{t(lang, 'footer.about')}</p>
       <p class="reply">{s.replyPromise[lang] ?? s.replyPromise.vi}</p>
     </div>
@@ -77,27 +77,19 @@ const c = s.company;
 </footer>
 
 <style>
+  /* Linglot Blue band (data-surface="blue" in base.css) with the reversed logo. */
   .site-footer {
-    background: var(--ink);
-    color: var(--on-ink);
     padding-block: var(--space-16) var(--space-8);
     font-size: var(--step-n1);
   }
-  .site-footer a { color: var(--white); }
   .grid { display: grid; gap: var(--space-10); }
   .about p { margin-top: var(--space-4); max-width: 38ch; }
-  .reply { color: var(--on-ink-soft); }
-  /* The lockup is blue on white: give it a white plate on the dark footer. */
-  .site-footer :global(.footer-logo) {
-    --logo-h: 40px;
-    background: var(--white);
-    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
-    border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) var(--radius-tail);
-  }
+  .reply { color: var(--on-blue-soft); }
+  .site-footer :global(.footer-logo) { --logo-h: 48px; }
   .col-title {
     font-size: var(--step-n1);
     font-weight: var(--w-semibold);
-    color: var(--on-ink-soft);
+    color: var(--on-blue-soft);
     margin-bottom: var(--space-3);
     letter-spacing: 0;
   }
@@ -111,15 +103,22 @@ const c = s.company;
   .legal {
     margin-top: var(--space-12);
     padding-top: var(--space-6);
-    border-top: 1px solid var(--ink-line);
+    position: relative;
     display: grid;
     gap: var(--space-3);
   }
+  /* The rule lines up with the text, not with the container's padding. */
+  .legal::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    inset-inline: var(--gutter);
+    border-top: 1px solid var(--on-blue-line);
+  }
   .legal-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); align-items: center; }
   .legal-links a { display: inline-flex; align-items: center; min-height: 40px; }
-  .legal-links :global(.lang-link) { color: var(--white); }
-  .company { color: var(--on-ink-soft); }
-  .site-footer :focus-visible { outline-color: var(--white); }
+  .legal-links :global(.lang-link) { color: var(--on-blue); }
+  .company { color: var(--on-blue-soft); }
 
   @media (min-width: 48rem) {
     .grid { grid-template-columns: 2fr 1fr 1fr; }

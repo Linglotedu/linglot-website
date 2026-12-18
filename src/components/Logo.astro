@@ -1,22 +1,62 @@
 ---
-/** The header lockup: the two-bubble mark with the "Linglot ACADEMY" wordmark, as paths. */
-import Lockup from '../assets/img/linglot-lockup.svg';
+/**
+ * The Linglot logo, linked to the home page. Variants and tones are the files in
+ * src/assets/brand/ (docs/brand.md says when to use each):
+ *   variant 'horizontal' (default) | 'stacked' | 'mark'
+ *   tone    'colour' (default, on white or paper) | 'blue' (one colour) | 'white' (reversed:
+ *           only on a Linglot Blue surface, marked data-surface="blue")
+ * The SVG is inlined with its width and height set from its viewBox, so it never shifts layout
+ * and never waits for a font: the words are paths.
+ */
+import horizontal from '../assets/brand/linglot-lockup-horizontal.svg?raw';
+import horizontalBlue from '../assets/brand/linglot-lockup-horizontal-blue.svg?raw';
+import horizontalWhite from '../assets/brand/linglot-lockup-horizontal-white.svg?raw';
+import stacked from '../assets/brand/linglot-lockup-stacked.svg?raw';
+import mark from '../assets/brand/linglot-mark.svg?raw';
+import markWhite from '../assets/brand/linglot-mark-white.svg?raw';
 import { routes, type Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
+type Variant = 'horizontal' | 'stacked' | 'mark';
+type Tone = 'colour' | 'blue' | 'white';
+
 interface Props {
   lang: Lang;
+  variant?: Variant;
+  tone?: Tone;
+  /** Height in px; CSS can override it with --logo-h. */
   height?: number;
   class?: string;
 }
 
-const { lang, height = 44, class: cls } = Astro.props;
+const { lang, variant = 'horizontal', tone = 'colour', height = 44, class: cls } = Astro.props;
+
+const files: Record<Variant, Partial<Record<Tone, string>>> = {
+  horizontal: { colour: horizontal, blue: horizontalBlue, white: horizontalWhite },
+  stacked: { colour: stacked },
+  mark: { colour: mark, white: markWhite },
+};
+const raw = files[variant][tone];
+if (!raw) throw new Error(`Logo: no ${tone} version of the ${variant} logo (see docs/brand.md)`);
+
+const [, , vw, vh] = raw.match(/viewBox="([^"]+)"/)![1].split(/\s+/).map(Number);
+const width = Math.round((height * vw) / vh);
+// The link carries the name; the drawing itself is decoration for assistive technology.
+const svg = raw
+  .trim()
+  .replace(' role="img" aria-label="Linglot Academy"', ` aria-hidden="true" focusable="false" width="${width}" height="${height}"`);
 ---
-<a class:list={['logo', cls]} href={lang === 'vi' ? routes.home.vi : routes.home.en} aria-label={t(lang, 'nav.homeLink')}>
-  <Lockup aria-hidden="true" role="presentation" height={height} width={Math.round((height * 376) / 100)} />
-</a>
+<a
+  class:list={['logo', cls]}
+  href={lang === 'vi' ? routes.home.vi : routes.home.en}
+  aria-label={t(lang, 'nav.homeLink')}
+  data-variant={variant}
+  data-tone={tone}
+  set:html={svg}
+/>
 
 <style>
   .logo { display: inline-flex; align-items: center; flex: none; border-radius: var(--radius-sm); }
+  /* The width and height attributes give the aspect ratio, so width: auto keeps it. */
   .logo :global(svg) { display: block; height: var(--logo-h, 44px); width: auto; }
 </style>

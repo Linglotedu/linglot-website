@@ -80,6 +80,13 @@ describe('colour tokens', () => {
     expect(contrast(token('ink'), token('amber'))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('keeps text on the Linglot Blue surface (footer band) at AA, amber included for the logo', () => {
+    expect(contrast(token('on-blue'), token('blue'))).toBeGreaterThanOrEqual(7);
+    expect(contrast(token('on-blue-soft'), token('blue'))).toBeGreaterThanOrEqual(4.5);
+    // "ACADEMY" and the second bubble of the reversed logo are amber on blue.
+    expect(contrast(token('amber'), token('blue'))).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('never uses amber as text on light surfaces (it fails contrast)', () => {
     expect(contrast(token('amber'), WHITE)).toBeLessThan(3);
   });

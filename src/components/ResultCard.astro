@@ -30,10 +30,12 @@ interface Props {
   /** Display name of the teacher, only when that teacher's profile is published. */
   teacherName?: string;
   featured?: boolean;
+  /** Columns the featured card spans at 40rem (2-column grid) and 64rem (3-column grid). */
+  span?: { md: number; lg: number };
   as?: 'article' | 'li';
 }
 
-const { lang, result: r, teacherName, featured = false, as: Tag = 'article' } = Astro.props;
+const { lang, result: r, teacherName, featured = false, span, as: Tag = 'article' } = Astro.props;
 
 const prizeEn: Record<string, string> = {
   'giải nhất': 'First prize',
@@ -53,7 +55,8 @@ const subject = r.exam === 'hsg-toan' ? 'maths' : 'english';
 const numeric = /^\d/.test(figure);
 const skills = ['L', 'R', 'W', 'S'] as const;
 ---
-<Tag class:list={['result', subject, { featured }]}>
+<Tag class:list={['result', subject, { featured }, span && [`md-${span.md}`, `lg-${span.lg}`]]}>
+  <div class="r-main">
   <p class="kicker"><span>{kicker}</span><span class="year">{year}</span></p>
   {figure && (
     <p class:list={['figure', { word: !numeric }]}><mark class="stroke">{figure}</mark></p>
@@ -68,6 +71,8 @@ const skills = ['L', 'R', 'W', 'S'] as const;
       ))}
     </dl>
   )}
+  </div>
+  <div class="r-side">
   <div class="who">
     <p class="student">{r.student}</p>
     {(r.school || r.classCode) && (
@@ -84,6 +89,7 @@ const skills = ['L', 'R', 'W', 'S'] as const;
       <Icon name="external-link" size={16} />
     </a>
   )}
+  </div>
 </Tag>
 
 <style>
@@ -171,4 +177,26 @@ const skills = ['L', 'R', 'W', 'S'] as const;
   .featured .who { margin-top: var(--space-4); }
   .featured .figure { font-size: clamp(3.5rem, 2.6rem + 4vw, 6rem); }
   .featured .figure.word { font-size: var(--step-4); }
+
+  /* The two halves only group the card when it is wide; otherwise they do not take part in layout. */
+  .r-main, .r-side { display: contents; }
+
+  /* A featured card that spans two or three columns lies on its side: the figure and skill
+     scores on the left, the student and the source on the right, so the row has no empty space. */
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .md-2 { flex-direction: row; gap: var(--space-8); }
+    .md-2 .r-main, .md-2 .r-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+    .md-2 .r-main { flex: 1 1 55%; }
+    .md-2 .r-side { flex: 1 1 45%; justify-content: flex-end; padding-left: var(--space-8); border-left: 1px solid var(--line); }
+    .md-2 .who { margin-top: 0; }
+  }
+  @media (min-width: 64rem) {
+    .lg-2, .lg-3 { flex-direction: row; gap: var(--space-8); padding: var(--space-8); }
+    .lg-2 .r-main, .lg-2 .r-side, .lg-3 .r-main, .lg-3 .r-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+    .lg-2 .r-main, .lg-3 .r-main { flex: 1 1 55%; }
+    .lg-2 .r-side, .lg-3 .r-side { flex: 1 1 45%; justify-content: flex-end; padding-left: var(--space-8); border-left: 1px solid var(--line); }
+    .lg-2 .who, .lg-3 .who { margin-top: 0; }
+    .lg-3 .r-main { flex-basis: 64%; }
+    .lg-3 .r-side { flex-basis: 36%; }
+  }
 </style>

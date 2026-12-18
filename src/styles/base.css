@@ -126,6 +126,10 @@ strong, b { font-weight: var(--w-semibold); }
 .section { padding-block: var(--section-pad); }
 .section--paper { background: var(--paper); }
 .section--tint { background: var(--blue-tint); }
+/* A Linglot Blue surface: the only place the reversed (white) logo may sit (docs/brand.md). */
+[data-surface='blue'] { background-color: var(--blue); color: var(--on-blue); }
+[data-surface='blue'] a { color: var(--on-blue); }
+[data-surface='blue'] :focus-visible { outline-color: var(--on-blue); }
 .prose { max-width: var(--measure); }
 .prose > * + * { margin-top: var(--space-4); }
 .lead { font-size: var(--step-1); line-height: 1.5; color: var(--ink-soft); max-width: 40ch; }

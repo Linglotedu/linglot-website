@@ -88,7 +88,7 @@ const nav = items.map((i) => ({
     min-height: 64px;
     padding-inline: max(16px, var(--gutter) - 4px);
   }
-  .bar :global(.brand) { --logo-h: 34px; margin-right: auto; }
+  .bar :global(.brand) { --logo-h: 38px; margin-right: auto; }
 
   .nav-desktop { display: none; }
   .actions { display: flex; align-items: center; gap: var(--space-2); }
@@ -142,7 +142,7 @@ const nav = items.map((i) => ({
   .menu-reply { margin-top: var(--space-4); color: var(--ink-soft); font-size: var(--step-n1); }
 
   @media (max-width: 389px) {
-    .bar :global(.brand) { --logo-h: 30px; }
+    .bar :global(.brand) { --logo-h: 34px; }
     .zalo { padding-inline: var(--space-3); }
     .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
@@ -150,7 +150,7 @@ const nav = items.map((i) => ({
   @media (min-width: 64rem) {
     .site-header { position: sticky; top: 0; }
     .bar { min-height: 76px; gap: var(--space-6); }
-    .bar :global(.brand) { --logo-h: 44px; margin-right: 0; }
+    .bar :global(.brand) { --logo-h: 46px; margin-right: 0; }
     .nav-desktop { display: block; margin-right: auto; }
     .nav-list { display: flex; gap: var(--space-1); }
     .nav-list a {
