@@ -1,0 +1,62 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-12-18-linglot-website-v1.md
+Spec: docs/superpowers/specs/2026-12-18-linglot-website-design.md (reachable)
+Branch: build/site-v1 (Tri authorised autonomous work; push after each task)
+
+## Pre-flight scan
+| Pair / task | Produces vs consumes | Finding |
+|---|---|---|
+| T1–T3/T5/T6 vitest | T1 makes vitest config; T6 needs workers pool | Ruling R1 |
+| T2–T6 CONSENT_VERSION | T6 says exported from ui.ts; T2 doesn't list it | Ruling R2 |
+| T3–T4/T5 teachers draft | T3 seeds teachers draft:true; T5 Teachers page/home section need content | Ruling R3 |
+| T5 pages.test vs npm test | pages.test reads dist/, npm test doesn't build | Ruling R4 |
+| T4–T5 components/pages | props as declared | consistent |
+| T6–T7 Env/staff | T7 uses Env from T6 | consistent |
+| T6–T8 /api/lead, /cam-on | T8 e2e via wrangler dev | consistent |
+| T3–T9 schemas vs CMS | T9 test mirrors zod | consistent |
+| Each task self-consistency | T1..T10 | consistent except rows above |
+
+Ruling R1: T1 creates vitest.config.ts with a `projects` array (unit, node env); T6 adds a `worker` project using @cloudflare/vitest-pool-workers — avoids rewriting config later — cost if wrong: small config churn.
+Ruling R2: T2 also exports `CONSENT_VERSION = '2026-12-18'` from src/i18n/ui.ts — plan T6 names it there — cost: none.
+Ruling R3: teachers stay draft:true until cô Hà's details; Teachers page renders a short "how our teachers work" block + CTA when none are published; home Teachers section is omitted when empty; no "TBD" on screen — spec §8.3 forbids unverified credentials — cost: thinner page until data arrives.
+Ruling R4: pages.test.ts lives under tests/dist/ and runs via `npm run test:dist`; `verify` = build → test → test:dist → lint:claims → check:budget — cost: none.
+
+## Tasks
+- Task 1 dispatched (base c020628, implementer aae3dd9ab7ef56736, sonnet)
+Task 1: complete (commits c020628..8926ed5, review clean; 5 minor)
+Note for T5: add a vitest 'dist' project for tests/dist/** (test:dist currently passes with no tests).
+Note for T6: worker needs its own tsconfig (root excludes worker); deps all in dependencies (minor, leave).
+- Task 2 dispatched (base 8926ed5)
+Task 2: complete (commits 8926ed5..4e37785, review clean; 5 minor)
+Note for T5 copy pass: use neutral example number 0912 345 678 not the centre's own; unify register (address parent as anh/chị in forms, bố mẹ in body, voice 'Linglot'); fix error.server/footer wording; gloss HỦY in English; extend banned-word test (cam kết, uy tín, bé, ba mẹ).
+Note for T4/T8: verify /en (no slash) serves without redirect under build.format file on Workers assets.
+Ruling R5: decisions log numbering — each task takes the next free D-number (T2 used D-004), plan numbers are indicative.
+- Task 3 dispatched (base 4e37785)
+Task 3: review 1 — spec ok, 3 Important (maths grades, 12 prizes wording, claims whitelist loophole), fix round 1 dispatched (resume implementer); also fixing số 1 boundary + FAQ timetable softening.
+Task 3: minor (deferred): yaml devDependency used at build; multi-line phrase matching; short English claim list.
+Task 3: fix round 1/5 (5 addressed, 0 open; commits 6ea5256..c0356f6)
+Task 3: complete (commits 4e37785..c0356f6, review clean after 1 round)
+Task 3: minor (deferred): no direct test for bare 'nhất' and positive 'số 1'.
+- Task 4 dispatched (base c0356f6, opus)
+Ruling R6: claims linter must scan visible text only (strip <style>/<script>, frontmatter code, attribute values in .astro) — fixes CSS 'margin-top' false hits; assign to T5. Stress heading lives in tests/e2e only.
+Note for T6: event data-loc values include header and form.
+Task 4: review 1 — spec ok w/ 2 small gaps, 1 Important (line-strong contrast); fix round 1 dispatched (resume implementer).
+Note for T6: accept text/plain beacons (sendBeacon); no-JS ts = build time → never mark suspect for OLD ts, only for too-new (<3s) or missing.
+Task 4: minor (deferred): 11 minors in task-4-review.md (see file) for final review triage.
+Task 4: fix round 1/5 (3 addressed, 0 open; commits cc93752..8fa19b9)
+Task 4: complete (commits c0356f6..8fa19b9, review clean after 1 round)
+- Task 5 dispatched (base 8fa19b9, opus)
+Ruling R7 (Tri clearance 2026-12-18): logo variants + theme/colour are ours to refine; add Task 5b after T5: logo system (full colour horizontal + stacked, mark-only, single-colour blue, reversed white for dark/blue surfaces, favicon set, 1200x630 OG cards), a short brand sheet page in docs/brand.md, and a visual polish pass on palette/readability; must not change content or routes.
+Task 5: implementer done (8fa19b9..ec4133d). Controller visual findings for fix round: featured result card tall with empty top (1280); results order should rank prizes (Nhất>Nhì>Ba) and IELTS by overall then date; stat label 'IELTS 8.0, 3 học viên' repeats value — reword label to 'IELTS Overall, 3 học viên (Reading đến 9.0)'.
+Task 5: review 1 — spec ❌ (fee explainer §8.6), 5 Important + controller V-1..V-3; fix round 1 dispatched (resume implementer).
+Task 5: minor (deferred): remaining minors in task-5-review.md for final triage.
+Task 5: fix round 1/5 (all addressed; commits ec4133d..7d38e51)
+Task 5: complete (commits 8fa19b9..7d38e51, review clean after 1 round; M-12 non-building historical commit accepted)
+- Task 5b dispatched (base 7d38e51, opus)
+Task 5b: complete (commits 7d38e51..f91b4ef, review clean; 4 minor deferred: brand.md white-on-ink wording, ICO before SVG favicon order, OG alt hard-coded stats, Logo svg replace fragility)
+- Task 6 dispatched (base f91b4ef, opus)
+Task 6: automated security review flagged S-1 lead.ts body read before size cap (stream with running count, 413 early; also reject chunked bodies without CL beyond cap) and S-2 mail.ts free-text injection in alert (quote free text with '> ' per line, oneLine() page/UTM). Add to fix round.
+Task 6: review 1 — spec ✅ quality Approved (7 minor); controller confirmed S-1,S-2 (automated security) + M-1,M-4,M-5,M-6,M-7 + CSP for CF Web Analytics as gaps → fix round 1 dispatched. Deferred: M-2 consent page URL from Referer only; weekly D1 export owner (→ T10 runbook); Telegram privacy mention if enabled.
+PAUSE requested (via side session 'btw: Cloud session for development', on Tri's behalf): finish Task 6 incl. fix round + re-review, push, update ledger, dispatch nothing further. Remaining tasks (7,8,9,10) move to a cloud session via a committed handoff note.
+Task 6: fix round 1/5 (all addressed; commits 9ac3db0..17e2679)
+Task 6: complete (commits f91b4ef..17e2679, review clean after 1 round; minor deferred: NEL not stripped in oneLine; alert failure after 3s timeout when D1 down only logged (D-011); M-2 consent page from Referer only; weekly D1 export owner)
+PAUSED after Task 6 per Tri via side session. Not dispatched: Task 7 (staff view), 8 (e2e/a11y/budget — check:budget still a stub), 9 (CMS + AGENTS.md + guides), 10 (deploy pipeline + final whole-branch review).
