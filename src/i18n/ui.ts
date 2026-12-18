@@ -183,7 +183,7 @@ const en: Record<UiKey, string> = {
   'bar.zalo': 'Zalo',
   'bar.call': 'Call',
   'bar.signup': 'Sign up',
-  'bar.save': 'Save',
+  'bar.save': 'Save number',
   'form.title': 'Book a free level check',
   'form.intro': 'Leave your number and we’ll message you on Zalo to arrange your child’s level check.',
   'form.name': 'Parent’s name',

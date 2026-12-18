@@ -8,7 +8,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { loadSettings } from '../settings';
 import { describe, expect, it } from 'vitest';
-import { bindHeadings } from '../../src/lib/nbsp';
+import { bindCompounds, bindHeadings } from '../../src/lib/nbsp';
+import { parse } from 'yaml';
 import { FEE_INTRO } from '../../src/lib/fees';
 
 function htmlFiles(dir: string): string[] {
@@ -35,6 +36,20 @@ describe('headings (item 17)', () => {
   it('the binding is really applied: "trình độ" in a heading has a no-break space', () => {
     const h = pages.find((p) => p.page === 'hoc-online.html')!.html;
     expect(h).toMatch(/<h3[^>]*>Kiểm\u00a0tra trình\u00a0độ qua Zoom<\/h3>/);
+  });
+
+  it('heading-sized lines that are not headings bind their words too: FAQ questions, the results CTA (round 3)', () => {
+    let questions = 0;
+    for (const p of pages) {
+      for (const m of p.html.matchAll(/<summary[^>]*>\s*<span[^>]*>([^<]*)<\/span>/g)) {
+        questions++;
+        expect(bindCompounds(m[1]), `${p.page}: "${m[1]}"`).toBe(m[1]);
+      }
+      for (const m of p.html.matchAll(/<p class="cta-text"[^>]*>([^<]*)<\/p>/g)) expect(bindCompounds(m[1]), `${p.page}: "${m[1]}"`).toBe(m[1]);
+    }
+    expect(questions).toBeGreaterThan(0);
+    expect(pages.find((p) => p.page === 'hoi-dap.html')!.html).toMatch(/<span[^>]*>Mỗi\u00a0lớp có bao nhiêu học\u00a0sinh\?<\/span>/);
+    expect(pages.find((p) => p.page === 'thanh-tich.html')!.html).toMatch(/<p class="cta-text"[^>]*>[^<]*trình\u00a0độ/);
   });
 });
 
@@ -88,5 +103,21 @@ describe('English copy (item 24, polish 12)', () => {
 
   it('results copy says "học sinh", not "học viên"', () => {
     for (const p of pages.filter((x) => !x.en)) expect(p.text, p.page).not.toMatch(/học viên/i);
+  });
+});
+
+describe('results intros promise only what every card shows (copy-3-C1)', () => {
+  const results = readdirSync('src/content/results')
+    .filter((f) => f.endsWith('.yaml'))
+    .map((f) => parse(readFileSync(join('src/content/results', f), 'utf8')))
+    .filter((r) => r.consent === true && r.draft !== true);
+
+  it('no intro lists "trường" / "schools" while a published result has no school', () => {
+    if (results.every((r) => r.school)) return;
+    for (const name of ['index.html', 'en.html', 'thanh-tich.html', 'en/results.html']) {
+      const p = pages.find((x) => x.page === name)!;
+      expect(p, name).toBeDefined();
+      expect(p.text, name).not.toMatch(/Tên thật, trường|có tên, trường|names, schools/i);
+    }
   });
 });

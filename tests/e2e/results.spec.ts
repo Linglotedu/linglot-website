@@ -67,3 +67,23 @@ for (const path of ['/thanh-tich', '/en/results']) {
     }
   });
 }
+
+test('roster rows on a wide screen keep a clear gap between the prize and the name (visual-3-V3)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, '/thanh-tich');
+  await page.evaluate(() => document.fonts.ready);
+  const gaps = await page.locator('.roster tbody tr').evaluateAll((rows) =>
+    rows.map((tr) => {
+      const prize = tr.querySelector('.prize')!;
+      const range = document.createRange();
+      range.selectNodeContents(prize);
+      const name = tr.querySelector('.name')!;
+      const nameRange = document.createRange();
+      nameRange.selectNodeContents(name.firstChild!);
+      return { prize: prize.textContent!.trim(), gap: nameRange.getBoundingClientRect().left - range.getBoundingClientRect().right };
+    }),
+  );
+  expect(gaps.some((g) => g.prize === 'Khuyến khích')).toBe(true);
+  for (const g of gaps) expect(g.gap, g.prize).toBeGreaterThanOrEqual(24);
+});

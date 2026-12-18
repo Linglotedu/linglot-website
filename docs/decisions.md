@@ -306,3 +306,15 @@ Each entry: date, decision, why, alternatives considered.
   - Copy: results intros say "Tên thật, trường, năm thi, giải hoặc điểm từng kỹ năng" (Maths prizes come first and have no skill scores); the home sixth cell's button is "Nhắn Zalo hỏi Linglot" / "Ask us on Zalo" (the label stays as D-026 recorded it); the privacy retention and access paragraphs speak of the level check and placement, not "tư vấn"; the staff guide's "Dòng phụ" example is "1 bạn đạt 9.0 kỹ năng Đọc"; question 4 for the centre asks what teachers do when a child loses focus or is shy on camera.
 - Why: review round 2 of the design critique work (one important code finding, minor visual, copy and coverage findings).
 - Alternatives: only making the dist tests schema-parse (leaves the helpers fragile for scripts); removing the hero roster on the HSG page (contradicts D-020); hiding the sticky bar on the thank-you page (loses Zalo and Call at the bottom of the screen); hiding the icon in the third pill at 360 px.
+
+## D-029: Design critique review round 3 fixes
+- Date: 2026-12-19
+- Decision:
+  - Heading-sized lines that are not h1–h3 also bind their Vietnamese words and balance their lines: the FAQ questions (Faq.astro) and the mid-page CTA on /thanh-tich ("Muốn biết con đang ở trình độ nào?"). They call `bindCompounds` directly; body text stays unbound (D-025). A dist test checks every FAQ question and CTA line on every page.
+  - Roster tables: from 40rem the prize column has a 32 px right gutter, so "Khuyến khích" no longer runs into the name beside it (e2e check at 1280 px: at least 24 px between prize and name).
+  - Results intros and the /thanh-tich meta description no longer list "trường" / "schools": two IELTS results have no school, and the cards show it only when it is set. The intros now say "Tên thật, năm thi, giải hoặc điểm từng kỹ năng" (amends D-028's copy line). A dist test fails if the wording comes back while any published result has no school.
+  - The thank-you sticky pill is "Save number" in English, matching "Lưu số" (amends D-028's "Save").
+  - /tieng-anh/thi-chuyen-hsg keeps its results section when the hero roster is the only group (amends D-028's "left out"): the heading, an intro sentence pointing to the full list on /thanh-tich, and the "Xem toàn bộ thành tích" button. The dist test now checks the section and its link, not only that the names are absent.
+- Why: review round 3 of the design critique work (minor visual, copy and code findings).
+- Alternatives: binding by a data attribute in the build middleware (one more rule to remember for a two-place need); writing "kèm trường khi gia đình cho đăng" (suggests families refused, which the centre has not said); dropping the `resultsIntro` prop on the HSG page (leaves the page body with no route to every result).
+

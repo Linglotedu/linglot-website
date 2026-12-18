@@ -69,7 +69,9 @@ const topIelts = hero === 'ielts' ? groups.find((g) => g.exam === 'ielts')?.item
 const ieltsCount = groups.find((g) => g.exam === 'ielts')?.items.length ?? 0;
 const showStrip = !prizeGroup && !topIelts;
 // A roster already listed in the hero is not listed again below (visual-2-V5); the hero then links
-// to that group on the results page, and the section below shows only the other groups.
+// to that group on the results page, and the section below shows only the other groups. When the
+// hero roster is the only group, the section stays as the page's intro sentence and the link to
+// every result (code-3-T2): the page passes an intro that points to the results page.
 const heroRows = hero === 'prizes-rows' && !!prizeGroup;
 const listed = heroRows ? groups.filter((g) => g !== prizeGroup) : groups;
 const prizeHref = heroRows ? `${pagePath('results', lang)}#${prizeGroup!.id}` : '#results-title';
@@ -131,7 +133,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
     </div>
   </section>
 
-  {listed.length > 0 && (
+  {groups.length > 0 && (
     <section class="section section--paper" aria-labelledby="results-title">
       <div class="container">
         <div class="section-head">
@@ -179,6 +181,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
   .cards { display: grid; gap: var(--space-4); }
   .narrow { max-width: 48rem; }
   .more { margin-top: var(--space-10); }
+  .section-head + .more { margin-top: 0; }
   @media (min-width: 64rem) {
     .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
     .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }

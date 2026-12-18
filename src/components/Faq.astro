@@ -10,6 +10,7 @@ import type { Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 import { getSettings } from '../lib/settings';
 import { feeTerms, type FeeTerm } from '../lib/fees';
+import { bindCompounds } from '../lib/nbsp';
 
 type L10n = { vi: string; en?: string };
 interface Props {
@@ -33,7 +34,7 @@ const qa = items
     {qa.map((x) => (
       <details class="item">
         <summary>
-          <span>{x.q}</span>
+          <span>{bindCompounds(x.q)}</span>
           <Icon name="chevron-down" size={22} class="chev" />
         </summary>
         <div class="answer">
@@ -63,6 +64,8 @@ const qa = items
     line-height: 1.4;
     cursor: pointer;
   }
+  /* Heading-sized, so balanced and with its words bound like a heading (round 3, item 17). */
+  summary > span { text-wrap: balance; }
   summary::-webkit-details-marker { display: none; }
   summary:hover { color: var(--blue); }
   summary :global(.chev) { flex: none; color: var(--blue); transition: transform var(--dur) var(--ease); }

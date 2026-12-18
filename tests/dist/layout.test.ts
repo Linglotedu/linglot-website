@@ -101,6 +101,16 @@ describe('subpage heroes (item 6)', () => {
     expect(hero).toMatch(/<a class="more" href="\/thanh-tich#hsg-anh-\d{4}"/);
   });
 
+  it('the page with the roster in its hero still has its results section and the link to every result (code-3-T2)', () => {
+    const h = html(routes['english-exams'].vi);
+    const below = h.slice(h.indexOf('</section>', h.indexOf('data-hero-aside')));
+    const section = part(below, /<section[^>]*aria-labelledby="results-title"[\s\S]*?<\/section>/);
+    expect(section).toMatch(/<h2 id="results-title"/);
+    expect(section).toMatch(/<a class="btn btn--secondary" href="\/thanh-tich"[ >]/);
+    expect(text(section)).toContain('Xem toàn bộ thành tích');
+    expect(text(section)).toContain('trang Thành tích');
+  });
+
   it('a hero that shows its own result drops the stats strip that would repeat it', () => {
     for (const p of [routes.maths.vi, routes.ielts.vi, routes['english-exams'].vi, routes.maths.en!]) expect(html(p), p).not.toContain('class="proof');
     expect(html(routes.english.vi)).toContain('class="proof');

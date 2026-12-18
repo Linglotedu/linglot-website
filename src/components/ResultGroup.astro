@@ -175,6 +175,9 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
   @media (min-width: 40rem) {
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .roster :is(.prize, .prize-h) { padding-left: var(--space-4); }
+    /* The prize column is as wide as "Khuyến khích"; a wider gutter keeps that cell from running
+       into the name beside it (visual-3-V3). */
+    .roster :is(.prize, .prize-h) { padding-right: var(--space-8); }
     .roster .prize { white-space: nowrap; }
     .roster .school { display: table-cell; }
     .roster .school-sm { display: none; }

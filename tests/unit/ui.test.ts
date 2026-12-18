@@ -31,6 +31,10 @@ describe('ui strings', () => {
     expect(t('en', 'error.phone')).toMatch(/Vietnamese mobile number/);
     expect(t('en', 'error.phone')).toMatch(/Zalo or Messenger/);
   });
+  it('the save pill on the thank-you bar says what it saves, in both languages (copy-3-C2)', () => {
+    expect(t('vi', 'bar.save')).toBe('Lưu số');
+    expect(t('en', 'bar.save')).toBe('Save number');
+  });
   it('exports the consent version', () => {
     expect(CONSENT_VERSION).toBe('2026-12-18');
   });

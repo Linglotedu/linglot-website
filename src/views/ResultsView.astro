@@ -17,6 +17,7 @@ import { groupResults, published } from '../content/query';
 import { isPostUrl, zaloHref } from '../lib/contact';
 import { bindNames, examShort, groupTitle, prizeNoun, soleBand } from '../lib/results';
 import { getSettings } from '../lib/settings';
+import { bindCompounds } from '../lib/nbsp';
 import type { Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
@@ -48,15 +49,15 @@ const ctaAfter = 0;
   pageId="results"
   title={vi ? 'Bảng vàng Linglot: kết quả thật của học sinh' : 'Linglot results: real students, real scores'}
   description={vi
-    ? 'Kết quả IELTS, giải HSG Tiếng Anh và Toán tỉnh Nghệ An của học sinh Linglot, có tên, trường và năm thi.'
-    : 'IELTS scores and Nghệ An provincial HSG prizes in English and Maths won by Linglot students, with names, schools and exam years.'}
+    ? 'Kết quả IELTS, giải HSG Tiếng Anh và Toán tỉnh Nghệ An của học sinh Linglot, có tên học sinh và năm thi.'
+    : 'IELTS scores and Nghệ An provincial HSG prizes in English and Maths won by Linglot students, with their names and exam years.'}
 >
   <PageHero lang={lang} eyebrow={vi ? 'Thành tích' : 'Results'} actions={false} tight asideDesktopOnly>
     <Fragment slot="title">{vi ? 'Bảng vàng Linglot' : 'Linglot results'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? <>Tên thật, trường, năm thi, giải hoặc điểm từng kỹ năng; <Highlight>chỉ đăng khi gia đình đồng ý</Highlight>.</>
-        : <>Real names, schools, exam years, the prize or every skill score, <Highlight>published only with the family’s agreement</Highlight>.</>}</p>
+        ? <>Tên thật, năm thi, giải hoặc điểm từng kỹ năng; <Highlight>chỉ đăng khi gia đình đồng ý</Highlight>.</>
+        : <>Real names, exam years, and the prize or the score for each skill, <Highlight>published only with the family’s agreement</Highlight>.</>}</p>
     </Fragment>
     {/* Desktop only (critique items 6, 20): the groups with their counts, as links. On a phone the
         sticky chips below do this, and the first result stays near the top. */}
@@ -107,7 +108,7 @@ const ctaAfter = 0;
             <ResultGroup lang={lang} group={g} teachers={teachers} />
             {gi === ctaAfter && (
               <div class="cta">
-                <p class="cta-text">{vi ? 'Muốn biết con đang ở trình độ nào?' : 'Want to know where your child stands?'}</p>
+                <p class="cta-text">{vi ? bindCompounds('Muốn biết con đang ở trình độ nào?') : 'Want to know where your child stands?'}</p>
                 <div class="cta-actions">
                   <a class="btn btn--primary" href="#dang-ky" data-cta="form" data-loc="results">{t(lang, 'cta.levelCheck')}</a>
                   <a class="zalo" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="results"><Icon name="message-circle" size={20} />{t(lang, 'contact.zalo')}</a>
@@ -159,7 +160,7 @@ const ctaAfter = 0;
   .jump-chip.maths { background: var(--teal-tint); color: var(--teal); }
 
   .cta { margin-top: var(--space-10); padding: var(--space-6); border-radius: var(--radius-card); background: var(--blue-tint); display: grid; gap: var(--space-4); }
-  .cta-text { font-weight: var(--w-semibold); font-size: var(--step-1); }
+  .cta-text { font-weight: var(--w-semibold); font-size: var(--step-1); text-wrap: balance; }
   .cta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
   .zalo { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: var(--w-semibold); }
 
