@@ -6,9 +6,7 @@ Cloudflare). Các giá trị dưới đây không phải mật khẩu; mật kh�
 tệp này.
 
 ## Đã xong
-
 - Khóa triển khai Cloudflare đã lưu trong GitHub (bước 1).
-
 - Tài khoản Cloudflare của Linglot (ID tài khoản `95ea9602c1565f60bba6d8c01564c3ff`).
 - Tên miền `linglot.vn` đã chuyển DNS sang Cloudflare (gói Free), máy chủ tên `chuck` và `sandra`.
 - Cơ sở dữ liệu D1 `linglot-leads` (`10b15f48-97ae-4a13-a379-3625feeeeb80`), chưa có bảng: bảng được
@@ -115,10 +113,13 @@ Cho cô Hà sửa nội dung mà không cần tài khoản GitHub.
 6. **Administration** → **Users** → **Add User**: tài khoản cho cô Hà, vai trò **editor**. Gửi cô mật
    khẩu tạm; cô đổi ở lần đăng nhập đầu.
 
-**Trước khi cài Additions**, để cô Hà sửa được ngay: GitHub → ảnh đại diện → **Settings** → **Developer
-settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**: chủ sở hữu
-`Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read and write**, hạn 90 ngày. Gửi mã cho cô
-qua kênh riêng; cô dán vào nút **Đăng nhập bằng mã truy cập** của CMS. Thu hồi mã khi đã có Additions.
+**Trước khi cài Additions**, để cô Hà sửa được ngay: anh Trí mời tài khoản GitHub của cô vào kho
+`Linglotedu/linglot-website` (Settings → Collaborators, quyền **Write**). Cô tự tạo mã: ảnh đại diện →
+**Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** →
+**Generate new token**: chủ sở hữu `Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read and
+write**, hạn 90 ngày; rồi dán vào nút **Đăng nhập bằng mã truy cập** của CMS. Như vậy mỗi lần lưu ghi
+đúng tên cô. Nếu tổ chức Linglotedu yêu cầu duyệt mã, anh Trí duyệt ở Settings của tổ chức →
+**Personal access tokens** → **Pending requests**. Thu hồi mã khi đã có Additions.
 
 Nếu sau này đặt Additions dưới tên miền riêng (không phải `workers.dev`), thêm tên miền đó vào chính
 sách bảo mật của CMS trong `worker/headers.ts` và `public/_headers` (nhờ trợ lý AI).

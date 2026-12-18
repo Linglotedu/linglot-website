@@ -107,7 +107,7 @@ describe('totals agree with the published results', () => {
     for (const { page, text } of pages) {
       for (const m of text.matchAll(/HSG (Toán|Tiếng Anh) cấp tỉnh[^.:]{0,12}:\s*([^.]*)|provincial (Maths|English) HSG prizes:\s*([^.]*)/g)) {
         const exam = (m[1] ?? m[3]) === 'Toán' || m[3] === 'Maths' ? 'hsg-toan' : 'hsg-anh';
-        const year = nearbyYear(text, m.index!) ?? statFor(exam)?.period ?? '';
+        const year = nearbyYear(text, m.index!) ?? statFor(exam)?.period.slice(0, 4) ?? '';
         for (const b of (m[2] ?? m[4]).matchAll(/(\d+) (?:giải )?(Nhất|Nhì|Ba|Khuyến khích|first|second|third|honourable mention)/g)) {
           const n = provincial(exam, year, PRIZES[b[2]]);
           if (Number(b[1]) !== n) wrong.push(`${page}: "${b[0]}" (${year}: ${n})`);
@@ -129,6 +129,10 @@ describe('totals agree with the published results', () => {
         expect(Number(s.value), s.label.vi).toBe(provincial(s.key, y));
         for (const m of s.label.vi.matchAll(/(\d+) (Nhất|Nhì|Ba|Khuyến khích)/g)) {
           expect(Number(m[1]), `${s.label.vi}: ${m[2]}`).toBe(provincial(s.key, y, `Giải ${m[2]}`));
+        }
+        const EN: Record<string, string> = { first: 'Nhất', second: 'Nhì', third: 'Ba', 'honourable mention': 'Khuyến khích' };
+        for (const m of (s.label.en ?? '').matchAll(/(\d+) (first|second|third|honourable mention)/g)) {
+          expect(Number(m[1]), `${s.label.en}: ${m[2]}`).toBe(provincial(s.key, y, `Giải ${EN[m[2]]}`));
         }
       }
     }

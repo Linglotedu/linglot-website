@@ -106,7 +106,7 @@ collections:
       - { name: teacher, label: Giáo viên dạy, widget: relation, collection: teachers, value_field: '{{slug}}', search_fields: [name], display_fields: [name], filters: [{ field: draft, values: [false] }], required: false, hint: 'Chỉ hiện giáo viên đã công khai hồ sơ.' }
       - { name: sourceUrl, label: Link bài đăng gốc trên Facebook, widget: string, required: false, hint: 'Mở bài đăng, bấm vào thời gian đăng, rồi chép đường link (có /posts/...).', pattern: ['^https://', 'Link phải bắt đầu bằng https://'] }
       - { name: photo, label: Ảnh, widget: image, required: false, hint: 'Ảnh chứng chỉ phải che ngày sinh và số báo danh.' }
-      - { name: consent, label: Đã có sự đồng ý của gia đình, widget: boolean, required: true, default: false, hint: 'Chỉ bật khi phụ huynh và học sinh đã đồng ý đăng. Tắt để gỡ khỏi website ngay.' }
+      - { name: consent, label: Đã có sự đồng ý của gia đình, widget: boolean, required: true, default: false, hint: 'Chỉ bật khi phụ huynh và học sinh đã đồng ý đăng. Gia đình xin gỡ: xóa hẳn thành tích này và ảnh của nó (xem hướng dẫn).' }
       - { name: featured, label: Nổi bật (lên đầu bảng vàng và trang chủ), widget: boolean, required: false, default: false, hint: 'Chỉ chọn 2–3 kết quả.' }
 
   - name: teachers
@@ -328,7 +328,7 @@ collections:
                 fields:
                   - { name: vi, label: Tiếng Việt, widget: string }
                   - { name: en, label: Tiếng Anh, widget: string, required: false }
-              - { name: period, label: Năm hoặc năm học, widget: string, hint: 'Ví dụ: 2026 hoặc 2025–26' }
+              - { name: period, label: Năm hoặc năm học, widget: string, hint: 'Ví dụ: 2026. Với số liệu có mục “Dùng cho câu chữ tự đếm”, ghi năm dương lịch của kỳ thi (2026), không ghi năm học.' }
               - { name: subject, label: Môn, widget: select, options: [{ label: Tiếng Anh, value: english }, { label: Toán, value: maths }, { label: Cả hai, value: both }] }
               - name: key
                 label: Dùng cho câu chữ tự đếm (không sửa)

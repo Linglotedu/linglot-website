@@ -14,7 +14,7 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 
 - **Chỉ đăng thành tích khi gia đình đã đồng ý.** Ô “Đã có sự đồng ý của gia đình” phải được bật.
   Gia đình xin gỡ: **xóa hẳn** thành tích đó (mở thành tích → nút **Xóa**) và xóa ảnh của nó trong mục
-  **Tệp/Ảnh**, rồi báo anh Trí. Chỉ tắt ô đồng ý thì tên và ảnh vẫn nằm trong kho mã công khai.
+  **Thư viện**, rồi báo anh Trí. Chỉ tắt ô đồng ý thì tên và ảnh vẫn nằm trong kho mã công khai.
 - **Mỗi con số có năm**, và cùng một con số ở mọi chỗ (ví dụ “12 giải HSG Toán cấp tỉnh năm 2026”).
   Khi thêm hoặc gỡ một giải làm đổi con số tổng, sửa cả “Số liệu nổi bật” và câu giới thiệu chương
   trình có con số đó. Nếu quên, website sẽ **không cập nhật** cho đến khi sửa xong (xem “Khi website
@@ -55,7 +55,8 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 3. Bấm **Lưu**. Sau 5 phút, mở `https://linglot.vn/thanh-tich` để xem.
 4. Nếu con số tổng thay đổi (chỉ tính giải **cấp tỉnh**): vào **Thông tin chung** → **Số liệu nổi
    bật**, sửa con số và diễn giải; vào **Chương trình học**, sửa câu “Năm …, học viên … đạt … giải”
-   ở cả hai ô tiếng Việt và tiếng Anh. Các câu khác trên website tự đếm lại, không cần sửa.
+   ở cả hai ô tiếng Việt và tiếng Anh. Các câu khác trên website tự đếm lại, không cần sửa. Báo anh
+   Trí vẽ lại ảnh chia sẻ của trang Thành tích để ảnh hiện số mới.
 
 “Nổi bật” đưa kết quả lên đầu bảng vàng và trang chủ: chỉ để 2–3 kết quả, hỏi anh Trí trước khi đổi.
 
