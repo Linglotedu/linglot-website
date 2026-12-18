@@ -199,6 +199,8 @@ describe('staff lead view: long lists', () => {
   it('answers HEAD like GET', async () => {
     const res = await call(new Request(`${ORIGIN}/staff/leads`, { method: 'HEAD', headers: await auth() }), accessEnv);
     expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('text/html');
+    expect(await res.text()).toBe('');
   });
 });
 

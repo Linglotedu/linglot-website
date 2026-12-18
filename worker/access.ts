@@ -22,24 +22,26 @@ interface CertCache {
 }
 let cache: CertCache | null = null;
 /** One fetch at a time: requests arriving while the certs load wait for that same fetch. */
-let inflight: Promise<CertCache | null> | null = null;
+let inflight: { team: string; p: Promise<CertCache | null> } | null = null;
 /** After a failed fetch, try again at most this often. */
 const FAIL_BACKOFF_MS = 15_000;
-let failedAt = -Infinity;
+let failed: { team: string; at: number } | null = null;
 
 /** Tests only: forget the cached certs. */
 export function resetAccessCache(): void {
   cache = null;
   inflight = null;
-  failedAt = -Infinity;
+  failed = null;
 }
 
 function fetchCerts(team: string, now: number): Promise<CertCache | null> {
-  if (now - failedAt < FAIL_BACKOFF_MS) return Promise.resolve(null);
-  inflight ??= loadCerts(team, now).finally(() => {
-    inflight = null;
+  if (failed && failed.team === team && now - failed.at < FAIL_BACKOFF_MS) return Promise.resolve(null);
+  if (inflight?.team === team) return inflight.p;
+  const p = loadCerts(team, now).finally(() => {
+    if (inflight?.p === p) inflight = null;
   });
-  return inflight;
+  inflight = { team, p };
+  return p;
 }
 
 /** "linglot.cloudflareaccess.com", "https://linglot.cloudflareaccess.com/" -> "https://linglot.cloudflareaccess.com". */
@@ -90,7 +92,7 @@ async function loadCerts(team: string, now: number): Promise<CertCache | null> {
     return cache;
   } catch (e) {
     console.error('access certs fetch failed:', String(e));
-    failedAt = now;
+    failed = { team, at: now };
     return null;
   }
 }

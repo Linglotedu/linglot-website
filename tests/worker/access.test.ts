@@ -138,6 +138,15 @@ describe('verifyAccess', () => {
     const failing = mockCerts({ error: 'down' }, 500);
     for (let i = 0; i < 4; i++) expect(await verifyAccess(req(jwt), e)).toBeNull();
     expect(failing.calls).toHaveLength(1);
+
+    // The backoff ends: once the endpoint is back, the next request after 15 s fetches and signs in.
+    const t0 = Date.now();
+    const back = await certsBody();
+    const before = failing.spy.mock.calls.length;
+    failing.spy.mockImplementation(async () => new Response(JSON.stringify(back)));
+    vi.spyOn(Date, 'now').mockReturnValue(t0 + 16_000);
+    expect(await verifyAccess(req(await token()), e)).toEqual({ email: 'staff@linglot.vn' });
+    expect(failing.spy.mock.calls.length - before).toBe(1);
   });
 
   it('refuses everything (no exception) when the certs endpoint fails', async () => {

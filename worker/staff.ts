@@ -103,6 +103,12 @@ email đã được cấp quyền (mã PIN gửi qua email). Nếu vẫn thấy 
 `;
 
 export async function handleStaff(request: Request, env: Env): Promise<Response> {
+  const res = await staff(request, env);
+  // HEAD: the same status and headers as GET, no body.
+  return request.method === 'HEAD' ? new Response(null, res) : res;
+}
+
+async function staff(request: Request, env: Env): Promise<Response> {
   const user = await verifyAccess(request, env);
   if (!user) return text(FORBIDDEN, 403);
 

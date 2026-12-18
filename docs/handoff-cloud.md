@@ -84,7 +84,7 @@ then collect them in the final report.
 
 ## Cloud progress
 
-(append here)
+**Task 7, staff lead view: done.** Commits 18db23d..(this commit) on `build/site-v1`. `worker/access.ts` verifies the Access JWT itself (RS256, aud, iss, exp/nbf, email; certs cached 1 h, one shared fetch, 15 s backoff after a failure); `worker/staff.ts` serves `/staff/leads` (phone-friendly, Vietnamese, status chips, "Phụ huynh biết Linglot qua đâu?", Gọi/Zalo buttons, "Đã lưu" confirmation), `POST /staff/leads/:id` (same-site Origin required, `handled_by` = Access email) and `/staff/leads.csv` (UTF-8 BOM, Excel-safe). `wrangler.jsonc` now holds the real D1 id, Access team domain and AUD, `ALERT_FROM`/`ALERT_TO`, `send_email` locked to the Gmail, and `/staff` in `run_worker_first`. `npm run verify` green (worker 106 tests). Review: approved after one fix round (D-012, R8). For the local session, after the first deploy: (1) open https://linglot.vn/staff/leads on a phone, sign in with the PIN, change a test lead's status; (2) on Tri's PC, double-click a downloaded CSV in Excel and check the Vietnamese columns split correctly (R8: if it shows one column, say so here and I switch the export format).
 
 ## Notes carried from the local session
 

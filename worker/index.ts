@@ -1,5 +1,5 @@
 /**
- * The linglot-website Worker. Static Assets serve dist/ directly; only /api/* and /staff/* run
+ * The linglot-website Worker. Static Assets serve dist/ directly; only /api/*, /staff and /staff/* run
  * this code first (wrangler.jsonc run_worker_first), and everything else that reaches it goes to
  * ASSETS. Every response it returns carries the security headers and no cookie; static files get
  * the same headers from public/_headers.
