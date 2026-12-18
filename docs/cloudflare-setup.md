@@ -19,7 +19,8 @@ here.
 2. Put `database_id` into `wrangler.jsonc` on `main`, once the cloud PR has merged.
 3. Email Routing: forward `lienhe@` and `tuyensinh@linglot.vn` to the Linglot Gmail, and verify
    that Gmail as a destination. `ALERT_FROM` = `website@linglot.vn`, `ALERT_TO` = the Linglot Gmail.
-4. Zero Trust team, plus Access apps for `linglot.vn/staff/*` and later `app.linglot.vn`. See
+4. **Tri:** activate Zero Trust Free ($0, but Cloudflare asks for a card or PayPal and a billing
+   address). Then: Zero Trust team, plus Access apps for `linglot.vn/staff/*` and later `app.linglot.vn`. See
    `docs/app-subdomain-plan.md`.
 5. **Tri:** create the deploy API token and store it as a GitHub secret himself (it never passes
    through chat).
