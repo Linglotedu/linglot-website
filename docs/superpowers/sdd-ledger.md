@@ -68,3 +68,4 @@ Ruling R8: the CSV stays UTF-8 with BOM and commas, as the plan says — it open
 Task 7: fix round 1/5 (all other findings addressed)
 Task 7: re-review — Approved (5 minor); 4 folded in (certs fetch and backoff keyed by team, backoff-ends test, HEAD with no body, index.ts comment). Deferred minor: "Đã lưu" line repeats on reload of the redirected URL (harmless).
 Task 7: complete (commits 9e2a562..HEAD of this fix, review clean after 1 round)
+- Task 8 implemented (base 761cdf9): Playwright + axe through wrangler dev, check-budget.ts, inline phone check, CI e2e job. First run: 5 failures, all in the tests (hidden header phone link on mobile; a visually-hidden h2 counted as clipped); fixed in the specs. 217 e2e pass.

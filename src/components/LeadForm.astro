@@ -11,6 +11,7 @@ import ContactButtons from './ContactButtons.astro';
 import { routes, type Lang } from '../i18n/routes';
 import { t, type UiKey } from '../i18n/ui';
 import { getSettings } from '../lib/settings';
+import { PHONE_OK_JS } from '../lib/phone-check';
 
 interface Props {
   lang: Lang;
@@ -33,6 +34,12 @@ const subjects: Array<[string, UiKey]> = [
   ['unsure', 'form.subj.unsure'],
 ];
 const id = (x: string) => `lf-${source}-${x}`;
+// Inline (no bundle): render time and UTM tags into hidden fields, and the phone check before sending.
+const formScript = `(function(){var f=document.currentScript.previousElementSibling,e=f.elements;e.ts.value=Date.now();var q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign'].forEach(function(k){var v=q.get(k);if(v)e[k].value=v.slice(0,100)})
+var ok=${PHONE_OK_JS},ph=e.phone,er=f.querySelector('.err'),h=ph.getAttribute('aria-describedby');
+function show(b){er.hidden=!b;if(b){ph.setAttribute('aria-invalid','true');ph.setAttribute('aria-describedby',er.id+' '+h)}else{ph.removeAttribute('aria-invalid');ph.setAttribute('aria-describedby',h)}}
+f.addEventListener('submit',function(v){if(!ok(ph.value)){v.preventDefault();v.stopImmediatePropagation();show(true);ph.focus()}});
+ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})})();`;
 ---
 <div class="lead-form" id="dang-ky">
   <div class="lead-main">
@@ -42,6 +49,7 @@ const id = (x: string) => `lf-${source}-${x}`;
     <form class="form" method="post" action="/api/lead" data-lead-form>
       <div class="field">
         <label for={id('phone')}>{t(lang, 'form.phone')}</label>
+        <p class="err" id={id('phone-err')} hidden>{t(lang, 'error.phone')}</p>
         <input
           id={id('phone')}
           name="phone"
@@ -118,9 +126,7 @@ const id = (x: string) => `lf-${source}-${x}`;
       <p class="reply"><Icon name="clock" size={18} />{s.replyPromise[lang] ?? s.replyPromise.vi}</p>
       <p class="privacy-note">{t(lang, 'form.privacyNote')}</p>
     </form>
-    <script is:inline>
-(function(){var f=document.currentScript.previousElementSibling,e=f.elements;e.ts.value=Date.now();var q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign'].forEach(function(k){var v=q.get(k);if(v)e[k].value=v.slice(0,100)})})();
-    </script>
+    <script is:inline set:html={formScript} />
   </div>
 
   <aside class="lead-side">
@@ -146,6 +152,9 @@ const id = (x: string) => `lf-${source}-${x}`;
   .field > label, .field > legend { font-weight: var(--w-semibold); padding: 0; margin-bottom: var(--space-2); }
   .opt { font-weight: var(--w-regular); color: var(--ink-soft); }
   .help { font-size: var(--step-n1); color: var(--ink-soft); }
+  .err { font-size: var(--step-n1); font-weight: var(--w-semibold); color: #B3261E; }
+  .err[hidden] { display: none; }
+  input[aria-invalid='true'] { border-color: #B3261E; }
   input[type='tel'], input[type='text'], textarea {
     width: 100%;
     min-height: 52px;

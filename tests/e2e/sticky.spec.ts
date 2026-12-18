@@ -1,0 +1,35 @@
+import { expect, test } from '@playwright/test';
+
+test('the third sticky button is Messenger inside Facebook and "Đăng ký" elsewhere', async ({ page }, info) => {
+  await page.goto('/toan');
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+  const third = page.locator('.sticky-bar .slot--third');
+  await expect(page.locator('.sticky-bar')).toBeVisible();
+  if (info.project.name === 'facebook') {
+    await expect(third).toHaveAttribute('href', 'https://m.me/linglotacademy');
+    await expect(third).toContainText('Messenger');
+    await expect(third).toHaveAttribute('data-cta', 'messenger');
+  } else {
+    await expect(third).toContainText('Đăng ký');
+    await expect(third).toHaveAttribute('data-cta', 'form');
+  }
+});
+
+test('the sticky bar is hidden while the hero is on screen and shows once it scrolls away', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await page.goto('/');
+  const bar = page.locator('.sticky-bar');
+  await expect(bar).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await expect(bar).toBeVisible();
+});
+
+test('without JavaScript the sticky bar is always there', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  const ctx = await browser.newContext({ ...info.project.use, javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.locator('.sticky-bar')).toBeVisible();
+  await expect(page.locator('.sticky-bar .slot--third')).toContainText('Đăng ký');
+  await ctx.close();
+});
