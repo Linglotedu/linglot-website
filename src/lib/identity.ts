@@ -6,22 +6,24 @@
 import type { Lang } from '../i18n/routes';
 
 type Text = { vi: string; en?: string };
+// Every field is optional here: the schema fills defaults for the site, but tests and scripts may
+// pass site.yaml as the CMS saved it, with empty optional fields left out (code-2-T1).
 interface IdentitySettings {
-  founder: { name: Text; role: Text; voice: Text; repliesOnZalo: boolean };
-  offlineAddress: Text | '';
-  company: { name: string; taxCode: string; address: string; founded: string };
+  founder?: { name?: Partial<Text>; role?: Partial<Text>; voice?: Partial<Text>; repliesOnZalo?: boolean };
+  offlineAddress?: Partial<Text> | '';
+  company?: { name?: string; taxCode?: string; address?: string; founded?: string };
 }
 
-const pick = (x: Text | '' | undefined, lang: Lang) => (x ? (lang === 'en' ? x.en || x.vi : x.vi).trim() : '');
+const pick = (x: Partial<Text> | '' | undefined, lang: Lang) => (x ? ((lang === 'en' ? x.en || x.vi : x.vi) ?? '').trim() : '');
 
 /** The city of the in-person classes: true today, shown until the street address is filled. */
 export const CITY: Record<Lang, string> = { vi: 'TP Vinh, Nghệ An', en: 'Vinh, Nghệ An' };
 
 /** The founder's name, role and own words, or null while her name is not filled in. */
 export function founderOf(s: IdentitySettings, lang: Lang) {
-  const name = pick(s.founder.name, lang);
+  const name = pick(s.founder?.name, lang);
   if (!name) return null;
-  return { name, role: pick(s.founder.role, lang), voice: pick(s.founder.voice, lang) };
+  return { name, role: pick(s.founder?.role, lang), voice: pick(s.founder?.voice, lang) };
 }
 
 /**
@@ -30,7 +32,7 @@ export function founderOf(s: IdentitySettings, lang: Lang) {
  */
 export function replierOf(s: IdentitySettings, lang: Lang): string | null {
   const f = founderOf(s, lang);
-  if (!f || !s.founder.repliesOnZalo) return null;
+  if (!f || !s.founder?.repliesOnZalo) return null;
   return lang === 'vi' ? f.name.replace(/^(Cô|Thầy|Chị|Anh) /, (m) => m.toLowerCase()) : f.name;
 }
 
@@ -51,7 +53,7 @@ export function mapsHref(s: IdentitySettings): string | null {
 
 /** The legal identity line for the footer: only the parts that are filled in. */
 export function companyParts(s: IdentitySettings, lang: Lang): string[] {
-  const c = s.company;
+  const c = s.company ?? {};
   const vi = lang === 'vi';
   return [
     c.name,

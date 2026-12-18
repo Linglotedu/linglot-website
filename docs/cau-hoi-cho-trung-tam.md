@@ -13,7 +13,8 @@ Cô trả lời ngắn gọn, gạch đầu dòng là được. Câu nào chưa 
    giờ nào?
 4. **Học online.** Dùng Zoom hay Google Meet? Có ghi hình buổi học không? Học sinh nghỉ thì học bù
    thế nào? Với lớp Toán online: thầy cô xem bài con làm trên giấy bằng cách nào (con giơ vở lên
-   camera, chụp ảnh gửi nhóm lớp, viết trên bảng chung…) và chữa bài cho con ra sao?
+   camera, chụp ảnh gửi nhóm lớp, viết trên bảng chung…) và chữa bài cho con ra sao? Nếu con mất
+   tập trung, hoặc nhút nhát, ngại bật mic trong giờ online, thầy cô làm gì?
 5. ★ **Kiểm tra trình độ.** Có miễn phí không? Làm online hay trực tiếp, mất bao lâu, ai kiểm tra?
    Xong rồi phụ huynh nhận được gì?
 6. **Học thử.** Có cho học thử không? Mấy buổi, có mất phí không?

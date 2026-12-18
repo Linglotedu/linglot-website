@@ -6,18 +6,22 @@
  *   - swaps the third slot to Messenger for visitors from Facebook (referrer or FBAN/FBAV);
  *   - points "Đăng ký" at the form on this page when there is one (#dang-ky);
  *   - hides the bar while a text field has focus, so it never floats over the keyboard.
+ * On the thank-you page the parent has just signed up, so the third slot saves Linglot's number
+ * (the contact card) instead of inviting a second sign-up (D-017, D-027).
  */
 import Icon from './Icon.astro';
-import { routes, type Lang } from '../i18n/routes';
+import { routes, type Lang, type PageId } from '../i18n/routes';
 import { t } from '../i18n/ui';
 import { getSettings } from '../lib/settings';
 import { telHref, zaloHref } from '../lib/contact';
 
 interface Props {
   lang: Lang;
+  pageId?: PageId;
 }
 
-const { lang } = Astro.props;
+const { lang, pageId } = Astro.props;
+const thanks = pageId === 'thanks';
 const s = await getSettings();
 const phone = s.phones[0] ?? s.zalo;
 const contact = (lang === 'en' ? routes.contact.en : undefined) ?? routes.contact.vi;
@@ -31,15 +35,22 @@ const contact = (lang === 'en' ? routes.contact.en : undefined) ?? routes.contac
     <Icon name="phone" />
     <span>{t(lang, 'bar.call')}</span>
   </a>
-  <a class="slot slot--third" href={`${contact}#dang-ky`} data-cta="form" data-loc="sticky" data-m={s.messenger} data-ml={t(lang, 'bar.messenger')}>
-    <Icon name="square-pen" class="i-form" />
-    <Icon name="messages-square" class="i-msgr" />
-    <span>{t(lang, 'bar.signup')}</span>
-  </a>
+  {thanks ? (
+    <a class="slot slot--save" href="/linglot.vcf" download="Linglot.vcf" data-save-contact>
+      <Icon name="users" />
+      <span>{t(lang, 'bar.save')}</span>
+    </a>
+  ) : (
+    <a class="slot slot--third" href={`${contact}#dang-ky`} data-cta="form" data-loc="sticky" data-m={s.messenger} data-ml={t(lang, 'bar.messenger')}>
+      <Icon name="square-pen" class="i-form" />
+      <Icon name="messages-square" class="i-msgr" />
+      <span>{t(lang, 'bar.signup')}</span>
+    </a>
+  )}
 </nav>
 <script is:inline>
 (function(){var d=document,b=d.currentScript.previousElementSibling,a=b.querySelector('.slot--third');
-if(/facebook\.com/i.test(d.referrer)||/FBAN|FBAV/.test(navigator.userAgent)){a.href=a.dataset.m;a.dataset.cta='messenger';a.lastElementChild.textContent=a.dataset.ml;a.classList.add('is-msgr')}
+if(!a);else if(/facebook\.com/i.test(d.referrer)||/FBAN|FBAV/.test(navigator.userAgent)){a.href=a.dataset.m;a.dataset.cta='messenger';a.lastElementChild.textContent=a.dataset.ml;a.classList.add('is-msgr')}
 else if(d.getElementById('dang-ky'))a.href='#dang-ky';
 var h=d.querySelector('[data-hero]');
 if(h&&'IntersectionObserver'in window){b.classList.add('is-off');new IntersectionObserver(function(e){b.classList.toggle('is-off',e[0].isIntersecting)}).observe(h)}
@@ -92,7 +103,9 @@ d.addEventListener('focusout',function(e){if(tx(e))b.classList.remove('is-kb')})
   .slot:global(.is-msgr) :global(.i-msgr) { display: block; }
   .slot:global(.is-msgr) :global(.i-form) { display: none; }
 
-  @media (max-width: 359px) {
+  /* Up to 389px (360px phones included) the third pill ("Đăng ký" with its icon) would touch its
+     border at the full gap and size, so the compact one applies (visual-2-V3). */
+  @media (max-width: 389px) {
     .slot { gap: var(--space-1); font-size: var(--step-n1); }
   }
   @media (min-width: 64rem) {

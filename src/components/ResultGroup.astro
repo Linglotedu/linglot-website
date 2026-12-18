@@ -13,7 +13,7 @@ import ClassChip from './ClassChip.astro';
 import Icon from './Icon.astro';
 import type { ResultGroup as Group } from '../content/query';
 import { isPostUrl } from '../lib/contact';
-import { bindNames, groupTitle, prizeBreakdown, prizeNoun, prizeShort } from '../lib/results';
+import { bindNames, groupTitle, prizeBreakdown, prizeNoun, prizeShort, soleBand } from '../lib/results';
 import type { Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
@@ -35,7 +35,7 @@ const urls = [...new Set(group.items.map((e) => e.data.sourceUrl).filter(Boolean
 // One link in the header when the whole group was announced in a single post; otherwise a link per result.
 const shared = urls.length === 1 && group.items.every((e) => e.data.sourceUrl === urls[0]) ? urls[0] : undefined;
 const roster = group.exam.startsWith('hsg') && group.items.every((e) => e.data.prize && !e.data.scores);
-const bandOnly = group.exam === 'ielts' && group.bands.length === 1 && group.bands[0][1] === group.items.length ? group.bands[0][0] : undefined;
+const bandOnly = soleBand(group);
 const topScore = (d: ResultData) => (d.overall ? Number(d.overall) * 100 + (d.scores ? Math.max(d.scores.L, d.scores.R, d.scores.W, d.scores.S) : 0) : -1);
 const top = group.items.reduce((best, e) => (topScore(e.data) > topScore(best.data) ? e : best), group.items[0]);
 const subject = group.exam === 'hsg-toan' ? 'maths' : 'english';

@@ -7,7 +7,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse } from 'yaml';
+import { loadSettings } from '../settings';
 import { describe, expect, it } from 'vitest';
 import { routes } from '../../src/i18n/routes';
 import { formatPhone, telHref, zaloHref } from '../../src/lib/contact';
@@ -22,7 +22,7 @@ const text = (h: string) =>
   decode(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 const part = (h: string, re: RegExp) => h.match(re)?.[0] ?? '';
 
-const site = parse(readFileSync('src/content/settings/site.yaml', 'utf8'));
+const site = loadSettings();
 const zaloLink = zaloHref(site.zalo);
 const all = Object.values(routes).flatMap((r) => [r.vi, r.en]).filter((p): p is string => !!p);
 const unique = [...new Set(all)];
@@ -91,6 +91,17 @@ describe('where Linglot is (item 2)', () => {
       expect(f, p).toContain(en ? `In-person classes ${at.street ? 'at' : 'in'} ${at.text}` : `Lớp trực tiếp tại ${at.text}`);
     }
     expect(text(part(html(routes.contact.vi), /<li class="way-place[\s\S]*?<\/li>/))).toContain(`Lớp học trực tiếp ${inPersonPlace(site, 'vi').text} ${mapsHref(site) ? 'Xem trên Google Maps ' : ''}Phần lớn`);
+  });
+
+  it('do not invite a second sign-up: the sticky bar offers the contact card instead (visual-2-V4)', () => {
+    for (const p of [routes.thanks.vi, routes.thanks.en!]) {
+      const bar = part(html(p), /<nav class="sticky-bar[\s\S]*?<\/nav>/);
+      expect(bar, p).not.toBe('');
+      expect(bar, p).not.toMatch(/#dang-ky|data-cta="form"/);
+      expect(bar, p).toMatch(/href="\/linglot\.vcf"/);
+    }
+    // Every other page keeps "Đăng ký" / "Sign up".
+    expect(part(html(routes.home.vi), /<nav class="sticky-bar[\s\S]*?<\/nav>/)).toMatch(/data-cta="form"/);
   });
 
   it('shows the map link, founder block and legal line only once their settings are filled', () => {

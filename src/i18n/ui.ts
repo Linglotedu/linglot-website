@@ -27,6 +27,7 @@ const vi = {
   'bar.zalo': 'Zalo',
   'bar.call': 'Gọi',
   'bar.signup': 'Đăng ký',
+  'bar.save': 'Lưu số',
   // form
   'form.title': 'Đăng ký kiểm tra trình độ miễn phí',
   'form.intro': 'Anh/chị để lại số điện thoại, Linglot nhắn Zalo để hẹn giờ kiểm tra trình độ cho con.',
@@ -182,6 +183,7 @@ const en: Record<UiKey, string> = {
   'bar.zalo': 'Zalo',
   'bar.call': 'Call',
   'bar.signup': 'Sign up',
+  'bar.save': 'Save',
   'form.title': 'Book a free level check',
   'form.intro': 'Leave your number and we’ll message you on Zalo to arrange your child’s level check.',
   'form.name': 'Parent’s name',

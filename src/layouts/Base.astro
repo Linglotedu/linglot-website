@@ -50,7 +50,7 @@ const { lang, pageId, title, description, ogImage, noindex } = Astro.props;
       <slot />
     </main>
     <Footer lang={lang} pageId={pageId} />
-    <StickyBar lang={lang} />
+    <StickyBar lang={lang} pageId={pageId} />
     <script>
       import '../scripts/beacon';
     </script>

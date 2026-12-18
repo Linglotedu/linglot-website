@@ -15,7 +15,7 @@ export const COMPOUNDS = [
   'thi chuyên', 'Tiếng Anh', 'bố mẹ', 'phụ huynh', 'giáo viên', 'thành tích', 'liên hệ', 'lịch học',
   'hỏi đáp', 'đội ngũ', 'kết quả', 'Nghệ An', 'buổi học', 'lớp học', 'miễn phí', 'trực tiếp',
   'chương trình', 'thế nào', 'năm học', 'bảng vàng', 'sáng lập', 'bảo mật', 'pháp lý', 'hoàn phí',
-  'học bù', 'sĩ số', 'mã lớp', 'cảm ơn', 'ôn thi',
+  'học bù', 'sĩ số', 'mã lớp', 'cảm ơn', 'ôn thi', 'mỗi lớp',
 ];
 
 const L = '[\\p{L}\\p{M}]';
@@ -35,6 +35,8 @@ export function bindCompounds(text: string): string {
     prev = out;
     out = out.replace(PATTERN, (m) => m.replace(/[ \t\n]+/g, NBSP));
   }
+  // "lớp 6–12", "lớp 10": a class number stays with "lớp" (the /toan H1 split "mỗi / lớp 3–5").
+  out = out.replace(new RegExp(`(?<!${L})(lớp)[ \\t\\n]+(?=\\d)`, 'giu'), `$1${NBSP}`);
   return out.replace(/(\d)–(?=\d)/g, `$1${WJ}–${WJ}`);
 }
 

@@ -7,12 +7,13 @@
 import type { Lang } from '../i18n/routes';
 
 type Text = { vi: string; en?: string };
+// Every field is optional: site.yaml as the CMS saved it leaves empty ones out (code-2-T1).
 interface LessonSettings {
-  lesson: { minutes: string; breakMinutes: string; perWeek: string; notes: Text[] };
+  lesson?: { minutes?: string; breakMinutes?: string; perWeek?: string; notes?: Text[] };
 }
 
 export function lessonFacts(s: LessonSettings, lang: Lang): string[] {
-  const { minutes, breakMinutes, perWeek, notes } = s.lesson;
+  const { minutes = '', breakMinutes = '', perWeek = '', notes = [] } = s.lesson ?? {};
   const vi = lang === 'vi';
   const parts: string[] = [];
   if (minutes) {

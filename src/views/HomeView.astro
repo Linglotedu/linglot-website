@@ -131,11 +131,11 @@ const facts = [
     limit={6}
     intro={allLinked
       ? (vi
-        ? 'Tên thật, năm thi, điểm từng kỹ năng, và link tới bài đăng gốc trên Facebook của Linglot.'
-        : 'Real names, the exam year, the score for each skill, and a link to the original post on Linglot’s Facebook page.')
+        ? 'Tên thật, trường, năm thi, giải hoặc điểm từng kỹ năng, và link tới bài đăng gốc trên Facebook của Linglot.'
+        : 'Real names, schools, the exam year, the prize or the score for each skill, and a link to the original post on Linglot’s Facebook page.')
       : (vi
-        ? 'Tên thật, năm thi, điểm từng kỹ năng. Nhiều kết quả có bài đăng trên trang Facebook của Linglot.'
-        : 'Real names, the exam year and the score for each skill. Many of these results were also posted on Linglot’s Facebook page.')}
+        ? 'Tên thật, trường, năm thi, giải hoặc điểm từng kỹ năng. Nhiều kết quả có bài đăng trên trang Facebook của Linglot.'
+        : 'Real names, schools, the exam year, and the prize or the score for each skill. Many of these results were also posted on Linglot’s Facebook page.')}
   />
 
   {teachers.length > 0 && (
@@ -182,7 +182,7 @@ const facts = [
           <dt><Icon name="messages-square" />{vi ? 'Còn điều muốn hỏi' : 'Anything else?'}</dt>
           <dd>
             <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
-              <Icon name="message-circle" />{vi ? 'Nhắn Zalo hỏi học phí' : 'Ask about fees'}
+              <Icon name="message-circle" />{vi ? 'Nhắn Zalo hỏi Linglot' : 'Ask us on Zalo'}
             </a>
           </dd>
         </div>

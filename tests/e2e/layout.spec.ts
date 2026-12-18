@@ -163,3 +163,47 @@ test('under 400 px the header shows "EN" and keeps "Nhắn Zalo" on one line', a
   const box = await zalo.boundingBox();
   expect(box!.height).toBeLessThan(56);
 });
+
+test('the /toan H1 keeps "mỗi lớp 3–5" together, so it breaks after the comma (visual-2-V2)', async ({ page }) => {
+  await open(page, '/toan');
+  await page.evaluate(() => document.fonts.ready);
+  const same = await page.evaluate(() => {
+    const h = document.querySelector('h1')!;
+    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    let node: Text | null = null;
+    while (walker.nextNode()) if ((walker.currentNode as Text).data.includes('mỗi')) node = walker.currentNode as Text;
+    if (!node) return 'no "mỗi" in the H1';
+    const top = (i: number) => {
+      const r = document.createRange();
+      r.setStart(node!, i);
+      r.setEnd(node!, i + 1);
+      return Math.round(r.getBoundingClientRect().top);
+    };
+    const i = node.data.indexOf('mỗi');
+    const j = node.data.indexOf('5', i);
+    return top(i) === top(j) ? 'same line' : `"${node.data.slice(i, j + 1)}" split`;
+  });
+  expect(same).toBe('same line');
+});
+
+test('unbulleted link lists start at the same left edge as their heading (visual-2-V7)', async ({ page }) => {
+  for (const [path, list] of [['/tieng-anh', '.goals ul'], ['/ve-linglot', 'ul.links'], ['/en/about', 'ul.links']] as const) {
+    await open(page, path);
+    const [h, a] = await page.evaluate((sel) => {
+      const ul = document.querySelector<HTMLElement>(sel)!;
+      const heading = ul.parentElement!.querySelector('h2')!;
+      return [heading.getBoundingClientRect().left, ul.querySelector('a')!.getBoundingClientRect().left];
+    }, list);
+    expect(Math.abs(a - h), `${path} ${list}`).toBeLessThan(1);
+  }
+});
+
+test('the IELTS hero card fills its column (visual-2-V8)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await open(page, '/tieng-anh/ielts');
+  const [card, col] = await page.evaluate(() => {
+    const c = document.querySelector<HTMLElement>('.hero-card')!;
+    return [c.getBoundingClientRect().right, c.parentElement!.getBoundingClientRect().right];
+  });
+  expect(Math.abs(col - card)).toBeLessThan(1);
+});

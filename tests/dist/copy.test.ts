@@ -6,7 +6,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { parse } from 'yaml';
+import { loadSettings } from '../settings';
 import { describe, expect, it } from 'vitest';
 import { bindHeadings } from '../../src/lib/nbsp';
 import { FEE_INTRO } from '../../src/lib/fees';
@@ -25,7 +25,7 @@ const pages = htmlFiles('dist').map((f) => {
   const text = decode(`${body.replace(/<[^>]+>/g, ' ')} . ${attrs}`).replace(/\s+/g, ' ');
   return { page: relative('dist', f), html, text, en: /<html[^>]*lang="en"/.test(html) };
 });
-const site = parse(readFileSync('src/content/settings/site.yaml', 'utf8'));
+const site = loadSettings();
 
 describe('headings (item 17)', () => {
   it('every h1–h3 on every page already has its Vietnamese words bound', () => {

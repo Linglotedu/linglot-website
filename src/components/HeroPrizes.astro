@@ -38,7 +38,9 @@ const subject = g.exam === 'hsg-toan' ? 'maths' : 'english';
       ))}
     </ul>
   )}
-  <a class="more" href={href}>{vi ? `Xem danh sách ${g.items.length} giải` : `See all ${g.items.length} prizes`}</a>
+  <a class="more" href={href}>{rows
+    ? (vi ? 'Xem trên trang Thành tích' : 'See them on the results page')
+    : (vi ? `Xem danh sách ${g.items.length} giải` : `See all ${g.items.length} prizes`)}</a>
 </figure>
 
 <style>

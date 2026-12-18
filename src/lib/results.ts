@@ -94,6 +94,11 @@ export function prizeNoun(exam: string, lang: Lang): string {
   return vi ? `giải HSG ${subject} tỉnh ${PROVINCE}` : `${PROVINCE} provincial ${subject} HSG prizes`;
 }
 
+/** The one IELTS overall band every result in a group shares ("8.0"), or undefined. */
+export function soleBand(g: { exam: string; bands: Array<[string, number]>; items: unknown[] }): string | undefined {
+  return g.exam === 'ielts' && g.bands.length === 1 && g.bands[0][1] === g.items.length ? g.bands[0][0] : undefined;
+}
+
 /** Keeps "Nghệ An" and "Khuyến khích" on one line. */
 export function bindNames(text: string): string {
   return text.replace(/Nghệ An/g, 'Nghệ\u00a0An').replace(/Khuyến khích/g, 'Khuyến\u00a0khích');

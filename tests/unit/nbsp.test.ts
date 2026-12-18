@@ -37,9 +37,17 @@ describe('binding Vietnamese words in headings (critique item 17)', () => {
     expect(bindCompounds(once)).toBe(once);
   });
 
+  it('keeps "mỗi lớp" and a class number together, so the /toan H1 breaks after the comma', () => {
+    expect(bindCompounds('Toán lớp 6–12, mỗi lớp 3–5 học sinh')).toBe(
+      `Toán lớp${NBSP}6${WJ}–${WJ}12, mỗi${NBSP}lớp${NBSP}3${WJ}–${WJ}5 học${NBSP}sinh`,
+    );
+    expect(bindCompounds('Lớp 10 chuyên')).toBe(`Lớp${NBSP}10 chuyên`);
+    expect(bindCompounds('các lớp mới')).toBe('các lớp mới');
+  });
+
   it('keeps a number range on one line', () => {
-    expect(bindCompounds('Toán lớp 6–12')).toBe(`Toán lớp 6${WJ}–${WJ}12`);
-    expect(bindCompounds(bindCompounds('lớp 6–12'))).toBe(`lớp 6${WJ}–${WJ}12`);
+    expect(bindCompounds('Toán lớp 6–12')).toBe(`Toán lớp${NBSP}6${WJ}–${WJ}12`);
+    expect(bindCompounds(bindCompounds('lớp 6–12'))).toBe(`lớp${NBSP}6${WJ}–${WJ}12`);
   });
 
   it('joins words broken over source lines too', () => {

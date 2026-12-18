@@ -12,6 +12,9 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
 import { readdirSync } from 'node:fs';
 import { faqSchema, makeSchemas, settingsSchema, statsSchema } from '../../src/content/schemas';
+import { lessonFacts } from '../../src/lib/lesson';
+import { companyParts, founderOf, inPersonPlace, mapsHref, replierOf } from '../../src/lib/identity';
+import { loadSettings } from '../settings';
 
 interface Field {
   name: string;
@@ -237,6 +240,52 @@ describe('saving from the CMS with empty optional fields left out', () => {
       for (const o of omissions(parse(readFileSync(f.file, 'utf8')), f.fields)) if (!schema.safeParse(o.data).success) bad.push(`${fname}: ${o.path}`);
     }
     expect(bad).toEqual([]);
+  });
+
+  // What the CMS writes on a save: every optional field that is empty ("", [], {}) is left out.
+  function dropEmpty(data: unknown, fields: Field[]): unknown {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return data;
+    const out: Record<string, unknown> = { ...(data as Record<string, unknown>) };
+    for (const f of fields) {
+      if (!(f.name in out)) continue;
+      let v = out[f.name];
+      if (f.fields && v && typeof v === 'object') v = Array.isArray(v) ? v.map((x) => dropEmpty(x, f.fields!)) : dropEmpty(v, f.fields);
+      out[f.name] = v;
+      const empty = v === '' || (Array.isArray(v) && !v.length) || (v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
+      if (f.required === false && empty) delete out[f.name];
+    }
+    return out;
+  }
+
+  it('settings: the page helpers work on what a CMS save leaves, raw or through the schema (code-2-T1)', () => {
+    // The dist checks in `npm run verify` call these helpers on site.yaml; an ordinary save in the
+    // CMS ("Liên hệ, công ty, học phí") must never make them throw and stop the deploy.
+    const f = byName('site').files!.find((x) => x.name === 'settings')!;
+    const raw = parse(readFileSync(f.file, 'utf8'));
+    const variants = [...omissions(raw, f.fields), { path: 'all empty fields', data: dropEmpty(raw, f.fields) }];
+    const bad: string[] = [];
+    for (const o of variants) {
+      for (const [how, data] of [['raw', o.data], ['schema', settingsSchema.parse(o.data)]] as const) {
+        try {
+          for (const lang of ['vi', 'en'] as const) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const s = data as any;
+            lessonFacts(s, lang); founderOf(s, lang); replierOf(s, lang); companyParts(s, lang); inPersonPlace(s, lang); mapsHref(s);
+          }
+        } catch (e) {
+          bad.push(`${how} without ${o.path}: ${(e as Error).message}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('the dist checks read the settings through the schema, as the site does', () => {
+    expect(loadSettings()).toEqual(settingsSchema.parse(parse(readFileSync('src/content/settings/site.yaml', 'utf8'))));
+    for (const t of readdirSync('tests/dist')) {
+      const src = readFileSync(join('tests/dist', t), 'utf8');
+      expect(src, t).not.toMatch(/parse\(readFileSync\(['"]src\/content\/settings\/site\.yaml/);
+    }
   });
 
   it('a teacher saved with only a name and the draft switch is valid', () => {

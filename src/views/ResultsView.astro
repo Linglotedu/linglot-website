@@ -15,7 +15,7 @@ import Icon from '../components/Icon.astro';
 import FormSection from '../components/FormSection.astro';
 import { groupResults, published } from '../content/query';
 import { isPostUrl, zaloHref } from '../lib/contact';
-import { bindNames, examShort, groupTitle, prizeNoun } from '../lib/results';
+import { bindNames, examShort, groupTitle, prizeNoun, soleBand } from '../lib/results';
 import { getSettings } from '../lib/settings';
 import type { Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
@@ -55,8 +55,8 @@ const ctaAfter = 0;
     <Fragment slot="title">{vi ? 'Bảng vàng Linglot' : 'Linglot results'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? <>Tên thật, năm thi, điểm từng kỹ năng; <Highlight>chỉ đăng khi gia đình đồng ý</Highlight>.</>
-        : <>Real names, exam years and every skill score, <Highlight>published only with the family’s agreement</Highlight>.</>}</p>
+        ? <>Tên thật, trường, năm thi, giải hoặc điểm từng kỹ năng; <Highlight>chỉ đăng khi gia đình đồng ý</Highlight>.</>
+        : <>Real names, schools, exam years, the prize or every skill score, <Highlight>published only with the family’s agreement</Highlight>.</>}</p>
     </Fragment>
     {/* Desktop only (critique items 6, 20): the groups with their counts, as links. On a phone the
         sticky chips below do this, and the first result stays near the top. */}
@@ -67,9 +67,13 @@ const ctaAfter = 0;
             <li data-year={g.year}>
               <a class:list={['group-link', g.subject]} href={`#${g.id}`}>
                 <span class="g-n">{g.items.length}</span>
+                {/* The same words as the group heading below (visual-2-V6); the year on its own line,
+                    so every tile has the same shape. */}
                 <span class="g-t">{g.provincial
                   ? bindNames(prizeNoun(g.exam, lang))
-                  : vi ? `kết quả ${groupTitle(g.exam, g.provincial, lang)}` : `${groupTitle(g.exam, g.provincial, lang)} ${g.items.length === 1 ? 'result' : 'results'}`}<span class="g-y"> · {g.year}</span></span>
+                  : soleBand(g)
+                    ? (vi ? `học sinh đạt IELTS ${soleBand(g)}` : `${g.items.length === 1 ? 'student' : 'students'} at IELTS ${soleBand(g)}`)
+                    : vi ? `kết quả ${groupTitle(g.exam, g.provincial, lang)}` : `${groupTitle(g.exam, g.provincial, lang)} ${g.items.length === 1 ? 'result' : 'results'}`}<span class="g-y">{g.year}</span></span>
               </a>
             </li>
           ))}
@@ -178,7 +182,7 @@ const ctaAfter = 0;
   .g-n { font-size: var(--step-4); font-weight: var(--w-bold); line-height: var(--lh-tight); color: var(--blue); font-variant-numeric: tabular-nums; }
   .maths .g-n { color: var(--teal); }
   .g-t { font-weight: var(--w-semibold); line-height: 1.4; }
-  .g-y { font-weight: var(--w-regular); color: var(--ink-soft); }
+  .g-y { display: block; font-weight: var(--w-regular); color: var(--ink-soft); }
   @media (min-width: 64rem) {
     /* The hero's group links do this on desktop. */
     .jump { display: none; }

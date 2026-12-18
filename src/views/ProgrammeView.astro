@@ -68,6 +68,11 @@ const prizeGroup = hero === 'prizes' || hero === 'prizes-rows' ? groups.find((g)
 const topIelts = hero === 'ielts' ? groups.find((g) => g.exam === 'ielts')?.items[0] : undefined;
 const ieltsCount = groups.find((g) => g.exam === 'ielts')?.items.length ?? 0;
 const showStrip = !prizeGroup && !topIelts;
+// A roster already listed in the hero is not listed again below (visual-2-V5); the hero then links
+// to that group on the results page, and the section below shows only the other groups.
+const heroRows = hero === 'prizes-rows' && !!prizeGroup;
+const listed = heroRows ? groups.filter((g) => g !== prizeGroup) : groups;
+const prizeHref = heroRows ? `${pagePath('results', lang)}#${prizeGroup!.id}` : '#results-title';
 // A lone Maths code is not shown (critique item 16), so the section then talks about classes, not codes.
 const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMathsCodes(p.classCodes));
 ---
@@ -76,7 +81,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
     <Fragment slot="title"><slot name="h1" /></Fragment>
     <Fragment slot="lead">{vi ? <Content /> : <p>{p.bodyEn}</p>}</Fragment>
     {hero === 'ladder' && <ClassLadder slot="aside" lang={lang} explainHref="#ma-lop" />}
-    {prizeGroup && <HeroPrizes slot="aside" lang={lang} group={prizeGroup} rows={hero === 'prizes-rows'} href="#results-title" />}
+    {prizeGroup && <HeroPrizes slot="aside" lang={lang} group={prizeGroup} rows={heroRows} href={prizeHref} />}
     {topIelts && (
       <div slot="aside" class="hero-card">
         <ResultCard lang={lang} result={topIelts.data} />
@@ -126,14 +131,14 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
     </div>
   </section>
 
-  {groups.length > 0 && (
+  {listed.length > 0 && (
     <section class="section section--paper" aria-labelledby="results-title">
       <div class="container">
         <div class="section-head">
           <h2 id="results-title">{vi ? 'Kết quả của học sinh Linglot' : 'Our students’ results'}</h2>
           {resultsIntro && <p>{resultsIntro}</p>}
         </div>
-        {groups.map((g) => <ResultGroup lang={lang} group={g} teachers={teacherNames} level={3} />)}
+        {listed.map((g) => <ResultGroup lang={lang} group={g} teachers={teacherNames} level={3} />)}
         <p class="more">
           <a class="btn btn--secondary" href={pagePath('results', lang)}>
             {t(lang, 'results.more')}
@@ -168,8 +173,8 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
   .body { max-width: calc(60 * var(--ch)); }
   .body :global(ul) { padding-left: 1.2em; display: grid; gap: var(--space-2); }
   #ma-lop, #results-title { scroll-margin-top: var(--space-24); }
-  .hero-card { display: grid; gap: var(--space-2); max-width: 26rem; }
-  .hero-more { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: var(--w-semibold); }
+  .hero-card { display: grid; gap: var(--space-2); }
+  .hero-more { justify-self: start; display: inline-flex; align-items: center; min-height: var(--tap); font-weight: var(--w-semibold); }
   .size { margin-top: var(--space-6); font-weight: var(--w-semibold); }
   .cards { display: grid; gap: var(--space-4); }
   .narrow { max-width: 48rem; }

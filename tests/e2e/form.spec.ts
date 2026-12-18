@@ -78,7 +78,7 @@ test('the phone and Zalo are printed next to every form', async ({ page }) => {
 
 test('the thank-you page offers the contact card as a vCard built from the settings', async ({ page, request }) => {
   await page.goto('/cam-on');
-  await expect(page.locator('a[href="/linglot.vcf"]')).toBeVisible();
+  await expect(page.locator('main a[href="/linglot.vcf"]')).toBeVisible();
   const res = await request.get('/linglot.vcf');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toMatch(/^text\/(x-)?vcard/);

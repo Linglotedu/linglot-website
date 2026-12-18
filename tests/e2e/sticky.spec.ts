@@ -39,3 +39,22 @@ test('a visitor arriving from a Facebook link (referrer) also gets Messenger', a
   await page.goto('/toan', { referer: 'https://m.facebook.com/' });
   await expect(page.locator('.sticky-bar .slot--third')).toHaveAttribute('href', 'https://m.me/linglotacademy');
 });
+
+test('at 360 px each sticky pill keeps room inside its border (visual-2-V3)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  for (const path of ['/toan', '/en/maths', '/cam-on']) {
+    await page.goto(path);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+    await expect(page.locator('.sticky-bar')).toBeVisible();
+    const room = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.sticky-bar .slot')).map((s) => {
+        const box = s.getBoundingClientRect();
+        const kids = Array.from(s.children).filter((c) => (c as HTMLElement).getBoundingClientRect().width > 0);
+        const left = Math.min(...kids.map((c) => c.getBoundingClientRect().left));
+        const right = Math.max(...kids.map((c) => c.getBoundingClientRect().right));
+        return Math.min(left - box.left, box.right - right);
+      }),
+    );
+    for (const r of room) expect(r, path).toBeGreaterThanOrEqual(8);
+  }
+});

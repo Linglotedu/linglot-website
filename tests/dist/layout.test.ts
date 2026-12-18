@@ -7,6 +7,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { loadSettings } from '../settings';
 import { describe, expect, it } from 'vitest';
 import { routes, type PageId } from '../../src/i18n/routes';
 import { lessonFacts } from '../../src/lib/lesson';
@@ -20,7 +21,7 @@ const text = (h: string) =>
   decode(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 const part = (h: string, re: RegExp) => h.match(re)?.[0] ?? '';
 const all = [...new Set(Object.values(routes).flatMap((r) => [r.vi, r.en]).filter((p): p is string => !!p))];
-const site = parse(readFileSync('src/content/settings/site.yaml', 'utf8'));
+const site = loadSettings();
 
 describe('main navigation (item 11)', () => {
   const desktopNav = (h: string) => part(h, /<nav class="nav-desktop[\s\S]*?<\/nav>/);
@@ -70,6 +71,34 @@ describe('subpage heroes (item 6)', () => {
     expect(aside(routes.ielts.vi)).toMatch(/<dd[^>]*>9\.0<\/dd>/);
     expect(aside(routes.contact.vi)).toContain('data-qr=');
     expect(text(aside(routes.online.vi))).toContain('Cô chào anh chị ạ. Hôm nay lớp B1.7 học');
+  });
+
+  it('the results hero tiles say what the group headings say, with the year on its own line (visual-2-V6)', () => {
+    for (const p of [routes.results.vi, routes.results.en!]) {
+      const h = html(p);
+      const tiles = [...part(h, /<nav[^>]*class="groups-nav[\s\S]*?<\/nav>/).matchAll(/<a class="group-link[^"]*" href="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+      expect(tiles.length, p).toBeGreaterThan(1);
+      for (const [, id, inner] of tiles) {
+        const heading = text(part(h, new RegExp(`<h2 id="${id}-h"[\\s\\S]*?</h2>`)));
+        // Groups whose heading is a count (prizes, one IELTS band) have the same words in the tile.
+        if (!/^\d/.test(heading)) continue;
+        const year = text(part(inner, /<span class="g-y"[^>]*>[\s\S]*?<\/span>/));
+        expect(year, `${p} ${id}`).toMatch(/^\d{4}$/);
+        const tile = text(inner.replace(/<span class="g-y"[^>]*>[\s\S]*?<\/span>/, ''));
+        expect(heading, `${p} ${id}`).toBe(`${tile} · ${year}`);
+      }
+    }
+  });
+
+  it('a roster listed in the hero is not listed again lower on the page (visual-2-V5)', () => {
+    const h = html(routes['english-exams'].vi);
+    const hero = aside(routes['english-exams'].vi);
+    const names = [...hero.matchAll(/<span class="who"[^>]*>([^<]+)/g)].map((m) => m[1]);
+    expect(names.length).toBe(4);
+    const rest = text(h.slice(h.indexOf('</section>', h.indexOf('data-hero-aside'))));
+    for (const n of names) expect(rest, n).not.toContain(n);
+    // The hero's link goes to that group on the results page, not to a list the parent just read.
+    expect(hero).toMatch(/<a class="more" href="\/thanh-tich#hsg-anh-\d{4}"/);
   });
 
   it('a hero that shows its own result drops the stats strip that would repeat it', () => {

@@ -57,7 +57,7 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 3. Bấm **Lưu**. Sau 5 phút, mở `https://linglot.vn/thanh-tich` để xem.
 4. Nếu con số tổng thay đổi (chỉ tính giải **cấp tỉnh**): vào **Thông tin chung** → **Số liệu nổi
    bật**, sửa con số, diễn giải và **Dòng phụ** (phần chia giải, ví dụ “6 Nhì · 4 Ba · 2 Khuyến
-   khích”, hoặc “3 học sinh đạt IELTS 8.0”); vào **Chương trình học**, sửa câu “Năm …, học sinh
+   khích”, hoặc “1 bạn đạt 9.0 kỹ năng Đọc”); vào **Chương trình học**, sửa câu “Năm …, học sinh
    Linglot đạt …” (ví dụ “… đạt giải HSG Tiếng Anh tỉnh Nghệ An”), kể cả phần chia giải, ở cả hai ô
    tiếng Việt và tiếng Anh. Các câu khác trên website tự đếm lại, không cần sửa. Báo anh Trí vẽ lại
    ảnh chia sẻ của trang Thành tích để ảnh hiện số mới.
