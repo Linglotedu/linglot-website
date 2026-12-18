@@ -35,7 +35,7 @@ interface Props {
 
 const { lang, teacher, link = true } = Astro.props;
 const d = teacher.data;
-const pick = (x: L10n) => x[lang] ?? x.vi;
+const pick = (x: { vi: string; en?: string }) => x[lang] || x.vi;
 const voice = d.voice[lang];
 const initials = d.name.split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
 const photo = d.photo && typeof d.photo === 'object' && 'src' in d.photo ? (d.photo as ImageMetadata) : undefined;

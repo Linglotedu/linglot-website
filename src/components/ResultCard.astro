@@ -45,7 +45,7 @@ const prizeEn: Record<string, string> = {
 };
 const prize = r.prize && lang === 'en' ? (prizeEn[r.prize.toLowerCase()] ?? r.prize) : r.prize;
 const figure = r.overall ?? prize ?? '';
-const label = r.label[lang] ?? r.label.vi;
+const label = r.label[lang] || r.label.vi;
 // The kicker is the label without the figure, so "IELTS 8.0" reads "IELTS" above a big "8.0".
 const kicker = figure
   ? label.replace(new RegExp(figure.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '').replace(/[\s,·–-]+$/, '').trim() || label

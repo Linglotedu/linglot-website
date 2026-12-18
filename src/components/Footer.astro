@@ -39,7 +39,7 @@ const c = s.company;
     <div class="about">
       <Logo lang={lang} tone="white" class="footer-logo" />
       <p>{t(lang, 'footer.about')}</p>
-      <p class="reply">{s.replyPromise[lang] ?? s.replyPromise.vi}</p>
+      <p class="reply">{s.replyPromise[lang] || s.replyPromise.vi}</p>
     </div>
 
     <nav aria-label={t(lang, 'footer.pages')}>

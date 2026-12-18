@@ -123,7 +123,7 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
         <Icon name="send" />
         {t(lang, 'form.submit')}
       </button>
-      <p class="reply"><Icon name="clock" size={18} />{s.replyPromise[lang] ?? s.replyPromise.vi}</p>
+      <p class="reply"><Icon name="clock" size={18} />{s.replyPromise[lang] || s.replyPromise.vi}</p>
       <p class="privacy-note">{t(lang, 'form.privacyNote')}</p>
     </form>
     <script is:inline set:html={formScript} />

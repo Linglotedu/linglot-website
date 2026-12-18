@@ -20,7 +20,7 @@ interface Props {
 const { lang, as: H = 'h2', id } = Astro.props;
 const vi = lang === 'vi';
 const s = await getSettings();
-const pick = (x?: { vi: string; en?: string }) => (x ? (x[lang] ?? x.vi).trim() : '');
+const pick = (x?: { vi: string; en?: string }) => (x ? (x[lang] || x.vi).trim() : '');
 const terms = [
   { k: vi ? 'Cách đóng học phí' : 'How fees are paid', v: pick(s.fees.paymentModel) },
   { k: vi ? 'Buổi nghỉ và học bù' : 'Missed lessons', v: pick(s.fees.makeup) },

@@ -1,13 +1,15 @@
 ---
+import { getTotals } from '../lib/totals';
 import ProgrammeView from '../views/ProgrammeView.astro';
 import MathsTracks from '../views/MathsTracks.astro';
+const t = await getTotals();
 ---
 <ProgrammeView
   lang="vi"
   pageId="maths"
   programme="toan"
   title="Toán lớp 6–12 online, lớp 3–5 học sinh"
-  description="Lớp Toán online 3–5 học sinh: chắc nền tảng lớp 6–9, ôn thi vào 10 và thi chuyên, ôn thi tốt nghiệp THPT, luyện đề HSG. Năm 2026, học viên Linglot đạt 12 giải HSG Toán cấp tỉnh."
+  description={`Lớp Toán online 3–5 học sinh: chắc nền tảng lớp 6–9, ôn thi vào 10 và thi chuyên, ôn thi tốt nghiệp THPT, luyện đề HSG.${t.hsgToan.count ? ` Năm ${t.hsgToan.year}, học viên Linglot đạt ${t.hsgToan.count} giải HSG Toán cấp tỉnh.` : ''}`}
   eyebrow="Toán · lớp 6–12"
   exams={['hsg-toan']}
 >

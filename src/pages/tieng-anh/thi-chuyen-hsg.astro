@@ -1,12 +1,14 @@
 ---
+import { getTotals } from '../../lib/totals';
 import ProgrammeView from '../../views/ProgrammeView.astro';
+const t = await getTotals();
 ---
 <ProgrammeView
   lang="vi"
   pageId="english-exams"
   programme="thi-chuyen-hsg-anh"
   title="Ôn thi vào 10 chuyên Anh và thi HSG Tiếng Anh, học online"
-  description="Ôn thi vào lớp 10 chuyên Anh và thi học sinh giỏi Tiếng Anh cấp tỉnh, lớp online nhỏ. Năm 2026, 4 học viên Linglot đạt giải HSG Tiếng Anh cấp tỉnh."
+  description={`Ôn thi vào lớp 10 chuyên Anh và thi học sinh giỏi Tiếng Anh cấp tỉnh, lớp online nhỏ.${t.hsgAnh.count ? ` Năm ${t.hsgAnh.year}, ${t.hsgAnh.count} học viên Linglot đạt giải HSG Tiếng Anh cấp tỉnh.` : ''}`}
   eyebrow="Tiếng Anh · thi chuyên, HSG"
   exams={['hsg-anh', 'chuyen']}
   resultsIntro="Giải HSG Tiếng Anh cấp tỉnh của học viên Linglot, kèm trường, năm thi và mã lớp các bạn đã học."

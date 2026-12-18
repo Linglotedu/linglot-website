@@ -33,7 +33,7 @@ const results = await getCollection('results');
 const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
 const programmes = published(await getCollection('programmes'));
 const sized = programmes.filter((p) => p.data.groupSize);
-const offline = s.offlineAddress ? (s.offlineAddress[lang] ?? s.offlineAddress.vi) : '';
+const offline = s.offlineAddress ? (s.offlineAddress[lang] || s.offlineAddress.vi) : '';
 const subjectName = (x: 'english' | 'maths') => (vi ? (x === 'maths' ? 'Toán' : 'Tiếng Anh') : x === 'maths' ? 'Maths' : 'English');
 
 const facts = [

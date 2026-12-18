@@ -13,7 +13,8 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 ## Ba quy tắc luôn nhớ
 
 - **Chỉ đăng thành tích khi gia đình đã đồng ý.** Ô “Đã có sự đồng ý của gia đình” phải được bật.
-  Gia đình xin gỡ: tắt ô này rồi lưu, kết quả biến mất ở lần cập nhật kế tiếp.
+  Gia đình xin gỡ: **xóa hẳn** thành tích đó (mở thành tích → nút **Xóa**) và xóa ảnh của nó trong mục
+  **Tệp/Ảnh**, rồi báo anh Trí. Chỉ tắt ô đồng ý thì tên và ảnh vẫn nằm trong kho mã công khai.
 - **Mỗi con số có năm**, và cùng một con số ở mọi chỗ (ví dụ “12 giải HSG Toán cấp tỉnh năm 2026”).
   Khi thêm hoặc gỡ một giải làm đổi con số tổng, sửa cả “Số liệu nổi bật” và câu giới thiệu chương
   trình có con số đó. Nếu quên, website sẽ **không cập nhật** cho đến khi sửa xong (xem “Khi website
@@ -28,7 +29,9 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 1. Mở `https://linglot.vn/admin/cms/` bằng Chrome hoặc Edge.
 2. Khi anh Trí đã cài “Sveltia CMS Additions” (xem `trien-khai.md`), bấm **Đăng nhập**, nhập tên đăng
    nhập và mật khẩu anh Trí cấp. Lần đầu, CMS yêu cầu đặt mật khẩu mới, ít nhất 12 ký tự.
-   Trước khi có Additions, đăng nhập bằng tài khoản GitHub được anh Trí thêm vào kho mã.
+   Trước khi có Additions: bấm **Đăng nhập bằng mã truy cập** và dán mã truy cập GitHub anh Trí tạo
+   cho cô (loại “Fine-grained”, chỉ cho kho `Linglotedu/linglot-website`, quyền **Contents: Read and
+   write**). Nút “Đăng nhập bằng GitHub” chưa dùng được.
 3. Giao diện tự hiện tiếng Việt nếu trình duyệt dùng tiếng Việt. Nếu đang là tiếng Anh: bấm ảnh đại
    diện góc trên bên phải → **Settings** → **Language** → **Tiếng Việt**.
 
@@ -50,8 +53,9 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
      link trên thanh địa chỉ (có chữ `/posts/`);
    - bật **Đã có sự đồng ý của gia đình**.
 3. Bấm **Lưu**. Sau 5 phút, mở `https://linglot.vn/thanh-tich` để xem.
-4. Nếu con số tổng thay đổi: vào **Thông tin chung** → **Số liệu nổi bật**, sửa con số và diễn giải;
-   vào **Chương trình học**, sửa câu “Năm …, học viên … đạt … giải” ở cả hai ô tiếng Việt và tiếng Anh.
+4. Nếu con số tổng thay đổi (chỉ tính giải **cấp tỉnh**): vào **Thông tin chung** → **Số liệu nổi
+   bật**, sửa con số và diễn giải; vào **Chương trình học**, sửa câu “Năm …, học viên … đạt … giải”
+   ở cả hai ô tiếng Việt và tiếng Anh. Các câu khác trên website tự đếm lại, không cần sửa.
 
 “Nổi bật” đưa kết quả lên đầu bảng vàng và trang chủ: chỉ để 2–3 kết quả, hỏi anh Trí trước khi đổi.
 

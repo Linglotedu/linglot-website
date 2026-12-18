@@ -7,6 +7,8 @@ tệp này.
 
 ## Đã xong
 
+- Khóa triển khai Cloudflare đã lưu trong GitHub (bước 1).
+
 - Tài khoản Cloudflare của Linglot (ID tài khoản `95ea9602c1565f60bba6d8c01564c3ff`).
 - Tên miền `linglot.vn` đã chuyển DNS sang Cloudflare (gói Free), máy chủ tên `chuck` và `sandra`.
 - Cơ sở dữ liệu D1 `linglot-leads` (`10b15f48-97ae-4a13-a379-3625feeeeb80`), chưa có bảng: bảng được
@@ -16,24 +18,15 @@ tệp này.
 - Email Routing: `lienhe@linglot.vn` và `tuyensinh@linglot.vn` chuyển về Gmail của Linglot.
 - Các giá trị trên đã nằm trong `wrangler.jsonc`.
 
-## 1. Khóa triển khai cho GitHub (anh Trí)
+## 1. Khóa triển khai cho GitHub (đã xong)
 
-1. Vào `https://dash.cloudflare.com/profile/api-tokens` → **Create Token** → **Create Custom Token**.
-2. Đặt tên `linglot-website deploy`. Quyền:
-   - **Account** → **Workers Scripts** → **Edit**;
-   - **Account** → **D1** → **Edit**;
-   - **Account** → **Account Settings** → **Read**;
-   - **Zone** → **Workers Routes** → **Edit**;
-   - **Zone** → **DNS** → **Edit**;
-   - **Zone** → **Zone** → **Read**.
-   Phạm vi: **Account Resources** = tài khoản Linglot; **Zone Resources** = `linglot.vn`.
-3. Bấm **Continue to summary** → **Create Token**, sao chép khóa (chỉ hiện một lần).
-4. Vào `https://github.com/Linglotedu/linglot-website/settings/secrets/actions` → **New repository
-   secret**:
-   - `CLOUDFLARE_API_TOKEN` = khóa vừa tạo;
-   - `CLOUDFLARE_ACCOUNT_ID` = `95ea9602c1565f60bba6d8c01564c3ff`.
+Anh Trí đã tạo khóa `linglot-website-deploy` (mẫu **Edit Cloudflare Workers** thêm **D1 Edit**) và lưu
+vào GitHub thành `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` ngày 18/12/2026.
 
-Chưa có hai mục này thì việc triển khai tự bỏ qua, không báo lỗi.
+Nếu lần triển khai đầu (bước 3) báo lỗi quyền khi gắn tên miền `linglot.vn` (thông báo có chữ
+`Authentication error` hoặc `custom domain`): vào `https://dash.cloudflare.com/profile/api-tokens` →
+khóa đó → **Edit**, thêm **Zone** → **DNS** → **Edit** cho `linglot.vn`, lưu, rồi chạy lại lần triển khai
+(Actions → **Deploy** → **Re-run all jobs**).
 
 ## 2. Mã bí mật của máy chủ (phiên làm việc trên máy anh Trí)
 
@@ -121,6 +114,11 @@ Cho cô Hà sửa nội dung mà không cần tài khoản GitHub.
    kho `Linglotedu/linglot-website`.
 6. **Administration** → **Users** → **Add User**: tài khoản cho cô Hà, vai trò **editor**. Gửi cô mật
    khẩu tạm; cô đổi ở lần đăng nhập đầu.
+
+**Trước khi cài Additions**, để cô Hà sửa được ngay: GitHub → ảnh đại diện → **Settings** → **Developer
+settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**: chủ sở hữu
+`Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read and write**, hạn 90 ngày. Gửi mã cho cô
+qua kênh riêng; cô dán vào nút **Đăng nhập bằng mã truy cập** của CMS. Thu hồi mã khi đã có Additions.
 
 Nếu sau này đặt Additions dưới tên miền riêng (không phải `workers.dev`), thêm tên miền đó vào chính
 sách bảo mật của CMS trong `worker/headers.ts` và `public/_headers` (nhờ trợ lý AI).

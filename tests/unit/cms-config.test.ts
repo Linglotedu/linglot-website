@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
+import { readdirSync } from 'node:fs';
 import { faqSchema, makeSchemas, settingsSchema, statsSchema } from '../../src/content/schemas';
 
 interface Field {
@@ -176,5 +177,73 @@ describe('CMS config', () => {
     const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
     expect(pkg.devDependencies['@sveltia/cms']).toMatch(/^\d+\.\d+\.\d+$/);
     expect(existsSync(join('scripts', 'copy-cms.mjs'))).toBe(true);
+  });
+});
+
+/** Every way of leaving out one optional field (Sveltia's omit_empty_optional_fields), recursively. */
+function* omissions(data: unknown, fields: Field[], path = ''): Generator<{ path: string; data: unknown }> {
+  if (!data || typeof data !== 'object') return;
+  const obj = data as Record<string, unknown>;
+  for (const f of fields) {
+    if (!(f.name in obj)) continue;
+    if (f.required === false) {
+      const copy = structuredClone(obj);
+      delete copy[f.name];
+      yield { path: `${path}${f.name}`, data: copy };
+    }
+    const v = obj[f.name];
+    if (f.fields && v && typeof v === 'object') {
+      const items = Array.isArray(v) ? v : [v];
+      for (let i = 0; i < items.length; i++) {
+        for (const o of omissions(items[i], f.fields, `${path}${f.name}${Array.isArray(v) ? `[${i}]` : ''}.`)) {
+          const copy = structuredClone(obj);
+          if (Array.isArray(v)) (copy[f.name] as unknown[])[i] = o.data;
+          else copy[f.name] = o.data;
+          yield { path: o.path, data: copy };
+        }
+      }
+    }
+  }
+}
+
+function frontmatter(text: string): unknown {
+  return parse(text.match(/^---\r?\n([\s\S]*?)\r?\n---/)![1]);
+}
+
+describe('saving from the CMS with empty optional fields left out', () => {
+  const cases: Array<[string, z.ZodTypeAny, (f: string) => unknown]> = [
+    ['results', schemas.result, (f) => parse(readFileSync(f, 'utf8'))],
+    ['faq', faqSchema, (f) => parse(readFileSync(f, 'utf8'))],
+    ['teachers', schemas.teacher, (f) => frontmatter(readFileSync(f, 'utf8'))],
+    ['programmes', schemas.programme, (f) => frontmatter(readFileSync(f, 'utf8'))],
+  ];
+  for (const [name, schema, load] of cases) {
+    it(`${name}: every entry still passes the schema with any one optional field left out`, () => {
+      const c = byName(name);
+      const bad: string[] = [];
+      for (const file of readdirSync(c.folder!).filter((f) => f.endsWith(`.${c.extension}`))) {
+        const data = load(join(c.folder!, file));
+        for (const o of omissions(data, c.fields!)) if (!schema.safeParse(o.data).success) bad.push(`${file}: ${o.path}`);
+      }
+      expect(bad).toEqual([]);
+    });
+  }
+
+  it('settings and stats: still valid with any one optional field left out', () => {
+    const site = byName('site').files!;
+    const bad: string[] = [];
+    for (const [fname, schema] of [['settings', settingsSchema], ['stats', statsSchema]] as const) {
+      const f = site.find((x) => x.name === fname)!;
+      for (const o of omissions(parse(readFileSync(f.file, 'utf8')), f.fields)) if (!schema.safeParse(o.data).success) bad.push(`${fname}: ${o.path}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a teacher saved with only a name and the draft switch is valid', () => {
+    expect(schemas.teacher.safeParse({ name: 'Nguyễn Văn A', order: 10, draft: true }).success).toBe(true);
+  });
+
+  it('turns empty optional fields off in the CMS output', () => {
+    expect(config.output?.omit_empty_optional_fields).toBe(true);
   });
 });

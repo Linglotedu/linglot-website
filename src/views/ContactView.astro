@@ -19,7 +19,7 @@ const { lang } = Astro.props;
 const vi = lang === 'vi';
 const s = await getSettings();
 const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('contact'));
-const offline = s.offlineAddress ? (s.offlineAddress[lang] ?? s.offlineAddress.vi) : '';
+const offline = s.offlineAddress ? (s.offlineAddress[lang] || s.offlineAddress.vi) : '';
 
 type Way = { icon: IconName; h: string; links: Array<{ href: string; text: string; cta?: string }>; note?: string };
 const ways: Way[] = [

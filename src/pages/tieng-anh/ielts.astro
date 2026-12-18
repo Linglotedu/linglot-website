@@ -1,12 +1,14 @@
 ---
+import { getTotals } from '../../lib/totals';
 import ProgrammeView from '../../views/ProgrammeView.astro';
+const t = await getTotals();
 ---
 <ProgrammeView
   lang="vi"
   pageId="ielts"
   programme="ielts"
   title="Luyện thi IELTS online cho học sinh THCS, THPT"
-  description="Luyện đủ bốn kỹ năng IELTS trong lớp online nhỏ, dành cho học sinh THCS và THPT. Năm 2026, 3 học viên Linglot đạt IELTS 8.0, có bạn đạt Reading 9.0."
+  description={`Luyện đủ bốn kỹ năng IELTS trong lớp online nhỏ, dành cho học sinh THCS và THPT.${t.ielts.count ? ` Năm ${t.ielts.year}, ${t.ielts.count} học viên Linglot đạt IELTS ${t.ielts.band}${t.ielts.topReading ? `, có bạn đạt Reading ${t.ielts.topReading}` : ''}.` : ''}`}
   eyebrow="Tiếng Anh · IELTS"
   exams={['ielts']}
   resultsIntro="Điểm IELTS của học viên Linglot, đủ từng kỹ năng Nghe, Đọc, Viết, Nói, kèm ngày thi."

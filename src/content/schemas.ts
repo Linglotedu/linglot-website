@@ -4,6 +4,14 @@ import { PAGE_IDS } from '../i18n/routes';
 /** A user-visible text: Vietnamese is required, English is optional until translated. */
 export const l10n = z.object({ vi: z.string(), en: z.string().optional() });
 export type L10n = z.infer<typeof l10n>;
+/**
+ * A text the CMS lets an editor leave empty: Sveltia omits empty optional fields
+ * (output.omit_empty_optional_fields), so an empty one arrives as a missing key.
+ */
+export const l10nLoose = z
+  .object({ vi: z.string().default(''), en: z.string().optional() })
+  // Vietnamese is written first: an English text without its Vietnamese one is refused.
+  .refine((x) => !x.en?.trim() || x.vi.trim() !== '', { message: 'Viết tiếng Việt trước khi viết tiếng Anh' });
 
 const pageId = z.enum(PAGE_IDS);
 const subject = z.enum(['english', 'maths']);
@@ -14,22 +22,24 @@ export const settingsSchema = z.object({
   phones: z.array(z.string()),
   messenger: z.string().url(),
   facebook: z.string().url(),
-  email: z.string(),
+  email: z.string().default(''),
   replyPromise: l10n,
-  company: z.object({
-    name: z.string(),
-    taxCode: z.string(),
-    address: z.string(),
-    representative: z.string(),
-  }),
-  offlineAddress: z.union([l10n, z.literal('')]),
+  company: z
+    .object({
+      name: z.string().default(''),
+      taxCode: z.string().default(''),
+      address: z.string().default(''),
+      representative: z.string().default(''),
+    })
+    .default({ name: '', taxCode: '', address: '', representative: '' }),
+  offlineAddress: z.union([l10nLoose, z.literal('')]).default(''),
   /** Fee terms shown in the fee explainer (spec §8.6). Each is optional; an empty one is not shown. */
   fees: z
     .object({
-      paymentModel: l10n.optional(),
-      makeup: l10n.optional(),
-      refund: l10n.optional(),
-      neverCharged: l10n.optional(),
+      paymentModel: l10nLoose.optional(),
+      makeup: l10nLoose.optional(),
+      refund: l10nLoose.optional(),
+      neverCharged: l10nLoose.optional(),
     })
     .default({}),
 });
@@ -44,7 +54,7 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
     goal: l10n,
     groupSize: z.string().optional(),
     sessions: z.string().optional(),
-    classCodes: z.array(z.string()),
+    classCodes: z.array(z.string()).default([]),
     order: z.number(),
     pageId,
     draft: z.boolean().default(false),
@@ -52,12 +62,12 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
   }),
   teacher: z.object({
     name: z.string(),
-    role: l10n,
-    subjects: z.array(z.string()),
-    classes: z.array(z.string()),
-    credentials: z.array(z.object({ text: l10n, year: z.number().optional() })),
+    role: l10nLoose.default({ vi: '' }),
+    subjects: z.array(z.string()).default([]),
+    classes: z.array(z.string()).default([]),
+    credentials: z.array(z.object({ text: l10n, year: z.number().optional() })).default([]),
     yearsTeaching: z.number().optional(),
-    voice: l10n,
+    voice: l10nLoose.default({ vi: '' }),
     photo: image.optional(),
     order: z.number(),
     draft: z.boolean().default(false),
@@ -92,6 +102,8 @@ export const statsSchema = z.object({
       label: l10n,
       period: z.string().min(1, 'every statistic needs a year or school year'),
       subject: z.enum(['english', 'maths', 'both']),
+      /** Which counted total this item states (src/content/totals.ts); its period sets that total's year. */
+      key: z.enum(['hsg-toan', 'hsg-anh', 'ielts']).optional(),
     }),
   ),
 });

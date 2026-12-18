@@ -2,8 +2,9 @@
 
 Dành cho nhân viên trả lời phụ huynh. Mỗi khi phụ huynh gửi form trên linglot.vn:
 
-- một **email báo** gửi ngay tới hộp thư Linglot (tiêu đề bắt đầu bằng “Đăng ký mới”), có nút gọi và
-  nhắn Zalo cho số của phụ huynh;
+- một **email báo** gửi ngay tới hộp thư Linglot (tiêu đề có chữ “Đăng ký mới”), có đường link gọi và
+  nhắn Zalo cho số của phụ huynh. Tiêu đề có thêm **[Nghi spam]** khi form gửi đáng ngờ, hoặc
+  **[CHƯA LƯU]** khi hệ thống lỗi: khi đó đăng ký chỉ có trong email, hãy liên hệ phụ huynh ngay;
 - đăng ký được lưu vào **danh sách đăng ký** tại `https://linglot.vn/staff/leads`;
 - **7 giờ sáng mỗi ngày**, một email tổng hợp liệt kê các đăng ký vẫn “Mới” sau 12 giờ.
 
@@ -12,7 +13,8 @@ Dành cho nhân viên trả lời phụ huynh. Mỗi khi phụ huynh gửi form 
 1. Mở `https://linglot.vn/staff/leads` trên điện thoại hoặc máy tính.
 2. Nhập email của mình (email đã được anh Trí cấp quyền), bấm gửi, rồi nhập **mã PIN** gửi về email
    đó. Phiên đăng nhập giữ 24 giờ.
-3. Nếu thấy “Không có quyền truy cập”, nhờ anh Trí thêm email của mình (xem `trien-khai.md`).
+3. Nếu **không nhận được mã PIN** (xem cả thư rác) hoặc thấy “Không có quyền truy cập”, nghĩa là email
+   chưa được cấp quyền: nhờ anh Trí thêm email của mình (xem `trien-khai.md`, bước 5).
 
 Mở link trong Zalo cũng được; nếu trang không mở, bấm “Mở bằng trình duyệt”.
 
@@ -62,8 +64,9 @@ Trả lời trong **2 ngày làm việc**. Người phụ trách: cô Hà, anh T
   vào ô “biết Linglot qua đâu” nếu cần, và không gọi hay nhắn lại. Gỡ số đó khỏi danh sách nhận tin
   trên Zalo.
 - **Yêu cầu xóa thông tin:** mở đăng ký → **Xóa vĩnh viễn (khi phụ huynh yêu cầu)** → đánh dấu ô xác
-  nhận → **Xóa vĩnh viễn**. Xóa cả trong các tệp CSV đã sao lưu và email báo đăng ký của phụ huynh
-  đó. Nhắn phụ huynh rằng đã xóa xong.
+  nhận → **Xóa vĩnh viễn**. Xóa cả trong các tệp CSV đã sao lưu, email báo đăng ký (và tin Telegram,
+  nếu có dùng) của phụ huynh đó. Bản khôi phục tự động của Cloudflare tự hết hạn sau 7 ngày. Nhắn phụ
+  huynh rằng đã xóa xong.
 
 Đăng ký không thành học viên được website **tự xóa sau 12 tháng**.
 

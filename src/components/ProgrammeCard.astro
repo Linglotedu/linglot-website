@@ -20,7 +20,7 @@ interface Props {
 }
 
 const { lang, programme: p } = Astro.props;
-const pick = (x: L10n) => x[lang] ?? x.vi;
+const pick = (x: L10n) => x[lang] || x.vi;
 const href = (lang === 'en' ? routes[p.pageId].en : undefined) ?? routes[p.pageId].vi;
 // "Lớp 6–12" is stored in Vietnamese; English pages read "Grades 6–12".
 const grades = lang === 'en' ? p.grades.replace(/^Lớp\s*/i, 'Grades ') : p.grades;

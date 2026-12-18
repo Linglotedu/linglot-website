@@ -5,15 +5,18 @@ items:
       en: provincial Maths HSG prizes (6 second, 4 third, 2 honourable mentions)
     period: "2026"
     subject: maths
+    key: hsg-toan
   - value: "4"
     label:
       vi: giải HSG Tiếng Anh cấp tỉnh (2 Nhì, 2 Ba)
       en: provincial English HSG prizes (2 second, 2 third)
     period: "2026"
     subject: english
+    key: hsg-anh
   - value: "8.0"
     label:
       vi: IELTS Overall · 3 học viên (Reading đến 9.0)
       en: IELTS overall · 3 students (Reading up to 9.0)
     period: "2026"
     subject: english
+    key: ielts

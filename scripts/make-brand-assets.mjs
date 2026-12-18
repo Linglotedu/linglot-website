@@ -184,7 +184,8 @@ const stroke = tokens.match(/--hl-stroke:\s*(url\("[^"]+"\))/)[1];
 
 const stats = parse(readFileSync(out('src/content/stats/stats.yaml'), 'utf8')).items;
 const short = (s) => s.split(' · ')[0].replace(/\s*\(.*\)$/, '');
-const statOrder = ['8.0', '12', '4'];
+// Card order, by the stats item's key (src/content/stats/stats.yaml), so a changed figure is still drawn.
+const statOrder = ['ielts', 'hsg-toan', 'hsg-anh'];
 
 const cards = {
   'linglot-vi': {
@@ -206,7 +207,7 @@ function cardHtml(c, lockupWhite) {
   const body = c.results
     ? `<p class="eyebrow">${c.eyebrow} · ${year}</p>
        <ul class="stats">${statOrder
-         .map((v) => stats.find((s) => s.value === v))
+         .map((k) => stats.find((s) => s.key === k))
          .filter(Boolean)
          .map((s) => `<li><span class="num"><mark>${s.value}</mark></span><span class="lab">${short(s.label[c.lang])}</span></li>`)
          .join('')}</ul>`

@@ -83,8 +83,16 @@ jobs:
       - name: Upload a preview version
         id: upload
         run: |
+          set -o pipefail
           alias=$(echo "${GITHUB_REF_NAME}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40)
-          npx wrangler versions upload --preview-alias "$alias" --message "Preview of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}" | tee upload.log
+          if ! npx wrangler versions upload --preview-alias "$alias" --message "Preview of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}" 2>&1 | tee upload.log; then
+            # Before the first production deploy the Worker does not exist, so there is nothing to preview yet.
+            if grep -q 'does not yet exist' upload.log; then
+              echo "::notice title=Preview skipped::The Worker has not been deployed to production yet. Previews start after the first deploy from main."
+              exit 0
+            fi
+            exit 1
+          fi
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' upload.log | tail -1)
           echo "Preview: ${url:-see the log above}" >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=Preview URL::${url:-see the upload log}"

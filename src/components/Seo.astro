@@ -1,19 +1,28 @@
 ---
 /** Title, description, canonical, hreflang, Open Graph and robots for one page. */
 import { hreflangs, routes, SITE_ORIGIN, type Lang, type PageId } from '../i18n/routes';
+import { getStats } from '../lib/totals';
 
 /**
  * Open Graph cards: 1200×630 PNGs in public/og/, drawn by scripts/make-brand-assets.mjs (D-009).
  * Served as they are, at stable URLs, so Facebook and Zalo can cache them.
  */
+// The results card shows the stats strip (scripts/make-brand-assets.mjs draws it from stats.yaml),
+// so its alt text is written from the same items.
+const statItems = await getStats();
+const stat = (key: string) => statItems.find((x) => x.key === key);
+const [toan, anh, ielts] = [stat('hsg-toan'), stat('hsg-anh'), stat('ielts')];
+const period = toan?.period ?? anh?.period ?? ielts?.period ?? '';
+const altVi = [ielts && `IELTS ${ielts.value}`, toan && `${toan.value} giải HSG Toán cấp tỉnh`, anh && `${anh.value} giải HSG Tiếng Anh cấp tỉnh`].filter(Boolean).join(', ');
+const altEn = [ielts && `IELTS ${ielts.value}`, toan && `${toan.value} provincial Maths HSG prizes`, anh && `${anh.value} provincial English HSG prizes`].filter(Boolean).join(', ');
 const OG = {
   home: {
     vi: { src: '/og/linglot-vi.png', alt: 'Linglot Academy: Lớp online nhỏ, một thầy cô theo con suốt khóa. Tiếng Anh và Toán, lớp 6–12.' },
     en: { src: '/og/linglot-en.png', alt: 'Linglot Academy: small live online classes, one teacher all course long. English and Maths, grades 6–12.' },
   },
   results: {
-    vi: { src: '/og/results-vi.png', alt: 'Bảng vàng Linglot 2026: IELTS 8.0, 12 giải HSG Toán cấp tỉnh, 4 giải HSG Tiếng Anh cấp tỉnh.' },
-    en: { src: '/og/results-en.png', alt: 'Linglot results 2026: IELTS 8.0, 12 provincial Maths HSG prizes, 4 provincial English HSG prizes.' },
+    vi: { src: '/og/results-vi.png', alt: `Bảng vàng Linglot ${period}: ${altVi}.` },
+    en: { src: '/og/results-en.png', alt: `Linglot results ${period}: ${altEn}.` },
   },
 } as const;
 export type OgImage = { src: string; alt: string };

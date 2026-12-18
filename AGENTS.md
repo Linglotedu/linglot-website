@@ -122,8 +122,16 @@ featured: false
 
 ### Gỡ một thành tích (gia đình xin gỡ)
 
-Đổi `consent: true` thành `consent: false` (kết quả biến mất khỏi web ở lần triển khai tiếp theo),
-cập nhật các con số tổng (mục 5), rồi đăng ngay. Làm việc này trước mọi việc khác.
+Làm việc này trước mọi việc khác:
+
+1. **Xóa hẳn tệp** của thành tích đó trong `src/content/results/`, và ảnh của nó trong
+   `src/assets/uploads/` nếu có. (Đổi `consent: false` chỉ ẩn khỏi website; tên, trường và ảnh vẫn nằm
+   trong kho mã công khai trên GitHub, nên khi gia đình rút lại sự đồng ý thì phải xóa.)
+2. Cập nhật các con số tổng (mục 5), chạy `npm run verify`, đăng ngay.
+3. Báo anh Trí: lịch sử của kho mã vẫn còn bản cũ; anh Trí quyết định có cần xóa cả lịch sử không.
+
+`consent: false` chỉ dùng cho thành tích **chưa** được đồng ý (chưa đăng lần nào), để giữ chỗ trong
+lúc chờ gia đình trả lời.
 
 ### Thêm hoặc sửa giáo viên
 
@@ -175,15 +183,18 @@ thoại đầu tiên trong `phones` là số hiện ở nút “Gọi”.
 
 ## 5. Con số tổng: sửa ở đâu khi thêm hoặc gỡ thành tích
 
-Website ghi các con số tổng của từng năm ở nhiều chỗ. Khi số thành tích thay đổi, sửa **tất cả** những
-chỗ sau (lệnh `npm run verify` sẽ báo lỗi và chỉ ra trang nào còn ghi số cũ):
+Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, khối “Bốn mục tiêu”
+của trang Toán và chữ mô tả ảnh chia sẻ **tự đếm** từ các tệp thành tích, theo năm của số liệu tương
+ứng trong `stats.yaml` (trường `key`). Những chỗ viết tay sau thì phải sửa khi số thành tích thay đổi
+(lệnh `npm run verify` báo lỗi và chỉ ra trang nào còn ghi số cũ):
 
-- `src/content/stats/stats.yaml`: con số và phần diễn giải (ví dụ “6 Nhì, 4 Ba, 2 Khuyến khích”);
+- `src/content/stats/stats.yaml`: con số và phần diễn giải (ví dụ “6 Nhì, 4 Ba, 2 Khuyến khích”, “3 học
+  viên”);
 - `src/content/programmes/toan.md`, `ielts.md`, `thi-chuyen-hsg-anh.md`: câu “Năm 2026, …” trong phần
-  giới thiệu và trong `bodyEn`;
-- các câu mô tả trang và ảnh chia sẻ có ghi con số (`src/pages/toan.astro`, `src/pages/en/maths.astro`,
-  `src/pages/tieng-anh/ielts.astro`, `src/views/MathsTracks.astro`, `src/components/Seo.astro`): đây là
-  tệp giao diện, nhưng **được phép** sửa riêng con số trong câu chữ, không sửa gì khác.
+  giới thiệu và trong `bodyEn`, kể cả phần chia giải (“2 giải Nhì, 2 giải Ba”).
+
+Chỉ đếm giải **cấp tỉnh** (có chữ “cấp tỉnh” trong tên kết quả). Khi bắt đầu một năm mới, đổi `period`
+của số liệu sang năm mới cùng lúc với con số và diễn giải; các câu tự đếm sẽ theo năm đó.
 
 Ảnh chia sẻ trang Thành tích (`public/og/results-*.png`) vẽ các con số từ `stats.yaml`. Sau khi đổi số
 liệu, nhắc anh Trí chạy lại `node scripts/make-brand-assets.mjs`.
@@ -213,8 +224,8 @@ dồn nhiều năm mà không nói rõ.
 
 | Thông báo | Nguyên nhân thường gặp | Cách sửa |
 |---|---|---|
-| `Banned claims found` / tên một từ | dùng từ cấm ở mục 6.1 | viết lại câu bằng sự thật cụ thể |
-| `every page states the 2026 … total as N` | thêm/gỡ thành tích nhưng chưa sửa con số tổng | sửa các chỗ ở mục 5 thành N |
+| `line(s) with banned claims` kèm tên tệp và từ | dùng từ cấm ở mục 6.1 | viết lại câu bằng sự thật cụ thể |
+| `every page states the … total` hoặc `prize breakdowns`, kèm trang và số đúng trong ngoặc | thêm/gỡ thành tích nhưng chưa sửa con số tổng | sửa các chỗ ở mục 5 thành số trong ngoặc |
 | `the stats strip matches the result files` | `stats.yaml` lệch với số tệp thành tích | sửa `stats.yaml` |
 | lỗi schema (`Expected …`, `Required`) | thiếu trường bắt buộc, sai kiểu (`date` không có ngoặc kép, `exam` lạ) | so lại với mẫu ở mục 4 |
 | `consent` | thiếu dòng `consent:` | thêm `consent: true` khi đã có đồng ý |
