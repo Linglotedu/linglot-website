@@ -58,6 +58,13 @@ chạy cũ khi đã có bản mới hơn lên website sẽ dừng với thông b
 commit”: đó là đúng, vì đưa lên sẽ quay website về bản cũ. Khi đó bấm **Re-run all jobs** ở lần chạy mới
 nhất, hoặc chạy tay (Actions → **Deploy** → **Run workflow** trên `main`, chờ duyệt).
 
+**Website hỏng sau một lần triển khai.** Issue báo lỗi nói rõ bản mới đã lên hay chưa. Nếu bản mới đã
+lên và linglot.vn hỏng: hoàn tác commit gây lỗi trên `main` (`git revert <commit>` rồi `git push`, hoặc
+**Revert** trên GitHub) và duyệt lần chạy đó nếu nó chờ duyệt. Cần gỡ ngay trong lúc chờ: trên máy anh
+Trí, `npx wrangler rollback` (quay Worker về bản trước), rồi vẫn hoàn tác trên `main`, nếu không lần
+triển khai sau sẽ đưa lại bản lỗi. Nếu issue nói bản mới đã lên nhưng website vẫn chạy bình thường (ví
+dụ lần đầu chờ chứng chỉ tên miền), bấm **Re-run all jobs** để GitHub ghi nhận lần triển khai.
+
 Nếu lần triển khai đầu (bước 3) báo lỗi quyền khi gắn tên miền `linglot.vn` (thông báo có chữ
 `Authentication error` hoặc `custom domain`): vào `https://dash.cloudflare.com/profile/api-tokens` →
 khóa đó → **Edit**, thêm **Zone** → **DNS** → **Edit** cho `linglot.vn`, lưu, rồi chạy lại lần triển khai
@@ -87,14 +94,17 @@ nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt v
 
 ## 3. Lần triển khai đầu (anh Trí bấm hợp nhất)
 
-1. Hợp nhất PR từ `build/site-v1` vào `main` trên GitHub bằng **Squash and merge** (không dùng
+1. Trước khi hợp nhất: đẩy (push) nhánh `build/site-v1` lên GitHub và chờ lần chạy **CI** của
+   commit cuối cùng trên nhánh báo xanh cả hai job `verify` và `e2e` (tab **Checks** của PR). Chưa
+   xanh thì chưa hợp nhất: `npm run verify` cũng là cửa của lần triển khai đầu.
+2. Hợp nhất PR từ `build/site-v1` vào `main` trên GitHub bằng **Squash and merge** (không dùng
    **Create a merge commit** hay **Rebase and merge**). Trước khi bấm **Confirm squash and merge**, xóa
    hết các dòng `Co-authored-by:` trong ô nội dung commit, và để tác giả là tài khoản của anh Trí:
    nhánh này có commit mang tên tác giả khác, và kho mã là công khai.
-2. GitHub Actions chạy **Deploy**: kiểm tra toàn bộ, tạo bảng trong D1
+3. GitHub Actions chạy **Deploy**: kiểm tra toàn bộ, tạo bảng trong D1
    (`wrangler d1 migrations apply`), triển khai Worker và gắn tên miền `linglot.vn` (Cloudflare tự tạo
    bản ghi DNS và chứng chỉ), rồi tự kiểm tra trang chủ và `/api/lead`. Mất khoảng 5 phút.
-3. **`www` chuyển về tên miền chính** (phiên làm việc trên máy anh Trí, trong bảng điều khiển
+4. **`www` chuyển về tên miền chính** (phiên làm việc trên máy anh Trí, trong bảng điều khiển
    Cloudflare của `linglot.vn`):
    - **DNS** → **Add record**: loại `AAAA`, tên `www`, địa chỉ `100::`, bật **Proxied** (đám mây cam).
    - **Rules** → **Redirect Rules** → **Create rule** → mẫu **Redirect from WWW to root**, hoặc tự
@@ -102,12 +112,12 @@ nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt v
      `concat("https://linglot.vn", http.request.uri.path)`, mã **301**, bật **Preserve query
      string**.
    - Không tạo bản ghi nào cho `app`.
-4. Mở `https://linglot.vn` và `https://www.linglot.vn/toan?x=1` (phải chuyển về
+5. Mở `https://linglot.vn` và `https://www.linglot.vn/toan?x=1` (phải chuyển về
    `https://linglot.vn/toan?x=1`).
 
 Lần triển khai đầu chứa mã, nên chờ anh Trí duyệt: **Review deployments** → `production` → **Approve
 and deploy**. Nếu lần đầu chạy luôn mà **không** hỏi duyệt, bấm **Cancel workflow** ngay và làm lại
-bước 1.
+bước 1 của mục này.
 
 Bản xem trước của nhánh khác: Actions → **Deploy** → **Run workflow**, chọn nhánh, anh Trí duyệt trong
 `preview`; dòng “Preview URL” hiện trong lần chạy đó. Bản xem trước dùng chung cơ sở dữ liệu thật: form
@@ -140,6 +150,19 @@ curl -s https://linglot.vn/cdn-cgi/trace
 
 Zero Trust → **Access** → **Policies** → `Linglot staff` → thêm email của cô Hà, anh Trí và nhân viên
 trả lời phụ huynh → **Save**. Người nghỉ việc: xóa email khỏi đây.
+
+**Xóa một loạt đăng ký rác** (khi nhân viên báo có hàng loạt đăng ký “Nghi spam”; trang nhân viên chỉ
+xóa từng đăng ký). Trên máy anh Trí, trong thư mục kho mã, đổi hai mốc giờ (giờ Việt Nam) cho đúng đợt
+rác, đếm trước rồi mới xóa:
+
+```bash
+W="suspect = 1 AND status = 'new' AND created_at BETWEEN strftime('%s','2027-01-05 13:00','-7 hours')*1000 AND strftime('%s','2027-01-05 15:00','-7 hours')*1000"
+npx wrangler d1 execute linglot-leads --remote --command "SELECT COUNT(*), MIN(parent_name), MAX(parent_name) FROM leads WHERE $W"
+npx wrangler d1 execute linglot-leads --remote --command "DELETE FROM leads WHERE $W"
+```
+
+Chỉ xóa đăng ký còn **Mới** và mang nhãn **Nghi spam**; trước khi chạy lệnh thứ hai, nhờ nhân viên xem
+mục **Nghi spam** để chắc trong đợt đó không có phụ huynh thật (có thì đổi trạng thái của họ trước).
 
 ## 6. Đếm lượt xem trang (anh Trí)
 
@@ -242,6 +265,10 @@ Kiểm tra thông tin chủ thể tên miền `linglot.vn` ở P.A là công ty 
 - Chân trang và trang `https://linglot.vn/thong-tin-phap-ly` hiện **tên công ty, mã số thuế, địa chỉ
   đăng ký và email**. Chưa có thì chưa đăng link website lên Facebook, Zalo (bước 13).
 - Thử trên điện thoại thật như dưới đây.
+- **Duyệt bản tiếng Anh** (spec §9, §17.1.8): anh Trí cùng cô Hà đọc mọi trang tiếng Anh (`/en`,
+  `/en/online-classes`, `/en/english`, `/en/maths`, `/en/results`, `/en/teachers` và hồ sơ giáo viên
+  đã công khai, `/en/about`, `/en/contact`, `/en/privacy`) và trang cảm ơn `/en/thank-you`, sửa chỗ chưa ổn,
+  rồi ghi “Đã duyệt bản tiếng Anh, ngày …, người duyệt …” vào `docs/launch-checklist.md`.
 
 ### Thử trên điện thoại thật
 

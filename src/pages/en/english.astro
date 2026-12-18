@@ -46,7 +46,7 @@ const tracks = [
           <li>
             <p class="tag">{x.tag}</p>
             <h3>{x.h}</h3>
-            <p>{x.p}</p>
+            {x.p.trim() && <p>{x.p}</p>}
           </li>
         ))}
       </ul>

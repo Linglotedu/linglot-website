@@ -12,11 +12,17 @@ export type CefrLevel = (typeof CEFR_LEVELS)[number];
 const BAC: Record<CefrLevel, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
 
 export function levelOf(code: string): { level: CefrLevel; bac: number } | null {
-  const m = code.trim().match(/^(A1|A2|B1|B2|C1|C2)(?:\.\d+)?$/);
+  const m = code.trim().match(/^([ABC][12])(?:\.\d+)?$/i);
   if (!m) return null;
-  const level = m[1] as CefrLevel;
+  const level = m[1].toUpperCase() as CefrLevel;
   return { level, bac: BAC[level] };
 }
+
+/**
+ * English codes the ladder cannot place ("KET 1", "B2-5"): shown as plain chips next to the ladder,
+ * so a code saved in the CMS never disappears from the English page (final review FE4-4).
+ */
+export const unplacedCodes = (codes: string[]) => codes.filter((c) => c.trim() && !levelOf(c));
 
 const stage = (code: string) => Number(code.split('.')[1] ?? 0);
 

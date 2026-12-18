@@ -27,6 +27,13 @@ export default defineConfig({
     defaultLocale: 'vi',
     routing: { prefixDefaultLocale: false },
   },
+  // The browser floor (D-033): Safari 15.4 (the first with `:has()`, used for layout) and Chrome 100.
+  // An explicit CSS target keeps `@media (min-width: …)`; the default target rewrites it into range
+  // syntax that Safari before 16.4, and the in-app browsers on iPhones stuck on iOS 15, drop whole
+  // (final review FE4-1).
+  vite: {
+    build: { cssTarget: ['safari15.4', 'ios15.4', 'chrome100', 'firefox100', 'edge100'] },
+  },
   integrations: [
     sitemap({
       serialize(item) {

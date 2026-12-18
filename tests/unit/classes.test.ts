@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classLadder, classSizeFact, levelOf, showMathsCodes } from '../../src/lib/classes';
+import { classLadder, classSizeFact, levelOf, showMathsCodes, unplacedCodes } from '../../src/lib/classes';
 
 const programmes = [
   { subject: 'english' as const, pageId: 'english', classCodes: ['A2', 'B1.7', 'B2.5', 'B2.7', 'B2.10', 'C1.1'] },
@@ -28,6 +28,13 @@ describe('class codes (critique items 16, 23)', () => {
     expect(ladder.find((s) => s.level === 'A2')!.uses).toEqual([]);
     expect(ladder.find((s) => s.level === 'B2')!.uses).toEqual(['english-exams']);
     expect(ladder.find((s) => s.level === 'C1')!.uses).toEqual(['english-exams', 'ielts']);
+  });
+
+  it('places a code typed in lower case or with spaces, and lists the codes the ladder cannot place (FE4-4)', () => {
+    expect(levelOf(' b2.5 ')).toEqual({ level: 'B2', bac: 4 });
+    const ladder = classLadder([{ subject: 'english', pageId: 'english', classCodes: ['b2.5', 'B2.7', 'KET 1', 'B2-5'] }]);
+    expect(ladder.map((s) => s.codes)).toEqual([['b2.5', 'B2.7']]);
+    expect(unplacedCodes(['b2.5', 'B2.7', 'KET 1', 'B2-5', 'IELTS 6.5'])).toEqual(['KET 1', 'B2-5', 'IELTS 6.5']);
   });
 
   it('shows Maths codes only when there is more than one (a lone code reads as a lone class)', () => {

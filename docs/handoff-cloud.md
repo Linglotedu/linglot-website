@@ -29,7 +29,7 @@ Written 18 Dec 2026. Branch: `build/site-v1`. Repo: Linglotedu/linglot-website (
 | 9 Sveltia CMS, `AGENTS.md` (Vietnamese content guide), staff guides in `docs/huong-dan/` | done, reviewed |
 | 10 Deploy pipeline, README, whole-branch review | done, reviewed |
 | 11 Design critique | done, reviewed (3 rounds) |
-| Final review | rounds 1 and 2 done (D-030, D-031); PR to `main` next |
+| Final review | rounds 1 to 4 done (D-030 to D-033); push, green CI, then PR to `main` |
 
 ## The rulebook (same as the local session)
 
@@ -120,7 +120,7 @@ An independent review followed: 4 reviewers (screenshots, copy, code, coverage),
 - `verify` runs build → test → test:dist → lint:claims → check:budget (R4).
 - The claims linter scans only visible text (R6).
 - Worker tests use @cloudflare/vitest-plugin 1.13.0 (D-010).
-- Decisions D-001..D-031 exist; the next one is D-032.
+- Decisions D-001..D-033 exist; the next one is D-034.
 - The deferred minors listed here earlier were triaged in Task 9 (see the ledger); the static-page
   header check after the first deploy is runbook step 4.
 - The final whole-branch review uses the most capable model available.

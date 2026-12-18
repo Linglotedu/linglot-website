@@ -320,3 +320,55 @@ describe('staff lead view: the "Nghi spam" tab', () => {
     expect(all).toMatch(/href="\/staff\/leads\?suspect=1">Nghi spam <span>1<\/span>/);
   });
 });
+
+describe('staff lead view: finding a lead by phone (final review SEC4-1)', () => {
+  it('finds every lead of a phone, however it is typed, even past the 300 newest, with its forms', async () => {
+    const at = Date.UTC(2027, 0, 1);
+    const stmts = [];
+    for (let i = 0; i < 305; i++) {
+      stmts.push(
+        env.DB.prepare(
+          `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_text_version, updated_at)
+           VALUES (?, ?, ?, '0912345678', 8, 'vi', 1, '2026-12-18', ?)`,
+        ).bind(crypto.randomUUID(), at + i, `PH ${i}`, at),
+      );
+    }
+    await env.DB.batch(stmts);
+    // Nguyễn Thị Lan (ID1) is older than all 305, so not on the "Mới" tab.
+    expect(await (await get('/staff/leads?status=new')).text()).not.toContain(`lead-${ID1}`);
+    for (const q of ['0961704435', '0961 704 435', '+84 961 704 435']) {
+      const html = await (await get(`/staff/leads?q=${encodeURIComponent(q)}`)).text();
+      expect(html, q).toContain(`id="lead-${ID1}"`);
+      expect(html.match(/<li id="lead-/g), q).toHaveLength(1);
+      expect(html).toContain(`action="/staff/leads/${ID1}/delete"`);
+      expect(html).toContain('name="q"');
+    }
+  });
+
+  it('has a search box on the list, and says when the number is not valid or has no lead', async () => {
+    expect(await (await get('/staff/leads')).text()).toMatch(/<form[^>]*method="get"[^>]*action="\/staff\/leads"[\s\S]*name="q"/);
+    expect(await (await get('/staff/leads?q=123')).text()).toContain('Số điện thoại chưa đúng');
+    const none = await (await get('/staff/leads?q=0987654321')).text();
+    expect(none).toContain('Không có đăng ký nào từ số 0987 654 321');
+    expect(none).not.toContain('<li id="lead-');
+  });
+
+  it('goes back to the search after saving or deleting from it', async () => {
+    const res = await post(`/staff/leads/${ID1}`, { status: 'closed', q: '0961704435' });
+    expect(res.headers.get('location')).toMatch(/^\/staff\/leads\?q=0961704435&saved=/);
+    const del = await post(`/staff/leads/${ID2}/delete`, { confirm: 'on', q: '0869 026 403' });
+    expect(del.headers.get('location')).toMatch(/^\/staff\/leads\?q=0869026403&deleted=1/);
+  });
+});
+
+describe('staff lead view: CSV formulas behind a separator (final review SEC4-3)', () => {
+  it('defuses a formula that follows a ";" or a tab inside a cell, for Excel set to ";" as its list separator', async () => {
+    const { csvCell } = await import('../../worker/staff');
+    expect(csvCell('An;=WEBSERVICE(B2&A1);')).toBe("An;'=WEBSERVICE(B2&A1);");
+    expect(csvCell('con hoc lop 9, can tu van;=1+1;x')).toBe(`"con hoc lop 9, can tu van;'=1+1;x"`);
+    expect(csvCell('a; +SUM(1)')).toBe("a; '+SUM(1)");
+    expect(csvCell('a\t@x')).toBe("a\t'@x");
+    expect(csvCell('lớp 9; -')).toBe("lớp 9; '-");
+    expect(csvCell('Lan; Hà')).toBe('Lan; Hà');
+  });
+});

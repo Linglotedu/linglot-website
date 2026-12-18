@@ -115,6 +115,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # For the alert text: whether `wrangler deploy` ran, failed or succeeded (DEPLOY4-2).
+    outputs:
+      deploy: ${{ steps.deploy.outcome }}
     # Content-only pushes deploy at once; anything else waits for a reviewer of `production`.
     environment:
       name: ${{ needs.classify.outputs.content_only == 'true' && 'production-content' || 'production' }}
@@ -181,6 +184,7 @@ jobs:
           WRANGLER_SEND_METRICS: 'false'
         run: npx wrangler d1 migrations apply linglot-leads --remote
       - name: Deploy
+        id: deploy
         if: steps.ready.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -188,12 +192,14 @@ jobs:
           WRANGLER_SEND_METRICS: 'false'
         run: npx wrangler deploy
       # The first deploy also issues the certificate for linglot.vn, so give it up to five minutes.
+      # `|| true`: the step runs under bash -e, and a connection error (DNS, TLS, timeout) must be
+      # retried like a wrong status, not end the step on the first try (final review DEPLOY4-1).
       - name: Check the live site
         if: steps.ready.outputs.ready == 'true'
         run: |
           for i in $(seq 1 30); do
-            code=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' https://linglot.vn/)
-            lead=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' https://linglot.vn/api/lead)
+            code=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' https://linglot.vn/) || true
+            lead=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' https://linglot.vn/api/lead) || true
             echo "try $i: home $code, /api/lead $lead"
             if [ "$code" = 200 ] && [ "$lead" = 303 ]; then exit 0; fi
             sleep 10
@@ -214,8 +220,10 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           ASSIGNEE: ${{ vars.ALERT_ASSIGNEE }}
-          TITLE: 'Deploy lỗi: linglot.vn chưa cập nhật'
-          WHAT: 'Lần triển khai này lỗi, website vẫn chạy bản cũ.'
+          TITLE: 'Deploy lỗi trên linglot.vn'
+          # Which case it is (final review DEPLOY4-2): after a successful `wrangler deploy` the new
+          # version is live, and it may be why the live check failed.
+          WHAT: "${{ needs.production.outputs.deploy == 'success' && 'Bản mới ĐÃ lên website nhưng kiểm tra website sau đó lỗi. Mở https://linglot.vn ngay; nếu website hỏng, làm theo mục \"Website hỏng sau một lần triển khai\" trong docs/huong-dan/trien-khai.md.' || (needs.production.outputs.deploy == 'failure' && 'Bước đưa bản mới lên lỗi giữa chừng: website có thể đang chạy bản cũ hoặc bản mới. Mở https://linglot.vn để kiểm tra.' || 'Lần triển khai này lỗi trước khi đưa gì lên, website vẫn chạy bản cũ.') }}"
         run: |
           body="$WHAT Xem: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (commit ${GITHUB_SHA::7}, $GITHUB_ACTOR)."
           # Only the workflow's own issues: on a public repository anyone can open one with this title

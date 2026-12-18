@@ -56,7 +56,8 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
                   )}
                 </H>
                 <div class="g-figures">
-                  {g.provincial && (
+                  {/* No breakdown line when no result of the group names its prize (CONTENT-4-2). */}
+                  {g.provincial && g.prizes.length > 0 && (
                     <p class="breakdown" data-breakdown={g.exam} data-year={g.year}>
                       {prizeBreakdown(g.prizes, lang)}
                     </p>

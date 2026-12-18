@@ -105,6 +105,21 @@ function samePath(request: Request): string | null {
   }
 }
 
+/**
+ * The address the rate signal counts: an IPv4 address as it is, an IPv6 address by its /64, the
+ * block one subscriber controls; otherwise one phone could rotate addresses and never be counted
+ * (final review SEC4-2).
+ */
+export function rateKey(ip: string): string {
+  const a = ip.trim().toLowerCase().split('%')[0];
+  if (!a.includes(':')) return a;
+  const [head, tail] = a.split('::');
+  const h = head ? head.split(':') : [];
+  const t = tail ? tail.split(':') : [];
+  const groups = a.includes('::') ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t] : h;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
 /** Records this post for the IP-rate signal; returns how many came from the same address in the last 10 minutes before it. */
 async function priorFromSameIp(env: Env, request: Request, now: number): Promise<number> {
   const ip = request.headers.get('CF-Connecting-IP');
@@ -113,7 +128,7 @@ async function priorFromSameIp(env: Env, request: Request, now: number): Promise
     console.error('IP_SALT is not set: the per-IP spam signal is off');
     return 0;
   }
-  const hash = await sha256Hex(ip + env.IP_SALT);
+  const hash = await sha256Hex(rateKey(ip) + env.IP_SALT);
   const [count] = await env.DB.batch<{ n: number }>([
     env.DB.prepare('SELECT COUNT(*) AS n FROM rate WHERE ip_hash = ? AND created_at > ?').bind(hash, now - RATE_WINDOW_MS),
     env.DB.prepare('INSERT INTO rate (ip_hash, created_at) VALUES (?, ?)').bind(hash, now),
@@ -161,6 +176,12 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
   // Only a ts set by the page's script counts; a no-JS visitor sends the build time, which is old.
   // A ts in the future means the phone's clock is ahead, not a bot.
   if (v.ts && Number.isFinite(ts) && now - ts >= 0 && now - ts < MIN_FILL_MS) reasons.push('gửi trong vòng 3 giây sau khi mở trang');
+  // A form auto-submitted from another website's page (final review SEC4-4). Stored, never refused
+  // (D-010), but marked and sent without an alert. No Origin, or "null" (privacy settings, some
+  // in-app browsers), is normal.
+  const from = request.headers.get('Origin');
+  const foreign = !!from && from !== 'null' && from !== new URL(request.url).origin;
+  if (foreign) reasons.push('gửi từ một trang web khác');
 
   const lead: LeadRecord = {
     id: crypto.randomUUID(),
@@ -189,7 +210,8 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
     if (prior >= RATE_LIMIT) reasons.push('hơn 5 đăng ký từ cùng một địa chỉ mạng trong 10 phút');
     const inserted = await insertLead(env, lead, reasons.length > 0);
     // A flood from one address is still stored (never rejected), but stops filling the inbox.
-    if (inserted && prior < ALERT_CAP) ctx.waitUntil(alertLead(env, lead, origin, true));
+    if (inserted && prior < ALERT_CAP && !foreign) ctx.waitUntil(alertLead(env, lead, origin, true));
+    else if (inserted && foreign) console.warn(`lead ${lead.id}: alert skipped, sent from another website`);
     else if (inserted) console.warn(`lead ${lead.id}: alert skipped, ${prior} leads from the same address in 10 minutes`);
     return done;
   } catch (e) {

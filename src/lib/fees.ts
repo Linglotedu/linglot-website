@@ -1,9 +1,9 @@
 /**
  * How fees are explained, in one place (spec §8.6, critique item 10). Every block that talks
- * about fees (the fee explainer on the programme pages and /lich-hoc, the home "Trước khi đăng ký"
- * fact and the fee question in the FAQ) opens with `FEE_INTRO`, then lists the fee terms the
- * centre has filled in under `settings.fees`. An empty term is not shown; English shows only terms
- * written in English. No figures, ever.
+ * about fees (the fee explainer on the programme pages and /lich-hoc, and the home "Trước khi đăng
+ * ký" fact) opens with `FEE_INTRO`, then lists the fee terms the centre has filled in under
+ * `settings.fees`. The FAQ fee answer is content: it starts the same way today, but the centre may
+ * reword it. An empty term is not shown; English shows only terms written in English. No figures, ever.
  */
 import type { Lang } from '../i18n/routes';
 

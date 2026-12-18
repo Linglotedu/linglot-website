@@ -9,7 +9,7 @@ import { getCollection } from 'astro:content';
 import ClassChip from './ClassChip.astro';
 import ClassCodes from './ClassCodes.astro';
 import { published } from '../content/query';
-import { classLadder } from '../lib/classes';
+import { classLadder, unplacedCodes } from '../lib/classes';
 import { pagePath, type Lang } from '../i18n/routes';
 
 interface Props {
@@ -19,7 +19,13 @@ interface Props {
 const { lang } = Astro.props;
 const vi = lang === 'vi';
 const programmes = published(await getCollection('programmes')).map((p) => p.data);
-const english = classLadder(programmes).flatMap((s) => s.codes);
+// Ladder codes in level order, then any code the ladder cannot place (FE4-4).
+const english = [
+  ...new Set([
+    ...classLadder(programmes).flatMap((s) => s.codes),
+    ...programmes.filter((p) => p.subject === 'english').flatMap((p) => unplacedCodes(p.classCodes)),
+  ]),
+];
 const maths = programmes.find((p) => p.subject === 'maths');
 const englishSize = programmes.find((p) => p.pageId === 'english')?.groupSize;
 ---

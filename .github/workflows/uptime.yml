@@ -20,9 +20,11 @@ jobs:
     steps:
       - name: Home page, English home, form target and staff gate
         run: |
+          # `|| true`: under bash -e a connection error would end the step before the other checks
+          # and the error line (final review DEPLOY4-1); it reads as 000 and fails the check instead.
           fail=0
           check() {
-            got=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 "$1")
+            got=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 "$1") || true
             echo "$1 -> $got (want $2)"
             [ "$got" = "$2" ] || fail=1
           }
@@ -31,7 +33,7 @@ jobs:
           check https://linglot.vn/lien-he 200
           check https://linglot.vn/api/lead 303
           # The staff list must never answer 200 without Cloudflare Access.
-          staff=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://linglot.vn/staff/leads)
+          staff=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://linglot.vn/staff/leads) || true
           echo "https://linglot.vn/staff/leads -> $staff (want anything but 200)"
           [ "$staff" != 200 ] || fail=1
           if [ "$fail" = 1 ]; then echo "::error::linglot.vn is not answering as expected."; exit 1; fi

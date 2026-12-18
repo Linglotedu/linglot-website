@@ -39,7 +39,13 @@ lời trước 9 giờ sáng hôm sau.
 Tên người bấm **Lưu** được ghi lại tự động. Nhãn **Nghi spam** chỉ là gợi ý (gửi quá nhanh, hoặc
 nhiều lần từ một nơi): vẫn gọi thử, có khi đó là phụ huynh thật. Mục **Nghi spam** ở đầu danh sách
 gom các đăng ký này lại để xử lý nhanh. Khi một nơi gửi hơn 20 đăng ký trong 10 phút, các đăng ký sau
-vẫn được lưu nhưng không gửi email báo nữa, để hộp thư không bị ngập.
+vẫn được lưu nhưng không gửi email báo nữa, để hộp thư không bị ngập. Đăng ký gửi từ một trang web khác
+(không phải linglot.vn) cũng mang nhãn này và không gửi email báo. Khi có **hàng loạt** đăng ký rác
+cùng lúc: không cần xóa từng cái, báo anh Trí để xóa một lần (`trien-khai.md`, mục 5).
+
+**Tìm một đăng ký theo số điện thoại:** gõ số vào ô **Tìm theo số điện thoại** ở đầu danh sách → **Tìm**.
+Trang hiện mọi đăng ký từ số đó, kể cả đăng ký cũ không còn hiện trong danh sách (danh sách chỉ hiện
+300 đăng ký mới nhất của mỗi mục).
 
 ## Đếm mỗi tháng: phụ huynh mới và số con vào học
 
@@ -78,14 +84,17 @@ bảo mật hứa xóa sau 12 tháng, nên lời hứa đó gồm cả email và
 
 ## Khi phụ huynh yêu cầu về thông tin cá nhân
 
-Trả lời trong **2 ngày làm việc**. Người phụ trách: cô Hà, anh Trí thay khi cô vắng.
+Trả lời trong **2 ngày làm việc**. Người phụ trách: cô Hà, anh Trí thay khi cô vắng. “Mở đăng ký” dưới
+đây: tìm theo số điện thoại của phụ huynh (như trên), để thấy cả đăng ký cũ.
 
 - **Hỏi Linglot đang giữ thông tin gì:** gửi lại cho phụ huynh những gì có trong đăng ký của họ.
 - **Chỉ không muốn nhận tin khai giảng nữa:** mở đăng ký → đánh dấu **Phụ huynh xin ngừng nhận tin
-  khai giảng** → **Lưu**, và gỡ số đó khỏi danh sách gửi tin trên Zalo.
+  khai giảng** → **Lưu**, và gỡ số đó khỏi danh sách gửi tin trên Zalo. (Ô này chỉ hiện khi phụ huynh
+  đã chọn nhận tin; không thấy ô thì bỏ qua bước đánh dấu.)
 - **Không muốn được liên hệ nữa** (ví dụ nhắn “HỦY”): mở đăng ký → chuyển sang **Đã đóng** → đánh dấu
   **Phụ huynh xin ngừng nhận tin khai giảng** (áp dụng cho mọi đăng ký từ số đó) → **Lưu**, và không
-  gọi hay nhắn lại. Gỡ số đó khỏi danh sách nhận tin trên Zalo. Không ghi “ngừng liên hệ” vào ô “biết
+  gọi hay nhắn lại. Gỡ số đó khỏi danh sách nhận tin trên Zalo. (Ô ngừng nhận tin chỉ hiện khi phụ
+  huynh đã chọn nhận tin; không thấy ô thì chỉ chuyển sang **Đã đóng** → **Lưu**.) Không ghi “ngừng liên hệ” vào ô “biết
   Linglot qua đâu”: ô đó chỉ để đếm phụ huynh biết Linglot từ đâu.
 - **Yêu cầu xóa thông tin:** mở đăng ký → **Xóa vĩnh viễn (khi phụ huynh yêu cầu)** → đánh dấu ô xác
   nhận → **Xóa vĩnh viễn**. Nút này xóa **mọi** đăng ký từ số điện thoại đó (phụ huynh gửi form nhiều

@@ -54,7 +54,9 @@ describe('headings (item 17)', () => {
 });
 
 describe('fees (item 10)', () => {
-  const feePages = ['index.html', 'en.html', 'lich-hoc.html', 'toan.html', 'tieng-anh.html', 'tieng-anh/ielts.html', 'tieng-anh/thi-chuyen-hsg.html', 'en/english.html', 'en/maths.html', 'hoi-dap.html'];
+  const feePages = ['index.html', 'en.html', 'lich-hoc.html', 'toan.html', 'tieng-anh.html', 'tieng-anh/ielts.html', 'tieng-anh/thi-chuyen-hsg.html', 'en/english.html', 'en/maths.html'];
+  // /hoi-dap is not listed: its fee text is the FAQ answer in src/content/faq, which the centre may
+  // reword (final review CONTENT-4-3); the price and "báo phí" checks below still cover it.
 
   it('every page that explains fees opens with the shared sentence', () => {
     for (const name of feePages) {

@@ -123,7 +123,10 @@ describe('subpage heroes (item 6)', () => {
   it('the page with the roster in its hero still has its results section and the link to every result (code-3-T2)', () => {
     const h = html(routes['english-exams'].vi);
     const below = h.slice(h.indexOf('</section>', h.indexOf('data-hero-aside')));
-    const section = part(below, /<section[^>]*aria-labelledby="results-title"[\s\S]*?<\/section>/);
+    // Up to the section's own end: result groups inside it are <section>s too, so the first
+    // </section> is not its end once the page lists a group (final review CONTENT-4-2 sample edits).
+    const start = below.search(/<section[^>]*aria-labelledby="results-title"/);
+    const section = start < 0 ? '' : below.slice(start, below.indexOf('</section>', below.indexOf('<p class="more"', start)));
     expect(section).toMatch(/<h2 id="results-title"/);
     expect(section).toMatch(/<a class="btn btn--secondary" href="\/thanh-tich"[ >]/);
     expect(text(section)).toContain('Xem toàn bộ thành tích');
@@ -236,5 +239,30 @@ describe('review round 1 polish', () => {
   it('the privacy pages describe the request as a level check, not "tư vấn" or advice', () => {
     expect(html(routes.privacy.vi)).not.toMatch(/đăng ký tư vấn|Zalo tư vấn/);
     expect(html(routes.privacy.en!)).not.toMatch(/ask for advice|with advice about/);
+  });
+});
+
+describe('media queries old phones understand (final review FE4-1)', () => {
+  // Safari before 16.4, and the Zalo and Facebook in-app browsers on iPhones stuck on iOS 15, drop a
+  // whole rule written in range syntax (`@media (width>=64rem)`). The build keeps min-/max-width.
+  function* walk(dir: string): Generator<string> {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) yield* walk(p);
+      else yield p;
+    }
+  }
+  it('no built CSS or inline style uses the range syntax for a width query', () => {
+    const files = [...walk(DIST)].filter((f) => f.endsWith('.css') || f.endsWith('.html'));
+    let queries = 0;
+    for (const f of files) {
+      const src = f.endsWith('.css') ? readFileSync(f, 'utf8') : [...readFileSync(f, 'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+      for (const m of src.matchAll(/@media[^{]*/g)) {
+        queries++;
+        expect(m[0], f).not.toMatch(/\(\s*(?:width|height)\s*[<>=]/);
+        expect(m[0], f).not.toMatch(/[<>]=?\s*(?:width|height)\s*\)/);
+      }
+    }
+    expect(queries).toBeGreaterThan(0);
   });
 });

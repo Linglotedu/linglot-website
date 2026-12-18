@@ -11,6 +11,15 @@ describe('result wording', () => {
     expect(kickerOf({ ...toan, label: { vi: 'HSG Toán cấp thành phố, Giải Nhì' } }, 'vi')).toBe('HSG Toán cấp thành phố');
   });
 
+  it('on English pages, a result with no English label gets an English kicker from its exam, not the Vietnamese label (FE4-3)', () => {
+    expect(kickerOf({ ...toan, label: { vi: 'HSG Toán cấp tỉnh, Giải Ba' } }, 'en')).toBe('Nghệ An provincial Maths HSG');
+    expect(kickerOf({ ...toan, label: { vi: 'HSG Tiếng Anh cấp trường, Giải Nhì', en: ' ' }, exam: 'hsg-anh' }, 'en')).toBe('English HSG');
+    expect(kickerOf({ ...ielts, label: { vi: 'IELTS 8.0' } }, 'en')).toBe('IELTS');
+    expect(kickerOf({ exam: 'chuyen', date: '2026', label: { vi: 'Đỗ lớp 10 chuyên Anh' } }, 'en')).toBe('Selective high-school entry');
+    // "other" has no English name: the Vietnamese label is all there is.
+    expect(kickerOf({ exam: 'other', date: '2026', label: { vi: 'Giải Olympic' } }, 'en')).toBe('Giải Olympic');
+  });
+
   it('shows the month of an IELTS test when the date has one (critique item 25), the year otherwise', () => {
     expect(whenOf(ielts, 'vi')).toBe('08/2026');
     expect(whenOf(ielts, 'en')).toBe('Aug 2026');

@@ -269,6 +269,44 @@ describe('deploy workflow', () => {
     expect(all).toMatch(/for i in \$\(seq 1 30\)/);
   });
 
+  /** Runs a step under bash -e, as GitHub does, with curl and sleep stand-ins; curl answers from `answers` in turn. */
+  const runWithCurl = (run: string, answers: string[]) => {
+    const dir = mkdtempSync(join(tmpdir(), 'curl-'));
+    writeFileSync(join(dir, 'answers'), answers.join('\n') + '\n');
+    // A number answers as the HTTP status; "fail" exits 7 the way curl does when it cannot connect.
+    const stub = `curl(){ a=$(head -n1 ${dir}/answers); sed -i 1d ${dir}/answers; if [ "$a" = fail ] || [ -z "$a" ]; then printf 000; return 7; fi; printf %s "$a"; }\nsleep(){ :; }`;
+    return spawnSync('bash', ['-e', '-c', `${stub}\n${run}`], { encoding: 'utf8' });
+  };
+
+  it('retries the live check after a connection error instead of ending on the first one (DEPLOY4-1)', () => {
+    const step = deploy.jobs.production.steps.find((s: Step) => s.name === 'Check the live site') as Step;
+    const ok = runWithCurl(step.run!, ['fail', 'fail', 'fail', '000', '200', '303']);
+    expect(ok.stdout).toContain('try 1: home 000, /api/lead 000');
+    expect(ok.status).toBe(0);
+    const never = runWithCurl(step.run!, Array(60).fill('fail'));
+    expect(never.stdout).toContain('try 30');
+    expect(never.stdout).toContain('::error::');
+    expect(never.status).toBe(1);
+  });
+
+  it('the uptime check runs every check and its error line even when one cannot connect (DEPLOY4-1)', () => {
+    const r = runWithCurl(uptime.jobs.check.steps[0].run, ['fail', '200', '200', '303', '403']);
+    expect(r.stdout).toContain('https://linglot.vn/staff/leads -> 403');
+    expect(r.stdout).toContain('::error::');
+    expect(r.status).toBe(1);
+  });
+
+  it('the deploy alert says whether the new version went live (DEPLOY4-2)', () => {
+    const step = deploy.jobs.production.steps.find((s: Step) => s.name === 'Deploy') as Step & { id?: string };
+    expect(step.id).toBe('deploy');
+    expect(deploy.jobs.production.outputs.deploy).toBe('${{ steps.deploy.outcome }}');
+    const what = deploy.jobs.alert.steps[0].env.WHAT as string;
+    expect(what).toContain("needs.production.outputs.deploy == 'success'");
+    expect(what).toContain('ĐÃ lên website');
+    expect(what).toContain('vẫn chạy bản cũ');
+    expect(readFileSync('docs/huong-dan/trien-khai.md', 'utf8')).toContain('Website hỏng sau một lần triển khai');
+  });
+
   it('gives the Cloudflare token only to the wrangler steps and the readiness check', () => {
     for (const [name, job] of Object.entries(deploy.jobs) as Array<[string, { env?: object; steps: Step[] }]>) {
       expect(job.env, `${name} has job-level env`).toBeUndefined();

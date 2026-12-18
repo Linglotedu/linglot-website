@@ -52,6 +52,12 @@ export function figureOf(r: ResultLike, lang: Lang): string {
 
 /** The line above the figure: the label without the figure, with the province named ("HSG Toán tỉnh Nghệ An"). */
 export function kickerOf(r: ResultLike, lang: Lang): string {
+  // No English label: name the exam in English rather than print the Vietnamese label above an
+  // English figure (final review FE4-3). Only "other" has no English name, so it keeps the label.
+  if (lang === 'en' && !r.label.en?.trim() && r.exam !== 'other') {
+    if (r.exam.startsWith('hsg') && !isProvincial(r)) return r.exam === 'hsg-toan' ? 'Maths HSG' : 'English HSG';
+    return r.exam === 'cambridge' ? 'Cambridge' : groupTitle(r.exam, isProvincial(r), 'en');
+  }
   const label = (lang === 'en' ? r.label.en : undefined) || r.label.vi;
   const figure = figureOf(r, lang);
   const bare = figure

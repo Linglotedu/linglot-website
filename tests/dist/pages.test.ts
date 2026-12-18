@@ -10,9 +10,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { PAGE_IDS, hreflangs, routes, type Lang, type PageId } from '../../src/i18n/routes';
 import { findClaims, properNames } from '../../scripts/check-claims';
 import { isPostUrl } from '../../src/lib/contact';
-import { previewResults, published } from '../../src/content/query';
+import { groupResults, previewResults, published } from '../../src/content/query';
 import { whenOf } from '../../src/lib/results';
-import { loadResults, loadTeachers } from '../content';
+import { loadResults, loadStats, loadTeachers } from '../content';
 import { rasterKind } from '../../scripts/raster';
 
 const DIST = join(process.cwd(), 'dist');
@@ -72,6 +72,11 @@ beforeAll(() => {
 });
 
 const read = (path: string) => pages.get(fileFor(path)) ?? '';
+/** One results group's <section>, from its opening tag to its closing tag. */
+const sectionOf = (html: string, id: string) => {
+  const start = html.search(new RegExp(`<section class="group[^"]*"[^>]*\\bid="${id}"`));
+  return start < 0 ? '' : html.slice(start, html.indexOf('</section>', start));
+};
 const label = (f: string) => relative(DIST, f).replace(/\\/g, '/');
 
 describe('route pages', () => {
@@ -348,8 +353,18 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
       expect(groups[0], path).toMatch(/^hsg-toan-/);
       // The jump chips are plain links to the groups.
       for (const g of groups) expect(hrefs(html), path).toContain(`#${g}`);
-      // One highlighter stroke per group, plus the hero phrase.
-      expect((html.match(/<mark\b/g) ?? []).length, path).toBe(groups.length + 1);
+      // At most one highlighter stroke per group (always on a provincial count), plus the hero
+      // phrase. A school-level prize roster or a card without a figure has none (CONTENT-4-2).
+      const provincial = new Map(groupResults(loadResults()).map((g) => [g.id, g.provincial]));
+      let inGroups = 0;
+      for (const g of groups) {
+        const section = sectionOf(html, g);
+        const marks = (section.match(/<mark\b/g) ?? []).length;
+        expect(marks, `${path} #${g}`).toBeLessThanOrEqual(1);
+        if (provincial.get(g)) expect(marks, `${path} #${g}`).toBe(1);
+        inGroups += marks;
+      }
+      expect((html.match(/<mark\b/g) ?? []).length - inGroups, path).toBe(1);
     }
   });
 
@@ -360,12 +375,23 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
     expect(visible(read(routes.results.en!)).includes('IELTS scores show all four skills')).toBe(full);
   });
 
-  it('the Maths prizes on the results page are a roster table, not cards', () => {
-    const html = read(routes.results.vi);
-    const maths = html.slice(html.indexOf('id="hsg-toan-'), html.indexOf('id="hsg-anh-'));
-    expect(maths).toMatch(/<table class="roster"/);
-    expect(maths).not.toMatch(/class="result /);
-    expect(visible(html)).toContain('Mỗi kết quả đều có link tới bài đăng gốc trên Facebook của Linglot.');
+  it('HSG prize groups are a roster table, not cards, while every result in them has a prize (CONTENT-4-2)', () => {
+    for (const path of [routes.results.vi, routes.results.en!]) {
+      const html = read(path);
+      for (const g of groupResults(loadResults()).filter((x) => x.exam.startsWith('hsg'))) {
+        const section = sectionOf(html, g.id);
+        const roster = g.items.every((e) => e.data.prize && !e.data.scores);
+        expect(/<table class="roster"/.test(section), `${path} #${g.id}`).toBe(roster);
+        expect(/class="result /.test(section), `${path} #${g.id}`).toBe(!roster);
+      }
+    }
+  });
+
+  it('says every result links to its post only while every result has a post link (CONTENT-4-1)', () => {
+    const results = loadResults();
+    const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
+    expect(visible(read(routes.results.vi)).includes('Mỗi kết quả đều có link tới bài đăng gốc trên Facebook của Linglot.')).toBe(allLinked);
+    expect(visible(read(routes.results.en!)).includes('Every result links to the original post')).toBe(allLinked);
   });
 
   it('the home preview shows six results in turn by exam, with their skill scores, and strokes one figure', () => {
@@ -400,7 +426,8 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
   it('the stats strip names the province and has two lines under each figure, the same on every page', () => {
     const facts = (path: string) => [...read(path).matchAll(/<li class="fact[\s\S]*?<\/li>/g)].map((m) => visible(m[0]).trim());
     const home = facts(routes.home.vi);
-    expect(home.join(' | ')).toContain('giải HSG Toán tỉnh Nghệ An');
+    // Each label as stats.yaml has it, so rewording a label in the CMS is not a test failure (CONTENT-4-4).
+    for (const st of loadStats()) expect(home.join(' | ')).toContain(st.label.vi);
     for (const path of [routes.maths.vi, routes.english.vi, routes.ielts.vi, routes['english-exams'].vi]) {
       for (const f of facts(path)) expect(home, path).toContain(f);
     }

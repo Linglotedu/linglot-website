@@ -213,9 +213,13 @@ và cạnh form ghi tên cô thay cho “Linglot”. Địa chỉ (`offlineAddre
 ## 5. Con số tổng: sửa ở đâu khi thêm hoặc gỡ thành tích
 
 Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, khối “Con cần học Toán
-cho mục tiêu nào?” của trang Toán, khối giải ở đầu trang Toán và trang thi chuyên/HSG, khung “Linglot trong vài
+cho mục tiêu nào?” của trang Toán, khung “Linglot trong vài
 dòng” của trang Về Linglot, các nhóm kết quả và chữ mô tả ảnh chia sẻ **tự đếm** từ các tệp thành tích, theo năm của số liệu tương
-ứng trong `stats.yaml` (trường `key`). Những chỗ viết tay sau thì phải sửa khi số thành tích thay đổi
+ứng trong `stats.yaml` (trường `key`). Riêng khối giải ở đầu trang Toán và trang thi chuyên/HSG, và thẻ
+IELTS ở đầu trang IELTS, lấy **năm mới nhất có kết quả**: thành tích đầu tiên của năm mới (ví dụ một giải
+năm 2027) thay ngay khối đó bằng con số của năm mới, trong khi câu “Năm 2026, …” viết tay vẫn nói năm cũ.
+Khi thêm kết quả đầu tiên của một năm mới, báo người nhờ điều này, và sửa câu viết tay khi trung tâm
+chuyển số liệu sang năm mới. Những chỗ viết tay sau thì phải sửa khi số thành tích thay đổi
 (lệnh `npm run verify` báo lỗi và chỉ ra trang nào còn ghi số cũ):
 
 - `src/content/stats/stats.yaml`: con số, diễn giải và dòng phụ `detail` (ví dụ “6 Nhì · 4 Ba · 2 Khuyến

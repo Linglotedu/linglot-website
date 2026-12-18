@@ -14,7 +14,7 @@ import { verifyAccess } from './access';
 import { readCapped } from './body';
 import type { Env } from './env';
 import { vnTime } from './mail';
-import { displayPhone } from './phone';
+import { displayPhone, normalizePhone } from './phone';
 import { SUBJECT_KEYS, SUBJECTS, type Subject } from './thanks';
 
 export const STATUSES = ['new', 'contacted', 'enrolled', 'closed'] as const;
@@ -71,6 +71,15 @@ export type View = Status | 'suspect';
 const isView = (s: unknown): s is View => s === 'suspect' || isStatus(s);
 const viewQuery = (v: View | null) => (v === 'suspect' ? 'suspect=1' : v ? `status=${v}` : '');
 const viewLabel = (v: View) => (v === 'suspect' ? 'Nghi spam' : STATUS_LABEL[v]);
+/** A phone search (final review SEC4-1): what staff typed, and the number it reads as, if any. */
+export type Search = { typed: string; phone: string | null };
+/** Where a saved or deleted lead goes back to: the same tab, or the same phone search. */
+function backQuery(form: URLSearchParams): URLSearchParams {
+  const phone = normalizePhone(form.get('q') ?? '');
+  if (phone) return new URLSearchParams({ q: phone });
+  const back = form.get('back');
+  return new URLSearchParams(isView(back) ? viewQuery(back) : '');
+}
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -130,7 +139,9 @@ async function staff(request: Request, env: Env): Promise<Response> {
     const saved = url.searchParams.get('saved');
     const d = url.searchParams.get('deleted');
     const deleted = d && /^[1-9]\d{0,3}$/.test(d) ? Number(d) : 0;
-    return html(await listPage(env, user.email, view, saved && UUID.test(saved) ? saved : null, deleted));
+    const q = url.searchParams.get('q')?.trim();
+    const search: Search | null = q ? { typed: q.slice(0, 40), phone: normalizePhone(q.slice(0, 40)) } : null;
+    return html(await listPage(env, user.email, search ? null : view, saved && UUID.test(saved) ? saved : null, deleted, search));
   }
   if (pathname === '/staff/leads.csv') {
     if (!read) return text('Method not allowed', 405, { Allow: 'GET' });
@@ -157,7 +168,6 @@ async function updateLead(request: Request, env: Env, id: string, email: string)
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, HEARD_MAX);
-  const back = form.get('back');
 
   // "Ngừng nhận tin khai giảng" only ever withdraws the news consent; staff cannot give it.
   const stopNews = form.get('stop_news') === 'on';
@@ -171,7 +181,7 @@ async function updateLead(request: Request, env: Env, id: string, email: string)
   if (!res.meta.changes) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
   // Back to the same tab, with a line saying what was saved: a lead that moved out of the filter
   // would otherwise just vanish from the list.
-  const q = new URLSearchParams(isView(back) ? viewQuery(back) : '');
+  const q = backQuery(form);
   q.set('saved', id);
   return redirect(`/staff/leads?${q}#lead-${id}`);
 }
@@ -191,20 +201,22 @@ async function deleteLead(request: Request, env: Env, id: string, email: string)
   const res = await env.DB.prepare('DELETE FROM leads WHERE phone = (SELECT phone FROM leads WHERE id = ?)').bind(id).run();
   if (!res.meta.changes) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
   console.log(`${res.meta.changes} lead(s) deleted on request by ${email}`);
-  const back = form.get('back');
-  const q = new URLSearchParams(isView(back) ? viewQuery(back) : '');
+  const q = backQuery(form);
   q.set('deleted', String(res.meta.changes));
   return redirect(`/staff/leads?${q}`);
 }
 
-async function listPage(env: Env, email: string, filter: View | null, savedId: string | null, deleted = 0): Promise<string> {
+async function listPage(env: Env, email: string, filter: View | null, savedId: string | null, deleted = 0, search: Search | null = null): Promise<string> {
   const saved = savedId
     ? await env.DB.prepare('SELECT parent_name, status FROM leads WHERE id = ?').bind(savedId).first<{ parent_name: string; status: Status }>()
     : null;
   const [counts, suspects, rows] = await env.DB.batch<Record<string, unknown>>([
     env.DB.prepare('SELECT status, COUNT(*) AS n FROM leads GROUP BY status'),
     env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE suspect = 1'),
-    filter === 'suspect'
+    // Every lead of one phone, with no 300 cap: the way to reach an older lead (SEC4-1).
+    search
+      ? env.DB.prepare('SELECT * FROM leads WHERE phone = ? ORDER BY created_at DESC').bind(search.phone ?? '')
+      : filter === 'suspect'
       ? env.DB.prepare('SELECT * FROM leads WHERE suspect = 1 ORDER BY created_at DESC LIMIT ?').bind(LIST_LIMIT)
       : filter
         ? env.DB.prepare('SELECT * FROM leads WHERE status = ? ORDER BY created_at DESC LIMIT ?').bind(filter, LIST_LIMIT)
@@ -213,7 +225,7 @@ async function listPage(env: Env, email: string, filter: View | null, savedId: s
   const n: Partial<Record<View, number>> = {};
   for (const r of counts.results as Array<{ status: Status; n: number }>) n[r.status] = r.n;
   n.suspect = (suspects.results[0] as { n: number } | undefined)?.n ?? 0;
-  return renderList(rows.results as unknown as LeadRow[], n, email, filter, saved, deleted);
+  return renderList(rows.results as unknown as LeadRow[], n, email, filter, saved, deleted, search);
 }
 
 /** The list page from rows already read (newest first) and the count per status. */
@@ -224,21 +236,25 @@ export function renderList(
   filter: View | null,
   saved: { parent_name: string; status: Status } | null = null,
   deleted = 0,
+  search: Search | null = null,
 ): string {
   const total = STATUSES.reduce((a, s) => a + (n[s] ?? 0), 0);
   const shown = filter ? (n[filter] ?? 0) : total;
 
   const tabs = [
-    `<a href="/staff/leads"${filter ? '' : ' aria-current="page"'}>Tất cả <span>${total}</span></a>`,
+    `<a href="/staff/leads"${filter || search ? '' : ' aria-current="page"'}>Tất cả <span>${total}</span></a>`,
     ...STATUSES.map(
       (s) => `<a href="/staff/leads?status=${s}"${filter === s ? ' aria-current="page"' : ''}>${STATUS_LABEL[s]} <span>${n[s] ?? 0}</span></a>`,
     ),
     `<a href="/staff/leads?suspect=1"${filter === 'suspect' ? ' aria-current="page"' : ''}>Nghi spam <span>${n.suspect ?? 0}</span></a>`,
   ].join('');
 
-  const empty = `<p class="empty">${filter ? `Không có đăng ký nào ở mục “${viewLabel(filter)}”.` : 'Chưa có đăng ký nào từ website.'}</p>`;
+  const empty = `<p class="empty">${search ? (search.phone ? `Không có đăng ký nào từ số ${esc(displayPhone(search.phone))}.` : `Số điện thoại chưa đúng: “${esc(search.typed)}”. Gõ đủ 10 số, ví dụ 0961 704 435.`) : filter ? `Không có đăng ký nào ở mục “${viewLabel(filter)}”.` : 'Chưa có đăng ký nào từ website.'}</p>`;
+  const found = search?.phone && leads.length
+    ? `<p class="note">Tìm số ${esc(displayPhone(search.phone))}: ${leads.length} đăng ký. <a href="/staff/leads">Bỏ tìm</a></p>`
+    : '';
   const more =
-    shown > leads.length
+    !search && shown > leads.length
       ? `<p class="note">Đang hiện ${leads.length} đăng ký mới nhất trên tổng số ${shown}. Tải file CSV để xem đủ.</p>`
       : '';
 
@@ -301,6 +317,8 @@ input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2px solid #
 .confirm input{width:22px;height:22px;margin:2px 0 0}
 .btn.danger{border-color:#B3261E;color:#B3261E}
 .empty,.note{background:#fff;border-radius:12px;padding:14px;margin:0 0 12px}
+.find{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin:0 0 12px}
+.find label{display:grid;gap:4px;flex:1 1 14rem;font-size:14px;font-weight:600}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -311,17 +329,18 @@ input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2px solid #
 <div class="tools"><a class="btn" href="/staff/leads.csv">Tải CSV (Excel)</a><a class="btn" href="/cdn-cgi/access/logout">Đăng xuất</a></div>
 </header>
 <nav aria-label="Lọc theo trạng thái">${tabs}</nav>
+<form class="find" method="get" action="/staff/leads" role="search"><label>Tìm theo số điện thoại <span class="hint">(cả đăng ký cũ không hiện trong danh sách)</span><input type="text" name="q" inputmode="tel" autocomplete="off" value="${esc(search?.typed ?? '')}"></label><button class="btn" type="submit">Tìm</button></form>
 ${saved ? `<p class="saved" role="status">Đã lưu: ${esc(saved.parent_name)} → ${STATUS_LABEL[saved.status]}</p>` : ''}
 ${deleted ? `<p class="saved" role="status">Đã xóa vĩnh viễn ${deleted} đăng ký (mọi đăng ký từ số điện thoại đó) theo yêu cầu của phụ huynh.</p>` : ''}
-${more}
-${leads.length ? `<ol>${leads.map((l) => leadItem(l, filter)).join('\n')}</ol>` : empty}
+${found}${more}
+${leads.length ? `<ol>${leads.map((l) => leadItem(l, filter, search?.phone ?? null)).join('\n')}</ol>` : empty}
 <datalist id="heard-list">${HEARD_SUGGESTIONS.map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
 </div>
 </body>
 </html>`;
 }
 
-function leadItem(l: LeadRow, filter: View | null): string {
+function leadItem(l: LeadRow, filter: View | null, searched: string | null = null): string {
   const phone = displayPhone(l.phone);
   const subjects = subjectNames(l.subjects);
   const utm = [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(' / ');
@@ -338,6 +357,11 @@ function leadItem(l: LeadRow, filter: View | null): string {
     (s) =>
       `<label class="chip"><input type="radio" name="status" value="${s}"${l.status === s ? ' checked' : ''}><span>${STATUS_LABEL[s]}<span class="vh">: ${STATUS_HELP[s]}</span></span></label>`,
   ).join('');
+  const back = searched
+    ? `<input type="hidden" name="q" value="${esc(searched)}">`
+    : filter
+      ? `<input type="hidden" name="back" value="${filter}">`
+      : '';
   const done = l.handled_by ? `<span class="done">Cập nhật: ${esc(l.handled_by)}, ${vnTime(l.updated_at)}</span>` : '';
   return `<li id="lead-${l.id}">
 <div class="top"><span class="badge ${l.status}">${STATUS_LABEL[l.status]}</span>${l.suspect ? '<span class="badge suspect">Nghi spam</span>' : ''}<time datetime="${new Date(l.created_at).toISOString()}">${vnTime(l.created_at)}</time></div>
@@ -352,13 +376,13 @@ function leadItem(l: LeadRow, filter: View | null): string {
 <fieldset><legend>Trạng thái</legend>${radios}</fieldset>
 <label class="heard">Phụ huynh biết Linglot qua đâu? <span class="hint">(hỏi: “Anh/chị biết Linglot qua đâu?”)</span><input type="text" name="source_heard" list="heard-list" maxlength="${HEARD_MAX}" value="${esc(l.source_heard ?? '')}" autocomplete="off"></label>
 ${l.consent_news ? `<label class="confirm"><input type="checkbox" name="stop_news"> Phụ huynh xin ngừng nhận tin khai giảng</label>` : ''}
-${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}
+${back}
 <div class="row"><button class="btn primary" type="submit">Lưu</button>${done}</div>
 </form>
 <details class="erase"><summary>Xóa vĩnh viễn (khi phụ huynh yêu cầu)</summary>
 <form method="post" action="/staff/leads/${l.id}/delete">
 <label class="confirm"><input type="checkbox" name="confirm" required> Phụ huynh đã yêu cầu xóa. Xóa mọi đăng ký từ số điện thoại này; tôi hiểu thông tin sẽ mất hẳn, không khôi phục được.</label>
-${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}
+${back}
 <button class="btn danger" type="submit">Xóa vĩnh viễn</button>
 </form>
 </details>
@@ -369,6 +393,9 @@ ${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}
 export function csvCell(v: unknown): string {
   let s = v === null || v === undefined ? '' : String(v);
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  // Excel set to ";" as its list separator (common on Vietnamese Windows, ruling R8) splits a line at
+  // ";" whatever the quotes say, so a formula after a ";" or a tab starts a cell too (SEC4-3).
+  s = s.replace(/([;\t]\s*)(?=[=+\-@])/g, "$1'");
   return /[",\r\n]|^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

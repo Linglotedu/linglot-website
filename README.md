@@ -102,5 +102,6 @@ committed. The launch steps, with who does each, are in
   (enforced by `lint:claims` and `tests/dist/numbers.test.ts`).
 - No prices anywhere; the fee explainer says what a fee depends on and invites a Zalo message.
 - A result is shown only with the family's consent on file.
-- No third-party scripts, pixels or cookies on the public site; cookies are host-only; HSTS without
+- No advertising or social pixels and no cookies on the public site; the only outside script is
+  Cloudflare Web Analytics (cookieless, runbook step 6); cookies are host-only; HSTS without
   `includeSubDomains`, so `app.linglot.vn` stays free.
