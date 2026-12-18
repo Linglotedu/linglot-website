@@ -1,57 +1,128 @@
 /**
- * The deploy pipeline (plan Task 10): main is checked, migrated and deployed in that order; other
- * branches get a preview; with no Cloudflare secrets everything is skipped with a notice, never
- * failed; the Worker is attached to linglot.vn itself.
+ * The deploy pipeline (plan Task 10, D-015, D-016): main is checked, migrated and deployed in that
+ * order; a push that changes only content deploys at once, anything else waits for a reviewer; the
+ * Cloudflare token is only in the steps that need it and never in a job that runs unreviewed code
+ * from another branch; without the secrets everything is skipped with a notice, never failed.
  */
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 
-const deploy = parse(readFileSync('.github/workflows/deploy.yml', 'utf8'));
+const deployText = readFileSync('.github/workflows/deploy.yml', 'utf8');
+const deploy = parse(deployText);
 const uptime = parse(readFileSync('.github/workflows/uptime.yml', 'utf8'));
-/** wrangler.jsonc without its // comments (none of its strings contain "//" after a quote-free run). */
+const ci = parse(readFileSync('.github/workflows/ci.yml', 'utf8'));
+/** wrangler.jsonc without its // comment lines. */
 const wrangler = JSON.parse(
   readFileSync('wrangler.jsonc', 'utf8')
     .split('\n')
     .map((l) => l.replace(/^\s*\/\/.*$/, ''))
     .join('\n'),
 );
-const runs = (job: { steps: Array<{ run?: string }> }) => job.steps.map((s) => s.run ?? '').join('\n');
+type Step = { run?: string; uses?: string; env?: Record<string, string>; if?: string; name?: string };
+const runs = (job: { steps: Step[] }) => job.steps.map((s) => s.run ?? '').join('\n');
 
 describe('deploy workflow', () => {
-  it('skips with a notice when the Cloudflare secrets are missing', () => {
-    const check = runs(deploy.jobs.secrets);
-    expect(check).toContain('::notice');
-    expect(check).not.toMatch(/exit 1/);
-    for (const job of ['production', 'preview']) {
-      expect(deploy.jobs[job].needs).toBe('secrets');
-      expect(deploy.jobs[job].if).toContain("needs.secrets.outputs.ready == 'true'");
-    }
+  it('runs on pushes to main and by hand only, with read-only repository access', () => {
+    expect(deploy.on.push.branches).toEqual(['main']);
+    expect(deploy.on).toHaveProperty('workflow_dispatch');
+    for (const wf of [deploy, uptime, ci]) expect(wf.permissions).toEqual({ contents: 'read' });
   });
 
-  it('on main: verify, then migrate D1 remotely, then deploy, then check the live site', () => {
-    const job = deploy.jobs.production;
-    expect(job.if).toContain("github.ref == 'refs/heads/main'");
-    const all = runs(job);
+  it('sends content-only pushes to production-content and everything else to the reviewed production environment', () => {
+    expect(deploy.jobs.production.needs).toBe('classify');
+    expect(deploy.jobs.production.environment.name).toBe(
+      "${{ needs.classify.outputs.content_only == 'true' && 'production-content' || 'production' }}",
+    );
+  });
+
+  describe('the content-only classifier', () => {
+    const step = deploy.jobs.classify.steps.find((s: Step) => s.env?.CONTENT_PATHS) as Step;
+    const re = new RegExp(step.env!.CONTENT_PATHS);
+    it.each([
+      'src/content/results/hsg-toan-nguyen-van-a.yaml',
+      'src/content/teachers/co-ha.md',
+      'src/content/settings/site.yaml',
+      'src/assets/uploads/anh-lop.webp',
+      'docs/huong-dan/sua-noi-dung.md',
+      'AGENTS.md',
+    ])('treats %s as content', (p) => expect(re.test(p)).toBe(true));
+    it.each([
+      'src/content/totals.ts',
+      'src/content/schemas.ts',
+      'src/content.config.ts',
+      'worker/lead.ts',
+      'package.json',
+      'package-lock.json',
+      'scripts/check-claims.ts',
+      'public/admin/cms/config.yml',
+      'src/pages/index.astro',
+      'wrangler.jsonc',
+      'src/content/results/../../../worker/x.yaml',
+    ])('treats %s as code', (p) => expect(re.test(p)).toBe(false));
+
+    it('says false for a new branch, a manual run or a diff with any code file', () => {
+      const script = step.run!;
+      const run = (before: string, files: string[]) => {
+        // Stand-in git: `cat-file` succeeds only for the commit "good"; `diff` prints the files.
+        const git = `git(){ case "$1" in cat-file) [ "$3" = 'good^{commit}' ];; diff) printf '%s\\n' ${files.map((f) => `'${f}'`).join(' ')};; esac; }`;
+        const output = join(mkdtempSync(join(tmpdir(), 'gh-out-')), 'out');
+        writeFileSync(output, '');
+        execFileSync('bash', ['-c', `${git}\n${script}`], {
+          env: { ...process.env, BEFORE: before, GITHUB_SHA: 'head', GITHUB_OUTPUT: output, CONTENT_PATHS: step.env!.CONTENT_PATHS },
+          stdio: 'ignore',
+        });
+        return readFileSync(output, 'utf8').match(/content_only=(true|false)/)![1];
+      };
+      expect(run('good', ['src/content/results/a.yaml', 'src/assets/uploads/b.webp'])).toBe('true');
+      expect(run('good', ['src/content/results/a.yaml', 'worker/lead.ts'])).toBe('false');
+      expect(run('0000000000000000000000000000000000000000', ['src/content/results/a.yaml'])).toBe('false');
+      expect(run('', ['src/content/results/a.yaml'])).toBe('false');
+      expect(run('missing', ['src/content/results/a.yaml'])).toBe('false');
+    });
+  });
+
+  it('on main: verify, then migrate D1 remotely, then deploy, then check the live site with retries', () => {
+    const all = runs(deploy.jobs.production);
     const order = ['npm ci', 'npm run verify', 'd1 migrations apply linglot-leads --remote', 'wrangler deploy', 'https://linglot.vn/api/lead'].map((s) =>
       all.indexOf(s),
     );
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(all).toMatch(/for i in \$\(seq 1 30\)/);
   });
 
-  it('on other branches: uploads a preview version and never migrates or deploys', () => {
+  it('gives the Cloudflare token only to the wrangler steps and the readiness check', () => {
+    for (const [name, job] of Object.entries(deploy.jobs) as Array<[string, { env?: object; steps: Step[] }]>) {
+      expect(job.env, `${name} has job-level env`).toBeUndefined();
+      for (const s of job.steps) {
+        const usesToken = JSON.stringify(s.env ?? {}).includes('CLOUDFLARE_API_TOKEN');
+        if (usesToken) expect(s.run ?? '', `${name}: ${s.name ?? s.run}`).toMatch(/wrangler|TOKEN/);
+      }
+    }
+  });
+
+  it('skips with a notice, not a failure, when the secrets are missing', () => {
+    const ready = deploy.jobs.production.steps[0] as Step;
+    expect(ready.run).toContain('::notice');
+    expect(ready.run).not.toMatch(/exit 1/);
+    for (const s of deploy.jobs.production.steps.slice(1) as Step[]) expect(s.if).toBe("steps.ready.outputs.ready == 'true'");
+  });
+
+  it('runs previews only by hand, in the reviewed preview environment, and never migrates or deploys from them', () => {
     const job = deploy.jobs.preview;
-    expect(job.if).toContain("github.ref != 'refs/heads/main'");
+    expect(job.if).toBe("github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'");
+    expect(job.environment).toBe('preview');
     const all = runs(job);
     expect(all).toContain('wrangler versions upload --preview-alias');
     expect(all).not.toMatch(/migrations apply|wrangler deploy/);
   });
 
-  it('keeps the secrets out of the logs and out of the repository', () => {
-    const text = readFileSync('.github/workflows/deploy.yml', 'utf8');
-    expect(text).not.toMatch(/echo\s+"?\$\{?\{?\s*secrets/);
-    expect(text).toContain('${{ secrets.CLOUDFLARE_API_TOKEN }}');
+  it('never echoes a secret', () => {
+    expect(deployText).not.toMatch(/echo[^\n]*secrets\./);
   });
 });
 

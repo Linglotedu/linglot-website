@@ -18,6 +18,8 @@ export const MAX_LEAD_BODY = 32 * 1024;
 const MIN_FILL_MS = 3000;
 const RATE_WINDOW_MS = 10 * 60_000;
 const RATE_LIMIT = 5;
+/** After this many leads from one address in 10 minutes, further ones are stored without an alert. */
+const ALERT_CAP = 20;
 const DEDUPE_MS = 10 * 60_000;
 const IN_APP_UA = /FBAN|FBAV|FB_IAB|FBIOS|Zalo/i;
 
@@ -98,23 +100,26 @@ function samePath(request: Request): string | null {
   }
 }
 
-/** Records this post for the IP-rate signal; true when it is the 6th or later in 10 minutes. */
-async function overRate(env: Env, request: Request, now: number): Promise<boolean> {
+/** Records this post for the IP-rate signal; returns how many came from the same address in the last 10 minutes before it. */
+async function priorFromSameIp(env: Env, request: Request, now: number): Promise<number> {
   const ip = request.headers.get('CF-Connecting-IP');
-  if (!ip) return false;
+  if (!ip) return 0;
   if (!env.IP_SALT) {
     console.error('IP_SALT is not set: the per-IP spam signal is off');
-    return false;
+    return 0;
   }
   const hash = await sha256Hex(ip + env.IP_SALT);
   const [count] = await env.DB.batch<{ n: number }>([
     env.DB.prepare('SELECT COUNT(*) AS n FROM rate WHERE ip_hash = ? AND created_at > ?').bind(hash, now - RATE_WINDOW_MS),
     env.DB.prepare('INSERT INTO rate (ip_hash, created_at) VALUES (?, ?)').bind(hash, now),
   ]);
-  return (count.results[0]?.n ?? 0) >= RATE_LIMIT;
+  return count.results[0]?.n ?? 0;
 }
 
-/** Inserts the lead unless the same phone sent the same details in the last 10 minutes. */
+/**
+ * Inserts the lead unless the same phone sent the same details (news consent included: a changed
+ * consent is a new consent record) in the last 10 minutes.
+ */
 async function insertLead(env: Env, l: LeadRecord, suspect: boolean): Promise<boolean> {
   const subjects = l.subjects.join(',');
   const res = await env.DB.prepare(
@@ -123,7 +128,7 @@ async function insertLead(env: Env, l: LeadRecord, suspect: boolean): Promise<bo
      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, 1, ?16, ?17, ?2
      WHERE NOT EXISTS (
        SELECT 1 FROM leads WHERE phone = ?4 AND created_at > ?18
-         AND parent_name = ?3 AND grade = ?5 AND subjects = ?6 AND note = ?7)`,
+         AND parent_name = ?3 AND grade = ?5 AND subjects = ?6 AND note = ?7 AND consent_news = ?16)`,
   )
     .bind(
       l.id, l.created_at, l.parent_name, l.phone, l.grade, subjects, l.note, l.lang, l.page, l.page_path,
@@ -175,9 +180,12 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
   const done = new Response(null, { status: 303, headers: { Location: thanksPath(v.lang) } });
 
   try {
-    if (await overRate(env, request, now)) reasons.push('hơn 5 đăng ký từ cùng một địa chỉ mạng trong 10 phút');
+    const prior = await priorFromSameIp(env, request, now);
+    if (prior >= RATE_LIMIT) reasons.push('hơn 5 đăng ký từ cùng một địa chỉ mạng trong 10 phút');
     const inserted = await insertLead(env, lead, reasons.length > 0);
-    if (inserted) ctx.waitUntil(alertLead(env, lead, origin, true));
+    // A flood from one address is still stored (never rejected), but stops filling the inbox.
+    if (inserted && prior < ALERT_CAP) ctx.waitUntil(alertLead(env, lead, origin, true));
+    else if (inserted) console.warn(`lead ${lead.id}: alert skipped, ${prior} leads from the same address in 10 minutes`);
     return done;
   } catch (e) {
     console.error(`lead ${lead.id}: could not store in D1:`, String(e));

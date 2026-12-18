@@ -34,3 +34,13 @@ describe('POST /api/lead dedupe', () => {
     expect(await leads()).toHaveLength(2);
   });
 });
+
+describe('dedupe and the news consent', () => {
+  it('a resend that newly ticks "receive news" is stored as a new consent record', async () => {
+    await postLead(noJsForm());
+    await postLead(noJsForm({ consent_news: 'on' }));
+    const rows = await leads();
+    expect(rows).toHaveLength(2);
+    expect(rows.map((r) => r.consent_news)).toEqual([0, 1]);
+  });
+});

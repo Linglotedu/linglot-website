@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { CONSENT_VERSION, ui, t } from '../../src/i18n/ui';
 
@@ -18,6 +20,16 @@ describe('ui strings', () => {
     expect(t('en', 'reply.promise')).toBe('We usually reply within 1–2 hours, 8:00–22:00 (Vietnam time)');
     expect(t('vi', 'lang.switch')).toBe('English');
     expect(t('en', 'lang.switch')).toBe('Tiếng Việt');
+  });
+  it('the reply promise in the settings file is the same as the one written across the site', () => {
+    // The CMS shows it read-only: it also appears in the hero, menu, thank-you page and prose.
+    const site = parse(readFileSync('src/content/settings/site.yaml', 'utf8'));
+    expect(site.replyPromise.vi).toBe(t('vi', 'reply.promise'));
+    expect(site.replyPromise.en).toBe(t('en', 'reply.promise'));
+  });
+  it('the English phone error shows overseas families another way in', () => {
+    expect(t('en', 'error.phone')).toMatch(/Vietnamese mobile number/);
+    expect(t('en', 'error.phone')).toMatch(/Zalo or Messenger/);
   });
   it('exports the consent version', () => {
     expect(CONSENT_VERSION).toBe('2026-12-18');

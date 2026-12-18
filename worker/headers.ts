@@ -14,6 +14,13 @@ export const SECURITY_HEADERS: Record<string, string> = {
 };
 
 /**
+ * The pages the Worker renders itself (/staff, the form shown again after an error) and its other
+ * responses carry no script at all, so they get a stricter CSP than the static site: nothing may
+ * run, only their own inline styles, own images and forms to this site.
+ */
+export const WORKER_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+
+/**
  * The CMS at /admin/cms/ (Sveltia, served from this site) talks to GitHub's API and, once it is
  * set up, to the Sveltia CMS Additions Worker (an *.workers.dev address, https and wss). Its
  * script needs no inline code and no eval. The script itself is the pinned copy served from this

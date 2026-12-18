@@ -28,7 +28,7 @@ describe('POST /api/lead validation', () => {
     expect(res.status).toBe(400);
     const html = await res.text();
     expect(html).toContain('lang="en"');
-    expect(html).toContain('That phone number does not look right');
+    expect(html).toContain('Please enter a Vietnamese mobile number');
   });
 
   it('requires the consent box, a name and a grade from 6 to 12', async () => {

@@ -7,7 +7,7 @@
 import type { Env } from './env';
 import { handleEvent } from './event';
 import { handleLead } from './lead';
-import { SECURITY_HEADERS } from './headers';
+import { SECURITY_HEADERS, WORKER_CSP } from './headers';
 import { runDaily } from './scheduled';
 import { handleStaff } from './staff';
 
@@ -16,6 +16,8 @@ function secure(res: Response, privatePath: boolean): Response {
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
   out.headers.delete('Set-Cookie');
   if (privatePath) {
+    // Worker-made pages and answers run no script (static files keep the site CSP).
+    out.headers.set('Content-Security-Policy', WORKER_CSP);
     out.headers.set('Cache-Control', 'no-store');
     out.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }

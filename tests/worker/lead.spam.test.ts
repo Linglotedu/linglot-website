@@ -55,3 +55,20 @@ describe('POST /api/lead spam signals (never rejected)', () => {
     expect(await leads()).toHaveLength(1);
   });
 });
+
+describe('a flood from one address (alerts capped, every lead still stored)', () => {
+  it('stores all 25 leads but sends alerts only for the first 20', async () => {
+    const { fakeMail } = await import('./helpers');
+    const mail = fakeMail();
+    for (let i = 0; i < 25; i++) {
+      const res = await postLead(noJsForm({ phone: `0912345${String(i).padStart(3, '0')}` }), {
+        env: { MAIL: mail as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' },
+      });
+      expect(res.status).toBe(303);
+    }
+    const rows = await leads();
+    expect(rows).toHaveLength(25);
+    expect(rows.filter((r) => r.suspect === 1)).toHaveLength(20);
+    expect(mail.send).toHaveBeenCalledTimes(20);
+  });
+});

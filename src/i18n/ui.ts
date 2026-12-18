@@ -189,7 +189,7 @@ const en: Record<UiKey, string> = {
   'form.optOut': 'To stop being contacted, just message "HỦY" ("cancel") to us on Zalo.',
   'error.summary': 'Please check the following:',
   'error.name': 'Please enter your name.',
-  'error.phone': 'That phone number does not look right. Please check it (for example 0912 345 678).',
+  'error.phone': 'Please enter a Vietnamese mobile number (for example 0912 345 678). Outside Vietnam? Message us on Zalo or Messenger instead.',
   'error.consent': 'We need your agreement to contact you before we can send the request.',
   'error.server': 'We could not send your request. Please try again in a few minutes, or message us on Zalo.',
   'error.tooMany': 'Too many requests. Please try again in a few minutes.',

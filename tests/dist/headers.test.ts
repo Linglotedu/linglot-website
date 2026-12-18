@@ -42,6 +42,19 @@ describe('dist/_headers', () => {
     expect(CMS_HEADERS['X-Robots-Tag']).toContain('noindex');
   });
 
+  it('narrows the CMS CSP to the Additions address as soon as config.yml names it', () => {
+    const m = readFileSync('public/admin/cms/config.yml', 'utf8').match(/^\s*base_url:\s*(https:\/\/\S+)/m);
+    const csp = CMS_HEADERS['Content-Security-Policy'];
+    if (!m) {
+      expect(csp).toContain('https://*.workers.dev');
+      return;
+    }
+    const host = new URL(m[1]).host;
+    expect(csp).toContain(`https://${host}`);
+    expect(csp).toContain(`wss://${host}`);
+    expect(csp).not.toContain('*.workers.dev');
+  });
+
   it('lets browsers keep the hashed build files for a year, and nothing else', () => {
     expect(rules['/_astro/*']).toEqual({ 'Cache-Control': 'public, max-age=31536000, immutable' });
     expect(Object.keys(rules).sort()).toEqual(['/*', '/_astro/*', '/admin/*']);

@@ -46,8 +46,10 @@ việc này cần anh Trí, và ghi lại yêu cầu.
    `/thanh-tich`, `/toan`, `/en/results`). Kiểm tra trên khổ điện thoại nếu được.
 6. **Tóm tắt cho người nhờ** những gì sẽ thay đổi trên website, và **chờ họ đồng ý**.
 7. **Đăng:** commit lên nhánh `main` với lời nhắn tiếng Việt rõ ràng (ví dụ “Thêm thành tích IELTS
-   7.5 của Nguyễn Minh Anh”), rồi push. Website tự triển khai sau khoảng 5 phút (GitHub Actions →
-   Cloudflare). Mở `https://linglot.vn` để xác nhận, rồi báo lại người nhờ.
+   7.5 của Nguyễn Minh Anh”), rồi push. Thay đổi chỉ gồm nội dung (mục 3) tự triển khai sau khoảng 5
+   phút (GitHub Actions → Cloudflare). Thay đổi có đụng tới tệp khác (ví dụ con số trong một tệp
+   `.astro`) phải chờ anh Trí duyệt trên GitHub; khi đó báo người nhờ rằng website cập nhật sau khi
+   anh Trí duyệt. Mở `https://linglot.vn` để xác nhận, rồi báo lại người nhờ.
 
 Nếu không có quyền push lên `main`, hoặc lần triển khai trên GitHub Actions báo lỗi, dừng lại và báo
 anh Trí kèm thông báo lỗi.
@@ -178,7 +180,9 @@ pages: ["faq", "contact"]
 
 ### Số liệu, liên hệ, học phí
 
-Sửa thẳng trong `stats.yaml` hoặc `site.yaml`, giữ nguyên cấu trúc. `zalo` chỉ gồm chữ số. Số điện
+Sửa thẳng trong `stats.yaml` hoặc `site.yaml`, giữ nguyên cấu trúc. Không sửa `replyPromise` (lời hẹn
+trả lời): câu này còn nằm trong `src/i18n/ui.ts` và nhiều đoạn văn; đổi giờ trả lời là việc của anh
+Trí. `zalo` chỉ gồm chữ số. Số điện
 thoại đầu tiên trong `phones` là số hiện ở nút “Gọi”.
 
 ## 5. Con số tổng: sửa ở đâu khi thêm hoặc gỡ thành tích

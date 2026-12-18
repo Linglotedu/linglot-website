@@ -37,7 +37,9 @@ lời trước 9 giờ sáng hôm sau.
    đóng”.
 
 Tên người bấm **Lưu** được ghi lại tự động. Nhãn **Nghi spam** chỉ là gợi ý (gửi quá nhanh, hoặc
-nhiều lần từ một nơi): vẫn gọi thử, có khi đó là phụ huynh thật.
+nhiều lần từ một nơi): vẫn gọi thử, có khi đó là phụ huynh thật. Mục **Nghi spam** ở đầu danh sách
+gom các đăng ký này lại để xử lý nhanh. Khi một nơi gửi hơn 20 đăng ký trong 10 phút, các đăng ký sau
+vẫn được lưu nhưng không gửi email báo nữa, để hộp thư không bị ngập.
 
 ## Tải danh sách về Excel
 
@@ -60,6 +62,8 @@ nhất.
 Trả lời trong **2 ngày làm việc**. Người phụ trách: cô Hà, anh Trí thay khi cô vắng.
 
 - **Hỏi Linglot đang giữ thông tin gì:** gửi lại cho phụ huynh những gì có trong đăng ký của họ.
+- **Chỉ không muốn nhận tin khai giảng nữa:** mở đăng ký → đánh dấu **Phụ huynh xin ngừng nhận tin
+  khai giảng** → **Lưu**, và gỡ số đó khỏi danh sách gửi tin trên Zalo.
 - **Không muốn được liên hệ nữa** (ví dụ nhắn “HỦY”): chuyển sang **Đã đóng**, ghi “ngừng liên hệ”
   vào ô “biết Linglot qua đâu” nếu cần, và không gọi hay nhắn lại. Gỡ số đó khỏi danh sách nhận tin
   trên Zalo.

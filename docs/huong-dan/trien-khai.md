@@ -16,10 +16,25 @@ tệp này.
 - Email Routing: `lienhe@linglot.vn` và `tuyensinh@linglot.vn` chuyển về Gmail của Linglot.
 - Các giá trị trên đã nằm trong `wrangler.jsonc`.
 
-## 1. Khóa triển khai cho GitHub (đã xong)
+## 1. Khóa triển khai cho GitHub (đã tạo; còn chuyển vào ba môi trường, anh Trí)
 
 Anh Trí đã tạo khóa `linglot-website-deploy` (mẫu **Edit Cloudflare Workers** thêm **D1 Edit**) và lưu
 vào GitHub thành `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` ngày 18/12/2026.
+
+Để một mã sửa nội dung (của CMS hay của trợ lý AI) không thể đưa **mã chương trình** lên website,
+khóa chỉ nằm trong ba “môi trường” của GitHub (D-016). Kho mã → **Settings** → **Environments**:
+
+1. **New environment** `production`: bật **Required reviewers**, chọn anh Trí; ở **Deployment branches
+   and tags** chọn **Selected branches** → thêm `main`. Ở **Environment secrets**, thêm
+   `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` (cùng giá trị như hiện nay).
+2. **New environment** `production-content`: không có người duyệt; nhánh `main`; cùng hai mã.
+3. **New environment** `preview`: người duyệt anh Trí; cùng hai mã.
+4. Quay lại **Settings** → **Secrets and variables** → **Actions** → xóa hai mã ở mục **Repository
+   secrets**.
+
+Từ đó: một lần lưu chỉ đổi nội dung (thành tích, giáo viên, câu hỏi, ảnh, tài liệu) lên website ngay;
+mọi thay đổi khác chờ anh Trí bấm **Review deployments** → **Approve** trong email GitHub gửi. Bản xem
+trước của một nhánh chỉ chạy khi bấm tay (Actions → **Deploy** → **Run workflow**) và cũng chờ duyệt.
 
 Nếu lần triển khai đầu (bước 3) báo lỗi quyền khi gắn tên miền `linglot.vn` (thông báo có chữ
 `Authentication error` hoặc `custom domain`): vào `https://dash.cloudflare.com/profile/api-tokens` →
@@ -41,7 +56,9 @@ npx wrangler secret put IP_SALT
 Dán chuỗi vừa in ra khi được hỏi. Không lưu chuỗi này ở đâu khác. (Thiếu `IP_SALT` thì website vẫn
 chạy, chỉ không đếm số lần gửi từ cùng một nơi để đánh dấu thư rác.)
 
-Nếu muốn nhận báo đăng ký qua Telegram (không bắt buộc): `npx wrangler secret put TELEGRAM_TOKEN` và
+Báo đăng ký qua Telegram (không bắt buộc): **trước khi bật**, nhờ trợ lý AI thêm Telegram (máy chủ ở
+nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt và tiếng Anh, vì tin báo chứa tên và số
+điện thoại phụ huynh. Sau đó mới đặt `npx wrangler secret put TELEGRAM_TOKEN` và
 `npx wrangler secret put TELEGRAM_CHAT`.
 
 ## 3. Lần triển khai đầu (anh Trí bấm hợp nhất)
@@ -121,14 +138,17 @@ write**, hạn 90 ngày; rồi dán vào nút **Đăng nhập bằng mã truy c�
 đúng tên cô. Nếu tổ chức Linglotedu yêu cầu duyệt mã, anh Trí duyệt ở Settings của tổ chức →
 **Personal access tokens** → **Pending requests**. Thu hồi mã khi đã có Additions.
 
-Nếu sau này đặt Additions dưới tên miền riêng (không phải `workers.dev`), thêm tên miền đó vào chính
-sách bảo mật của CMS trong `worker/headers.ts` và `public/_headers` (nhờ trợ lý AI).
+Cùng lúc với bước 4, thu hẹp chính sách bảo mật của CMS về đúng địa chỉ đó: trong `worker/headers.ts`
+(`CMS_HEADERS`) và `public/_headers` (khối `/admin/*`), thay `https://*.workers.dev
+wss://*.workers.dev` bằng `https://<địa chỉ>` và `wss://<địa chỉ>` (nhờ trợ lý AI). Bước kiểm tra tự
+động báo lỗi nếu quên. Đây là thay đổi mã, nên cần anh Trí duyệt khi triển khai.
 
 ## 8. Bảo vệ nhánh `main` (anh Trí)
 
 GitHub → **Settings** → **Rules** → **Rulesets** → **New branch ruleset**: tên `main`, nhắm nhánh mặc
 định, bật **Restrict deletions** và **Block force pushes**. **Không** bật “Require a pull request”: CMS
-và trợ lý AI lưu thẳng vào `main`. Nội dung lỗi không lên được website vì bước Deploy kiểm tra trước.
+và trợ lý AI lưu thẳng vào `main`. Nội dung lỗi không lên được website vì bước Deploy kiểm tra trước,
+và thay đổi mã chờ anh Trí duyệt (bước 1).
 
 GitHub → ảnh đại diện → **Settings** → **Notifications** → **Actions**: bật email khi workflow lỗi,
 để biết khi một lần triển khai hoặc kiểm tra hoạt động bị lỗi.
@@ -138,7 +158,14 @@ variables** → **Actions** → tab **Variables** → **New repository variable*
 trị `on`. Khi website không trả lời, GitHub gửi email báo lỗi. Ngoài ra, trong mùa tuyển sinh, website
 tự gửi email nếu 2 ngày liền không có đăng ký nào.
 
-## 9. Bảo mật tên miền (anh Trí, không bắt buộc)
+## 9. Tài khoản có hai người quản lý (anh Trí)
+
+- Cloudflare → **Manage Account** → **Members** → **Invite**: email của cô Hà, vai trò **Super
+  Administrator**. Cả hai người bật xác thực hai bước (**My Profile** → **Authentication**).
+- GitHub: tổ chức `Linglotedu` có ít nhất hai **Owner** (anh Trí và cô Hà), cả hai bật 2FA.
+- Zalo OA (nếu có) và trang Facebook: thêm cô Hà làm quản trị viên.
+
+## 9b. Bảo mật tên miền (anh Trí, không bắt buộc)
 
 DNSSEC: P.A Việt Nam bán DNSSEC như dịch vụ trả phí. Nếu gia hạn, nhập bản ghi DS sau ở P.A rồi bật
 DNSSEC trong Cloudflare: `2371 13 2 DDBDB1AC8DD506A538EF403A46D74B0ED24990402616300C65BFA46649A703BB`.
@@ -155,7 +182,13 @@ Kiểm tra thông tin chủ thể tên miền `linglot.vn` ở P.A là công ty 
 3. Nếu vẫn lỗi: báo phiên làm việc trên máy anh Trí (phương án dự phòng: gói Pro, hoặc chuyển tạm sang
    máy chủ tĩnh khác).
 
-## 11. Thử trên điện thoại thật (trước khi quảng bá)
+## 11. Trước khi quảng bá (bắt buộc)
+
+- Chân trang và trang `https://linglot.vn/thong-tin-phap-ly` hiện **tên công ty, mã số thuế, địa chỉ
+  đăng ký và email**. Chưa có thì chưa đăng link website lên Facebook, Zalo (bước 13).
+- Thử trên điện thoại thật như dưới đây.
+
+### Thử trên điện thoại thật
 
 Trên từng trình duyệt: **Chrome Android**, **trình duyệt trong Facebook**, **trong Zalo**, **Safari
 iPhone**, **trong Messenger**:
@@ -177,11 +210,15 @@ Ghi kết quả vào `docs/launch-checklist.md` (phiên làm việc trên máy a
 - Bài đăng thành tích mới: dẫn link tới `https://linglot.vn/thanh-tich?utm_source=facebook&utm_medium=post`.
 - Số Zalo của trung tâm: vào **Cài đặt** → **Quyền riêng tư** → cho phép người lạ tìm bằng số điện
   thoại. Nhờ một người chưa kết bạn thử tìm.
+- Tin nhắn tự động ngoài giờ (Zalo OA hoặc Zalo Business, và Messenger): “Linglot đã nhận tin nhắn
+  của anh/chị. Thầy cô sẽ trả lời trước 9 giờ sáng mai.” cho tin đến ngoài 8h–22h. Nếu số Zalo là tài
+  khoản cá nhân không có tính năng này, dùng Zalo Business hoặc Zalo OA.
 
 ## 13. Nội dung còn thiếu (cô Hà)
 
-Gửi các thông tin trong `docs/cau-hoi-cho-trung-tam.md` (tên công ty, mã số thuế, địa chỉ, cách tính
-học phí, hồ sơ giáo viên, số Zalo chính thức). Có thể tự điền trong CMS (`sua-noi-dung.md`) hoặc nhờ
+Gửi các thông tin trong `docs/cau-hoi-cho-trung-tam.md` (tên công ty, mã số thuế, địa chỉ, email,
+cách tính học phí, hồ sơ giáo viên, số Zalo chính thức). Tên công ty, mã số thuế, địa chỉ và email là
+điều kiện để quảng bá (bước 11). Có thể tự điền trong CMS (`sua-noi-dung.md`) hoặc nhờ
 trợ lý AI.
 
 ## Để dành, không làm bây giờ

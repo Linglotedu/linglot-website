@@ -66,6 +66,11 @@ export interface LeadRow {
 }
 
 const isStatus = (s: unknown): s is Status => typeof s === 'string' && (STATUSES as readonly string[]).includes(s);
+/** A tab of the list: one status, or the leads marked "Nghi spam" whatever their status. */
+export type View = Status | 'suspect';
+const isView = (s: unknown): s is View => s === 'suspect' || isStatus(s);
+const viewQuery = (v: View | null) => (v === 'suspect' ? 'suspect=1' : v ? `status=${v}` : '');
+const viewLabel = (v: View) => (v === 'suspect' ? 'Nghi spam' : STATUS_LABEL[v]);
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -121,9 +126,10 @@ async function staff(request: Request, env: Env): Promise<Response> {
   if (pathname === '/staff/leads') {
     if (!read) return text('Method not allowed', 405, { Allow: 'GET' });
     const status = url.searchParams.get('status');
+    const view: View | null = url.searchParams.get('suspect') === '1' ? 'suspect' : isStatus(status) ? status : null;
     const saved = url.searchParams.get('saved');
     const deleted = url.searchParams.get('deleted') === '1';
-    return html(await listPage(env, user.email, isStatus(status) ? status : null, saved && UUID.test(saved) ? saved : null, deleted));
+    return html(await listPage(env, user.email, view, saved && UUID.test(saved) ? saved : null, deleted));
   }
   if (pathname === '/staff/leads.csv') {
     if (!read) return text('Method not allowed', 405, { Allow: 'GET' });
@@ -152,14 +158,18 @@ async function updateLead(request: Request, env: Env, id: string, email: string)
     .slice(0, HEARD_MAX);
   const back = form.get('back');
 
-  const res = await env.DB.prepare('UPDATE leads SET status = ?, source_heard = ?, handled_by = ?, updated_at = ? WHERE id = ?')
-    .bind(status, heard || null, email, Date.now(), id)
+  // "Ngừng nhận tin khai giảng" only ever withdraws the news consent; staff cannot give it.
+  const stopNews = form.get('stop_news') === 'on';
+  const res = await env.DB.prepare(
+    `UPDATE leads SET status = ?, source_heard = ?, handled_by = ?, updated_at = ?,
+       consent_news = CASE WHEN ? THEN 0 ELSE consent_news END WHERE id = ?`,
+  )
+    .bind(status, heard || null, email, Date.now(), stopNews ? 1 : 0, id)
     .run();
   if (!res.meta.changes) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
   // Back to the same tab, with a line saying what was saved: a lead that moved out of the filter
   // would otherwise just vanish from the list.
-  const q = new URLSearchParams();
-  if (isStatus(back)) q.set('status', back);
+  const q = new URLSearchParams(isView(back) ? viewQuery(back) : '');
   q.set('saved', id);
   return redirect(`/staff/leads?${q}#lead-${id}`);
 }
@@ -178,34 +188,37 @@ async function deleteLead(request: Request, env: Env, id: string, email: string)
   const res = await env.DB.prepare('DELETE FROM leads WHERE id = ?').bind(id).run();
   if (!res.meta.changes) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
   console.log(`lead deleted on request by ${email}`);
-  const q = new URLSearchParams();
   const back = form.get('back');
-  if (isStatus(back)) q.set('status', back);
+  const q = new URLSearchParams(isView(back) ? viewQuery(back) : '');
   q.set('deleted', '1');
   return redirect(`/staff/leads?${q}`);
 }
 
-async function listPage(env: Env, email: string, filter: Status | null, savedId: string | null, deleted = false): Promise<string> {
+async function listPage(env: Env, email: string, filter: View | null, savedId: string | null, deleted = false): Promise<string> {
   const saved = savedId
     ? await env.DB.prepare('SELECT parent_name, status FROM leads WHERE id = ?').bind(savedId).first<{ parent_name: string; status: Status }>()
     : null;
-  const [counts, rows] = await env.DB.batch<Record<string, unknown>>([
+  const [counts, suspects, rows] = await env.DB.batch<Record<string, unknown>>([
     env.DB.prepare('SELECT status, COUNT(*) AS n FROM leads GROUP BY status'),
-    filter
-      ? env.DB.prepare('SELECT * FROM leads WHERE status = ? ORDER BY created_at DESC LIMIT ?').bind(filter, LIST_LIMIT)
-      : env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT ?').bind(LIST_LIMIT),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE suspect = 1'),
+    filter === 'suspect'
+      ? env.DB.prepare('SELECT * FROM leads WHERE suspect = 1 ORDER BY created_at DESC LIMIT ?').bind(LIST_LIMIT)
+      : filter
+        ? env.DB.prepare('SELECT * FROM leads WHERE status = ? ORDER BY created_at DESC LIMIT ?').bind(filter, LIST_LIMIT)
+        : env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT ?').bind(LIST_LIMIT),
   ]);
-  const n: Partial<Record<Status, number>> = {};
+  const n: Partial<Record<View, number>> = {};
   for (const r of counts.results as Array<{ status: Status; n: number }>) n[r.status] = r.n;
+  n.suspect = (suspects.results[0] as { n: number } | undefined)?.n ?? 0;
   return renderList(rows.results as unknown as LeadRow[], n, email, filter, saved, deleted);
 }
 
 /** The list page from rows already read (newest first) and the count per status. */
 export function renderList(
   leads: LeadRow[],
-  n: Partial<Record<Status, number>>,
+  n: Partial<Record<View, number>>,
   email: string,
-  filter: Status | null,
+  filter: View | null,
   saved: { parent_name: string; status: Status } | null = null,
   deleted = false,
 ): string {
@@ -217,9 +230,10 @@ export function renderList(
     ...STATUSES.map(
       (s) => `<a href="/staff/leads?status=${s}"${filter === s ? ' aria-current="page"' : ''}>${STATUS_LABEL[s]} <span>${n[s] ?? 0}</span></a>`,
     ),
+    `<a href="/staff/leads?suspect=1"${filter === 'suspect' ? ' aria-current="page"' : ''}>Nghi spam <span>${n.suspect ?? 0}</span></a>`,
   ].join('');
 
-  const empty = `<p class="empty">${filter ? `Không có đăng ký nào ở mục “${STATUS_LABEL[filter]}”.` : 'Chưa có đăng ký nào từ website.'}</p>`;
+  const empty = `<p class="empty">${filter ? `Không có đăng ký nào ở mục “${viewLabel(filter)}”.` : 'Chưa có đăng ký nào từ website.'}</p>`;
   const more =
     shown > leads.length
       ? `<p class="note">Đang hiện ${leads.length} đăng ký mới nhất trên tổng số ${shown}. Tải file CSV để xem đủ.</p>`
@@ -304,7 +318,7 @@ ${leads.length ? `<ol>${leads.map((l) => leadItem(l, filter)).join('\n')}</ol>` 
 </html>`;
 }
 
-function leadItem(l: LeadRow, filter: Status | null): string {
+function leadItem(l: LeadRow, filter: View | null): string {
   const phone = displayPhone(l.phone);
   const subjects = subjectNames(l.subjects);
   const utm = [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(' / ');
@@ -334,6 +348,7 @@ function leadItem(l: LeadRow, filter: Status | null): string {
 <form method="post" action="/staff/leads/${l.id}">
 <fieldset><legend>Trạng thái</legend>${radios}</fieldset>
 <label class="heard">Phụ huynh biết Linglot qua đâu? <span class="hint">(hỏi: “Anh/chị biết Linglot qua đâu?”)</span><input type="text" name="source_heard" list="heard-list" maxlength="${HEARD_MAX}" value="${esc(l.source_heard ?? '')}" autocomplete="off"></label>
+${l.consent_news ? `<label class="confirm"><input type="checkbox" name="stop_news"> Phụ huynh xin ngừng nhận tin khai giảng</label>` : ''}
 ${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}
 <div class="row"><button class="btn primary" type="submit">Lưu</button>${done}</div>
 </form>

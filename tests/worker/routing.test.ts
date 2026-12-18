@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { call, noJsForm, ORIGIN, postLead } from './helpers';
+import { WORKER_CSP } from '../../worker/headers';
 
 const fakeAssets = { fetch: async () => new Response('<!doctype html><title>x</title>', { headers: { 'Content-Type': 'text/html' } }) } as unknown as Fetcher;
 
-function expectSecurityHeaders(res: Response) {
-  expect(res.headers.get('content-security-policy')).toBe(
-    "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; form-action 'self'",
-  );
+const SITE_CSP =
+  "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; form-action 'self'";
+
+function expectSecurityHeaders(res: Response, csp = WORKER_CSP) {
+  expect(res.headers.get('content-security-policy')).toBe(csp);
   expect(res.headers.get('strict-transport-security')).toBe('max-age=31536000');
   expect(res.headers.get('x-content-type-options')).toBe('nosniff');
   expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
@@ -18,12 +20,20 @@ describe('routing and headers', () => {
     const res = await call(new Request(`${ORIGIN}/toan`), { ASSETS: fakeAssets });
     expect(res.status).toBe(200);
     expect(await res.text()).toContain('<title>x</title>');
-    expectSecurityHeaders(res);
+    expectSecurityHeaders(res, SITE_CSP);
   });
 
   it('adds the security headers to API responses, redirects and error pages', async () => {
     expectSecurityHeaders(await postLead(noJsForm()));
     expectSecurityHeaders(await postLead(noJsForm({ phone: '' })));
+  });
+
+  it('lets nothing run on the pages the Worker renders (error page, staff)', async () => {
+    const err = await postLead(noJsForm({ phone: '' }));
+    expect(err.headers.get('content-security-policy')).toBe(WORKER_CSP);
+    expect(await err.text()).not.toContain('<script');
+    expect(WORKER_CSP).toMatch(/default-src 'none'/);
+    expect(WORKER_CSP).not.toMatch(/script-src/);
   });
 
   it('API responses are never cached', async () => {

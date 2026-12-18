@@ -29,8 +29,8 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 1. Mở `https://linglot.vn/admin/cms/` bằng Chrome hoặc Edge.
 2. Khi anh Trí đã cài “Sveltia CMS Additions” (xem `trien-khai.md`), bấm **Đăng nhập**, nhập tên đăng
    nhập và mật khẩu anh Trí cấp. Lần đầu, CMS yêu cầu đặt mật khẩu mới, ít nhất 12 ký tự.
-   Trước khi có Additions: bấm **Đăng nhập bằng mã truy cập** và dán mã truy cập GitHub anh Trí tạo
-   cho cô (loại “Fine-grained”, chỉ cho kho `Linglotedu/linglot-website`, quyền **Contents: Read and
+   Trước khi có Additions: bấm **Đăng nhập bằng mã truy cập** và dán mã truy cập GitHub cô tự tạo
+   (cách tạo: `trien-khai.md`, bước 7) (loại “Fine-grained”, chỉ cho kho `Linglotedu/linglot-website`, quyền **Contents: Read and
    write**). Nút “Đăng nhập bằng GitHub” chưa dùng được.
 3. Giao diện tự hiện tiếng Việt nếu trình duyệt dùng tiếng Việt. Nếu đang là tiếng Anh: bấm ảnh đại
    diện góc trên bên phải → **Settings** → **Language** → **Tiếng Việt**.
@@ -68,6 +68,8 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 ## Câu hỏi thường gặp, liên hệ, học phí
 
 - **Câu hỏi thường gặp** → **Tạo mới**: viết câu hỏi và trả lời, chọn trang hiện câu hỏi.
+- **Lời hẹn trả lời** (“Thường trả lời trong 1–2 giờ, 8h–22h”) chỉ xem, không sửa ở CMS: câu này còn
+  nằm trong nhiều chỗ trên website. Muốn đổi giờ trả lời, báo anh Trí.
 - **Thông tin chung** → **Liên hệ, công ty, học phí**: số Zalo (chỉ chữ số), số điện thoại (số đầu
   tiên hiện ở nút “Gọi”), tên công ty, mã số thuế, địa chỉ, và cách tính học phí (đóng theo tháng hay
   khóa, học bù, hoàn phí, những khoản không thu thêm). Ô nào để trống thì website không hiện.

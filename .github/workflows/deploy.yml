@@ -1,75 +1,120 @@
 name: Deploy
-# main: check everything, migrate D1, deploy linglot.vn. Other branches: upload a preview version.
-# Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
-# (docs/huong-dan/trien-khai.md, step 1). Without them every job is skipped with a notice.
+# main: check everything, migrate D1, deploy linglot.vn. Previews: run by hand (Actions → Deploy →
+# Run workflow, pick a branch).
+#
+# Who may deploy what (D-016): a push that changes only content (texts, images, docs) deploys at
+# once through the `production-content` environment. Any other change (code, dependencies, the
+# build) waits for Tri's approval in the `production` environment. The classification runs here, in
+# the workflow file, which a CMS or content token cannot change (it has no Workflows permission).
+# Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (docs/huong-dan/trien-khai.md, steps 1 and 8);
+# without them the deploy is skipped with a notice, never failed.
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: deploy-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: false
 
 jobs:
-  secrets:
+  classify:
+    # A manual run has no "before" commit, so it counts as a code change and needs approval.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
-      ready: ${{ steps.check.outputs.ready }}
+      content_only: ${{ steps.diff.outputs.content_only }}
     steps:
-      - id: check
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+          # Files a content editor may change without review: content entries (not the .ts files
+          # in src/content), uploaded images and documentation. tests/unit/deploy.test.ts checks it.
+          CONTENT_PATHS: '^(src/content/[a-z0-9-]+/[^/]+\.(md|ya?ml)|src/assets/uploads/[^/]+|docs/.+\.(md|png|jpe?g|webp)|AGENTS\.md|README\.md)$'
+        run: |
+          content_only=false
+          if [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            if [ -n "$changed" ] && ! echo "$changed" | grep -vqE "$CONTENT_PATHS"; then content_only=true; fi
+            echo "Changed files:"; echo "$changed"
+          fi
+          echo "content_only=$content_only" >> "$GITHUB_OUTPUT"
+          echo "Content only: $content_only"
+
+  production:
+    needs: classify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Content-only pushes deploy at once; anything else waits for a reviewer of `production`.
+    environment:
+      name: ${{ needs.classify.outputs.content_only == 'true' && 'production-content' || 'production' }}
+      url: https://linglot.vn
+    steps:
+      - id: ready
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Deploy skipped::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set, so nothing was deployed. See docs/huong-dan/trien-khai.md, step 1."
+            echo "::notice title=Deploy skipped::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set for this environment, so nothing was deployed. See docs/huong-dan/trien-khai.md, steps 1 and 8."
           fi
-
-  production:
-    needs: secrets
-    if: needs.secrets.outputs.ready == 'true' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment:
-      name: production
-      url: https://linglot.vn
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      WRANGLER_SEND_METRICS: 'false'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - if: steps.ready.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.ready.outputs.ready == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - if: steps.ready.outputs.ready == 'true'
+        run: npm ci
       # Content edited in the CMS or by an agent lands here: nothing broken goes live.
-      - run: npm run verify
+      - if: steps.ready.outputs.ready == 'true'
+        run: npm run verify
       - name: Apply D1 migrations
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
         run: npx wrangler d1 migrations apply linglot-leads --remote
       - name: Deploy
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
         run: npx wrangler deploy
+      # The first deploy also issues the certificate for linglot.vn, so give it up to five minutes.
       - name: Check the live site
+        if: steps.ready.outputs.ready == 'true'
         run: |
-          sleep 10
-          code=$(curl -s -o /dev/null -w '%{http_code}' https://linglot.vn/)
-          lead=$(curl -s -o /dev/null -w '%{http_code}' https://linglot.vn/api/lead)
-          echo "home: $code, /api/lead: $lead"
-          [ "$code" = 200 ] && [ "$lead" = 303 ] || { echo "::error::The live site did not answer as expected after the deploy."; exit 1; }
+          for i in $(seq 1 30); do
+            code=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' https://linglot.vn/)
+            lead=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' https://linglot.vn/api/lead)
+            echo "try $i: home $code, /api/lead $lead"
+            if [ "$code" = 200 ] && [ "$lead" = 303 ]; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::The live site did not answer as expected after the deploy."
+          exit 1
 
   preview:
-    needs: secrets
-    if: needs.secrets.outputs.ready == 'true' && github.ref != 'refs/heads/main'
+    # Run by hand only, and approved by a reviewer of `preview`: a preview runs the branch's code
+    # with the Cloudflare token and shares the production D1 database (a form sent there is a real
+    # lead; delete test leads in /staff/leads). Migrations are applied only from main.
+    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      WRANGLER_SEND_METRICS: 'false'
+    environment: preview
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -78,12 +123,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      # A preview version shares the production D1 database: a form sent there is a real lead
-      # (delete test leads in /staff/leads). Migrations are applied only from main.
       - name: Upload a preview version
-        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
         run: |
           set -o pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::notice title=Preview skipped::No Cloudflare token for the preview environment."; exit 0; fi
           alias=$(echo "${GITHUB_REF_NAME}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40)
           if ! npx wrangler versions upload --preview-alias "$alias" --message "Preview of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}" 2>&1 | tee upload.log; then
             # Before the first production deploy the Worker does not exist, so there is nothing to preview yet.

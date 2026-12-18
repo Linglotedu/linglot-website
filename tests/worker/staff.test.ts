@@ -260,3 +260,30 @@ describe('staff lead view: CSV export', () => {
     expect(text).toContain(',0961 704 435,');
   });
 });
+
+describe('staff lead view: news consent withdrawn', () => {
+  it('"Ngừng nhận tin khai giảng" sets consent_news to 0 and never back to 1', async () => {
+    await env.DB.prepare('UPDATE leads SET consent_news = 1 WHERE id = ?').bind(ID1).run();
+    expect(await (await get('/staff/leads')).text()).toContain('name="stop_news"');
+    await post(`/staff/leads/${ID1}`, { status: 'contacted', stop_news: 'on' });
+    expect((await row(ID1))!.consent_news).toBe(0);
+    await post(`/staff/leads/${ID1}`, { status: 'contacted' });
+    expect((await row(ID1))!.consent_news).toBe(0);
+  });
+
+  it('a lead that never asked for news shows no such box', async () => {
+    const html = await (await get('/staff/leads?status=new')).text();
+    expect(html).not.toContain('name="stop_news"');
+  });
+});
+
+describe('staff lead view: the "Nghi spam" tab', () => {
+  it('lists only leads marked suspect, with their count', async () => {
+    const html = await (await get('/staff/leads?suspect=1')).text();
+    expect(html).toContain('HYPERLINK');
+    expect(html).not.toContain('Nguyễn Thị Lan');
+    expect(html).toMatch(/aria-current="page">Nghi spam <span>1<\/span>/);
+    const all = await (await get('/staff/leads')).text();
+    expect(all).toMatch(/href="\/staff\/leads\?suspect=1">Nghi spam <span>1<\/span>/);
+  });
+});
