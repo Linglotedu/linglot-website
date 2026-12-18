@@ -30,6 +30,8 @@ export interface FormValues {
   consent_contact: boolean;
   consent_news: boolean;
   page: string;
+  /** The page path the form was built into, for the consent record when there is no Referer. */
+  path: string;
   ts: string;
   utm_source: string;
   utm_medium: string;
@@ -77,7 +79,7 @@ export function renderFormPage(v: FormValues, errors: FieldErrors, opts: { serve
     (s) =>
       `<label class="chip"><input type="checkbox" name="subjects[]" value="${s}"${checked(v.subjects.includes(s))}><span>${tr(SUBJECT_KEYS[s])}</span></label>`,
   ).join('');
-  const hidden = (['lang', 'page', 'ts', 'utm_source', 'utm_medium', 'utm_campaign'] as const)
+  const hidden = (['lang', 'page', 'path', 'ts', 'utm_source', 'utm_medium', 'utm_campaign'] as const)
     .map((k) => `<input type="hidden" name="${k}" value="${esc(v[k])}">`)
     .join('');
 

@@ -61,6 +61,7 @@ function values(fd: FormData): FormValues {
     consent_contact: fd.get('consent_contact') !== null,
     consent_news: fd.get('consent_news') !== null,
     page: str('page', 60).trim(),
+    path: str('path', 200).trim(),
     ts: str('ts', 20).trim(),
     utm_source: str('utm_source', 100).trim(),
     utm_medium: str('utm_medium', 100).trim(),
@@ -84,6 +85,9 @@ async function sha256Hex(s: string): Promise<string> {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+/** The form's own path field, when it looks like a path on this site. */
+const formPath = (p: string) => (/^\/[a-z0-9\-/]{0,199}$/.test(p) ? p : null);
 
 function samePath(request: Request): string | null {
   try {
@@ -158,7 +162,8 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
     note,
     lang: v.lang,
     page: v.page,
-    page_path: samePath(request),
+    // In-app browsers sometimes drop the Referer; the form then says which page it was on.
+    page_path: samePath(request) ?? formPath(v.path),
     utm_source: v.utm_source || null,
     utm_medium: v.utm_medium || null,
     utm_campaign: v.utm_campaign || null,

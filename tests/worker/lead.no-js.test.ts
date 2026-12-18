@@ -61,3 +61,22 @@ describe('POST /api/lead without JavaScript', () => {
     expect(JSON.stringify(r)).not.toContain('203.0.113.7');
   });
 });
+
+describe('the consent record keeps the page the form was sent from', () => {
+  it('uses the form\'s own path when the in-app browser sends no Referer', async () => {
+    await postLead(noJsForm({ path: '/toan' }), { headers: { Referer: '' } });
+    expect((await leads())[0].page_path).toBe('/toan');
+  });
+
+  it('prefers a same-site Referer, and ignores a path that is not a site path', async () => {
+    await postLead(noJsForm({ path: '/toan' }));
+    expect((await leads())[0].page_path).toBe('/lien-he');
+    await postLead(noJsForm({ path: 'https://evil.example/x', phone: '0869026403' }), { headers: { Referer: '' } });
+    expect((await leads())[1].page_path).toBeNull();
+  });
+
+  it('keeps the path through a validation error', async () => {
+    const res = await postLead(noJsForm({ path: '/toan', phone: '123' }));
+    expect(await res.text()).toContain('name="path" value="/toan"');
+  });
+});

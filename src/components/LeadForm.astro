@@ -111,6 +111,7 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
 
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="page" value={source} />
+      <input type="hidden" name="path" value={Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/'} />
       <input type="hidden" name="ts" value={String(Date.now())} />
       <input type="hidden" name="utm_source" value="" />
       <input type="hidden" name="utm_medium" value="" />
