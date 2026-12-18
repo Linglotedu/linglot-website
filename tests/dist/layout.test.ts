@@ -11,6 +11,10 @@ import { loadSettings } from '../settings';
 import { describe, expect, it } from 'vitest';
 import { routes, type PageId } from '../../src/i18n/routes';
 import { lessonFacts } from '../../src/lib/lesson';
+import { groupResults, published } from '../../src/content/query';
+import { prizeBreakdown } from '../../src/lib/results';
+import { showMathsCodes } from '../../src/lib/classes';
+import { loadFaq, loadProgrammes, loadResults } from '../content';
 
 const DIST = join(process.cwd(), 'dist');
 const fileFor = (path: string) => (path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`));
@@ -65,10 +69,23 @@ describe('subpage heroes (item 6)', () => {
   });
 
   it('puts each page’s own proof there', () => {
-    expect(text(aside(routes.maths.vi))).toMatch(/12 giải HSG Toán tỉnh Nghệ An 2026 · 6 Nhì · 4 Ba · 2 Khuyến khích/);
-    expect(text(aside(routes['english-exams'].vi))).toMatch(/4 giải HSG Tiếng Anh tỉnh Nghệ An/);
-    expect(text(aside(routes.ielts.vi))).toMatch(/8\.0/);
-    expect(aside(routes.ielts.vi)).toMatch(/<dd[^>]*>9\.0<\/dd>/);
+    // Expected figures come from the result files (CONTENT-2-2): adding or removing a prize, or a
+    // family's takedown, changes the hero and this test alike.
+    const groups = (exams: string[]) => groupResults(loadResults().filter((r) => exams.includes(r.data.exam)));
+    const flat = (s: string) => s.replace(/\u2060/g, '').replace(/\s+/g, ' ');
+    for (const [p, exam, subject] of [[routes.maths.vi, 'hsg-toan', 'Toán'], [routes['english-exams'].vi, 'hsg-anh', 'Tiếng Anh']] as const) {
+      const g = groups(exam === 'hsg-toan' ? ['hsg-toan'] : ['hsg-anh', 'chuyen']).find((x) => x.provincial);
+      if (!g) {
+        expect(aside(p), p).not.toContain('class="prizes');
+        continue;
+      }
+      expect(flat(text(aside(p))), p).toContain(flat(`${g.items.length} giải HSG ${subject} tỉnh Nghệ An ${g.year} · ${prizeBreakdown(g.prizes, 'vi')}`));
+    }
+    const top = groups(['ielts']).find((g) => g.exam === 'ielts')?.items[0]?.data;
+    if (top) {
+      expect(text(aside(routes.ielts.vi))).toContain(top.overall ?? top.label.vi);
+      for (const v of Object.values(top.scores ?? {})) expect(aside(routes.ielts.vi)).toMatch(new RegExp(`<dd[^>]*>${v.toFixed(1).replace('.', '\\.')}</dd>`));
+    }
     expect(aside(routes.contact.vi)).toContain('data-qr=');
     expect(text(aside(routes.online.vi))).toContain('Cô chào anh chị ạ. Hôm nay lớp B1.7 học');
   });
@@ -94,7 +111,9 @@ describe('subpage heroes (item 6)', () => {
     const h = html(routes['english-exams'].vi);
     const hero = aside(routes['english-exams'].vi);
     const names = [...hero.matchAll(/<span class="who"[^>]*>([^<]+)/g)].map((m) => m[1]);
-    expect(names.length).toBe(4);
+    const g = groupResults(loadResults().filter((r) => ['hsg-anh', 'chuyen'].includes(r.data.exam))).find((x) => x.provincial);
+    expect(names.length).toBe(g?.items.length ?? 0);
+    if (!g) return;
     const rest = text(h.slice(h.indexOf('</section>', h.indexOf('data-hero-aside'))));
     for (const n of names) expect(rest, n).not.toContain(n);
     // The hero's link goes to that group on the results page, not to a list the parent just read.
@@ -140,9 +159,16 @@ describe('class codes (items 16, 23)', () => {
   });
 
   it('/toan shows no lone Maths chip, and says how Maths classes are grouped', () => {
+    // Branches on the content (CONTENT-2-2): a second Maths code makes the chips appear (AGENTS.md §3).
+    const codes = loadProgrammes().find((x) => x.data.subject === 'maths')?.data.classCodes ?? [];
     for (const p of [routes.maths.vi, routes.schedule.vi, routes.teachers.vi]) {
-      expect(html(p), p).not.toMatch(/class="chip[^"]*maths[^"]*"[^>]*>Toán 9\.1</);
-      expect(text(html(p)), p).toContain('Lớp Toán xếp theo khối; sau buổi kiểm tra, Linglot báo lớp còn chỗ.');
+      const sentence = 'Lớp Toán xếp theo khối; sau buổi kiểm tra, Linglot báo lớp còn chỗ.';
+      if (showMathsCodes(codes)) {
+        expect(text(html(p)), p).not.toContain(sentence);
+        continue;
+      }
+      for (const c of codes) expect(html(p), p).not.toMatch(new RegExp(`class="chip[^"]*maths[^"]*"[^>]*>${c.replace('.', '\\.')}<`));
+      expect(text(html(p)), p).toContain(sentence);
     }
   });
 
@@ -166,10 +192,11 @@ describe('lesson block and FAQ on /hoc-online (item 14)', () => {
     }
   });
 
-  it('answers the setup, Zoom-account and sit-in questions', () => {
-    const t = text(html(routes.online.vi));
-    for (const q of ['Con cần chuẩn bị gì để học online?', 'Con có phải tạo tài khoản Zoom không?', 'Bố mẹ có ngồi dự một buổi học được không?', 'Nếu con nghỉ một buổi thì sao?'])
-      expect(t).toContain(q);
+  it('answers every FAQ entry filed under the online page', () => {
+    // The questions come from src/content/faq (CMS-editable), so they are read from there (CONTENT-2-2).
+    const flat = (s: string) => s.replace(/\u2060/g, '').replace(/\s+/g, ' ');
+    const t = flat(text(html(routes.online.vi)));
+    for (const f of published(loadFaq()).filter((x) => x.data.pages.includes('online'))) expect(t).toContain(flat(f.data.q.vi));
   });
 });
 

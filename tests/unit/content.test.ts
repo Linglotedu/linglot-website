@@ -18,12 +18,14 @@ const mdDir = (n: string) =>
     return { slug: f.replace(/\.md$/, ''), data: parse(m[1]), body: m[2] };
   });
 
-describe('seed content passes the schemas', () => {
+describe('content passes the schemas (rules, not today\'s values: CONTENT-2-1)', () => {
+  // These tests run in `npm run verify` inside the deploy job, on content-only pushes too. They check
+  // rules every valid edit keeps, never today's counts, phone numbers or draft states: a pinned value
+  // would stop the deploy of an ordinary CMS edit (or a family's takedown), with no content-side fix.
+  // tests/unit/sample-edits.test.ts applies the edits AGENTS.md describes and runs this project.
   it('settings', () => {
     const s = settingsSchema.parse(yamlFile(join(dir('settings'), 'site.yaml')));
-    expect(s.phones).toEqual(['096 170 44 35', '0869 026 403']);
-    expect(s.messenger).toBe('https://m.me/linglotacademy');
-    expect(Object.keys(s.fees).sort()).toEqual(['makeup', 'neverCharged', 'paymentModel', 'refund']);
+    expect(s.phones.length, 'the first phone is the Call button').toBeGreaterThan(0);
   });
   it('settings: fee terms are optional, one by one', () => {
     const base = settingsSchema.parse(yamlFile(join(dir('settings'), 'site.yaml')));
@@ -33,39 +35,27 @@ describe('seed content passes the schemas', () => {
     expect(one.fees.paymentModel?.vi).toBe('Đóng theo tháng');
     expect(() => settingsSchema.parse({ ...rest, fees: { refund: { en: 'no vi' } } })).toThrow();
   });
-  it('programmes', () => {
+  it('programmes: the four pages, each with a body', () => {
+    // The four programme pages are fixed in src/pages (AGENTS.md: never added or removed).
     const items = mdDir('programmes');
-    expect(items.length).toBe(4);
+    expect(items.map((i) => i.slug).sort()).toEqual(['ielts', 'thi-chuyen-hsg-anh', 'tieng-anh-cambridge', 'toan']);
     for (const i of items) {
       expect(i.body.trim().length).toBeGreaterThan(0);
       programmeSchema.parse(i.data);
     }
   });
-  it('teachers are drafts until details arrive', () => {
-    const items = mdDir('teachers');
-    expect(items.map((i) => i.slug).sort()).toEqual(['co-ha', 'huong-giang', 'lam-nhi', 'thai-huu-tri']);
-    for (const i of items) expect(teacherSchema.parse(i.data).draft).toBe(true);
+  it('teachers', () => {
+    for (const i of mdDir('teachers')) expect(teacherSchema.safeParse(i.data).success, i.slug).toBe(true);
   });
   it('results', () => {
-    const items = yamlDir('results').map((r) => resultSchema.parse(r));
-    expect(items.length).toBe(19);
-    expect(items.every((r) => r.consent)).toBe(true);
-    expect(items.filter((r) => r.featured).length).toBe(3);
-    // Every result links to its own Facebook post, not just to the page.
-    for (const r of items) expect(r.sourceUrl, r.student).toMatch(/^https:\/\/www\.facebook\.com\/linglotacademy\/posts\/pfbid/);
-  });
-  it('the Maths HSG 2026 prizes agree with the stat: 12 prizes, 6 Nhì · 4 Ba · 2 Khuyến khích', () => {
-    const toan = yamlDir('results').map((r) => resultSchema.parse(r)).filter((r) => r.exam === 'hsg-toan');
-    const count = (p: string) => toan.filter((r) => r.prize === p).length;
-    expect(toan.length).toBe(12);
-    expect([count('Giải Nhì'), count('Giải Ba'), count('Giải Khuyến khích')]).toEqual([6, 4, 2]);
-    const stat = statsSchema.parse(yamlFile(join(dir('stats'), 'stats.yaml'))).items.find((i) => i.subject === 'maths')!;
-    expect(stat.value).toBe('12');
-    expect(stat.detail?.vi).toContain('6 Nhì · 4 Ba · 2 Khuyến khích');
+    for (const f of readdirSync(dir('results')).filter((x) => x.endsWith('.yaml'))) {
+      expect(resultSchema.safeParse(yamlFile(join(dir('results'), f))).success, f).toBe(true);
+    }
   });
   it('faq', () => {
-    const items = yamlDir('faq').map((r) => faqSchema.parse(r));
-    expect(items.length).toBe(9);
+    for (const f of readdirSync(dir('faq')).filter((x) => x.endsWith('.yaml'))) {
+      expect(faqSchema.safeParse(yamlFile(join(dir('faq'), f))).success, f).toBe(true);
+    }
   });
   it('every stats item has a non-empty period', () => {
     const s = statsSchema.parse(yamlFile(join(dir('stats'), 'stats.yaml')));
@@ -97,6 +87,26 @@ describe('links written into an href are https only (SEC-1, D-030)', () => {
   it('accepts an https link', () => {
     expect(resultSchema.safeParse({ ...result, sourceUrl: 'https://www.facebook.com/linglotacademy/posts/pfbid1' }).success).toBe(true);
   });
+});
+
+describe('a provincial HSG prize says "cấp tỉnh" (final review CONTENT-2-3)', () => {
+  // Only labels with the words "cấp tỉnh" are counted as provincial (src/content/totals.ts): a label
+  // written as the site shows it ("tỉnh Nghệ An") would silently drop out of the totals.
+  it('no HSG label names the province without "cấp tỉnh"', () => {
+    for (const f of readdirSync(dir('results')).filter((x) => x.endsWith('.yaml'))) {
+      const r = yamlFile(join(dir('results'), f));
+      if (!String(r.exam).startsWith('hsg')) continue;
+      const vi = String(r.label?.vi ?? '');
+      if (/tỉnh/i.test(vi)) expect(vi, `${f}: giải cấp tỉnh phải ghi đúng chữ "cấp tỉnh" trong tên kết quả`).toMatch(/cấp tỉnh/);
+    }
+  });
+});
+
+describe('an IELTS overall is written with its decimal (final review FE2-7)', () => {
+  const r = { student: 'A', exam: 'ielts', label: { vi: 'IELTS' }, date: '2026-08', consent: true };
+  it.each(['8.0', '7.5', '9.0'])('accepts %s', (o) => expect(resultSchema.safeParse({ ...r, overall: o }).success).toBe(true));
+  // "8" would not count in the 8.0 total and would form its own band next to 8.0.
+  it.each(['8', '8.3', '8,0', '10.0', ' 8.0'])('refuses %s', (o) => expect(resultSchema.safeParse({ ...r, overall: o }).success).toBe(false));
 });
 
 describe('Markdown bodies carry no raw HTML (SEC-1, D-030)', () => {

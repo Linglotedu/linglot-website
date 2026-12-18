@@ -35,12 +35,14 @@ export const settingsSchema = z.object({
     .object({
       name: z.string().default(''),
       taxCode: z.string().default(''),
+      /** Who issued the enterprise registration (spec §13.7), e.g. "Sở Kế hoạch và Đầu tư tỉnh Nghệ An". */
+      issuedBy: z.string().default(''),
       address: z.string().default(''),
       representative: z.string().default(''),
       /** Year the centre was founded, e.g. "2019"; shown in the footer and on the legal page. */
       founded: z.string().regex(/^(\d{4})?$/, 'YYYY').default(''),
     })
-    .default({ name: '', taxCode: '', address: '', representative: '', founded: '' }),
+    .default({ name: '', taxCode: '', issuedBy: '', address: '', representative: '', founded: '' }),
   /**
    * The founder, named only once she agrees (critique item 1). Empty: no founder block, no name in
    * the thank-you copy or beside the form. `name` is how parents address her ("Cô Hà" / "Ms Hà").
@@ -107,6 +109,12 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
     photo: image.optional(),
     order: z.number(),
     draft: z.boolean().default(false),
+    /**
+     * The teacher also teaches at a public school (spec §8.3, §3 anti-goal): the profile page then
+     * lists no students' results, so it is never shown next to results from their own school
+     * (final review SPEC2-3). Publish such a profile only after asking Tri.
+     */
+    publicSchool: z.boolean().default(false),
   }),
   result: z.object({
     student: z.string(),
@@ -114,7 +122,8 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
     exam: z.enum(['ielts', 'hsg-anh', 'hsg-toan', 'chuyen', 'cambridge', 'other']),
     label: l10n,
     scores: z.object({ L: z.number(), R: z.number(), W: z.number(), S: z.number() }).optional(),
-    overall: z.string().optional(),
+    /** "8.0", "7.5": always with its decimal, so it counts in the band total (final review FE2-7). */
+    overall: z.string().regex(/^\d\.[05]$/, 'Viết như 7.5 hoặc 8.0').optional(),
     prize: z.string().optional(),
     date,
     classCode: z.string().optional(),

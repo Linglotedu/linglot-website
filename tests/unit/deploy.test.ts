@@ -64,12 +64,23 @@ describe('deploy workflow', () => {
       'wrangler.jsonc',
       'src/content/results/../../../worker/x.yaml',
       'src/content/junk/x.md',
+      // Only raster images deploy unreviewed: an SVG can carry script (final review SEC2-1).
+      'src/assets/uploads/anh.svg',
+      'src/assets/uploads/anh.svgz',
+      'src/assets/uploads/x.html',
+      'src/assets/uploads/x.webp.svg',
+      'src/assets/uploads/.gitkeep',
     ])('treats %s as code', (p) => expect(re.test(p)).toBe(false));
+    it.each(['src/assets/uploads/a.jpg', 'src/assets/uploads/a.jpeg', 'src/assets/uploads/a.png', 'src/assets/uploads/a.avif'])(
+      'treats the raster upload %s as content',
+      (p) => expect(re.test(p)).toBe(true),
+    );
 
     /**
      * Runs the real classify step in a temporary git repository. `gh` is a stand-in that reports
      * `deployed` as the last successful deployment (or none). Returns content_only.
      */
+    let lastSummary = '';
     function classify(setup: (git: (...a: string[]) => string) => { deployed: string | null; event?: string }) {
       const dir = mkdtempSync(join(tmpdir(), 'classify-'));
       const git = (...a: string[]) =>
@@ -81,12 +92,16 @@ describe('deploy workflow', () => {
         ? `gh(){ case "$2" in *statuses*) echo success;; *deployments/1) echo ${deployed};; *'environment=production&'*) echo 1;; *) ;; esac; }`
         : 'gh(){ :; }';
       const output = join(dir, '.out');
+      const summary = join(dir, '.summary');
       writeFileSync(output, '');
-      execFileSync('bash', ['-c', `${gh}\n${step.run}`], {
+      writeFileSync(summary, '');
+      // GitHub runs `run` steps with bash -e -o pipefail.
+      execFileSync('bash', ['-eo', 'pipefail', '-c', `${gh}\n${step.run}`], {
         cwd: dir,
-        env: { ...process.env, EVENT: event, GITHUB_SHA: head, GITHUB_OUTPUT: output, GITHUB_REPOSITORY: 'o/r', CONTENT_PATHS: step.env!.CONTENT_PATHS },
+        env: { ...process.env, EVENT: event, GITHUB_SHA: head, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary, GITHUB_REPOSITORY: 'o/r', CONTENT_PATHS: step.env!.CONTENT_PATHS },
         stdio: ['ignore', 'ignore', 'pipe'],
       });
+      lastSummary = readFileSync(summary, 'utf8');
       return readFileSync(output, 'utf8').match(/content_only=(true|false)/)![1];
     }
     const commit = (git: (...a: string[]) => string, files: Record<string, string>, msg: string) => {
@@ -118,6 +133,26 @@ describe('deploy workflow', () => {
           return { deployed: base };
         }),
       ).toBe('false');
+    });
+
+    it('says on the run page which code an approval ships, including a rejected commit still on main (DEPLOY2-2)', () => {
+      expect(
+        classify((git) => {
+          const base = commit(git, { 'worker/lead.ts': 'x' }, 'deployed');
+          commit(git, { 'worker/lead.ts': 'evil' }, 'code, rejected');
+          commit(git, { 'src/content/faq/q.yaml': 'q: 1' }, 'content');
+          return { deployed: base };
+        }),
+      ).toBe('false');
+      expect(lastSummary).toContain('- worker/lead.ts');
+      expect(lastSummary).not.toContain('src/content/faq/q.yaml');
+      expect(lastSummary).toMatch(/revert/);
+      classify((git) => {
+        const base = commit(git, { 'worker/lead.ts': 'x' }, 'deployed');
+        commit(git, { 'src/content/faq/q.yaml': 'q: 1' }, 'content');
+        return { deployed: base };
+      });
+      expect(lastSummary).toBe('');
     });
 
     it('a code file moved into src/content counts as code (renames are split)', () => {
@@ -244,6 +279,21 @@ describe('deploy workflow', () => {
       const again = alert(step, '7', 'tri');
       expect(again).toMatch(/repos\/o\/r\/issues\/7\/comments -f body=/);
       expect(again).not.toMatch(/-f title=/);
+      // Commenting re-assigns, so the assignee's email is sent even if someone unassigned the issue.
+      expect(again).toMatch(/repos\/o\/r\/issues\/7\/assignees -f assignees\[\]=tri/);
+    });
+    it.each(jobs)('%s: looks only at issues the workflow opened, not one a stranger titled the same (DEPLOY2-3)', (_, job) => {
+      const run = job.steps[0].run!;
+      expect(run).toContain('creator=github-actions%5Bbot%5D');
+      expect(run).toContain('.user.login == \\"github-actions[bot]\\"');
+      // The jq filter itself: a same-titled issue by another user is skipped.
+      const jq = run.match(/--jq "([^\n]*)"\)/)![1].replace(/\\"/g, '"').replace('$TITLE', job.steps[0].env!.TITLE);
+      const issues = JSON.stringify([
+        { number: 3, title: job.steps[0].env!.TITLE, user: { login: 'stranger' } },
+        { number: 5, title: job.steps[0].env!.TITLE, user: { login: 'github-actions[bot]' } },
+      ]);
+      const picked = execFileSync('jq', ['-r', jq], { input: issues }).toString().trim();
+      expect(picked).toBe('5');
     });
   });
 

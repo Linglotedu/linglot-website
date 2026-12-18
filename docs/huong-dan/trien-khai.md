@@ -40,8 +40,17 @@ thiếu hai mã, lần chạy báo lỗi “Deploy failed” (không còn âm th
 Từ đó: một lần lưu chỉ đổi nội dung (thành tích, giáo viên, câu hỏi, ảnh, tài liệu) so với lần đưa lên
 gần nhất thì lên website ngay; mọi thay đổi khác chờ anh Trí bấm **Review deployments** → chọn
 `production` → **Approve and deploy** (GitHub gửi email). Khi một thay đổi đang chờ duyệt, các lần lưu
-nội dung sau cũng chờ theo, nên anh Trí duyệt hoặc từ chối sớm. Bản xem
+nội dung sau cũng chờ theo, nên anh Trí xử lý sớm. Bản xem
 trước của một nhánh chỉ chạy khi bấm tay (Actions → **Deploy** → **Run workflow**) và cũng chờ duyệt.
+
+**Duyệt là đưa lên cả nhánh `main`, không chỉ commit mới nhất.** Mỗi lần chạy so `main` với commit đang
+chạy trên linglot.vn, nên một thay đổi mã đã **từ chối** (hoặc đã lỗi) vẫn nằm trong mọi lần chạy sau:
+lần lưu nội dung tiếp theo cũng chờ duyệt, và nếu anh Trí duyệt lần đó thì đoạn mã đã từ chối cũng lên
+website. Trước khi bấm **Approve and deploy**, mở lần chạy → job **classify** → phần **Summary** ở đầu
+trang: mục “Duyệt lần triển khai này cũng đưa lên các tệp mã sau” liệt kê mọi tệp không phải nội dung sẽ
+lên. Từ chối thì chưa đủ: sau khi từ chối, **hoàn tác commit đó trên `main`** (trên máy:
+`git revert <commit>` rồi `git push`; hoặc trên GitHub, mở PR của commit → **Revert**). Sau khi hoàn
+tác, `main` chỉ còn khác bản đang chạy ở phần nội dung, nên các lần lưu nội dung lại lên ngay.
 
 Nếu lần triển khai đầu (bước 3) báo lỗi quyền khi gắn tên miền `linglot.vn` (thông báo có chữ
 `Authentication error` hoặc `custom domain`): vào `https://dash.cloudflare.com/profile/api-tokens` →
@@ -72,7 +81,10 @@ nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt v
 
 ## 3. Lần triển khai đầu (anh Trí bấm hợp nhất)
 
-1. Hợp nhất (merge) PR từ `build/site-v1` vào `main` trên GitHub.
+1. Hợp nhất PR từ `build/site-v1` vào `main` trên GitHub bằng **Squash and merge** (không dùng
+   **Create a merge commit** hay **Rebase and merge**). Trước khi bấm **Confirm squash and merge**, xóa
+   hết các dòng `Co-authored-by:` trong ô nội dung commit, và để tác giả là tài khoản của anh Trí:
+   nhánh này có commit mang tên tác giả khác, và kho mã là công khai.
 2. GitHub Actions chạy **Deploy**: kiểm tra toàn bộ, tạo bảng trong D1
    (`wrangler d1 migrations apply`), triển khai Worker và gắn tên miền `linglot.vn` (Cloudflare tự tạo
    bản ghi DNS và chứng chỉ), rồi tự kiểm tra trang chủ và `/api/lead`. Mất khoảng 5 phút.
@@ -112,7 +124,9 @@ curl -s https://linglot.vn/cdn-cgi/trace
 - Trang chủ có đủ 4 dòng bảo mật; `strict-transport-security` là `max-age=31536000`, **không** có
   `includeSubDomains`.
 - Gửi thử form ở `https://linglot.vn/lien-he` bằng số của mình → email “Đăng ký mới” về Gmail trong
-  1 phút → mở `https://linglot.vn/staff/leads`, đăng nhập bằng PIN, thấy đăng ký thử → **Xóa vĩnh
+  1 phút. Trong Gmail đó, tạo bộ lọc cho thư từ `website@linglot.vn` gắn nhãn **Đăng ký website**
+  (Gmail → ô tìm kiếm → biểu tượng bộ lọc → **Từ**: `website@linglot.vn` → **Tạo bộ lọc** → **Áp dụng
+  nhãn**), để cô Hà xóa thư cũ hơn 12 tháng mỗi tháng (`docs/huong-dan/xem-dang-ky.md`) → mở `https://linglot.vn/staff/leads`, đăng nhập bằng PIN, thấy đăng ký thử → **Xóa vĩnh
   viễn** nó.
 - Thử `https://linglot.vn/staff/leads` ở cửa sổ ẩn danh: phải hiện trang đăng nhập Cloudflare.
 
@@ -125,6 +139,21 @@ trả lời phụ huynh → **Save**. Người nghỉ việc: xóa email khỏi 
 
 Cloudflare → **Analytics & Logs** → **Web Analytics** → **Add a site** → `linglot.vn` → **Enable**
 (chế độ tự động, không cần thêm mã). Không dùng cookie, nên website không cần hỏi đồng ý cookie.
+
+### Lượt bấm Zalo, Gọi, Messenger và gửi form (spec §8.5)
+
+Website ghi mỗi lượt bấm nút liên hệ và mỗi lần gửi form vào bảng `events` của D1 (không có IP hay mã
+nhận dạng; tự xóa sau 400 ngày). Chưa có trang xem riêng; xem theo tháng bằng lệnh (phiên làm việc
+trên máy anh Trí, sau `npx wrangler login`):
+
+```bash
+npx wrangler d1 execute linglot-leads --remote --command "SELECT strftime('%Y-%m', created_at/1000, 'unixepoch') AS month, name, channel, location, in_app, utm_source, COUNT(*) AS n FROM events GROUP BY 1, 2, 3, 4, 5, 6 ORDER BY 1 DESC, n DESC"
+```
+
+`name` là loại sự kiện (`cta_click` bấm nút, `form_start` bắt đầu điền form, `form_submit` gửi form,
+`lang_switch` đổi ngôn ngữ), `channel` là kênh (zalo, call, messenger, form), `location` là chỗ bấm (hero, sticky, results…),
+`in_app` = 1 khi mở trong ứng dụng Facebook, `utm_source` là nguồn của link (ví dụ `facebook`). Đây là
+số liệu cho lần xem lại sau 3 tháng (spec §15): ô Messenger và chữ trên nút.
 
 ## 7. Đăng nhập CMS bằng tên và mật khẩu: Sveltia CMS Additions (anh Trí)
 

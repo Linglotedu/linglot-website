@@ -51,9 +51,12 @@ jobs:
           WHAT: 'Lần kiểm tra hoạt động này lỗi: website hoặc /api/lead không trả lời như mong đợi.'
         run: |
           body="$WHAT Xem: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (commit ${GITHUB_SHA::7}, $GITHUB_ACTOR)."
-          num=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq "[.[] | select(.title == \"$TITLE\") | .number][0] // empty")
+          # Only the workflow's own issues: on a public repository anyone can open one with this title
+          # (final review DEPLOY2-3). Commenting re-adds the assignee, so the email still goes out.
+          num=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --jq "[.[] | select(.title == \"$TITLE\" and .user.login == \"github-actions[bot]\") | .number][0] // empty")
           if [ -n "$num" ]; then
             gh api "repos/$GITHUB_REPOSITORY/issues/$num/comments" -f body="$body" > /dev/null
+            if [ -n "$ASSIGNEE" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$num/assignees" -f "assignees[]=$ASSIGNEE" > /dev/null; fi
           else
             args=(-f title="$TITLE" -f body="$body")
             if [ -n "$ASSIGNEE" ]; then args+=(-f "assignees[]=$ASSIGNEE"); fi

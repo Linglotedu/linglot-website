@@ -78,6 +78,9 @@ function claims(pattern: RegExp, key: string): Claim[] {
   );
 }
 
+const band = statFor('ielts')?.value ?? '8.0';
+const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 describe('totals agree with the published results', () => {
   const cases = [
     {
@@ -98,10 +101,15 @@ describe('totals agree with the published results', () => {
       ],
     },
     {
-      name: 'IELTS 8.0',
+      // The band is the stats item's figure (src/content/totals.ts), not a fixed 8.0 (CONTENT-2-2).
+      name: `IELTS ${band}`,
       key: 'ielts',
-      count: (y: string) => ieltsAt('8.0', y),
-      patterns: [/(\d+) học (?:viên|sinh)(?: Linglot)? đạt IELTS 8\.0/, /(\d+) Linglot students scored IELTS 8\.0/, /(\d+) students at IELTS 8\.0/],
+      count: (y: string) => ieltsAt(band, y),
+      patterns: [
+        new RegExp(`(\\d+) học (?:viên|sinh)(?: Linglot)? đạt IELTS ${esc(band)}`),
+        new RegExp(`(\\d+) Linglot students scored IELTS ${esc(band)}`),
+        new RegExp(`(\\d+) students at IELTS ${esc(band)}`),
+      ],
     },
   ];
 

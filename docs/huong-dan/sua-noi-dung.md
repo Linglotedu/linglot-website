@@ -46,8 +46,11 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
    - **Trường** (ví dụ “THCS Đặng Thai Mai”);
    - **Kỳ thi** (IELTS, HSG Tiếng Anh, HSG Toán…);
    - **Tên kết quả hiển thị**, tiếng Việt và tiếng Anh, ví dụ “HSG Toán cấp tỉnh, Giải Ba” /
-     “Provincial Maths HSG, third prize”;
-   - với IELTS: **Điểm IELTS tổng** (ví dụ 7.5) và bấm thêm **Điểm từng kỹ năng**;
+     “Provincial Maths HSG, third prize”. Giải học sinh giỏi cấp tỉnh **phải có đúng chữ “cấp tỉnh”**
+     trong tên tiếng Việt (không viết “tỉnh Nghệ An”: website tự đổi thành như vậy khi hiện); thiếu
+     chữ này thì giải không được đếm vào tổng và nằm ở nhóm riêng;
+   - với IELTS: **Điểm IELTS tổng**, luôn có số sau dấu chấm (7.5, 8.0, không viết 8), và bấm thêm
+     **Điểm từng kỹ năng**;
    - với HSG: **Giải**;
    - **Thời gian**: `2027`, `2027-03` hoặc `2027-03-15`;
    - **Link bài đăng gốc**: mở bài đăng trên Facebook, bấm vào dòng thời gian đăng bài, chép đường
@@ -76,7 +79,12 @@ quả nổi bật được chọn trước trong nhóm kỳ thi của nó. Trang
 ## Sửa giáo viên
 
 **Giáo viên** → chọn tên. Hồ sơ chỉ hiện trên web khi tắt **Bản nháp**. Chỉ tắt khi chính giáo viên đã
-đọc và đồng ý bằng văn bản. Ảnh chân dung: cùng một buổi chụp, cùng nền cho mọi người.
+đọc và đồng ý bằng văn bản. Thầy cô **đang dạy ở trường công lập**: hỏi anh Trí trước khi tắt Bản nháp,
+và bật ô **Đang dạy ở trường công lập**; khi đó trang hồ sơ không hiện thành tích của học sinh (để thầy
+cô không bao giờ đứng cạnh kết quả của học sinh trường mình). Ảnh chân dung: cùng một buổi chụp, cùng
+nền cho mọi người, tệp .jpg, .png hoặc .webp (không dùng .svg: website không nhận tệp đó mà chưa có anh
+Trí duyệt). **Giới thiệu thêm** (không bắt buộc) hiện trên trang hồ sơ tiếng Việt, dưới thẻ giáo viên;
+thẻ trong danh sách hiện 3 bằng cấp đầu, trang hồ sơ hiện đủ.
 
 ## Câu hỏi thường gặp, liên hệ, học phí
 
@@ -84,7 +92,7 @@ quả nổi bật được chọn trước trong nhóm kỳ thi của nó. Trang
 - **Lời hẹn trả lời** (“Thường trả lời trong 1–2 giờ, 8h–22h”) chỉ xem, không sửa ở CMS: câu này còn
   nằm trong nhiều chỗ trên website. Muốn đổi giờ trả lời, báo anh Trí.
 - **Thông tin chung** → **Liên hệ, công ty, học phí**: số Zalo (chỉ chữ số), số điện thoại (số đầu
-  tiên hiện ở nút “Gọi”), tên công ty, mã số thuế, địa chỉ, **năm thành lập**, và cách tính học phí
+  tiên hiện ở nút “Gọi”), tên công ty, mã số thuế, nơi cấp đăng ký kinh doanh, địa chỉ, **năm thành lập**, và cách tính học phí
   (đóng theo tháng hay khóa, học bù, hoàn phí, những khoản không thu thêm). Ô nào để trống thì
   website không hiện. Chỉ điền điều trung tâm đã chốt; không điền thử hay điền tạm.
   - **Người sáng lập**: chỉ điền khi cô đồng ý được nêu tên trên website (anh Trí ghi lại sự đồng ý

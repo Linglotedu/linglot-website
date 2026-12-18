@@ -122,6 +122,9 @@ featured: false
 - `prize` viết đúng một trong: `Giải Nhất`, `Giải Nhì`, `Giải Ba`, `Giải Khuyến khích` (bảng vàng
   xếp theo thứ tự này). Tiếng Anh: first prize, second prize, third prize, honourable mention.
 - `date`: `"2027"`, `"2027-03"` hoặc `"2027-03-15"`, luôn trong dấu ngoặc kép.
+- `overall` (IELTS): luôn có số sau dấu chấm, trong dấu ngoặc kép: `"7.5"`, `"8.0"` (không viết `"8"`).
+- Giải HSG cấp tỉnh: tên tiếng Việt (`label.vi`) phải có đúng chữ “cấp tỉnh”, nếu không giải đó không
+  được đếm vào tổng.
 - `sourceUrl`: link **đến đúng bài đăng** (mở bài trên Facebook, bấm vào thời gian đăng, chép link có
   `/posts/`). Khi đó thẻ hiện “Xem bài đăng gốc”.
 - `featured: true` cho kết quả được chọn trước trong nhóm kỳ thi của nó trên trang chủ (trang chủ lấy
@@ -171,7 +174,10 @@ draft: true
 ```
 
 Hồ sơ chỉ công khai (`draft: false`) khi chính giáo viên đã đọc và đồng ý bằng văn bản. Giáo viên
-đang dạy ở trường công lập: hỏi anh Trí trước khi công khai.
+đang dạy ở trường công lập: hỏi anh Trí trước khi công khai, và thêm `publicSchool: true` (trang hồ sơ
+khi đó không hiện thành tích của học sinh). Phần sau dấu `---` thứ hai (không bắt buộc) là lời giới
+thiệu thêm, hiện trên trang hồ sơ tiếng Việt; không viết thẻ HTML trong đó. Ảnh chỉ dùng .jpg, .png,
+.webp hoặc .avif (tệp .svg chờ anh Trí duyệt và bị `npm run verify` từ chối).
 
 ### Thêm câu hỏi thường gặp
 

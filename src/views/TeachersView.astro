@@ -59,8 +59,10 @@ const founder = founderOf(await getSettings(), lang);
   )}
 
   {teachers.length > 0 && (
-    <section class="section section--paper">
+    <section class="section section--paper" aria-labelledby="teachers-list">
       <div class="container">
+        {/* The cards' names are h3: the list has its own h2 (final review FE2-4). */}
+        <h2 class="h" id="teachers-list">{vi ? 'Thầy cô Linglot' : 'Our teachers'}</h2>
         <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
       </div>
     </section>

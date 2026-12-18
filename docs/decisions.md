@@ -174,7 +174,7 @@ Each entry: date, decision, why, alternatives considered.
 - Alternatives: a failing test for empty legal details (blocks the launch); hiding the reply promise from the CMS entirely (the CMS would rewrite the file without it); templating every prose sentence with the promise (fragile, the sentences differ); rejecting floods with a WAF rate rule (rejects real parents behind shared mobile IPs).
 
 ## D-017: Identity, contact and thank-you step driven by settings; desktop Zalo QR; one place for the reply time
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision:
   - New settings fields (CMS "Liên hệ, công ty, học phí", Vietnamese labels): `founder` {name, role, voice as `{vi, en}`, `repliesOnZalo`} and `company.founded`. `src/lib/identity.ts` reads them: the "Ai đứng sau Linglot" block on /ve-linglot and /en/about, the line under the home hero note, and the replier's name on the thank-you pages and beside the form appear only when the founder's name is filled in (and, for the replier, `repliesOnZalo` is on). Until then the copy says "Linglot"/"we"; no placeholder is ever printed (tests/dist/identity.test.ts refuses `<…>` in visible text). The sample-note signer stays "Cô giáo lớp B1.7".
   - Where: every footer says "Lớp trực tiếp tại TP Vinh, Nghệ An" / "In-person classes in Vinh, Nghệ An" now; with `offlineAddress` filled it shows the street, always ending in Nghệ An. /lien-he always has a "Lớp học trực tiếp" card; a plain Google Maps search link (no embed) appears only with a street address, because a link to the whole city helps nobody. The footer's legal line (name · MST · address · thành lập) and the legal page list only filled fields.
@@ -187,7 +187,7 @@ Each entry: date, decision, why, alternatives considered.
 - Alternatives: placeholders such as "Cô <tên>" (ruled out); a Maps embed or iframe (third-party, banned); a QR image file or a client-side QR library (a request or runtime JS); always showing the QR (pointless on the phone that would scan it); a separate "replier" field (the founder is the named person in the critique; a boolean keeps one name to maintain).
 
 ## D-018: Results and proof: mixed preview, grouped results page, scoped two-line figures, one stroke per group
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision:
   - Home preview (critique item 3): six results chosen by `previewResults` (src/content/query.ts): one from each exam in turn, Maths HSG → IELTS → English HSG, so it opens with a Maths prize; inside an exam, "featured" first, then prize or score, then the best single skill (the 8.0 with Reading 9.0 first), then most recent; two prizes of the same rank come from different schools before a second from one school. Today: Đào Lê Hoàng, Nguyễn Chương (R 9.0), Hoàng Thanh Hà, Hoàng Đức Minh, Ngô Thị Anh Thư, Ngô Phạm Hà An. Below 40rem cards 4–6 are short rows (prize and exam | student and school | 48 px link). No quote: none is consented (D-007, D-016 stand).
   - Cards (item 15): no featured/wide variant; every card has the same figure size (step 4, scores and prizes alike) and five row slots that line up across a row through `grid-template-rows: subgrid`. A starting-point line ("Đầu vào: …") appears only when the new optional `start` field is filled; the teacher line only for a published profile. No story card: no true story exists yet.
@@ -204,7 +204,7 @@ Each entry: date, decision, why, alternatives considered.
 - Not changed: the share cards in public/og still draw the earlier labels ("giải HSG Toán cấp tỉnh", "IELTS Overall"); their figures are unchanged and true. Redraw with `node scripts/make-brand-assets.mjs` when Playwright and opentype.js are installed.
 
 ## D-019: The §6 navigation with a no-JS programmes submenu; the header at 360 px
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision:
   - Main nav (critique item 11, spec §6): Chương trình (Tiếng Anh, Toán, Học online) · Giáo viên · Thành tích · Lịch học & đăng ký · Liên hệ; English: Programmes · Teachers · Results · Timetable & sign-up · Contact. Built by `src/lib/nav.ts` from the route map. "Chương trình" is a `<details>` submenu like the phone menu, so both open without JavaScript; a few inline lines close an open one on Escape or a click elsewhere. On the English site the Vietnamese-only timetable links to `/lich-hoc` with `hreflang="vi"`, a small "VI" tag and "(in Vietnamese)" for screen readers. "Đội ngũ" becomes "Giáo viên" in the nav, footer and the teachers page eyebrow.
   - The nav needs about 1200 px beside the phone number, language link and Zalo button, so the bar shows it from 75rem; from 64rem to 75rem the header is sticky and shows the phone (spec §8.1) with the Menu button. Before, five shorter labels fitted at 1024 px.
@@ -214,7 +214,7 @@ Each entry: date, decision, why, alternatives considered.
 - Alternatives: a hover/focus-within CSS dropdown (does not open on touch without a tap target and is easy to lose with the keyboard); flattening the programmes into the bar (seven items, against §6); hiding the phone between 1024 and 1200 px (spec §8.1 asks for it on desktop); shrinking the nav text below 14 px.
 
 ## D-020: A page-specific artefact in every subpage hero
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision (critique item 6): the hero's right column (after the buttons on a phone) holds the page's own proof, from data already in the repository: /toan and /en/maths the teal provincial prize block (count, scope, year and breakdown, link to the roster); /tieng-anh/thi-chuyen-hsg the four English HSG prizes with winners and schools; /tieng-anh/ielts the IELTS card with the best single skill (Nguyễn Chương, R 9.0) and a link to all three; /tieng-anh and /en/english the class-code ladder (D-022); /hoc-online the after-lesson note (D-021); /lien-he the Zalo QR (moved from the Zalo card; desktop only, as the QR is); /ve-linglot the founder block when `founder.name` is filled, otherwise "Linglot trong vài dòng" (subjects and grades, online and in-person city, Maths class size, the year's provincial prize totals, founding year when filled); /doi-ngu the classes by subject (D-022); /thanh-tich the result groups with their counts as links, desktop only, so the first result stays near the top on a phone (item 20). Prize figures in the heroes carry `data-breakdown`/`data-year` and are counted from the result files, so tests/dist/numbers.test.ts checks them.
   - A programme page whose hero shows its own result (/toan, /en/maths, /tieng-anh/ielts, /tieng-anh/thi-chuyen-hsg) drops the stats strip below the hero, which would repeat the same figure; /tieng-anh and /en/english keep it.
   - tests/dist/identity.test.ts updated: on the contact pages the QR is now in the hero's right column, still exactly once.
@@ -222,13 +222,13 @@ Each entry: date, decision, why, alternatives considered.
 - Alternatives: a generic illustration (no data, decoration); repeating the stats strip in the hero (duplicates the strip, item 12's ruling); keeping the QR in the Zalo card and leaving the contact hero empty.
 
 ## D-021: The after-lesson note as an example chat thread; 16 px bubbles
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision (critique item 9): `ParentNote` draws a short thread without Zalo's look or logo: a 32 px round avatar ("Cô"), the sender "Cô giáo lớp B1.7" in 600 with the time "21:05 · Thứ Ba" in ink-soft, the note in a blue-tint bubble with 16 px corners and one 4 px tail corner, and a right-aligned white reply with a border ("Dạ em cảm ơn cô ạ."). The note opens "Cô chào anh chị ạ. Hôm nay lớp B1.7 học…". Caption: "Ví dụ tin nhắn sau buổi học, đã ẩn tên học sinh" / "Example of an after-lesson message, student’s name removed" (it is an example, so it never says "thật"). The sender stays generic until a teacher agrees to be named. `--radius-bubble` is 16 px everywhere (spec §10 and the critique ruling), so every bubble frame now matches cards; the tail corner is what sets a bubble apart.
 - Why: the note is the one thing no competitor shows; as a white card it read as a testimonial.
 - Alternatives: a screenshot-like Zalo frame (copies a third-party UI); naming a teacher ("Cô <tên>", ruled out until consent); keeping 28 px bubbles (spec and ruling say 16).
 
 ## D-022: Class codes as signature chips, the English ladder, and what a code means
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision (critique items 16, 23):
   - `ClassChip` is body size, 600, 36 px tall, fully round, blue tint for English and teal tint for Maths, without the dot; a `small` variant stays inside result cards, rosters and teacher cards.
   - `src/lib/classes.ts` builds the English ladder from every programme's `classCodes`: one rung per CEFR level (A2 → B1 → B2 → C1), each with its MOET bậc and a plain name (sơ cấp, trung cấp, trên trung cấp, cao cấp), its real codes, and the exam programmes whose code lists include that level ("Có lớp ôn thi chuyên, HSG"; C1 adds IELTS).
@@ -240,7 +240,7 @@ Each entry: date, decision, why, alternatives considered.
 - Alternatives: inventing a meaning for the number after the dot; per-page hand-written chip lists (drift from the programme files); hiding the codes on /doi-ngu until profiles exist.
 
 ## D-023: Numbers only for real steps; the lesson block from settings; copy and colour polish
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision:
   - Numbered discs only for the real process (item 18): the three online steps are a horizontal timeline with a connecting rule on desktop when there is no note beside them (home and /hoc-online); /lich-hoc's four sign-up steps keep their numbers. Principles on /ve-linglot ("Cách Linglot dạy"), /hoc-online ("Vì sao…") and /doi-ngu ("Thầy cô Linglot làm việc thế nào") are single-column lists with bold lead-ins and a blue-tint rule, no numbers or icon columns. The grade chooser loses its 1/2 discs.
   - "Một buổi học cụ thể" on /hoc-online (item 14) comes from new settings fields `lesson.minutes`, `lesson.breakMinutes`, `lesson.perWeek` (numbers only) and `lesson.notes` (lines in the centre's words), CMS group "Một buổi học", and shows only when one is filled (`src/lib/lesson.ts`; English shows only English lines). Three FAQ entries are added whose answers the site already states (what a child needs, no Zoom account, sitting in on a lesson), and the make-up and class-size answers are listed on /hoc-online too: 7 questions. Lesson length, recording, shy-child questions and how a Maths teacher sees handwritten working on Zoom (critique item 14) wait for the centre's answers (questions 3 and 4 in docs/cau-hoi-cho-trung-tam.md; question 4 asks about a child who loses focus or is shy on camera since review round 2, D-028); /toan keeps its sentence that the teacher sees each child's working, without saying how, until then.
@@ -252,7 +252,7 @@ Each entry: date, decision, why, alternatives considered.
 - Alternatives: printing the critique's sample lesson values (90 minutes, 2 a week, monthly test: not confirmed); 44 px grade chips (below the site's 48 px rule).
 
 ## D-024: Headings swap to Be Vietnam Pro; one font file per weight; line lengths in the font's own units
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision (critique item 13; reverses ruling R10 and the `optional` part of D-013, per the orchestrator's ruling):
   - All three weights use `font-display: swap`, and 400 and 800 are preloaded in `src/layouts/Base.astro`.
   - Each weight is one WOFF2 holding the latin and Vietnamese letters together (`src/assets/fonts/be-vietnam-pro-latin-vietnamese-{400,600,800}-normal.woff2`), cut from the OFL TTFs with `scripts/subset-fonts.sh` (fonttools). The union file is smaller than the two subsets it replaces (800: 32.1 KB against 34.7 KB).
@@ -262,13 +262,13 @@ Each entry: date, decision, why, alternatives considered.
 - Alternatives: keeping `optional` (headings stay in Arial/Roboto for a first visit, against §10 and the ruling); holding headings in the fallback with a Font Loading API script until both subsets land (adds JavaScript and a CSP hash for something CSS can fix); loosening the CLS test (not allowed).
 
 ## D-025: Vietnamese words kept together in headings, at build time
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision (critique item 17): `src/lib/nbsp.ts` lists the two-syllable words headings use (trình độ, đăng ký, tin nhắn, học sinh, thầy cô, học phí, chuyên Toán, kiểm tra, bố mẹ, Nghệ An…) and `src/middleware.ts` runs `bindHeadings` over every built page, swapping the space inside each listed word for U+00A0 in the text of h1–h3 only (never tags, attributes or body text). Overlapping words ("thi chuyên Toán") are all bound; a number range ("6–12") gets word joiners around its dash so "lớp 6– / 12" cannot happen. The phone-number label "Zalo của phụ huynh" and the number in the thank-you sentence carry their own no-break spaces. The e2e heading stress test now also writes "Kiểm tra trình độ qua Zoom" (bound) into every heading and fails if a bound word splits or a heading clips; a dist test checks every heading on every page is already bound.
 - Why: "Kiểm tra trình / độ qua Zoom" reads as careless to a Vietnamese reader; a middleware pass covers CMS text too, so editors never type special spaces.
 - Alternatives: `word-break: keep-all` (does not apply to Vietnamese spaces); typing U+00A0 by hand in every heading (misses CMS text, invisible to editors); a client-side script (JavaScript for layout).
 
 ## D-026: One fee text everywhere; fee terms from settings; English calques and button labels
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision:
   - Fees (critique item 10): `src/lib/fees.ts` holds the one opening sentence ("Học phí tùy chương trình, số buổi mỗi tuần và học online hay trực tiếp. Bố mẹ nhắn Zalo, Linglot gửi học phí cụ thể ngay trong ngày." / "The fee depends on the programme, the number of lessons a week and whether your child studies online or in person…") used by the fee explainer (programme pages, /lich-hoc), the home "Học phí" fact and the FAQ fee answer, and turns `settings.fees` into at most three lines (how fees are paid; missed lessons and refunds; never charged extra), each shown only once filled (English only when written in English). The FAQ fee question lists the same lines. "báo phí" is gone from the site ("gửi học phí", "học phí"). No fee-policy page exists, so the FAQ does not link one. The fee explainer is one column; its "depends on" list duplicated the opening sentence and was dropped. The home fee fact links to the fee block on /lich-hoc (vi) and /en/english#fees (en).
   - English (item 24): home H1 "Small live online classes, with the same teacher all the way through." (highlight on "the same teacher"; the English share card is redrawn to match), /en/online-classes H1 "Online, and the teacher still knows exactly where your child is up to", "for the whole course" in place of "all course", "which level your child has reached" in place of "where your child is", ladder lines "Selective-school and HSG classes at this level", the graduation-exam and about-page lines reworded.
@@ -278,7 +278,7 @@ Each entry: date, decision, why, alternatives considered.
 - Alternatives: printing the critique's sample fee terms ("đóng theo tháng", "hoàn phí các buổi chưa học"; not confirmed by the centre); a fee-policy page with no confirmed content.
 
 ## D-027: Design critique review round 1 fixes
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision:
   - Layout shift: the e2e CLS test now also holds every font file back 1.5 s, so the swap always lands after the first paint. Before, a fast machine often drew the page after the fonts arrived and passed a rewrap that a phone shows on every load: /en/online-classes measured 0.072 at 360 px (its hero lead took 4 lines in the fallback and 5 in Be Vietnam Pro). The English lead is reworded ("…with a few classmates at their level, cameras on. After each lesson, a Zalo message tells you what they covered.") and wraps the same in both fonts from 320 to 1280 px; CLS there is now 0.02. The 400 fallback stays at 107.5%: a sweep from 107.5% to 110% over 22 pages at 360 and 1280 px fixed no hero lead and made other text worse. Limit unchanged at 0.05.
   - Class-code chips on a tinted section (`.section--tint`, the "Mã lớp và sĩ số" block) are white with a 1.5 px outline in the subject colour; the tint-on-tint chips were invisible (item 16). An e2e check fails a chip whose fill equals what is behind it.
@@ -295,7 +295,7 @@ Each entry: date, decision, why, alternatives considered.
 - Alternatives: raising the 400 fallback's size-adjust (fixed nothing measured); a min-height on hero leads (hides the symptom, breaks when copy changes); letting the chip row wrap (a two-row sticky bar would cover the results it links to); "KK"/"HM" abbreviations in rosters (unclear to parents); keeping empty-settings assertions (they block every CMS edit of those fields).
 
 ## D-028: Design critique review round 2 fixes
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision:
   - Settings helpers (`lessonFacts`, `founderOf`, `replierOf`, `companyParts`, `inPersonPlace`, `mapsHref`) accept site.yaml as the CMS saves it, with empty optional fields left out, and the dist tests read the settings through `settingsSchema` (`tests/settings.ts`), as the site does. A unit test runs the helpers on every one-field-omitted variant of site.yaml and on the file with every empty optional field dropped, raw and through the schema, and another fails if a dist test parses site.yaml without the schema. An ordinary CMS save of "Liên hệ, công ty, học phí" can no longer stop `npm run verify` and the deploy.
   - Thank-you pages: the sticky bar's third slot is "Lưu số" / "Save" (the /linglot.vcf contact card), not "Đăng ký", so a parent who has just signed up is not invited to sign up again (D-017's thank-you actions).
@@ -309,7 +309,7 @@ Each entry: date, decision, why, alternatives considered.
 - Alternatives: only making the dist tests schema-parse (leaves the helpers fragile for scripts); removing the hero roster on the HSG page (contradicts D-020); hiding the sticky bar on the thank-you page (loses Zalo and Call at the bottom of the screen); hiding the icon in the third pill at 360 px.
 
 ## D-029: Design critique review round 3 fixes
-- Date: 2026-12-19
+- Date: 2026-12-18
 - Decision:
   - Heading-sized lines that are not h1–h3 also bind their Vietnamese words and balance their lines: the FAQ questions (Faq.astro) and the mid-page CTA on /thanh-tich ("Muốn biết con đang ở trình độ nào?"). They call `bindCompounds` directly; body text stays unbound (D-025). A dist test checks every FAQ question and CTA line on every page.
   - Roster tables: from 40rem the prize column has a 32 px right gutter, so "Khuyến khích" no longer runs into the name beside it (e2e check at 1280 px: at least 24 px between prize and name).
@@ -335,3 +335,18 @@ Each entry: date, decision, why, alternatives considered.
 - Not done: SHA pins for actions (DEPLOY-5): the commit SHAs could not be looked up from this session, and a wrong pin breaks every run; Dependabot's github-actions entry can raise them. A throttle on /api/event (SEC-2): D1 writes can equally be driven through /api/lead, which by D-010/D-016 stores every post; the always-sent alert on the D1-failure path is D-016's decision. `aria-current="page"` on the Teachers nav item of a teacher profile is kept (FE-4 d).
 - Why: final review round 1 (security, deploy, frontend, content and spec reviewers, each finding verified).
 - Alternatives: classifying Markdown with raw HTML as code in deploy.yml (the verify gate already stops it, with one rule in one place); keeping the result photo field with a "not shown yet" hint (still invites an upload); deleting every lead row on erasure only by hand from the guide (easy to miss rows past the 300-row list).
+
+## D-031: Final review round 2 fixes
+- Date: 2026-12-18
+- Decision:
+  - The deploy gate checks rules, never today's content (CONTENT-2-1, -2). The unit and dist tests that run in `npm run verify` on content-only pushes no longer pin counts, phone numbers, the Messenger link, teacher slugs or draft states, the featured count, a mandatory `pfbid` link, a named student's file, the hero prize text, the number of hero winners, the four FAQ questions on /hoc-online, the one-code Maths sentence, the Reading 9.0, the 8.0 band or the August 2026 test month. Each expectation is derived from the content files (`tests/content.ts` reads them through the schemas, and the dist tests reuse `groupResults`, `previewResults`, `prizeBreakdown`, `showMathsCodes` and `whenOf`). `tests/unit/sample-edits.test.ts` applies the edits AGENTS.md describes (add an IELTS result and an FAQ, change the second phone, delete an IELTS result and a Maths prize, publish a teacher with a Vietnamese and English role and an introduction, add a second Maths code, fill the address with "Số 1 …" and a representative with "Nhất") to a copy of the repository and runs the unit project there. The same edits, with the totals corrected as the guide says, were built once by hand and passed every dist test, the claims linter and the budget (sdd-ledger). The CMS omission test no longer counts the intended "Viết tiếng Việt trước" refusal as a failure when it leaves out a filled Vietnamese text.
+  - Uploads cannot carry script (SEC2-1, DEPLOY2-1, completes D-030's SEC-1). Only `.jpg`, `.jpeg`, `.png`, `.webp` and `.avif` files in `src/assets/uploads` count as content in the deploy classifier; an SVG or any other file waits for approval. A unit test requires every upload to be a raster image by extension and by its first bytes (`scripts/raster.ts`), and a dist test fails on an SVG, HTML or XML file in `dist/_astro` or an image there that is not a raster image by content. `/_astro/*` detaches the site CSP and sends `default-src 'none'; style-src 'unsafe-inline'; sandbox`, so a build file opened on its own address runs nothing. The CMS photo field accepts only raster types.
+  - Approvals say what they ship (DEPLOY2-2). The classify job writes the non-content files changed since the last live commit, and that commit, to the run summary and a notice. The runbook says rejecting is not enough: revert the rejected commit on `main`, or the next approval ships it.
+  - Failure alerts match only issues the workflow opened (`creator=github-actions[bot]` and the author checked in jq), and a comment re-adds `ALERT_ASSIGNEE` (DEPLOY2-3).
+  - Retention (SEC2-2, SPEC2-4): the staff guide's routine deletes alert emails (and Telegram messages, if used) older than 12 months each month, and the runbook sets up a Gmail filter for them. Both privacy pages say the weekly backup is on Google Drive and that alert emails and backups follow the same 12 months. The consent wording is unchanged, so `CONSENT_VERSION` stays.
+  - Phone focus and the sticky bar (FE2-1, SPEC2-1): below 64rem the page has `scroll-padding-bottom` of 72 px plus the safe area, and on pages with the results chips `scroll-padding-top` of 65 px plus 24 px. The sticky bar watches the hero's buttons (`data-hero-cta`), not the whole hero, so it appears once the buttons leave the screen (spec §8.1); `data-hero` stays for the budget check. E2E checks for both.
+  - Teachers (FE2-2, FE2-4, SPEC2-3, SPEC2-5): the profile page renders the teacher's Markdown introduction on the Vietnamese page (the body is written in Vietnamese only) and every credential (the list card keeps three). /doi-ngu and /en/teachers have an h2 ("Thầy cô Linglot" / "Our teachers") above the cards. A new `publicSchool` flag (CMS "Đang dạy ở trường công lập") removes the students' results from that teacher's profile, so a public-school teacher is never shown next to results, including those of their own school; the guide, the CMS description and AGENTS.md say to ask Tri before publishing such a profile. Programme pages keep their teacher and results sections apart, as before.
+  - Claims (FE2-3): "số 1" and the bare "nhất" are not claims inside a proper noun from the content: results' student and school, teachers' names, the company name, address and representative, the in-person address and the founder's name (`properNames` in scripts/check-claims.ts, used by the linter and the dist test).
+  - Smaller fixes: the form fields' focus keeps a transparent 2 px outline for forced-colours mode (FE2-6); an IELTS overall must be written "8.0" or "7.5" in the CMS and the schema (FE2-7); the programmes' "Bản nháp" switch is removed from the CMS, because it only half-hid a programme (FE2-8; the schema default stays); a provincial prize must say "cấp tỉnh" in its Vietnamese label, said in the CMS hint, the guide and AGENTS.md, and a content test refuses an HSG label that names "tỉnh" without it (CONTENT-2-3); the runbook's first merge is "Squash and merge" with the `Co-authored-by:` lines deleted (SPEC2-2); the runbook gives a D1 query for the beacon events (SPEC2-6); an optional `company.issuedBy` ("Nơi cấp đăng ký kinh doanh") on the legal page, in the CMS and question 13 (SPEC2-7); D-017 to D-029 are dated 2026-12-18, the handoff note's status table is current, and the StickyBar comment cites D-028 (SPEC2-8).
+- Why: final review round 2 (security, deploy, frontend, content and spec reviewers, each finding verified).
+- Alternatives: keeping the pinned tests and editing them with each content change (tests/ is code, so every such change would wait for Tri and block a takedown); checking only SVG extensions (Astro sniffs contents, so a renamed SVG would pass); hiding a public-school teacher's results only for their own school (the result files record a school but the teacher files do not, so it cannot be matched reliably); removing the teacher introduction field instead of showing it (the spec's profile has room for it and the field was already offered).

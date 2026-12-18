@@ -183,7 +183,10 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
   /* Lighter than typed text so the example never looks filled in, still 4.5:1 on white. */
   input::placeholder, textarea::placeholder { color: #6E7689; opacity: 1; /* 4.55:1 */ }
   input[type='tel']:focus, input[type='text']:focus, textarea:focus {
-    outline: none;
+    /* Transparent, not none: forced-colours mode drops the shadow and recolours the border, and
+       then draws this outline, so the field still shows focus (final review FE2-6, WCAG 2.4.7). */
+    outline: 2px solid transparent;
+    outline-offset: 2px;
     border-color: var(--blue);
     box-shadow: 0 0 0 3px var(--blue-tint);
   }

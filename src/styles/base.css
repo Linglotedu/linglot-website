@@ -78,6 +78,13 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
 /* From 64rem the header sticks (76 px bar + 1 px border, Header.astro): every anchor target and
    every focused element scrolls to below it, not under it (final review FE-2, WCAG 2.4.11). */
 @media (min-width: 64rem) { html { scroll-padding-top: calc(77px + var(--space-6)); } }
+/* Below 64rem the sticky bar (StickyBar.astro, about 69 px with the safe area) is fixed at the
+   bottom, and on the results pages the group chips (.jump, 48 px tap + 2 × 8 px + 1 px) stick to
+   the top: a control focused by Tab scrolls clear of both (final review FE2-1, WCAG 2.4.11). */
+@media (max-width: 63.99rem) {
+  html { scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.jump) { scroll-padding-top: calc(65px + var(--space-6)); }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }

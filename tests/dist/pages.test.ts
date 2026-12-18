@@ -8,8 +8,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PAGE_IDS, hreflangs, routes, type Lang, type PageId } from '../../src/i18n/routes';
-import { findClaims, resultNames } from '../../scripts/check-claims';
+import { findClaims, properNames } from '../../scripts/check-claims';
 import { isPostUrl } from '../../src/lib/contact';
+import { previewResults, published } from '../../src/content/query';
+import { whenOf } from '../../src/lib/results';
+import { loadResults, loadTeachers } from '../content';
+import { rasterKind } from '../../scripts/raster';
 
 const DIST = join(process.cwd(), 'dist');
 const SITE = 'https://linglot.vn';
@@ -94,10 +98,12 @@ describe('route pages', () => {
 });
 
 describe('every built page', () => {
-  it('includes the 404 page and no teacher profile while every teacher is a draft', () => {
+  it('includes the 404 page and a profile for each published teacher, none for a draft', () => {
     expect(existsSync(join(DIST, '404.html'))).toBe(true);
-    const teacherPages = [...pages.keys()].filter((f) => /[\\/](doi-ngu|teachers)[\\/]/.test(f));
-    expect(teacherPages).toEqual([]);
+    const teacherPages = [...pages.keys()].filter((f) => /[\\/](doi-ngu|teachers)[\\/]/.test(f)).map((f) => relative(DIST, f).replace(/\\/g, '/')).sort();
+    // Derived from the teacher files (CONTENT-2-2): publishing a profile in the CMS adds its pages.
+    const expected = published(loadTeachers()).flatMap((x) => [`doi-ngu/${x.id}.html`, `en/teachers/${x.id}.html`]).sort();
+    expect(teacherPages).toEqual(expected);
   });
 
   it('has exactly one <h1>', () => {
@@ -153,7 +159,7 @@ describe('every built page', () => {
   });
 
   it('makes no banned claims in visible text', () => {
-    const names = resultNames();
+    const names = properNames();
     for (const [f, html] of pages) expect(findClaims(visible(html), names), label(f)).toEqual([]);
   });
 
@@ -207,6 +213,20 @@ describe('no script reaches a page from content (SEC-1, D-030)', () => {
       for (const m of body.matchAll(/\b(?:href|src|action|formaction|srcset)\s*=\s*"([^"]*)"/gi)) {
         expect(decode(m[1]).trim(), label(f)).not.toMatch(/^(javascript|data|vbscript):/i);
       }
+    }
+  });
+});
+
+describe('no build file can carry script (SEC2-1)', () => {
+  // An uploaded SVG is copied to dist/_astro unchanged and would run its script on linglot.vn when
+  // opened on its own address. Build files are styles, fonts and raster images only.
+  it('dist/_astro holds no SVG, HTML or XML, and every image there is a raster image by content', () => {
+    for (const f of readdirSync(join(DIST, '_astro'))) {
+      const buf = readFileSync(join(DIST, '_astro', f));
+      const ext = f.toLowerCase().split('.').pop()!;
+      expect(['css', 'js', 'woff2', 'woff', 'webp', 'jpg', 'jpeg', 'png', 'avif'], f).toContain(ext);
+      expect(buf.subarray(0, 64).toString('latin1').trimStart(), f).not.toMatch(/^<(\?xml|svg|!doctype|html)/i);
+      if (['webp', 'jpg', 'jpeg', 'png', 'avif'].includes(ext)) expect(rasterKind(buf), f).toBe(ext === 'jpeg' ? 'jpg' : ext);
     }
   });
 });
@@ -348,25 +368,33 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
     expect(visible(html)).toContain('Mỗi kết quả đều có link tới bài đăng gốc trên Facebook của Linglot.');
   });
 
-  it('the home preview shows six results, opens with a Maths prize, includes the Reading 9.0 and strokes one figure', () => {
+  it('the home preview shows six results in turn by exam, with their skill scores, and strokes one figure', () => {
+    // Expected cards come from the result files (CONTENT-2-2), so removing the Reading 9.0 result or
+    // adding a new top score changes the wall and this test alike.
+    const shown = previewResults(loadResults(), 6);
+    const top = (d: (typeof shown)[number]['data']) => (d.overall ? Number(d.overall) * 100 + (d.scores ? Math.max(...Object.values(d.scores)) : 0) : -1);
+    const stroked = shown.reduce((best, r, i) => (top(r.data) > top(shown[best].data) ? i : best), 0);
     for (const path of [routes.home.vi, routes.home.en!]) {
       const html = read(path);
       const wall = html.slice(html.indexOf('class="section section--paper wall"'));
       const cards = [...wall.matchAll(/<li\b[^>]*\bclass="result ([a-z]+)/g)].map((m) => m[1]);
-      expect(cards, path).toHaveLength(6);
-      expect(cards[0], path).toBe('maths');
-      expect(cards.filter((c) => c === 'maths'), path).toHaveLength(2);
-      expect(visible(wall), path).toMatch(/R 9\.0/);
-      expect((wall.match(/<mark\b/g) ?? []).length, path).toBe(1);
-      expect(wall.slice(wall.indexOf('<mark'), wall.indexOf('</mark>')), path).toContain('8.0');
+      expect(cards, path).toEqual(shown.map((r) => (r.data.exam === 'hsg-toan' ? 'maths' : 'english')));
+      for (const r of shown) if (r.data.scores) expect(visible(wall), path).toContain(`R ${r.data.scores.R.toFixed(1)}`);
+      expect((wall.match(/<mark\b/g) ?? []).length, path).toBe(shown.length ? 1 : 0);
+      const d = shown[stroked]?.data;
+      if (d?.overall) expect(wall.slice(wall.indexOf('<mark'), wall.indexOf('</mark>')), path).toContain(d.overall);
     }
   });
 
   it('IELTS cards show the month of the test', () => {
+    const dated = loadResults().filter((r) => r.data.exam === 'ielts' && /^\d{4}-\d{2}/.test(r.data.date));
     const html = read(routes.results.vi);
     const ielts = html.slice(html.indexOf('id="ielts-'));
-    expect(visible(ielts)).toMatch(/\b08\/2026\b/);
-    expect(visible(read(routes.results.en!))).toMatch(/\bAug 2026\b/);
+    for (const r of dated) {
+      expect(visible(ielts)).toContain(whenOf(r.data, 'vi'));
+      expect(visible(read(routes.results.en!))).toContain(whenOf(r.data, 'en'));
+    }
+    if (dated.length) expect(whenOf(dated[0].data, 'vi')).toMatch(/^\d{2}\/\d{4}$/);
   });
 
   it('the stats strip names the province and has two lines under each figure, the same on every page', () => {

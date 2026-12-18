@@ -37,7 +37,8 @@ Web không đăng số tiền, chỉ ghi cách tính phí.
 11. Số Zalo và số điện thoại sẽ đăng trên web. Có phải là 2 số 096 170 44 35 và 0869 026 403 không?
     Số nào là số Zalo?
 12. Email nhận thông báo khi có phụ huynh để lại số trên web.
-13. Tên công ty đầy đủ, mã số thuế, địa chỉ đăng ký kinh doanh, để ghi ở cuối trang web.
+13. Tên công ty đầy đủ, mã số thuế, nơi cấp đăng ký kinh doanh (ghi như trên giấy chứng nhận), địa chỉ
+    đăng ký kinh doanh, để ghi ở cuối trang web và trang Thông tin pháp lý.
 
 ## 4. Giáo viên
 

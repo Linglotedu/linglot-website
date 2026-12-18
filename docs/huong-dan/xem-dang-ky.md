@@ -53,9 +53,14 @@ tiếng Việt bị lỗi: mở Excel trống → **Dữ liệu** → **Từ Vă
 2. Lưu vào thư mục **“Linglot – Đăng ký website”** trên Google Drive của Linglot (chỉ chia sẻ với
    người quản lý), đặt tên theo ngày, ví dụ `dang-ky-2027-01-04.csv`.
 3. Xóa các bản sao lưu cũ hơn 12 tháng (giống thời hạn lưu trên website).
+4. Tuần đầu mỗi tháng: xóa email báo đăng ký cũ hơn 12 tháng. Trong Gmail nhận thông báo, gõ vào ô tìm
+   kiếm `from:website@linglot.vn older_than:12m` → chọn tất cả → **Xóa**, rồi vào **Thùng rác** →
+   **Dọn sạch thùng rác**. Nếu có dùng Telegram để báo đăng ký, xóa cả các tin báo cũ hơn 12 tháng
+   trong nhóm đó.
 
-Ngoài ra, mỗi email báo đăng ký là một bản sao, và Cloudflare tự giữ bản khôi phục của 7 ngày gần
-nhất.
+Ngoài ra, mỗi email báo đăng ký là một bản sao (chứa tên và số điện thoại phụ huynh), nên phải xóa theo
+cùng thời hạn 12 tháng như trên; Cloudflare tự giữ bản khôi phục của 7 ngày gần nhất. Trang Chính sách
+bảo mật hứa xóa sau 12 tháng, nên lời hứa đó gồm cả email và tệp sao lưu.
 
 ## Khi phụ huynh yêu cầu về thông tin cá nhân
 

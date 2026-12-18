@@ -58,8 +58,14 @@ describe('dist/_headers', () => {
     expect(csp).not.toContain('*.workers.dev');
   });
 
-  it('lets browsers keep the hashed build files for a year, and nothing else', () => {
-    expect(rules['/_astro/*']).toEqual({ 'Cache-Control': 'public, max-age=31536000, immutable' });
+  it('lets browsers keep the hashed build files for a year, and lets none of them run script', () => {
+    // A file opened on its own address (an image, say) runs under no script at all (SEC2-1): the CSP
+    // of a stylesheet, font or image response does not affect the page that embeds it.
+    expect(rules['/_astro/*']).toEqual({
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      '!Content-Security-Policy': '',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    });
     expect(Object.keys(rules).sort()).toEqual(['/*', '/_astro/*', '/admin/*']);
   });
 

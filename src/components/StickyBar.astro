@@ -2,12 +2,13 @@
 /**
  * Mobile sticky bar: Zalo | Gọi | Đăng ký (spec §8.1).
  * Without JavaScript it is always visible. With it, a tiny inline script:
- *   - hides the bar while the hero ([data-hero]) is on screen;
+ *   - hides the bar while the hero's buttons ([data-hero-cta]) are on screen (spec §8.1; the rest
+ *     of the hero, its proof strip and artefact, may still be on screen: final review SPEC2-1);
  *   - swaps the third slot to Messenger for visitors from Facebook (referrer or FBAN/FBAV);
  *   - points "Đăng ký" at the form on this page when there is one (#dang-ky);
  *   - hides the bar while a text field has focus, so it never floats over the keyboard.
  * On the thank-you page the parent has just signed up, so the third slot saves Linglot's number
- * (the contact card) instead of inviting a second sign-up (D-017, D-027).
+ * (the contact card) instead of inviting a second sign-up (D-017, D-028).
  */
 import Icon from './Icon.astro';
 import { routes, type Lang, type PageId } from '../i18n/routes';
@@ -52,7 +53,7 @@ const contact = (lang === 'en' ? routes.contact.en : undefined) ?? routes.contac
 (function(){var d=document,b=d.currentScript.previousElementSibling,a=b.querySelector('.slot--third');
 if(!a);else if(/facebook\.com/i.test(d.referrer)||/FBAN|FBAV/.test(navigator.userAgent)){a.href=a.dataset.m;a.dataset.cta='messenger';a.lastElementChild.textContent=a.dataset.ml;a.classList.add('is-msgr')}
 else if(d.getElementById('dang-ky'))a.href='#dang-ky';
-var h=d.querySelector('[data-hero]');
+var h=d.querySelector('[data-hero-cta]');
 if(h&&'IntersectionObserver'in window){b.classList.add('is-off');new IntersectionObserver(function(e){b.classList.toggle('is-off',e[0].isIntersecting)}).observe(h)}
 var tx=function(e){return e.target.matches&&e.target.matches('input:not([type=radio]):not([type=checkbox]),textarea,select')};
 d.addEventListener('focusin',function(e){if(tx(e))b.classList.add('is-kb')});

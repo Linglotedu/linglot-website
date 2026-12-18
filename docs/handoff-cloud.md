@@ -10,8 +10,8 @@ Written 18 Dec 2026. Branch: `build/site-v1`. Repo: Linglotedu/linglot-website (
    and "Review Focus" carefully, then the task you are on.
 3. `docs/decisions.md`: every design and engineering decision so far, with its reasoning. Append to
    it.
-4. `docs/superpowers/sdd-ledger.md`: the task ledger, covering rulings R1–R7, task completions, fix
-   rounds and deferred minor findings. Keep appending to it.
+4. `docs/superpowers/sdd-ledger.md`: the task ledger, covering rulings R1–R8 and R10–R13, task
+   completions, fix rounds and deferred minor findings. Keep appending to it.
 
 ## Status
 
@@ -24,10 +24,12 @@ Written 18 Dec 2026. Branch: `build/site-v1`. Repo: Linglotedu/linglot-website (
 | 5 Pages and copy (vi and en) | done, reviewed |
 | 5b Logo system, favicons, share cards, brand sheet (`docs/brand.md`) | done, reviewed |
 | 6 Lead Worker, D1, alerts, retention, security headers | done, reviewed (head 17e2679) |
-| 7 Staff lead view behind Cloudflare Access | to do |
-| 8 End-to-end, accessibility and page-weight budgets (`check:budget` is still a stub) | to do |
-| 9 Sveltia CMS, `AGENTS.md` (Vietnamese content guide), staff guides in `docs/huong-dan/` | to do |
-| 10 Deploy pipeline (`deploy.yml`, skipped without secrets), README, whole-branch review, PR to `main` | to do |
+| 7 Staff lead view behind Cloudflare Access | done, reviewed |
+| 8 End-to-end, accessibility and page-weight budgets | done, reviewed |
+| 9 Sveltia CMS, `AGENTS.md` (Vietnamese content guide), staff guides in `docs/huong-dan/` | done, reviewed |
+| 10 Deploy pipeline, README, whole-branch review | done, reviewed |
+| 11 Design critique | done, reviewed (3 rounds) |
+| Final review | rounds 1 and 2 done (D-030, D-031); PR to `main` next |
 
 ## The rulebook (same as the local session)
 
@@ -118,12 +120,7 @@ An independent review followed: 4 reviewers (screenshots, copy, code, coverage),
 - `verify` runs build → test → test:dist → lint:claims → check:budget (R4).
 - The claims linter scans only visible text (R6).
 - Worker tests use @cloudflare/vitest-plugin 1.13.0 (D-010).
-- Decisions D-001..D-011 exist; the next one is D-012.
-- Deferred minors to triage in the final review (also in the ledger's "minor (deferred)" lines):
-  - favicon ICO listed before SVG;
-  - OG alt texts hard-code stats;
-  - consent page URL taken from the Referer only;
-  - an alert is lost if it fails after the 3 s D1-down timeout;
-  - the weekly D1 export has no owner;
-  - check the static-page security headers with `curl -I` after the first deploy.
+- Decisions D-001..D-031 exist; the next one is D-032.
+- The deferred minors listed here earlier were triaged in Task 9 (see the ledger); the static-page
+  header check after the first deploy is runbook step 4.
 - The final whole-branch review uses the most capable model available.

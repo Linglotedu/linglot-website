@@ -24,6 +24,62 @@ test('the sticky bar is hidden while the hero is on screen and shows once it scr
   await expect(bar).toBeVisible();
 });
 
+test('the sticky bar appears as soon as the hero buttons have scrolled away, not after the whole hero (SPEC2-1)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  for (const path of ['/', '/toan', '/tieng-anh']) {
+    await page.goto(path);
+    const bar = page.locator('.sticky-bar');
+    await expect(bar, path).toBeHidden();
+    // Scroll until the buttons' bottom edge is just above the screen; the rest of the hero (proof
+    // strip, the page's artefact) may still fill the screen.
+    const heroLeft = await page.evaluate(() => {
+      const cta = document.querySelector('.hero .cta')!.getBoundingClientRect();
+      window.scrollTo(0, window.scrollY + cta.bottom + 2);
+      return document.querySelector('.hero')!.getBoundingClientRect().bottom;
+    });
+    await expect(bar, path).toBeVisible();
+    if (path === '/') expect(heroLeft, 'the home hero is still on screen').toBeGreaterThan(0);
+  }
+});
+
+test('a focused control is never hidden behind the sticky bar (FE2-1, WCAG 2.4.11)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  for (const path of ['/', '/thanh-tich']) {
+    await page.goto(path);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+    const bar = page.locator('.sticky-bar');
+    await expect(bar).toBeVisible();
+    const [padding, height] = await page.evaluate(() => [
+      parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0,
+      document.querySelector('.sticky-bar')!.getBoundingClientRect().height,
+    ]);
+    expect(padding, path).toBeGreaterThanOrEqual(height);
+  }
+  // The sticky group chips on the results page: focus scrolled upward lands below them.
+  await page.goto('/thanh-tich');
+  const [top, chips] = await page.evaluate(() => [
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
+    document.querySelector('.jump')!.getBoundingClientRect().height,
+  ]);
+  expect(top).toBeGreaterThanOrEqual(chips);
+  // Tabbing forward through the form: the focused control's bottom stays above the bar.
+  await page.goto('/');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#dang-ky').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => document.querySelector<HTMLElement>('#dang-ky input[type=radio]')?.focus());
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    const r = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
+      const b = document.querySelector('.sticky-bar')!;
+      const shown = getComputedStyle(b).display !== 'none' && getComputedStyle(b).visibility !== 'hidden' && !b.classList.contains('is-off') && !b.classList.contains('is-kb');
+      return { bottom: el.getBoundingClientRect().bottom, barTop: b.getBoundingClientRect().top, shown, tag: el.tagName };
+    });
+    if (r.shown) expect(r.bottom, r.tag).toBeLessThanOrEqual(r.barTop + 1);
+  }
+});
+
 test('without JavaScript the sticky bar is always there', async ({ browser }, info) => {
   test.skip(info.project.name !== 'mobile');
   const ctx = await browser.newContext({ ...info.project.use, javaScriptEnabled: false });

@@ -12,6 +12,7 @@ replyPromise:
 company:
   name: ""
   taxCode: ""
+  issuedBy: ""
   address: ""
   representative: ""
   founded: ""

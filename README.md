@@ -72,10 +72,12 @@ accessibility on every page, the sticky bar inside Facebook's browser, and the C
 ## Deploy
 
 Pushes to `main` run `.github/workflows/deploy.yml`: `verify`, D1 migrations, `wrangler deploy`,
-then a check of the live site (D-016, D-030). A push that changes only content (the content
-collections, uploaded images, docs) compared with the last commit that went live deploys at once
-through the `production-content` environment; any other change waits for Tri's approval in the
-`production` environment. The run stops unless `production` requires a reviewer, and fails if the
+then a check of the live site (D-016, D-030, D-031). A push that changes only content (the content
+collections, uploaded raster images, docs) compared with the last commit that went live deploys at
+once through the `production-content` environment; any other change (an SVG upload included) waits
+for Tri's approval in the `production` environment. An approval ships everything on `main` since the
+last live commit, a rejected code commit included, so a rejected commit must be reverted; the
+classify job's summary lists the code an approval would ship (runbook step 1). The run stops unless `production` requires a reviewer, and fails if the
 chosen environment lacks `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; a failed run on `main`
 opens or updates an issue assigned to the `ALERT_ASSIGNEE` repository variable. Previews run only by
 hand (Actions → Deploy → Run workflow on a branch) and wait for approval in the `preview`

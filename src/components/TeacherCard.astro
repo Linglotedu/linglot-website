@@ -62,7 +62,8 @@ const maths = d.subjects.some((s) => /maths|toán/i.test(s));
     {(d.credentials.length > 0 || d.yearsTeaching) && (
       <ul class="creds">
         {d.yearsTeaching && <li><Icon name="badge-check" size={18} />{d.yearsTeaching} {t(lang, 'teacher.years')}</li>}
-        {d.credentials.slice(0, 3).map((c) => (
+        {/* The card in a list shows three; the profile page (link={false}) shows every one (SPEC2-5). */}
+        {(link ? d.credentials.slice(0, 3) : d.credentials).map((c) => (
           <li><Icon name="badge-check" size={18} />{pick(c.text)}{c.year && <span class="year"> · {c.year}</span>}</li>
         ))}
       </ul>

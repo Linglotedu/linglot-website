@@ -184,6 +184,8 @@ describe('CMS config', () => {
 });
 
 /** Every way of leaving out one optional field (Sveltia's omit_empty_optional_fields), recursively. */
+const VI_FIRST = 'Viết tiếng Việt trước khi viết tiếng Anh';
+
 function* omissions(data: unknown, fields: Field[], path = ''): Generator<{ path: string; data: unknown }> {
   if (!data || typeof data !== 'object') return;
   const obj = data as Record<string, unknown>;
@@ -226,7 +228,12 @@ describe('saving from the CMS with empty optional fields left out', () => {
       const bad: string[] = [];
       for (const file of readdirSync(c.folder!).filter((f) => f.endsWith(`.${c.extension}`))) {
         const data = load(join(c.folder!, file));
-        for (const o of omissions(data, c.fields!)) if (!schema.safeParse(o.data).success) bad.push(`${file}: ${o.path}`);
+        for (const o of omissions(data, c.fields!)) {
+          const r = schema.safeParse(o.data);
+          // Clearing the Vietnamese text while the English one stays is refused on purpose (vi first),
+          // and the CMS shows that message; a filled text is never left out by a save (CONTENT-2-1).
+          if (!r.success && !r.error.issues.every((i) => i.message === VI_FIRST)) bad.push(`${file}: ${o.path}`);
+        }
       }
       expect(bad).toEqual([]);
     });
@@ -237,7 +244,10 @@ describe('saving from the CMS with empty optional fields left out', () => {
     const bad: string[] = [];
     for (const [fname, schema] of [['settings', settingsSchema], ['stats', statsSchema]] as const) {
       const f = site.find((x) => x.name === fname)!;
-      for (const o of omissions(parse(readFileSync(f.file, 'utf8')), f.fields)) if (!schema.safeParse(o.data).success) bad.push(`${fname}: ${o.path}`);
+      for (const o of omissions(parse(readFileSync(f.file, 'utf8')), f.fields)) {
+        const r = schema.safeParse(o.data);
+        if (!r.success && !r.error.issues.every((i) => i.message === VI_FIRST)) bad.push(`${fname}: ${o.path}`);
+      }
     }
     expect(bad).toEqual([]);
   });

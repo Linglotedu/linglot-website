@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
 
 // Vietnamese phrases: matched as case-insensitive substrings.
 const VI = [
@@ -25,9 +26,11 @@ function hasWord(text: string, word: string): boolean {
 }
 
 /**
- * Returns the banned phrases found in the text (each once). `names`: students' and schools' names
- * from the result files ("THCS Thống Nhất", "Lê Nhất Huy"); the bare word "nhất" inside one of them
- * is a name, not a claim (final review C7). Every other phrase is still checked inside names.
+ * Returns the banned phrases found in the text (each once). `names`: proper nouns from the content
+ * (students, schools, teachers, the company, its representative, the addresses, the founder; see
+ * properNames): the bare word "nhất" and "số 1" inside one of them are part of a name or a street
+ * number ("THCS Thống Nhất", "Số 1 Lê Lợi"), not a claim (final review C7, FE2-3). Every other
+ * phrase is still checked inside names.
  */
 export function findClaims(text: string, names: readonly string[] = []): string[] {
   // "Giải Nhất" is the official name of a first prize, not a claim (it is what the certificate says).
@@ -39,7 +42,7 @@ export function findClaims(text: string, names: readonly string[] = []): string[
     // "nhất" is only a claim as its own word; longer phrases above already cover compounds.
     if (p === 'nhất' ? hasWord(unnamed, p) : t.includes(norm(p))) found.push(p);
   }
-  if (/số 1(?!\d)/u.test(t)) found.push('số 1');
+  if (/số 1(?!\d)/u.test(unnamed)) found.push('số 1');
   for (const w of EN) if (hasWord(t, w)) found.push(w);
   for (const s of SYMBOLS) if (t.includes(s)) found.push(s);
   // Drop "nhất" when a longer phrase containing it already matched.
@@ -126,9 +129,42 @@ export function resultNames(dir = 'src/content/results'): string[] {
   return out;
 }
 
+const texts = (v: unknown): string[] =>
+  typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).filter((x): x is string => typeof x === 'string') : [];
+const readYaml = (p: string): Record<string, unknown> => {
+  try {
+    const raw = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+    const front = p.endsWith('.md') ? raw.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '' : raw;
+    return (parse(front) as Record<string, unknown>) ?? {};
+  } catch {
+    return {};
+  }
+};
+
+/**
+ * Every proper noun an editor types into a name or address field: results' `student` and `school`,
+ * teachers' `name`, and in site.yaml `company.name`, `company.address`, `company.representative`,
+ * `offlineAddress` and `founder.name` (final review FE2-3). A legal address "Số 1 Lê Lợi" or a
+ * teacher "Nguyễn Nhất Linh" cannot be reworded, so these never count as "số 1" or "nhất".
+ */
+export function properNames(root = 'src/content'): string[] {
+  const out = resultNames(join(root, 'results'));
+  let teachers: string[] = [];
+  try { teachers = readdirSync(join(root, 'teachers')).filter((f) => f.endsWith('.md')); } catch { /* none */ }
+  for (const f of teachers) out.push(...texts(readYaml(join(root, 'teachers', f)).name));
+  const s = readYaml(join(root, 'settings', 'site.yaml')) as {
+    company?: Record<string, unknown>;
+    offlineAddress?: unknown;
+    founder?: { name?: unknown };
+  };
+  for (const k of ['name', 'address', 'representative']) out.push(...texts(s.company?.[k]));
+  out.push(...texts(s.offlineAddress), ...texts(s.founder?.name));
+  return out.map((x) => x.trim()).filter(Boolean);
+}
+
 function main(): number {
   let bad = 0;
-  const names = resultNames();
+  const names = properNames();
   for (const root of ['src/content', 'src/pages']) {
     for (const file of walk(root)) {
       const lines = visibleText(readFileSync(file, 'utf8'), extname(file)).split(/\r?\n/);

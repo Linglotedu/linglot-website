@@ -85,7 +85,7 @@ collections:
       - name: label
         label: Tên kết quả hiển thị
         widget: object
-        hint: 'Ví dụ: "HSG Toán cấp tỉnh, Giải Nhì" hoặc "IELTS 8.0".'
+        hint: 'Ví dụ: "HSG Toán cấp tỉnh, Giải Nhì" hoặc "IELTS 8.0". Giải học sinh giỏi cấp tỉnh phải có đúng chữ "cấp tỉnh" trong tên tiếng Việt, nếu không website không đếm giải đó vào tổng.'
         fields:
           - { name: vi, label: Tiếng Việt, widget: string }
           - { name: en, label: Tiếng Anh, widget: string, required: false, hint: 'Ví dụ: Provincial Maths HSG, second prize' }
@@ -99,7 +99,7 @@ collections:
           - { name: R, label: Reading, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
           - { name: W, label: Writing, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
           - { name: S, label: Speaking, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
-      - { name: overall, label: Điểm IELTS tổng (Overall), widget: string, required: false, hint: 'Ví dụ: 8.0', pattern: ['^\d(\.\d)?$', 'Viết như 7.5 hoặc 8.0'] }
+      - { name: overall, label: Điểm IELTS tổng (Overall), widget: string, required: false, hint: 'Ví dụ: 8.0', pattern: ['^\d\.[05]$', 'Viết như 7.5 hoặc 8.0 (luôn có số sau dấu chấm)'] }
       - { name: prize, label: Giải, widget: select, required: false, options: [Giải Nhất, Giải Nhì, Giải Ba, Giải Khuyến khích] }
       - { name: date, label: Thời gian, widget: string, hint: 'Năm (2026), năm-tháng (2026-12) hoặc ngày thi (2026-08-08).', pattern: ['^\d{4}(-\d{2}(-\d{2})?)?$', 'Viết như 2026, 2026-12 hoặc 2026-08-08'] }
       - { name: classCode, label: Mã lớp, widget: string, required: false, hint: 'Ví dụ: B2.5, C1.1, Toán 9.1' }
@@ -119,7 +119,9 @@ collections:
   - name: teachers
     label: Giáo viên
     label_singular: giáo viên
-    description: Hồ sơ chỉ hiện trên web khi tắt "Bản nháp". Mỗi giáo viên duyệt hồ sơ của mình trước.
+    description: >-
+      Hồ sơ chỉ hiện trên web khi tắt "Bản nháp". Mỗi giáo viên đọc và đồng ý bằng văn bản trước.
+      Thầy cô đang dạy ở trường công lập: hỏi anh Trí trước khi công khai, và bật "Đang dạy ở trường công lập".
     folder: src/content/teachers
     extension: md
     format: frontmatter
@@ -158,10 +160,11 @@ collections:
         fields:
           - { name: vi, label: Tiếng Việt, widget: text, required: false }
           - { name: en, label: Tiếng Anh, widget: text, required: false }
-      - { name: photo, label: Ảnh chân dung, widget: image, required: false }
+      - { name: photo, label: Ảnh chân dung, widget: image, required: false, accept: 'image/jpeg,image/png,image/webp,image/avif', hint: 'Ảnh .jpg, .png hoặc .webp (không dùng .svg).' }
       - { name: order, label: Thứ tự hiển thị, widget: number, value_type: int, default: 10 }
       - { name: draft, label: Bản nháp (chưa hiện trên web), widget: boolean, default: true }
-      - { name: body, label: Giới thiệu thêm (không bắt buộc), widget: markdown, required: false }
+      - { name: publicSchool, label: Đang dạy ở trường công lập, widget: boolean, required: false, default: false, hint: 'Bật nếu thầy cô đang dạy ở trường công lập: hồ sơ không hiện thành tích của học sinh. Hỏi anh Trí trước khi tắt Bản nháp.' }
+      - { name: body, label: 'Giới thiệu thêm (không bắt buộc, tiếng Việt)', widget: markdown, required: false, hint: 'Hiện trên trang hồ sơ tiếng Việt, dưới thẻ giáo viên.' }
 
   - name: programmes
     label: Chương trình học
@@ -199,7 +202,6 @@ collections:
         widget: select
         readonly: true
         options: [home, online, english, english-exams, ielts, maths, teachers, results, about, schedule, faq, contact, privacy, legal, thanks]
-      - { name: draft, label: Bản nháp, widget: boolean, default: false }
       - { name: body, label: Giới thiệu (tiếng Việt), widget: markdown }
       - { name: bodyEn, label: Giới thiệu (tiếng Anh), widget: text, required: false }
 
@@ -276,6 +278,7 @@ collections:
             fields:
               - { name: name, label: Tên công ty, widget: string, required: false }
               - { name: taxCode, label: Mã số thuế, widget: string, required: false }
+              - { name: issuedBy, label: Nơi cấp đăng ký kinh doanh, widget: string, required: false, hint: 'Ghi như trên giấy chứng nhận, ví dụ: Sở Kế hoạch và Đầu tư tỉnh Nghệ An.' }
               - { name: address, label: Địa chỉ đăng ký, widget: string, required: false }
               - { name: representative, label: Người đại diện, widget: string, required: false }
               - { name: founded, label: Năm thành lập, widget: string, required: false, pattern: ['^\d{4}$', 'Bốn chữ số, ví dụ 2019'] }
