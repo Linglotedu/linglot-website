@@ -1,0 +1,196 @@
+---
+/**
+ * The home page, in the order of spec §7: hero, proof strip, grade × goal chooser, results wall,
+ * teachers (only when a profile is published), how online learning works, practical facts, and
+ * the form with Zalo and call. The hero's picture is the example after-lesson note: there is no
+ * real class photo yet, and the note is the thing no competitor shows.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ParentNote from '../components/ParentNote.astro';
+import Highlight from '../components/Highlight.astro';
+import ProofStrip from '../components/ProofStrip.astro';
+import Chooser from '../components/Chooser.astro';
+import ResultsWall from '../components/ResultsWall.astro';
+import TeacherCard from '../components/TeacherCard.astro';
+import OnlineSteps from '../components/OnlineSteps.astro';
+import Icon from '../components/Icon.astro';
+import FormSection from '../components/FormSection.astro';
+import { published } from '../content/query';
+import { pagePath, type Lang } from '../i18n/routes';
+import { getSettings } from '../lib/settings';
+import { zaloHref } from '../lib/contact';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const s = await getSettings();
+const results = await getCollection('results');
+const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+const programmes = published(await getCollection('programmes'));
+const sized = programmes.filter((p) => p.data.groupSize);
+const offline = s.offlineAddress ? (s.offlineAddress[lang] ?? s.offlineAddress.vi) : '';
+const subjectName = (x: 'english' | 'maths') => (vi ? (x === 'maths' ? 'Toán' : 'Tiếng Anh') : x === 'maths' ? 'Maths' : 'English');
+
+const facts = [
+  {
+    icon: 'users' as const,
+    h: vi ? 'Sĩ số' : 'Class size',
+    p: [
+      ...sized.map((p) =>
+        vi ? `Lớp ${subjectName(p.data.subject)}: ${p.data.groupSize} học sinh.` : `${subjectName(p.data.subject)}: ${p.data.groupSize} students per class.`,
+      ),
+      ...(programmes.some((p) => !p.data.groupSize && p.data.subject === 'english')
+        ? [vi ? 'Lớp Tiếng Anh cũng là lớp nhỏ; sĩ số từng lớp, Linglot báo khi bố mẹ nhắn Zalo.' : 'English classes are small too; we confirm the size of each class on Zalo.']
+        : []),
+    ].join(' '),
+  },
+  {
+    icon: 'calendar' as const,
+    h: vi ? 'Lịch học' : 'Timetable',
+    p: vi
+      ? 'Mỗi lớp học theo lịch cố định trong tuần. Sau buổi kiểm tra trình độ, Linglot gửi bố mẹ những khung giờ còn chỗ để chọn.'
+      : 'Each class meets at fixed times every week. After the level check we send you the times that still have a place.',
+  },
+  {
+    icon: 'badge-check' as const,
+    h: vi ? 'Kiểm tra trình độ' : 'Level check',
+    p: vi
+      ? 'Miễn phí, khoảng 30–45 phút qua Zoom với một thầy cô Linglot. Trình độ của con và lớp đề xuất gửi bố mẹ qua Zalo.'
+      : 'Free, about 30–45 minutes on Zoom with a Linglot teacher. Your child’s level and the class we recommend come to you on Zalo.',
+  },
+  {
+    icon: 'square-pen' as const,
+    h: vi ? 'Học phí' : 'Fees',
+    p: vi
+      ? 'Tùy chương trình và số buổi mỗi tuần. Bố mẹ nhắn Zalo để nhận báo phí trong ngày. Buổi kiểm tra trình độ không mất phí.'
+      : 'They depend on the programme and the number of lessons per week. Message us on Zalo for a quote the same day. The level check is free.',
+    href: vi ? `${pagePath('schedule', 'vi')}#hoc-phi` : undefined,
+    link: vi ? 'Học phí được tính thế nào' : undefined,
+  },
+  {
+    icon: 'video' as const,
+    h: vi ? 'Online hay tại lớp' : 'Online or in person',
+    p: vi
+      ? `Linglot ưu tiên lớp online qua Zoom: con học ở nhà, ở tỉnh nào cũng học được. Linglot cũng có lớp học trực tiếp${offline ? ` tại ${offline}` : ''}; bố mẹ nhắn Zalo để hỏi lịch.`
+      : `Online classes on Zoom come first: your child learns from home, wherever you live. We also run in-person classes${offline ? ` at ${offline}` : ''}; message us on Zalo for times.`,
+  },
+];
+---
+<Base
+  lang={lang}
+  pageId="home"
+  title={vi ? 'Linglot Academy · Tiếng Anh và Toán lớp 6–12, lớp online nhỏ' : 'Linglot Academy · English and Maths for grades 6–12, small online classes'}
+  description={vi
+    ? 'Lớp online nhỏ qua Zoom, một thầy cô theo con suốt khóa, tin nhắn Zalo cho bố mẹ sau mỗi buổi. Tiếng Anh theo trình độ, IELTS, HSG, thi chuyên và Toán lớp 6–12.'
+    : 'Small live classes on Zoom, one teacher for the whole course, and a Zalo note to parents after every lesson. English by level, IELTS, HSG and selective-school exams, and Maths for grades 6–12.'}
+>
+  <PageHero lang={lang} size="large" eyebrow={vi ? 'Tiếng Anh & Toán · lớp 6–12' : 'English & Maths · grades 6–12'}>
+    <Fragment slot="title">
+      {vi
+        ? <>Lớp online nhỏ, một thầy cô theo con <Highlight>suốt khóa</Highlight></>
+        : <>Small live online classes. One teacher, <Highlight>all course long</Highlight>.</>}
+    </Fragment>
+    <Fragment slot="lead">
+      <p>{vi
+        ? 'Tiếng Anh theo trình độ, luyện IELTS, ôn thi HSG và vào 10 chuyên; Toán từ lớp 6 đến lớp 12. Hết mỗi buổi, thầy cô nhắn bố mẹ qua Zalo con đã học gì, làm được gì, cần ôn gì.'
+        : 'English by level, IELTS, the HSG and selective-school exams, and Maths from grade 6 to 12. After every lesson the teacher messages you on Zalo: what your child covered, what went well, what to practise.'}</p>
+    </Fragment>
+    <ParentNote slot="aside" lang={lang} />
+  </PageHero>
+
+  <ProofStrip lang={lang} />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>{vi ? 'Con đang học lớp mấy, mục tiêu gì?' : 'What grade is your child in, and what’s the goal?'}</h2>
+      </div>
+      <Chooser lang={lang} formHref="#dang-ky" />
+    </div>
+  </section>
+
+  <ResultsWall
+    lang={lang}
+    results={results}
+    limit={5}
+    intro={vi
+      ? 'Tên thật, năm thi, điểm từng kỹ năng. Mỗi kết quả có đường dẫn tới bài đăng gốc trên trang Facebook của Linglot.'
+      : 'Real names, the exam year and the score for each skill. Every result links to the original post on Linglot’s Facebook page.'}
+  />
+
+  {teachers.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>{vi ? 'Thầy cô dạy con' : 'The teachers'}</h2>
+        </div>
+        <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
+        <p class="more"><a href={pagePath('teachers', lang)}>{vi ? 'Xem cả đội ngũ' : 'Meet all the teachers'}</a></p>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--tint">
+    <div class="container">
+      <OnlineSteps lang={lang} note={false} title={vi ? 'Học online ở Linglot diễn ra thế nào' : 'How online classes work at Linglot'} />
+      <p class="more">
+        <a href={pagePath('online', lang)}>
+          {vi ? 'Con cần chuẩn bị gì, lớp học an toàn ra sao' : 'What your child needs, and how we keep classes safe'}
+          <Icon name="arrow-right" size={18} />
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>{vi ? 'Trước khi đăng ký, bố mẹ nên biết' : 'Before you sign up'}</h2>
+      </div>
+      <dl class="facts">
+        {facts.map((f) => (
+          <div class="fact">
+            <dt><Icon name={f.icon} />{f.h}</dt>
+            <dd>
+              {f.p}
+              {f.href && <> <a href={f.href}>{f.link}</a></>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="zalo-line">
+        <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
+          <Icon name="message-circle" />{vi ? 'Nhắn Zalo hỏi lịch và học phí' : 'Ask about times and fees on Zalo'}
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <FormSection lang={lang} source="home" />
+</Base>
+
+<style>
+  .cards { display: grid; gap: var(--space-4); }
+  .more { margin-top: var(--space-8); }
+  .more a { font-weight: var(--w-semibold); }
+  .more a :global(svg) { display: inline-block; vertical-align: -0.2em; margin-left: var(--space-1); }
+  .facts { display: grid; gap: var(--space-6); margin: 0; }
+  .fact { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  dt { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--w-bold); font-size: var(--step-1); }
+  dt :global(svg) { color: var(--blue); flex: none; }
+  dd { margin: var(--space-2) 0 0; color: var(--ink-soft); max-width: 48ch; }
+  .zalo-line { margin-top: var(--space-10); }
+  @media (min-width: 48rem) {
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-10); }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 64rem) {
+    .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

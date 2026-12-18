@@ -1,0 +1,34 @@
+---
+/**
+ * The static thank-you page. The Worker renders its own thank-you after a POST (Task 6); this one
+ * is for links and previews. Not indexed.
+ */
+import Base from '../layouts/Base.astro';
+import ContactButtons from '../components/ContactButtons.astro';
+import { t } from '../i18n/ui';
+import { pagePath, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+---
+<Base lang={lang} pageId="thanks" title={t(lang, 'thanks.title')} description={t(lang, 'thanks.body')} noindex>
+  <section class="section">
+    <div class="container prose box">
+      <h1>{t(lang, 'thanks.title')}</h1>
+      <p class="lead">{t(lang, 'thanks.body')}</p>
+      <p>{t(lang, 'reply.promise')}.</p>
+      <p>{vi ? 'Muốn nói chuyện ngay, anh/chị nhắn Zalo hoặc gọi luôn:' : 'If you would rather talk now, message us on Zalo or call:'}</p>
+      <ContactButtons lang={lang} loc="section" />
+      <p><a href={pagePath('home', lang)}>{t(lang, 'thanks.back')}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .box { max-width: 40rem; }
+  .box > :global(* + *) { margin-top: var(--space-4); }
+</style>

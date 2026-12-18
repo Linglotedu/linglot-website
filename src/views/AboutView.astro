@@ -1,0 +1,121 @@
+---
+/** About Linglot (spec §6): what it is, how it teaches, what it does not promise, who runs it. */
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Bubble from '../components/Bubble.astro';
+import FormSection from '../components/FormSection.astro';
+import { pagePath, type Lang } from '../i18n/routes';
+import { getSettings } from '../lib/settings';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const s = await getSettings();
+const c = s.company;
+const mathsSize = (await getEntry('programmes', 'toan'))?.data.groupSize;
+
+const ways = vi
+  ? [
+      { h: 'Xếp lớp theo trình độ thật', p: 'Con bắt đầu bằng một buổi kiểm tra với thầy cô, rồi mới vào lớp hợp với mình, không xếp theo lớp đang học ở trường.' },
+      { h: 'Lớp nhỏ', p: `${mathsSize ? `Lớp Toán ${mathsSize} học sinh, lớp Tiếng Anh cũng nhỏ.` : 'Lớp Toán và Tiếng Anh đều nhỏ.'} Đủ ít để buổi nào thầy cô cũng nghe con nói, xem con làm bài.` },
+      { h: 'Một thầy cô cả khóa', p: 'Lớp không đổi người dạy giữa chừng. Thầy cô theo con từ buổi đầu, nên biết con cần gì.' },
+      { h: 'Bố mẹ biết con học gì', p: 'Sau mỗi buổi, thầy cô nhắn bố mẹ qua Zalo. Bố mẹ hỏi gì, Linglot trả lời trong 1–2 giờ, từ 8h đến 22h.' },
+      { h: 'Kết quả ghi rõ ràng', p: 'Mỗi kết quả Linglot đăng có tên học sinh, năm thi, điểm cụ thể và bài đăng gốc.' },
+    ]
+  : [
+      { h: 'Placed by real level', p: 'Every student starts with a level check with a teacher and joins the class that fits them, not the one that matches their school year.' },
+      { h: 'Small classes', p: `${mathsSize ? `Maths classes have ${mathsSize} students, and English classes are small too:` : 'Maths and English classes are both small:'} few enough that the teacher hears every student speak and sees their work in every lesson.` },
+      { h: 'One teacher all course', p: 'The teacher does not change halfway. They know your child from the first lesson, so they know what your child needs.' },
+      { h: 'Parents know what was learnt', p: 'After every lesson the teacher messages you on Zalo, and any question you send us gets an answer within 1–2 hours, 8:00–22:00.' },
+      { h: 'Results you can check', p: 'Every result we publish has the student’s name, the exam year, the exact score and the original post.' },
+    ];
+const company = [
+  c.name && { k: vi ? 'Tên doanh nghiệp' : 'Company', v: c.name },
+  c.taxCode && { k: vi ? 'Mã số thuế' : 'Tax code', v: c.taxCode },
+  c.address && { k: vi ? 'Địa chỉ' : 'Address', v: c.address },
+].filter(Boolean) as Array<{ k: string; v: string }>;
+---
+<Base
+  lang={lang}
+  pageId="about"
+  title={vi ? 'Về Linglot Academy' : 'About Linglot Academy'}
+  description={vi
+    ? 'Linglot Academy dạy Tiếng Anh và Toán cho học sinh lớp 6–12, chủ yếu qua lớp online nhỏ. Cách Linglot dạy và những điều Linglot hứa được với bố mẹ.'
+    : 'Linglot Academy teaches English and Maths to students in grades 6–12, mostly in small live online classes. How we teach, and what we can promise parents.'}
+>
+  <PageHero lang={lang} eyebrow={vi ? 'Về Linglot' : 'About us'}>
+    <Fragment slot="title">{vi ? 'Linglot dạy Tiếng Anh và Toán cho học sinh lớp 6–12' : 'Linglot teaches English and Maths to students in grades 6–12'}</Fragment>
+    <Fragment slot="lead">
+      <p>{vi
+        ? 'Lớp học chủ yếu online qua Zoom, để học sinh ở đâu cũng học được với thầy cô Linglot. Ngoài ra Linglot có lớp học trực tiếp.'
+        : 'Most classes are live on Zoom, so students can learn with Linglot teachers wherever they live. We also run in-person classes.'}</p>
+    </Fragment>
+  </PageHero>
+
+  <section class="section section--paper">
+    <div class="container">
+      <div class="section-head"><h2>{vi ? 'Cách Linglot dạy' : 'How we teach'}</h2></div>
+      <ol class="ways">
+        {ways.map((w, i) => (
+          <li>
+            <span class="n" aria-hidden="true">{i + 1}</span>
+            <div><h3>{w.h}</h3><p>{w.p}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two">
+      <Bubble tone="tint" tail="br" class="promise">
+        <h2 class="h">{vi ? 'Điều Linglot hứa, và điều không hứa' : 'What we promise, and what we don’t'}</h2>
+        <p>{vi
+          ? 'Linglot không hứa trước điểm số hay giải thưởng, vì kết quả thi còn ở con và ở đề thi năm đó.'
+          : 'We don’t promise scores or prizes in advance: an exam result depends on the student and on that year’s paper.'}</p>
+        <p>{vi
+          ? 'Điều Linglot hứa được là cách dạy: lớp nhỏ, một thầy cô theo lớp cả khóa, tin nhắn cho bố mẹ sau mỗi buổi, và trả lời bố mẹ trong 1–2 giờ.'
+          : 'What we can promise is how we teach: small classes, one teacher all course, a message to you after every lesson, and a reply to your questions within 1–2 hours.'}</p>
+      </Bubble>
+      <div>
+        <h2 class="h">{vi ? 'Xem thêm' : 'See for yourself'}</h2>
+        <ul class="links">
+          <li><a href={pagePath('online', lang)}>{vi ? 'Một buổi học online diễn ra thế nào' : 'How an online lesson works'}</a></li>
+          <li><a href={pagePath('results', lang)}>{vi ? 'Bảng vàng: kết quả của học viên' : 'Our students’ results'}</a></li>
+          <li><a href={pagePath('teachers', lang)}>{vi ? 'Thầy cô Linglot làm việc thế nào' : 'How our teachers work'}</a></li>
+          <li><a href={s.facebook} rel="noopener">{vi ? 'Trang Facebook của Linglot' : 'Linglot on Facebook'}</a></li>
+        </ul>
+        {company.length > 0 && (
+          <dl class="company">
+            {company.map((x) => (<><dt>{x.k}</dt><dd>{x.v}</dd></>))}
+          </dl>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <FormSection lang={lang} source="about" />
+</Base>
+
+<style>
+  .ways { display: grid; gap: var(--space-6); }
+  .ways li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-4); }
+  .n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--white); font-weight: var(--w-bold); }
+  .ways h3 { padding-top: 0.3em; }
+  .ways p { margin-top: var(--space-1); color: var(--ink-soft); max-width: 52ch; }
+  .two { display: grid; gap: var(--space-12); }
+  .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
+  .two :global(.promise) p + p { margin-top: var(--space-3); }
+  .links { padding-left: 1.2em; display: grid; gap: var(--space-2); }
+  .company { margin-top: var(--space-8); display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); }
+  dd { margin: 0; }
+  dt { color: var(--ink-soft); }
+  @media (min-width: 64rem) {
+    .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-12); }
+    .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
+  }
+</style>

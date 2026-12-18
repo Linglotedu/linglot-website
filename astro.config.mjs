@@ -12,6 +12,10 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
-    sitemap({ i18n: { defaultLocale: 'vi', locales: { vi: 'vi', en: 'en' } } }),
+    sitemap({
+      i18n: { defaultLocale: 'vi', locales: { vi: 'vi', en: 'en' } },
+      // Thank-you pages are not for search.
+      filter: (page) => !/\/(cam-on|en\/thank-you)$/.test(page),
+    }),
   ],
 });

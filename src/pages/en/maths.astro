@@ -1,0 +1,23 @@
+---
+import ProgrammeView from '../../views/ProgrammeView.astro';
+import MathsTracks from '../../views/MathsTracks.astro';
+---
+<ProgrammeView
+  lang="en"
+  pageId="maths"
+  programme="toan"
+  title="Maths for grades 6–12, online classes of 3–5 students"
+  description="Online Maths classes of 3–5 students: core skills for grades 6–9, Year 10 and specialist-school entry, the graduation exam, and HSG competitions. In 2026, Linglot students won 12 provincial Maths HSG prizes."
+  eyebrow="Maths · grades 6–12"
+  exams={['hsg-toan']}
+>
+  <Fragment slot="h1">Maths for grades 6–12, in classes of 3–5</Fragment>
+  <Fragment slot="who">
+    <p>Students from grade 6 to grade 12 who need firmer foundations, are preparing for the Year 10 entrance or specialist-school exams, are revising for the graduation exam, or are training for Maths HSG competitions.</p>
+  </Fragment>
+  <Fragment slot="lesson">
+    <p>With only 3–5 students, the teacher can see each student’s working on screen, spot the step where it went wrong and fix it during the lesson.</p>
+    <p>Students are asked why they took each step, not just handed the answer. After every lesson the teacher messages you on Zalo with what your child has mastered and what needs more work.</p>
+  </Fragment>
+  <MathsTracks slot="extra" lang="en" />
+</ProgrammeView>

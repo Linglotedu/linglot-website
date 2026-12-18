@@ -1,0 +1,66 @@
+---
+/**
+ * The teachers page (spec §8.3, ruling R3). Published profiles appear as cards; whatever their
+ * number, the page explains how Linglot teachers work, then the form.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import TeacherCard from '../components/TeacherCard.astro';
+import TeacherWay from '../components/TeacherWay.astro';
+import FormSection from '../components/FormSection.astro';
+import { published } from '../content/query';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base
+  lang={lang}
+  pageId="teachers"
+  title={vi ? 'Đội ngũ thầy cô Linglot' : 'Linglot teachers'}
+  description={vi
+    ? 'Thầy cô Linglot dạy Tiếng Anh và Toán lớp 6–12: một thầy cô theo lớp suốt khóa, nhắn bố mẹ qua Zalo sau mỗi buổi, tự tay kiểm tra trình độ cho con.'
+    : 'Linglot teachers teach English and Maths for grades 6–12: one teacher stays with a class all course, messages parents after every lesson and runs the level check in person.'}
+>
+  <PageHero lang={lang} eyebrow={vi ? 'Đội ngũ' : 'Teachers'}>
+    <Fragment slot="title">{vi ? 'Người dạy con là người bố mẹ biết tên' : 'You know who is teaching your child'}</Fragment>
+    <Fragment slot="lead">
+      <p>{vi
+        ? 'Ở Linglot, bố mẹ biết ai kiểm tra trình độ cho con, ai dạy lớp của con, và nhắn được cho thầy cô đó qua Zalo.'
+        : 'At Linglot you know who runs your child’s level check and who teaches their class, and you can message that teacher on Zalo.'}</p>
+    </Fragment>
+  </PageHero>
+
+  {teachers.length > 0 && (
+    <section class="section section--paper">
+      <div class="container">
+        <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container"><TeacherWay lang={lang} /></div>
+  </section>
+
+  <FormSection
+    lang={lang}
+    source="teachers"
+    title={vi ? 'Muốn biết ai sẽ dạy con?' : 'Want to know who would teach your child?'}
+    intro={vi
+      ? 'Anh/chị để lại số điện thoại. Sau buổi kiểm tra trình độ miễn phí, Linglot giới thiệu thầy cô của lớp hợp với con.'
+      : 'Leave your number. After the free level check, we will introduce you to the teacher of the class that suits your child.'}
+  />
+</Base>
+
+<style>
+  .cards { display: grid; gap: var(--space-4); }
+  @media (min-width: 48rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); } }
+</style>

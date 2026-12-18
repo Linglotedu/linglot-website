@@ -1,0 +1,100 @@
+---
+/**
+ * Schedule and sign-up (spec §6): how signing up works, how timetables work, the class codes by
+ * programme, how fees work (§8.6) and the form. Vietnamese only. There is no timetable data yet,
+ * so the page explains the process instead of listing times.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ClassChip from '../components/ClassChip.astro';
+import LevelCheck from '../components/LevelCheck.astro';
+import FeeExplainer from '../components/FeeExplainer.astro';
+import FormSection from '../components/FormSection.astro';
+import { published } from '../content/query';
+import { pagePath } from '../i18n/routes';
+import { getSettings } from '../lib/settings';
+
+const s = await getSettings();
+const programmes = published(await getCollection('programmes')).sort((a, b) => a.data.order - b.data.order);
+const offline = s.offlineAddress ? s.offlineAddress.vi : '';
+const steps = [
+  { h: 'Nhắn Zalo hoặc để lại số', p: 'Cho Linglot biết con học lớp mấy và muốn học gì. Linglot thường trả lời trong 1–2 giờ, 8h–22h.' },
+  { h: 'Kiểm tra trình độ miễn phí', p: 'Khoảng 30–45 phút qua Zoom với một thầy cô Linglot, vào giờ thuận tiện cho con.' },
+  { h: 'Nhận kết quả qua Zalo', p: 'Trình độ của con, lớp nên học, các khung giờ còn chỗ và báo phí, gửi trong một tin nhắn.' },
+  { h: 'Vào lớp', p: 'Trước buổi đầu, Linglot gửi bố mẹ thông tin lớp và đường link Zoom. Nếu lớp còn chỗ, con có thể học thử một buổi trước.' },
+];
+---
+<Base
+  lang="vi"
+  pageId="schedule"
+  title="Lịch học và đăng ký học"
+  description="Đăng ký học ở Linglot gồm bốn bước: nhắn Zalo, kiểm tra trình độ miễn phí qua Zoom, nhận lớp đề xuất và báo phí, rồi vào lớp. Lịch học theo từng lớp, gửi qua Zalo."
+>
+  <PageHero lang="vi" eyebrow="Lịch học & đăng ký">
+    <Fragment slot="title">Đăng ký học ở Linglot trong bốn bước</Fragment>
+    <Fragment slot="lead"><p>Lịch học được sắp theo từng lớp. Bố mẹ không cần chọn trước: sau buổi kiểm tra trình độ, Linglot gửi những khung giờ còn chỗ của lớp hợp với con.</p></Fragment>
+  </PageHero>
+
+  <section class="section section--paper">
+    <div class="container">
+      <div class="section-head"><h2>Bốn bước đăng ký</h2></div>
+      <ol class="steps">
+        {steps.map((x, i) => (
+          <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{x.h}</h3><p>{x.p}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two">
+      <div>
+        <h2 class="h">Lịch học</h2>
+        <p>Mỗi lớp học theo lịch cố định trong tuần, giữ nguyên suốt khóa. Lịch các lớp thay đổi theo từng khóa, nên Linglot gửi lịch đang áp dụng qua Zalo thay vì đăng lên đây.</p>
+        <p>Lớp online học qua Zoom, con học ở nhà. {offline ? `Lớp học trực tiếp ở ${offline}.` : 'Linglot cũng có lớp học trực tiếp; bố mẹ nhắn Zalo để hỏi lịch và địa điểm.'}</p>
+        <p>Xem thêm: <a href={pagePath('online', 'vi')}>một buổi học online diễn ra thế nào</a>.</p>
+      </div>
+      <div>
+        <h2 class="h">Các lớp đang mở</h2>
+        <ul class="progs">
+          {programmes.map((p) => (
+            <li>
+              <h3><a href={pagePath(p.data.pageId, 'vi')}>{p.data.title.vi}</a></h3>
+              {p.data.groupSize && <p class="size">{p.data.groupSize} học sinh mỗi lớp</p>}
+              <p class="chips">{p.data.classCodes.map((c) => <ClassChip code={c} subject={p.data.subject} />)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="container two">
+      <LevelCheck lang="vi" />
+      <div id="hoc-phi"><FeeExplainer lang="vi" /></div>
+    </div>
+  </section>
+
+  <FormSection lang="vi" source="schedule" />
+</Base>
+
+<style>
+  .steps { display: grid; gap: var(--space-6); }
+  .steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-4); }
+  .n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--white); font-weight: var(--w-bold); }
+  .steps h3 { padding-top: 0.3em; }
+  .steps p { margin-top: var(--space-1); color: var(--ink-soft); max-width: 40ch; }
+  .two { display: grid; gap: var(--space-12); }
+  .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
+  .two p + p { margin-top: var(--space-3); }
+  .progs { display: grid; gap: var(--space-6); }
+  .progs h3 a { text-decoration: none; }
+  .size { margin-top: var(--space-1); color: var(--ink-soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  @media (min-width: 64rem) {
+    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
+  }
+</style>

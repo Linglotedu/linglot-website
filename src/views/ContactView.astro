@@ -1,0 +1,107 @@
+---
+/** Contact (spec §6): every way in, with the reply promise, then the FAQ and the form. */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import FormSection from '../components/FormSection.astro';
+import type { Lang } from '../i18n/routes';
+import { getSettings } from '../lib/settings';
+import { formatPhone, telHref, zaloHref } from '../lib/contact';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const s = await getSettings();
+const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('contact'));
+const offline = s.offlineAddress ? (s.offlineAddress[lang] ?? s.offlineAddress.vi) : '';
+
+type Way = { icon: IconName; h: string; links: Array<{ href: string; text: string; cta?: string }>; note?: string };
+const ways: Way[] = [
+  {
+    icon: 'message-circle',
+    h: 'Zalo',
+    links: [{ href: zaloHref(s.zalo), text: formatPhone(s.zalo), cta: 'zalo' }],
+    note: vi ? 'Cách nhanh để hỏi lịch, học phí hay hẹn giờ kiểm tra trình độ.' : 'The quickest way to ask about times and fees or book a level check.',
+  },
+  {
+    icon: 'phone',
+    h: vi ? 'Điện thoại' : 'Phone',
+    links: s.phones.map((p) => ({ href: telHref(p), text: formatPhone(p), cta: 'call' })),
+    note: vi ? 'Gọi trong khoảng 8h–22h.' : 'Call between 8:00 and 22:00 (Vietnam time).',
+  },
+  {
+    icon: 'messages-square',
+    h: 'Messenger',
+    links: [{ href: s.messenger, text: 'm.me/linglotacademy', cta: 'messenger' }],
+  },
+  {
+    icon: 'external-link',
+    h: 'Facebook',
+    links: [{ href: s.facebook, text: 'facebook.com/linglotacademy' }],
+    note: vi ? 'Lịch khai giảng, kết quả mới và hình ảnh lớp học.' : 'Start dates, new results and photos from class.',
+  },
+  ...(s.email ? [{ icon: 'mail' as const, h: 'Email', links: [{ href: `mailto:${s.email}`, text: s.email }] }] : []),
+  ...(offline ? [{ icon: 'map-pin' as const, h: vi ? 'Lớp học trực tiếp' : 'In-person classes', links: [], note: offline }] : []),
+];
+---
+<Base
+  lang={lang}
+  pageId="contact"
+  title={vi ? 'Liên hệ Linglot: Zalo, điện thoại, Messenger' : 'Contact Linglot: Zalo, phone, Messenger'}
+  description={vi
+    ? 'Nhắn Zalo, gọi điện hoặc nhắn Messenger cho Linglot Academy. Thường trả lời trong 1–2 giờ, 8h–22h.'
+    : 'Message Linglot Academy on Zalo or Messenger, or call us. We usually reply within 1–2 hours, 8:00–22:00 (Vietnam time).'}
+>
+  <PageHero lang={lang} eyebrow={vi ? 'Liên hệ' : 'Contact'}>
+    <Fragment slot="title">{vi ? 'Nói chuyện với Linglot' : 'Talk to Linglot'}</Fragment>
+    <Fragment slot="lead">
+      <p>{vi
+        ? 'Bố mẹ nhắn Zalo, gọi điện hay để lại số đều được. Linglot thường trả lời trong 1–2 giờ, từ 8h đến 22h; tin nhắn gửi đêm muộn sẽ được trả lời sáng hôm sau.'
+        : 'Message us on Zalo, call, or leave your number. We usually reply within 1–2 hours, 8:00–22:00 (Vietnam time); messages sent late at night are answered the next morning.'}</p>
+    </Fragment>
+  </PageHero>
+
+  <section class="section section--paper">
+    <div class="container">
+      <h2 class="visually-hidden">{vi ? 'Các cách liên hệ' : 'Ways to reach us'}</h2>
+      <ul class="ways">
+        {ways.map((w) => (
+          <li>
+            <h3><Icon name={w.icon} />{w.h}</h3>
+            {w.links.map((l) => (
+              <p class="link"><a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined} data-cta={l.cta} data-loc={l.cta ? 'section' : undefined}>{l.text}</a></p>
+            ))}
+            {w.note && <p class="note">{w.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {faq.length > 0 && (
+    <section class="section">
+      <div class="container narrow"><Faq lang={lang} items={faq} /></div>
+    </section>
+  )}
+
+  <FormSection lang={lang} source="contact" title={vi ? 'Hoặc để lại số, Linglot gọi lại' : 'Or leave your number and we’ll call you'} />
+</Base>
+
+<style>
+  .ways { display: grid; gap: var(--space-4); }
+  .ways li { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-6); }
+  h3 { display: flex; align-items: center; gap: var(--space-2); }
+  h3 :global(svg) { color: var(--blue); }
+  .link { margin-top: var(--space-2); font-size: var(--step-1); font-weight: var(--w-semibold); overflow-wrap: anywhere; }
+  .link a { display: inline-block; min-height: var(--tap); padding-block: 0.4em; }
+  .note { margin-top: var(--space-1); color: var(--ink-soft); }
+  .narrow { max-width: calc(48rem + 2 * var(--gutter)); }
+  @media (min-width: 48rem) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

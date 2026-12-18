@@ -1,0 +1,25 @@
+---
+/** Not found. Vietnamese first, with one English line and the way back for English readers. */
+import Base from '../layouts/Base.astro';
+import { pagePath } from '../i18n/routes';
+---
+<Base lang="vi" pageId="home" title="Không tìm thấy trang" description="Trang này không có hoặc đã được chuyển đi." noindex>
+  <section class="section">
+    <div class="container prose box">
+      <p class="eyebrow">404</p>
+      <h1>Không tìm thấy trang này</h1>
+      <p>Có thể đường dẫn bị gõ nhầm, hoặc trang đã được chuyển đi. Bố mẹ thử một trong các trang dưới đây:</p>
+      <ul>
+        <li><a href={pagePath('home', 'vi')}>Trang chủ</a></li>
+        <li><a href={pagePath('english', 'vi')}>Tiếng Anh</a> · <a href={pagePath('maths', 'vi')}>Toán</a> · <a href={pagePath('online', 'vi')}>Học online</a></li>
+        <li><a href={pagePath('contact', 'vi')}>Liên hệ Linglot</a></li>
+      </ul>
+      <p lang="en">Page not found. <a href={pagePath('home', 'en')}>Go to the English home page</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .box { max-width: 40rem; }
+  ul { padding-left: 1.2em; display: grid; gap: var(--space-2); }
+</style>

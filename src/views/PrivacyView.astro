@@ -1,0 +1,152 @@
+---
+/**
+ * The privacy page (spec §13.1, Law 91/2025/QH15 and Decree 356/2025/NĐ-CP). Plain language.
+ * Company details come from settings; a blank field is left out, never shown as a gap.
+ */
+import Base from '../layouts/Base.astro';
+import { CONSENT_VERSION } from '../i18n/ui';
+import { pagePath, type Lang } from '../i18n/routes';
+import { getSettings } from '../lib/settings';
+import { formatPhone, zaloHref } from '../lib/contact';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const s = await getSettings();
+const c = s.company;
+const [y, m, d] = CONSENT_VERSION.split('-');
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const updated = vi ? `${d}/${m}/${y}` : `${+d} ${months[+m - 1]} ${y}`;
+const identity = [
+  c.name || 'Linglot Academy',
+  c.taxCode && (vi ? `mã số thuế ${c.taxCode}` : `tax code ${c.taxCode}`),
+  c.address && (vi ? `địa chỉ ${c.address}` : `registered at ${c.address}`),
+].filter(Boolean).join(', ');
+---
+<Base
+  lang={lang}
+  pageId="privacy"
+  title={vi ? 'Chính sách bảo mật' : 'Privacy policy'}
+  description={vi
+    ? 'Linglot Academy thu thập thông tin gì khi phụ huynh đăng ký tư vấn, dùng vào việc gì, lưu ở đâu, giữ bao lâu và phụ huynh có những quyền gì.'
+    : 'What Linglot Academy collects when you ask for advice, what it is used for, where it is kept, for how long, and your rights.'}
+>
+  <article class="section">
+    <div class="container prose doc">
+      <p class="eyebrow">{vi ? `Cập nhật ngày ${updated}` : `Last updated ${updated}`}</p>
+      {vi ? (
+        <>
+          <h1>Chính sách bảo mật</h1>
+          <p class="intro">Trang này nói rõ Linglot làm gì với thông tin anh/chị gửi qua website: thu thập gì, để làm gì, lưu ở đâu, giữ bao lâu, ai được xem và anh/chị có quyền gì. Chính sách này tuân theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.</p>
+
+          <h2>Ai chịu trách nhiệm về dữ liệu</h2>
+          <p>Bên kiểm soát và xử lý dữ liệu là {identity}. Người phụ trách các yêu cầu về dữ liệu cá nhân là cô Hà.</p>
+
+          <h2>Linglot thu thập những gì</h2>
+          <p>Khi anh/chị gửi mẫu đăng ký trên website, Linglot nhận:</p>
+          <ul>
+            <li>tên phụ huynh;</li>
+            <li>số điện thoại hoặc số Zalo;</li>
+            <li>con đang học lớp mấy;</li>
+            <li>môn con muốn học và ghi chú, nếu anh/chị điền;</li>
+            <li>việc anh/chị đã đồng ý cho Linglot liên hệ, có nhận tin khai giảng hay không, kèm thời điểm đồng ý và phiên bản nội dung đồng ý.</li>
+          </ul>
+          <p>Linglot không hỏi tên, trường hay ngày sinh của con trên website. Ngoài ra, website đếm lượt xem trang và lượt bấm các nút liên hệ, không dùng cookie và không gắn với tên hay số điện thoại của ai.</p>
+
+          <h2>Dùng thông tin vào việc gì</h2>
+          <ul>
+            <li>Để gọi điện hoặc nhắn Zalo tư vấn lớp học cho con, theo đúng yêu cầu anh/chị gửi.</li>
+            <li>Để gửi lịch khai giảng và tin tức của Linglot qua Zalo, chỉ khi anh/chị đã đánh dấu ô nhận tin.</li>
+          </ul>
+          <p>Cơ sở để xử lý là sự đồng ý của anh/chị, thể hiện bằng ô đánh dấu trên mẫu đăng ký. Linglot không bán, không cho thuê và không dùng thông tin này để quảng cáo.</p>
+
+          <h2>Thông tin được lưu ở đâu</h2>
+          <p>Thông tin từ mẫu đăng ký được lưu trên hệ thống của Cloudflare, có máy chủ đặt ngoài Việt Nam. Nhân viên Linglot nhận thông báo đăng ký mới qua email (Google). Sau đó, việc trao đổi tiếp diễn qua Zalo, Facebook Messenger hoặc điện thoại; lớp học online dùng Zoom. Các dịch vụ này có máy chủ ở nước ngoài.</p>
+
+          <h2>Giữ thông tin bao lâu</h2>
+          <p>Nếu sau khi được tư vấn, con không theo học, Linglot xóa thông tin đăng ký sau 12 tháng. Anh/chị có thể yêu cầu xóa sớm hơn bất cứ lúc nào.</p>
+
+          <h2>Ai được xem</h2>
+          <p>Chỉ nhân viên Linglot phụ trách tư vấn và tuyển sinh được xem thông tin đăng ký.</p>
+
+          <h2>Quyền của anh/chị</h2>
+          <p>Anh/chị có quyền:</p>
+          <ul>
+            <li>xem Linglot đang giữ thông tin gì về mình;</li>
+            <li>yêu cầu sửa thông tin sai;</li>
+            <li>yêu cầu xóa thông tin;</li>
+            <li>rút lại sự đồng ý, kể cả chỉ ngừng nhận tin khai giảng;</li>
+            <li>phản đối việc Linglot dùng thông tin của mình.</li>
+          </ul>
+          <p>Muốn dùng các quyền này, anh/chị nhắn Zalo cho Linglot (<a href={zaloHref(s.zalo)}>{formatPhone(s.zalo)}</a>){s.email && <> hoặc gửi email tới <a href={`mailto:${s.email}`}>{s.email}</a></>}. Muốn ngừng nhận liên hệ, chỉ cần nhắn "HỦY". Linglot trả lời trong 2 ngày làm việc.</p>
+
+          <h2>Nếu có sự cố</h2>
+          <p>Nếu thông tin bị lộ hoặc bị truy cập trái phép, Linglot báo cho cơ quan có thẩm quyền trong 72 giờ theo quy định, và báo cho các gia đình bị ảnh hưởng.</p>
+
+          <p class="more">Thông tin về Linglot và cách gửi góp ý: <a href={pagePath('legal', 'vi')}>Thông tin pháp lý</a>.</p>
+        </>
+      ) : (
+        <>
+          <h1>Privacy policy</h1>
+          <p class="intro">This page explains what Linglot does with the details you send through this website: what we collect, why, where it is kept, for how long, who can see it and what your rights are. It follows Vietnam’s Personal Data Protection Law No. 91/2025/QH15 and Decree 356/2025/NĐ-CP.</p>
+
+          <h2>Who is responsible for your data</h2>
+          <p>The data controller is {identity}. Requests about personal data are handled by Ms Hà.</p>
+
+          <h2>What we collect</h2>
+          <p>When you send the form on this website, we receive:</p>
+          <ul>
+            <li>your name;</li>
+            <li>your phone or Zalo number;</li>
+            <li>your child’s grade;</li>
+            <li>the subjects and note, if you fill them in;</li>
+            <li>a record of your consent to be contacted and whether you chose to receive course news, with the time and the version of the consent wording.</li>
+          </ul>
+          <p>We never ask for your child’s name, school or date of birth on this website. The site also counts page views and clicks on the contact buttons, without cookies and without linking them to anyone’s name or number.</p>
+
+          <h2>What we use it for</h2>
+          <ul>
+            <li>To call you or message you on Zalo with advice about classes for your child, as you asked.</li>
+            <li>To send you start dates and news on Zalo, only if you ticked the box for it.</li>
+          </ul>
+          <p>The legal basis is your consent, given with the tick box on the form. We do not sell or rent your details, and we do not use them for advertising.</p>
+
+          <h2>Where it is kept</h2>
+          <p>Form details are stored with Cloudflare, whose servers are outside Vietnam. Staff are alerted to new requests by email (Google). After that, the conversation carries on through Zalo, Facebook Messenger or the phone, and online classes use Zoom. These services also have servers outside Vietnam.</p>
+
+          <h2>How long we keep it</h2>
+          <p>If your child does not go on to study with us, we delete the request after 12 months. You can ask us to delete it sooner at any time.</p>
+
+          <h2>Who can see it</h2>
+          <p>Only the Linglot staff who handle advice and enrolment.</p>
+
+          <h2>Your rights</h2>
+          <p>You can:</p>
+          <ul>
+            <li>see what we hold about you;</li>
+            <li>have it corrected;</li>
+            <li>have it deleted;</li>
+            <li>withdraw your consent, including only stopping course news;</li>
+            <li>object to how we use it.</li>
+          </ul>
+          <p>To do any of these, message us on Zalo (<a href={zaloHref(s.zalo)}>{formatPhone(s.zalo)}</a>){s.email && <> or email <a href={`mailto:${s.email}`}>{s.email}</a></>}. To stop being contacted, just send “HỦY” (“cancel”). We reply within 2 working days.</p>
+
+          <h2>If something goes wrong</h2>
+          <p>If your details are leaked or accessed without permission, we report it to the authorities within 72 hours as the law requires, and tell the families affected.</p>
+        </>
+      )}
+    </div>
+  </article>
+</Base>
+
+<style>
+  .doc { max-width: 44rem; }
+  .doc h1 { font-size: var(--step-4); }
+  .doc h2 { font-size: var(--step-2); margin-top: var(--space-10); }
+  .doc ul { padding-left: 1.2em; display: grid; gap: var(--space-2); }
+  .intro { font-size: var(--step-1); color: var(--ink-soft); }
+  .more { margin-top: var(--space-10); }
+</style>

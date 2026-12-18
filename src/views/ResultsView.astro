@@ -1,0 +1,68 @@
+---
+/**
+ * The results page, "Bảng vàng Linglot" (spec §8.4): every published result with consent, the
+ * dated totals, and how results are checked and published.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ProofStrip from '../components/ProofStrip.astro';
+import ResultsWall from '../components/ResultsWall.astro';
+import FormSection from '../components/FormSection.astro';
+import { published } from '../content/query';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const results = await getCollection('results');
+const count = published(results).length;
+---
+<Base
+  lang={lang}
+  pageId="results"
+  title={vi ? 'Bảng vàng Linglot: kết quả thật của học viên' : 'Linglot results: real students, real scores'}
+  description={vi
+    ? 'Kết quả IELTS, giải HSG Tiếng Anh và Toán cấp tỉnh của học viên Linglot, có tên học sinh, trường, năm thi và bài đăng gốc.'
+    : 'IELTS scores and provincial HSG prizes in English and Maths won by Linglot students, with names, schools, exam years and the original posts.'}
+>
+  <PageHero lang={lang} eyebrow={vi ? 'Thành tích' : 'Results'}>
+    <Fragment slot="title">{vi ? 'Bảng vàng Linglot' : 'Linglot results'}</Fragment>
+    <Fragment slot="lead">
+      <p>{vi
+        ? 'Mỗi kết quả ở đây có tên học sinh, kỳ thi, năm thi và đường dẫn tới bài đăng gốc trên Facebook. Linglot chỉ đăng khi gia đình và học sinh đã đồng ý.'
+        : 'Every result here shows the student’s name, the exam, the year and a link to the original Facebook post. We only publish with the agreement of the student and their family.'}</p>
+    </Fragment>
+  </PageHero>
+
+  <ProofStrip lang={lang} />
+
+  <ResultsWall
+    lang={lang}
+    results={results}
+    limit={count}
+    more={false}
+    title={vi ? 'Từng kết quả' : 'Every result'}
+  />
+
+  <section class="section">
+    <div class="container prose">
+      <h2 class="h">{vi ? 'Linglot đăng kết quả thế nào' : 'How we publish results'}</h2>
+      <p>{vi
+        ? 'Con số nào cũng đi kèm năm thi và phạm vi: giải cấp tỉnh là giải cấp tỉnh, điểm IELTS ghi đủ bốn kỹ năng. Bảng điểm và giấy chứng nhận được lưu lại; bản chụp nếu đăng đều che ngày sinh và số báo danh.'
+        : 'Every number comes with its year and its scope: a provincial prize is called a provincial prize, and IELTS scores show all four skills. Score reports and certificates are kept on file, and any copy we show has the date of birth and candidate number covered.'}</p>
+      <p>{vi
+        ? 'Gia đình muốn gỡ kết quả của con khỏi trang, chỉ cần nhắn Zalo cho Linglot.'
+        : 'If a family would like a result taken down, they only need to message us on Zalo.'}</p>
+    </div>
+  </section>
+
+  <FormSection lang={lang} source="results" />
+</Base>
+
+<style>
+  .h { font-size: var(--step-2); }
+</style>

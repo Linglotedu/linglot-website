@@ -1,0 +1,208 @@
+/**
+ * Checks the built site in dist/ (run `npm run build` first; `npm run verify` does both).
+ * Every page in the route map, both languages: it exists, has the right <html lang>, one <h1>,
+ * the right hreflang set, no broken internal links, no prices, a way to the lead form, and no
+ * banned claims in the text a visitor sees or hears.
+ */
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { PAGE_IDS, hreflangs, routes, type Lang, type PageId } from '../../src/i18n/routes';
+import { findClaims } from '../../scripts/check-claims';
+
+const DIST = join(process.cwd(), 'dist');
+
+/** "/" -> dist/index.html, "/en" -> dist/en.html, "/a/b" -> dist/a/b.html (build.format 'file'). */
+function fileFor(path: string): string {
+  if (path === '/' || path === '') return join(DIST, 'index.html');
+  return join(DIST, `${path.replace(/^\//, '')}.html`);
+}
+
+function* walk(dir: string): Generator<string> {
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) yield* walk(p);
+    else yield p;
+  }
+}
+
+/** Route pages, each path owned by the first page id that claims it (english owns /en/english). */
+const owned = new Map<string, { id: PageId; lang: Lang }>();
+for (const id of PAGE_IDS) {
+  for (const lang of ['vi', 'en'] as const) {
+    const p = routes[id][lang];
+    if (p && !owned.has(p)) owned.set(p, { id, lang });
+  }
+}
+const routePaths = [...owned.keys()];
+
+const decode = (s: string) =>
+  s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));
+
+/** What a visitor sees or hears: text nodes plus alt and aria-label values, without head, scripts or styles. */
+function visible(html: string): string {
+  const body = html.replace(/<head[\s\S]*?<\/head>/i, '');
+  const spoken = [...body.matchAll(/\b(?:alt|aria-label|placeholder)="([^"]*)"/g)].map((m) => m[1]);
+  const text = body
+    .replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? '';
+  return decode([title, text, ...spoken].join(' ')).replace(/\s+/g, ' ');
+}
+
+const hrefs = (html: string) => [...html.matchAll(/\bhref="([^"]*)"/g)].map((m) => decode(m[1]));
+const ids = (html: string) => new Set([...html.matchAll(/\bid="([^"]*)"/g)].map((m) => m[1]));
+
+let pages: Map<string, string>; // dist file -> html
+
+beforeAll(() => {
+  if (!existsSync(join(DIST, 'index.html'))) throw new Error('dist/ is missing: run `npm run build` first');
+  pages = new Map();
+  for (const f of walk(DIST)) if (f.endsWith('.html')) pages.set(f, readFileSync(f, 'utf8'));
+});
+
+const read = (path: string) => pages.get(fileFor(path)) ?? '';
+const label = (f: string) => relative(DIST, f).replace(/\\/g, '/');
+
+describe('route pages', () => {
+  it.each(routePaths)('%s exists', (path) => {
+    expect(existsSync(fileFor(path)), fileFor(path)).toBe(true);
+  });
+
+  it.each(routePaths)('%s has the right <html lang>', (path) => {
+    const lang = owned.get(path)!.lang;
+    expect(read(path)).toMatch(new RegExp(`<html[^>]*\\blang="${lang}"`));
+  });
+
+  it.each(routePaths)('%s has hreflang tags equal to hreflangs(id)', (path) => {
+    const { id } = owned.get(path)!;
+    const found = [...read(path).matchAll(/<link[^>]*rel="alternate"[^>]*>/g)]
+      .map((m) => ({
+        hreflang: m[0].match(/hreflang="([^"]+)"/)?.[1],
+        href: m[0].match(/href="([^"]+)"/)?.[1],
+      }))
+      .filter((x) => x.hreflang);
+    expect(found).toEqual(hreflangs(id));
+  });
+});
+
+describe('every built page', () => {
+  it('includes the 404 page and no teacher profile while every teacher is a draft', () => {
+    expect(existsSync(join(DIST, '404.html'))).toBe(true);
+    const teacherPages = [...pages.keys()].filter((f) => /[\\/](doi-ngu|teachers)[\\/]/.test(f));
+    expect(teacherPages).toEqual([]);
+  });
+
+  it('has exactly one <h1>', () => {
+    for (const [f, html] of pages) expect((html.match(/<h1[\s>]/g) ?? []).length, label(f)).toBe(1);
+  });
+
+  it('links only to files that exist, and to anchors that exist on the target page', () => {
+    const broken: string[] = [];
+    for (const [f, html] of pages) {
+      for (const href of hrefs(html)) {
+        if (href.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(href)) continue; // external, tel:, mailto:
+        const [pathPart, hash] = href.split('#');
+        const path = pathPart.split('?')[0];
+        let target: string | undefined;
+        if (path === '') target = f;
+        else if (path.startsWith('/')) {
+          const asset = join(DIST, path);
+          target = existsSync(asset) && statSync(asset).isFile() ? asset : fileFor(path);
+        } else {
+          broken.push(`${label(f)}: relative link ${href}`);
+          continue;
+        }
+        if (!existsSync(target)) broken.push(`${label(f)}: ${href}`);
+        else if (hash && target.endsWith('.html') && !ids(pages.get(target) ?? '').has(hash))
+          broken.push(`${label(f)}: ${href} (no #${hash})`);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it('shows no prices', () => {
+    for (const [f, html] of pages) {
+      const text = visible(html);
+      expect(text, label(f)).not.toMatch(/đ\/tháng|VNĐ|\bVND\b|000đ|000 ?đ\b/);
+    }
+  });
+
+  it('offers the lead form, or links to a page that has it (except thanks, 404, privacy, legal)', () => {
+    const hasForm = (html: string) => /<form[^>]*action="\/api\/lead"/.test(html);
+    const exempt = new Set(
+      [routes.thanks.vi, routes.thanks.en!, routes.privacy.vi, routes.privacy.en!, routes.legal.vi]
+        .map(fileFor)
+        .concat(join(DIST, '404.html')),
+    );
+    for (const [f, html] of pages) {
+      if (exempt.has(f)) continue;
+      const linked = hrefs(html)
+        .filter((h) => h.startsWith('/') && !h.startsWith('//'))
+        .map((h) => fileFor(h.split('#')[0].split('?')[0]));
+      const ok = hasForm(html) || linked.some((t) => hasForm(pages.get(t) ?? ''));
+      expect(ok, label(f)).toBe(true);
+    }
+  });
+
+  it('makes no banned claims in visible text', () => {
+    for (const [f, html] of pages) expect(findClaims(visible(html)), label(f)).toEqual([]);
+  });
+
+  it('never shows placeholder wording or the wrong forms of address', () => {
+    for (const [f, html] of pages) {
+      const text = visible(html);
+      expect(text, label(f)).not.toMatch(/\bTBD\b|đang cập nhật|lorem|kitchen sink/i);
+      expect(text, label(f)).not.toMatch(/(^|[^\p{L}])(bé|ba mẹ)([^\p{L}]|$)/iu);
+      expect(text, label(f)).not.toMatch(/\bkids?\b/i);
+    }
+  });
+
+  it('has an Open Graph image that was built', () => {
+    for (const [f, html] of pages) {
+      const og = html.match(/<meta[^>]*property="og:image"[^>]*content="https:\/\/linglot\.vn([^"]+)"/)?.[1];
+      expect(og, label(f)).toBeTruthy();
+      expect(existsSync(join(DIST, og!)), `${label(f)}: ${og}`).toBe(true);
+    }
+  });
+});
+
+describe('home pages', () => {
+  it('do not claim 3–5 students for every subject in the hero headline', () => {
+    for (const path of [routes.home.vi, routes.home.en!]) {
+      const h1 = read(path).match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? '';
+      expect(visible(h1)).not.toMatch(/3\s*[–-]\s*5/);
+    }
+  });
+
+  it('show every statistic with its year', () => {
+    for (const path of [routes.home.vi, routes.home.en!]) {
+      const facts = [...read(path).matchAll(/<li class="fact[\s\S]*?<\/li>/g)].map((m) => visible(m[0]));
+      expect(facts.length).toBeGreaterThan(0);
+      for (const fact of facts) expect(fact).toMatch(/20\d\d/);
+    }
+  });
+});
+
+describe('robots.txt', () => {
+  it('keeps crawlers out of the private paths and names the sitemap', () => {
+    const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
+    for (const p of ['/admin/', '/staff/', '/api/']) expect(robots).toContain(`Disallow: ${p}`);
+    expect(robots).toMatch(/^Sitemap: https:\/\/linglot\.vn\/sitemap-index\.xml$/m);
+  });
+});
+
+describe('sitemap', () => {
+  it('lists the route pages but not the thank-you pages or 404', () => {
+    const xml = readdirSync(DIST)
+      .filter((f) => /^sitemap-\d+\.xml$/.test(f))
+      .map((f) => readFileSync(join(DIST, f), 'utf8'))
+      .join('');
+    expect(xml).toContain('<loc>https://linglot.vn/en/online-classes</loc>');
+    expect(xml).toContain('<loc>https://linglot.vn/tieng-anh/ielts</loc>');
+    expect(xml).not.toMatch(/cam-on|thank-you|404/);
+  });
+});

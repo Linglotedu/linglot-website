@@ -1,0 +1,164 @@
+---
+/**
+ * The online-learning page (spec §6): the differentiator. How a lesson works, the example parent
+ * note, why a small camera-on group works online, what a student needs, missed lessons, and
+ * child safety in the online room.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import OnlineSteps from '../components/OnlineSteps.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../components/Icon.astro';
+import Bubble from '../components/Bubble.astro';
+import Faq from '../components/Faq.astro';
+import FormSection from '../components/FormSection.astro';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('online'));
+
+const why: Array<{ h: string; p: string }> = vi
+  ? [
+      {
+        h: 'Lớp nhỏ, ai cũng bật camera',
+        p: 'Trong lớp online đông người, học sinh dễ tắt camera rồi ngồi nghe cho xong giờ. Lớp Linglot nhỏ và mọi người bật camera, nên thầy cô nhìn thấy con đang làm gì, gọi con trả lời, cho con nói và chữa bài ngay trong buổi.',
+      },
+      {
+        h: 'Một thầy cô dạy cả khóa',
+        p: 'Lớp không đổi giáo viên giữa chừng. Sau vài buổi, thầy cô đã biết con vững phần nào, hay sai chỗ nào, và dạy tiếp từ đúng chỗ đó.',
+      },
+      {
+        h: 'Bố mẹ không phải đoán',
+        p: 'Không cần ngồi cạnh con suốt buổi. Hết giờ, tin nhắn Zalo của thầy cô cho bố mẹ biết con đã học gì và cần ôn gì trước buổi sau.',
+      },
+    ]
+  : [
+      {
+        h: 'Small groups, cameras on',
+        p: 'In a big online class it is easy to switch the camera off and sit it out. Linglot classes are small and everyone has their camera on, so the teacher can see what your child is doing, ask them questions, get them speaking and correct their work during the lesson.',
+      },
+      {
+        h: 'One teacher for the whole course',
+        p: 'The teacher does not change halfway through. After a few lessons they know what your child is sure of and where they slip, and they pick up from exactly there.',
+      },
+      {
+        h: 'No guessing for parents',
+        p: 'You don’t need to sit next to your child. After class, the teacher’s Zalo message tells you what was covered and what to practise before next time.',
+      },
+    ];
+
+const needs: Array<{ icon: IconName; text: string }> = vi
+  ? [
+      { icon: 'video', text: 'Máy tính hoặc máy tính bảng có camera. Điện thoại vẫn vào lớp được, nhưng màn hình nhỏ nên khó nhìn bài.' },
+      { icon: 'message-circle', text: 'Tai nghe có mic, để con nghe rõ và lớp không bị vọng tiếng.' },
+      { icon: 'check', text: 'Một góc yên tĩnh, đủ sáng, và mạng wifi ổn định trong giờ học.' },
+      { icon: 'send', text: 'Đường link Zoom: Linglot gửi trước buổi học. Con bấm vào là vào lớp, không cần tạo tài khoản.' },
+    ]
+  : [
+      { icon: 'video', text: 'A computer or tablet with a camera. A phone works, but the small screen makes it hard to read the material.' },
+      { icon: 'message-circle', text: 'A headset with a microphone, so your child hears clearly and the class gets no echo.' },
+      { icon: 'check', text: 'A quiet, well-lit spot and a steady wifi connection for the length of the lesson.' },
+      { icon: 'send', text: 'The Zoom link, which we send before the lesson. Your child clicks it and joins; no account needed.' },
+    ];
+---
+<Base
+  lang={lang}
+  pageId="online"
+  title={vi ? 'Học online ở Linglot: lớp nhỏ qua Zoom, bố mẹ nắm được từng buổi' : 'Online classes at Linglot: small live groups on Zoom'}
+  description={vi
+    ? 'Một buổi học online ở Linglot diễn ra thế nào: lớp nhỏ bật camera, một thầy cô dạy cả khóa, tin nhắn Zalo cho bố mẹ sau mỗi buổi. Con cần chuẩn bị gì và lớp học an toàn ra sao.'
+    : 'How a Linglot online lesson works: small camera-on groups, one teacher all course, and a Zalo note to parents after every lesson. What your child needs, and how we keep classes safe.'}
+>
+  <PageHero lang={lang} eyebrow={vi ? 'Học online qua Zoom' : 'Live classes on Zoom'}>
+    <Fragment slot="title">{vi ? 'Học online mà thầy cô vẫn biết con đang ở đâu' : 'Online, and the teacher still knows where your child is'}</Fragment>
+    <Fragment slot="lead">
+      <p>{vi
+        ? 'Con học trực tiếp với thầy cô qua Zoom, cùng vài bạn cùng trình độ, ai cũng bật camera. Hết buổi, bố mẹ nhận tin nhắn Zalo kể lại con đã học gì.'
+        : 'Your child learns live on Zoom with a few classmates at the same level, cameras on. After class, you get a Zalo message telling you what they covered.'}</p>
+    </Fragment>
+  </PageHero>
+
+  <section class="section section--tint">
+    <div class="container">
+      <OnlineSteps lang={lang} title={vi ? 'Từ buổi kiểm tra đến tin nhắn đầu tiên' : 'From the level check to your first note'} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>{vi ? 'Vì sao học online ở lớp nhỏ vẫn hiệu quả' : 'Why a small online class works'}</h2>
+      </div>
+      <ul class="why">
+        {why.map((w) => (
+          <li>
+            <h3>{w.h}</h3>
+            <p>{w.p}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="container two">
+      <div>
+        <h2 class="h">{vi ? 'Con cần chuẩn bị gì' : 'What your child needs'}</h2>
+        <ul class="needs">
+          {needs.map((n) => (
+            <li><Icon name={n.icon} /><span>{n.text}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="side">
+        <div>
+          <h2 class="h">{vi ? 'Nếu con nghỉ một buổi' : 'If your child misses a lesson'}</h2>
+          <p>{vi
+            ? 'Bố mẹ nhắn Zalo cho thầy cô của lớp, báo trước nếu được. Thầy cô sẽ trao đổi với gia đình cách để con theo kịp phần bị lỡ.'
+            : 'Message the class teacher on Zalo, ahead of time if you can. The teacher will agree with you how your child catches up on what they missed.'}</p>
+        </div>
+        <Bubble tone="white" tail="br" class="safe">
+          <h2 class="h">{vi ? 'An toàn khi học online' : 'Safety in online classes'}</h2>
+          <p>{vi
+            ? 'Phòng Zoom của mỗi lớp chỉ có thầy cô, nhân viên Linglot và các bạn trong lớp. Con không phải tạo tài khoản hay khai thông tin cá nhân để vào học.'
+            : 'Each class’s Zoom room holds only the teacher, Linglot staff and the students in that class. Your child never has to create an account or give personal details to join.'}</p>
+          <p>{vi
+            ? 'Bố mẹ muốn ngồi dự một buổi để xem con học thế nào, chỉ cần nhắn Linglot trước.'
+            : 'If you would like to sit in on a lesson and see how your child is doing, just let us know beforehand.'}</p>
+        </Bubble>
+      </div>
+    </div>
+  </section>
+
+  {faq.length > 0 && (
+    <section class="section">
+      <div class="container narrow"><Faq lang={lang} items={faq} /></div>
+    </section>
+  )}
+
+  <FormSection lang={lang} source="online" />
+</Base>
+
+<style>
+  .why { display: grid; gap: var(--space-8); }
+  .why p { margin-top: var(--space-2); color: var(--ink-soft); max-width: 46ch; }
+  .two { display: grid; gap: var(--space-12); }
+  .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
+  .needs { display: grid; gap: var(--space-4); }
+  .needs li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); max-width: 52ch; }
+  .needs li :global(svg) { color: var(--blue); margin-top: 0.25em; }
+  .side { display: grid; gap: var(--space-10); align-content: start; }
+  .side p { max-width: 52ch; }
+  .side :global(.safe) p + p { margin-top: var(--space-3); }
+  .narrow { max-width: calc(48rem + 2 * var(--gutter)); }
+  @media (min-width: 64rem) {
+    .why { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-10); }
+    .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
+  }
+</style>

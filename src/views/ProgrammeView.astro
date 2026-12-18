@@ -1,0 +1,134 @@
+---
+/**
+ * One programme page (Task 5 brief): who it is for, what a lesson looks like, class codes and
+ * group size, the level check and trial, how fees work, results filtered by exam, teachers of
+ * the subject, the FAQ for this page, and the form. Blocks without data are left out.
+ * The hero lead is the programme's own Markdown body, so staff edit it in the CMS.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ClassChip from '../components/ClassChip.astro';
+import LevelCheck from '../components/LevelCheck.astro';
+import FeeExplainer from '../components/FeeExplainer.astro';
+import ResultsWall from '../components/ResultsWall.astro';
+import TeacherCard from '../components/TeacherCard.astro';
+import Faq from '../components/Faq.astro';
+import FormSection from '../components/FormSection.astro';
+import ProofStrip from '../components/ProofStrip.astro';
+import { published } from '../content/query';
+import type { Lang, PageId } from '../i18n/routes';
+
+type Exam = 'ielts' | 'hsg-anh' | 'hsg-toan' | 'chuyen' | 'cambridge' | 'other';
+
+interface Props {
+  lang: Lang;
+  pageId: PageId;
+  /** Programme entry id in src/content/programmes. */
+  programme: string;
+  title: string;
+  description: string;
+  eyebrow: string;
+  /** Exams whose results appear on this page. */
+  exams: Exam[];
+  resultsIntro?: string;
+}
+
+const { lang, pageId, title, description, eyebrow, exams, resultsIntro } = Astro.props;
+const vi = lang === 'vi';
+const entry = await getEntry('programmes', Astro.props.programme);
+if (!entry) throw new Error(`programme ${Astro.props.programme} is missing`);
+const p = entry.data;
+const { Content } = await render(entry);
+
+const results = (await getCollection('results')).filter((r) => exams.includes(r.data.exam));
+const teachers = published(await getCollection('teachers'))
+  .filter((x) => x.data.subjects.some((s) => (p.subject === 'maths' ? /maths|toán/i : /english|anh|ielts/i).test(s)))
+  .sort((a, b) => a.data.order - b.data.order);
+const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes(pageId));
+const stats = ((await getEntry('stats', 'stats'))?.data.items ?? []).filter((s) => s.subject === p.subject || s.subject === 'both');
+const source = Astro.props.programme;
+---
+<Base lang={lang} pageId={pageId} title={title} description={description}>
+  <PageHero lang={lang} eyebrow={eyebrow}>
+    <Fragment slot="title"><slot name="h1" /></Fragment>
+    <Fragment slot="lead">{vi ? <Content /> : <p>{p.bodyEn}</p>}</Fragment>
+  </PageHero>
+
+  <ProofStrip lang={lang} items={stats} />
+
+  <section class="section">
+    <div class="container two">
+      <div>
+        <h2 class="h">{vi ? 'Dành cho ai' : 'Who it is for'}</h2>
+        <div class="prose body"><slot name="who" /></div>
+      </div>
+      <div>
+        <h2 class="h">{vi ? 'Một buổi học diễn ra thế nào' : 'What a lesson looks like'}</h2>
+        <div class="prose body"><slot name="lesson" /></div>
+      </div>
+    </div>
+  </section>
+
+  <slot name="extra" />
+
+  {(p.classCodes.length > 0 || p.groupSize) && (
+    <section class="section section--tint">
+      <div class="container">
+        <h2 class="h">{vi ? 'Mã lớp và sĩ số' : 'Class codes and class size'}</h2>
+        {p.classCodes.length > 0 && (
+          <>
+            <p class="body">{vi
+              ? 'Mỗi lớp có một mã riêng. Bố mẹ dùng mã lớp khi nhắn Linglot để hỏi lịch hay hỏi về việc học của con.'
+              : 'Each class has its own code. Quote it when you message us about the timetable or your child’s progress.'}</p>
+            <p class="chips">{p.classCodes.map((c) => <ClassChip code={c} subject={p.subject} />)}</p>
+          </>
+        )}
+        <p class="body size">{p.groupSize
+          ? (vi ? `Sĩ số: ${p.groupSize} học sinh mỗi lớp.` : `Class size: ${p.groupSize} students per class.`)
+          : (vi ? 'Lớp nhỏ. Sĩ số cụ thể của từng lớp, Linglot báo khi bố mẹ nhắn Zalo.' : 'Classes are small. We confirm the exact size of each class when you message us on Zalo.')}</p>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container two">
+      <LevelCheck lang={lang} />
+      <FeeExplainer lang={lang} />
+    </div>
+  </section>
+
+  <ResultsWall lang={lang} results={results} limit={6} title={vi ? 'Kết quả của học viên' : 'Our students’ results'} intro={resultsIntro} />
+
+  {teachers.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <h2 class="h">{vi ? 'Thầy cô dạy chương trình này' : 'Teachers on this programme'}</h2>
+        <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {faq.length > 0 && (
+    <section class="section">
+      <div class="container narrow"><Faq lang={lang} items={faq} /></div>
+    </section>
+  )}
+
+  <FormSection lang={lang} source={source} />
+</Base>
+
+<style>
+  .h { font-size: var(--step-2); margin-bottom: var(--space-4); max-width: 28ch; }
+  .two { display: grid; gap: var(--space-12); }
+  .body { max-width: 60ch; }
+  .body :global(ul) { padding-left: 1.2em; display: grid; gap: var(--space-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+  .size { margin-top: var(--space-6); font-weight: var(--w-semibold); }
+  .cards { display: grid; gap: var(--space-4); }
+  .narrow { max-width: calc(48rem + 2 * var(--gutter)); }
+  @media (min-width: 64rem) {
+    .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
+    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

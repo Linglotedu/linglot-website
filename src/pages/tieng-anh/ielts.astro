@@ -1,0 +1,23 @@
+---
+import ProgrammeView from '../../views/ProgrammeView.astro';
+---
+<ProgrammeView
+  lang="vi"
+  pageId="ielts"
+  programme="ielts"
+  title="Luyện thi IELTS online cho học sinh THCS, THPT"
+  description="Luyện đủ bốn kỹ năng IELTS trong lớp online nhỏ, dành cho học sinh THCS và THPT. Năm 2026, 3 học viên Linglot đạt IELTS 8.0, có bạn đạt Reading 9.0."
+  eyebrow="Tiếng Anh · IELTS"
+  exams={['ielts']}
+  resultsIntro="Điểm IELTS của học viên Linglot, đủ từng kỹ năng Nghe, Đọc, Viết, Nói, kèm ngày thi."
+>
+  <Fragment slot="h1">Luyện IELTS cho học sinh THCS và THPT</Fragment>
+  <Fragment slot="who">
+    <p>Học sinh muốn có chứng chỉ IELTS để xét tuyển, để miễn thi hay đơn giản là để đo trình độ tiếng Anh của mình.</p>
+    <p>Chưa chắc con đã đủ nền để luyện IELTS? Buổi kiểm tra trình độ sẽ cho bố mẹ biết, kèm lớp nên học trước.</p>
+  </Fragment>
+  <Fragment slot="lesson">
+    <p>Mỗi buổi luyện theo đúng dạng bài của đề IELTS. Phần Nói, con được nói trước lớp và nghe thầy cô góp ý ngay. Phần Viết, bài của con được chữa kỹ, chỉ rõ chỗ mất điểm.</p>
+    <p>Sau mỗi buổi, thầy cô nhắn bố mẹ qua Zalo con đang ở đâu so với mục tiêu và cần luyện thêm kỹ năng nào.</p>
+  </Fragment>
+</ProgrammeView>

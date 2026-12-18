@@ -1,0 +1,13 @@
+---
+/** One page per published teacher only (ruling R3); drafts get no page. */
+import { getCollection } from 'astro:content';
+import TeacherView from '../../views/TeacherView.astro';
+import { published } from '../../content/query';
+
+export async function getStaticPaths() {
+  return published(await getCollection('teachers')).map((teacher) => ({ params: { slug: teacher.id }, props: { teacher } }));
+}
+
+const { teacher } = Astro.props;
+---
+<TeacherView lang="vi" teacher={teacher} />

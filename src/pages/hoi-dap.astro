@@ -1,0 +1,29 @@
+---
+/** The shared FAQ (spec §6), Vietnamese only; the same answers staff reuse on Zalo. */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Faq from '../components/Faq.astro';
+import FormSection from '../components/FormSection.astro';
+
+const faq = await getCollection('faq');
+---
+<Base
+  lang="vi"
+  pageId="faq"
+  title="Hỏi đáp: những điều bố mẹ thường hỏi"
+  description="Sĩ số lớp, kiểm tra trình độ, học online, học phí, buổi nghỉ và tin nhắn sau buổi học: câu trả lời cho những điều phụ huynh hay hỏi Linglot."
+>
+  <PageHero lang="vi" eyebrow="Hỏi đáp">
+    <Fragment slot="title">Những điều bố mẹ thường hỏi Linglot</Fragment>
+    <Fragment slot="lead"><p>Chưa thấy câu hỏi của mình? Bố mẹ nhắn Zalo, Linglot trả lời trong 1–2 giờ, 8h–22h.</p></Fragment>
+  </PageHero>
+  <section class="section section--paper">
+    <div class="container narrow"><Faq lang="vi" items={faq} title={false} /></div>
+  </section>
+  <FormSection lang="vi" source="faq" />
+</Base>
+
+<style>
+  .narrow { max-width: calc(48rem + 2 * var(--gutter)); }
+</style>
