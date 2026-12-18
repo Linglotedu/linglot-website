@@ -73,6 +73,9 @@ describe('colour tokens', () => {
     }
     expect(contrast(token('teal'), token('teal-tint'))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(token('amber-dark'), token('paper'))).toBeGreaterThanOrEqual(4.5);
+    // Input and chip borders are the only boundary of a control (WCAG 1.4.11: ≥ 3:1).
+    expect(contrast(token('line-strong'), WHITE)).toBeGreaterThanOrEqual(3);
+    expect(contrast(token('line-strong'), token('paper'))).toBeGreaterThanOrEqual(3);
     // Ink text on an amber fill (achievement chips, the highlighter).
     expect(contrast(token('ink'), token('amber'))).toBeGreaterThanOrEqual(4.5);
   });

@@ -97,7 +97,7 @@ const id = (x: string) => `lf-${source}-${x}`;
         </label>
         <label class="check">
           <input type="checkbox" name="consent_news" />
-          <span>{t(lang, 'form.consent.optional')}</span>
+          <span>{t(lang, 'form.consent.optional')} <a href={privacy}>{t(lang, 'form.consent.privacyLink')}</a></span>
         </label>
       </div>
 
