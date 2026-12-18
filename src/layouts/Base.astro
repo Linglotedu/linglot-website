@@ -1,0 +1,59 @@
+---
+/**
+ * The HTML shell of every page: head (SEO, fonts), skip link, header, main, footer, the mobile
+ * sticky bar and the click beacon. Pages pass their own content as the default slot.
+ */
+import type { ImageMetadata } from 'astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StickyBar from '../components/StickyBar.astro';
+import { t } from '../i18n/ui';
+import type { Lang, PageId } from '../i18n/routes';
+// Preload only the two 400 subsets a first paint needs; 600 and 800 load on demand.
+import latin400 from '../assets/fonts/be-vietnam-pro-latin-400-normal.woff2?url';
+import vi400 from '../assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2?url';
+
+interface Props {
+  lang: Lang;
+  pageId: PageId;
+  title: string;
+  description: string;
+  ogImage?: ImageMetadata;
+  noindex?: boolean;
+}
+
+const { lang, pageId, title, description, ogImage, noindex } = Astro.props;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preload" href={latin400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={vi400} as="font" type="font/woff2" crossorigin />
+    <Seo lang={lang} pageId={pageId} title={title} description={description} ogImage={ogImage} noindex={noindex} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="format-detection" content="telephone=no" />
+  </head>
+  <body class="has-sticky-bar">
+    <a class="skip-link" href="#main">{t(lang, 'nav.skip')}</a>
+    <Header lang={lang} pageId={pageId} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} pageId={pageId} />
+    <StickyBar lang={lang} />
+    <script>
+      import '../scripts/beacon';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus { outline: none; }
+</style>

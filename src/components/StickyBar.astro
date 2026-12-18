@@ -1,0 +1,101 @@
+---
+/**
+ * Mobile sticky bar: Zalo | Gọi | Đăng ký (spec §8.1).
+ * Without JavaScript it is always visible. With it, a tiny inline script:
+ *   - hides the bar while the hero ([data-hero]) is on screen;
+ *   - swaps the third slot to Messenger for visitors from Facebook (referrer or FBAN/FBAV);
+ *   - points "Đăng ký" at the form on this page when there is one (#dang-ky);
+ *   - hides the bar while a text field has focus, so it never floats over the keyboard.
+ */
+import Icon from './Icon.astro';
+import { routes, type Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+import { getSettings } from '../lib/settings';
+import { telHref, zaloHref } from '../lib/contact';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = await getSettings();
+const phone = s.phones[0] ?? s.zalo;
+const contact = (lang === 'en' ? routes.contact.en : undefined) ?? routes.contact.vi;
+---
+<nav class="sticky-bar" aria-label={t(lang, 'bar.label')}>
+  <a class="slot slot--primary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="sticky">
+    <Icon name="message-circle" />
+    <span>{t(lang, 'bar.zalo')}</span>
+  </a>
+  <a class="slot" href={telHref(phone)} data-cta="call" data-loc="sticky">
+    <Icon name="phone" />
+    <span>{t(lang, 'bar.call')}</span>
+  </a>
+  <a class="slot slot--third" href={`${contact}#dang-ky`} data-cta="form" data-loc="sticky" data-m={s.messenger} data-ml={t(lang, 'bar.messenger')}>
+    <Icon name="square-pen" class="i-form" />
+    <Icon name="messages-square" class="i-msgr" />
+    <span>{t(lang, 'bar.signup')}</span>
+  </a>
+</nav>
+<script is:inline>
+(function(){var d=document,b=d.currentScript.previousElementSibling,a=b.querySelector('.slot--third');
+if(/facebook\.com/i.test(d.referrer)||/FBAN|FBAV/.test(navigator.userAgent)){a.href=a.dataset.m;a.dataset.cta='messenger';a.lastElementChild.textContent=a.dataset.ml;a.classList.add('is-msgr')}
+else if(d.getElementById('dang-ky'))a.href='#dang-ky';
+var h=d.querySelector('[data-hero]');
+if(h&&'IntersectionObserver'in window){b.classList.add('is-off');new IntersectionObserver(function(e){b.classList.toggle('is-off',e[0].isIntersecting)}).observe(h)}
+var tx=function(e){return e.target.matches&&e.target.matches('input:not([type=radio]):not([type=checkbox]),textarea,select')};
+d.addEventListener('focusin',function(e){if(tx(e))b.classList.add('is-kb')});
+d.addEventListener('focusout',function(e){if(tx(e))b.classList.remove('is-kb')})})();
+</script>
+
+<style>
+  .sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px #14213D14;
+    transition: transform var(--dur) var(--ease), visibility var(--dur);
+  }
+  .sticky-bar:global(.is-off),
+  .sticky-bar:global(.is-kb) {
+    transform: translateY(110%);
+    visibility: hidden;
+  }
+  .slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 52px;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--blue);
+    color: var(--blue);
+    background: var(--white);
+    font-weight: var(--w-semibold);
+    font-size: var(--step-0);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease);
+  }
+  .slot:active { background: var(--blue-tint); }
+  .slot--primary { background: var(--blue); color: var(--white); }
+  .slot--primary:active { background: var(--blue-hover); }
+  .slot :global(.i-msgr) { display: none; }
+  .slot:global(.is-msgr) :global(.i-msgr) { display: block; }
+  .slot:global(.is-msgr) :global(.i-form) { display: none; }
+
+  @media (max-width: 359px) {
+    .slot { gap: var(--space-1); font-size: var(--step-n1); }
+  }
+  @media (min-width: 64rem) {
+    .sticky-bar { display: none; }
+  }
+</style>

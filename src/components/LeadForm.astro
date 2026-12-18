@@ -1,0 +1,225 @@
+---
+/**
+ * The lead form (spec §8.2): a plain POST to /api/lead that works with JavaScript off.
+ * Three required fields (phone, name, grade), optional subjects and note, one required and one
+ * optional consent box, both unticked. No CAPTCHA: a hidden honeypot, the render time and the
+ * server's rate limit do the spam work. The phone and Zalo sit next to the form, so a parent
+ * always has a way in even if the form fails.
+ */
+import Icon from './Icon.astro';
+import ContactButtons from './ContactButtons.astro';
+import { routes, type Lang } from '../i18n/routes';
+import { t, type UiKey } from '../i18n/ui';
+import { getSettings } from '../lib/settings';
+
+interface Props {
+  lang: Lang;
+  /** Which page or section the form is on, stored with the lead (e.g. "home", "contact"). */
+  source: string;
+  title?: string;
+  intro?: string;
+}
+
+const { lang, source } = Astro.props;
+const title = Astro.props.title ?? t(lang, 'form.title');
+const intro = Astro.props.intro ?? t(lang, 'form.intro');
+const s = await getSettings();
+const privacy = (lang === 'en' ? routes.privacy.en : undefined) ?? routes.privacy.vi;
+const grades = [6, 7, 8, 9, 10, 11, 12];
+const subjects: Array<[string, UiKey]> = [
+  ['english', 'form.subj.english'],
+  ['ielts', 'form.subj.ielts'],
+  ['maths', 'form.subj.maths'],
+  ['unsure', 'form.subj.unsure'],
+];
+const id = (x: string) => `lf-${source}-${x}`;
+---
+<div class="lead-form" id="dang-ky">
+  <div class="lead-main">
+    <h2 class="lead-title">{title}</h2>
+    <p class="lead-intro">{intro}</p>
+
+    <form class="form" method="post" action="/api/lead" data-lead-form>
+      <div class="field">
+        <label for={id('phone')}>{t(lang, 'form.phone')}</label>
+        <input
+          id={id('phone')}
+          name="phone"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          required
+          maxlength="20"
+          placeholder={t(lang, 'form.phonePh')}
+          aria-describedby={id('phone-help')}
+        />
+        <p class="help" id={id('phone-help')}>{t(lang, 'form.phoneHelp')}</p>
+      </div>
+
+      <div class="field">
+        <label for={id('name')}>{t(lang, 'form.name')}</label>
+        <input id={id('name')} name="parent_name" type="text" autocomplete="name" required maxlength="80" placeholder={t(lang, 'form.namePh')} />
+      </div>
+
+      <fieldset class="field">
+        <legend>{t(lang, 'form.grade')}</legend>
+        <div class="chips grades">
+          {grades.map((n) => (
+            <label class="chip">
+              <input type="radio" name="grade" value={String(n)} required />
+              <span><span class="visually-hidden">{t(lang, 'grade.prefix')} </span>{n}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>{t(lang, 'form.subjects')} <span class="opt">({t(lang, 'form.optional')})</span></legend>
+        <div class="chips subjects">
+          {subjects.map(([v, k]) => (
+            <label class="chip">
+              <input type="checkbox" name="subjects[]" value={v} />
+              <span><Icon name="check" size={16} class="tick" />{t(lang, k)}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for={id('note')}>{t(lang, 'form.note')}</label>
+        <textarea id={id('note')} name="note" rows="3" maxlength="500"></textarea>
+      </div>
+
+      <div class="consents">
+        <label class="check">
+          <input type="checkbox" name="consent_contact" required />
+          <span>{t(lang, 'form.consent.required')} <a href={privacy}>{t(lang, 'form.consent.privacyLink')}</a></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="consent_news" />
+          <span>{t(lang, 'form.consent.optional')}</span>
+        </label>
+      </div>
+
+      <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="page" value={source} />
+      <input type="hidden" name="ts" value={String(Date.now())} />
+      <input type="hidden" name="utm_source" value="" />
+      <input type="hidden" name="utm_medium" value="" />
+      <input type="hidden" name="utm_campaign" value="" />
+      <div class="hp" aria-hidden="true">
+        <label>{t(lang, 'form.honeypot')} <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <button class="btn btn--primary submit" type="submit" data-cta="form" data-loc="form">
+        <Icon name="send" />
+        {t(lang, 'form.submit')}
+      </button>
+      <p class="reply"><Icon name="clock" size={18} />{s.replyPromise[lang] ?? s.replyPromise.vi}</p>
+      <p class="privacy-note">{t(lang, 'form.privacyNote')}</p>
+    </form>
+    <script is:inline>
+(function(){var f=document.currentScript.previousElementSibling,e=f.elements;e.ts.value=Date.now();var q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign'].forEach(function(k){var v=q.get(k);if(v)e[k].value=v.slice(0,100)})})();
+    </script>
+  </div>
+
+  <aside class="lead-side">
+    <p class="side-title">{t(lang, 'form.direct')}</p>
+    <p class="side-body">{t(lang, 'form.directBody')}</p>
+    <ContactButtons lang={lang} loc="form" stack />
+  </aside>
+</div>
+
+<style>
+  .lead-form { display: grid; gap: var(--space-8); scroll-margin-top: var(--space-6); }
+  .lead-main {
+    background: var(--white);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-1);
+    padding: var(--space-6) var(--space-5);
+  }
+  .lead-title { font-size: var(--step-3); }
+  .lead-intro { margin-top: var(--space-2); color: var(--ink-soft); }
+  .form { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+  .field { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: var(--space-2); }
+  .field > label, .field > legend { font-weight: var(--w-semibold); padding: 0; margin-bottom: var(--space-2); }
+  .opt { font-weight: var(--w-regular); color: var(--ink-soft); }
+  .help { font-size: var(--step-n1); color: var(--ink-soft); }
+  input[type='tel'], input[type='text'], textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--white);
+    font-size: max(16px, var(--step-0)); /* ≥ 16 px stops iOS zooming in on focus */
+    line-height: 1.4;
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  textarea { resize: vertical; min-height: 96px; }
+  input::placeholder, textarea::placeholder { color: #6B7489; }
+  input[type='tel']:focus, input[type='text']:focus, textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--blue-tint);
+  }
+  /* Show a field as wrong only after the parent has typed in it. */
+  input:user-invalid, textarea:user-invalid { border-color: var(--danger); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .grades { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .chip { position: relative; }
+  .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .chip > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    width: 100%;
+    min-height: var(--tap);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--line-strong);
+    background: var(--white);
+    font-weight: var(--w-semibold);
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .grades .chip > span { padding-inline: 0; }
+  .chip:hover > span { border-color: var(--blue); }
+  .chip input:checked + span { background: var(--blue); border-color: var(--blue); color: var(--white); }
+  .chip input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .chip :global(.tick) { display: none; }
+  .chip input:checked + span :global(.tick) { display: block; }
+
+  .consents { display: grid; gap: var(--space-3); }
+  .check { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); align-items: start; font-size: var(--step-n1); line-height: 1.5; cursor: pointer; }
+  .check input { width: 22px; height: 22px; margin: 0.1em 0 0; accent-color: var(--blue); cursor: pointer; }
+
+  .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+  .submit { width: 100%; min-height: 56px; font-size: var(--step-1); }
+  .reply { display: flex; gap: var(--space-2); align-items: center; justify-content: center; color: var(--ink-soft); font-size: var(--step-n1); margin-top: calc(-1 * var(--space-3)); }
+  .reply :global(svg) { flex: none; }
+  .privacy-note { font-size: var(--step-n1); color: var(--ink-soft); text-align: center; margin-top: calc(-1 * var(--space-4)); }
+
+  .lead-side {
+    align-self: start;
+    background: var(--blue-tint);
+    border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) var(--radius-tail);
+    padding: var(--space-6);
+  }
+  .side-title { font-size: var(--step-1); font-weight: var(--w-bold); }
+  .side-body { margin-block: var(--space-2) var(--space-5); color: var(--ink-soft); }
+
+  @media (min-width: 48rem) {
+    .lead-main { padding: var(--space-10); }
+    .submit { width: auto; justify-self: start; padding-inline: var(--space-10); }
+    .reply, .privacy-note { justify-content: flex-start; text-align: left; }
+  }
+  @media (min-width: 64rem) {
+    .lead-form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-10); align-items: start; }
+    .lead-side { position: sticky; top: 100px; }
+  }
+</style>

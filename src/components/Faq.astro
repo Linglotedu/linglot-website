@@ -1,0 +1,64 @@
+---
+/**
+ * Questions and answers as native <details>: they open without JavaScript and keep the answer
+ * in the page for search and screen readers. Items without text in this language are skipped;
+ * an empty list renders nothing.
+ */
+import Icon from './Icon.astro';
+import type { Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+type L10n = { vi: string; en?: string };
+interface Props {
+  lang: Lang;
+  items: Array<{ data: { q: L10n; a: L10n; order: number; draft?: boolean } }>;
+  title?: string | false;
+}
+
+const { lang, items } = Astro.props;
+const title = Astro.props.title ?? t(lang, 'faq.title');
+const qa = items
+  .filter((i) => i.data.draft !== true)
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((i) => ({ q: i.data.q[lang], a: i.data.a[lang] }))
+  .filter((x): x is { q: string; a: string } => !!x.q && !!x.a);
+---
+{qa.length > 0 && (
+  <div class="faq">
+    {title && <h2 class="faq-title">{title}</h2>}
+    {qa.map((x) => (
+      <details class="item">
+        <summary>
+          <span>{x.q}</span>
+          <Icon name="chevron-down" size={22} class="chev" />
+        </summary>
+        <div class="answer"><p>{x.a}</p></div>
+      </details>
+    ))}
+  </div>
+)}
+
+<style>
+  .faq { max-width: var(--measure); }
+  .faq-title { margin-bottom: var(--space-6); }
+  .item { border-bottom: 1px solid var(--line); }
+  .item:first-of-type { border-top: 1px solid var(--line); }
+  summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 60px;
+    padding-block: var(--space-4);
+    font-weight: var(--w-semibold);
+    font-size: var(--step-1);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--blue); }
+  summary :global(.chev) { flex: none; color: var(--blue); transition: transform var(--dur) var(--ease); }
+  .item[open] summary :global(.chev) { transform: rotate(180deg); }
+  .answer { padding-bottom: var(--space-6); color: var(--ink-soft); max-width: 60ch; }
+</style>

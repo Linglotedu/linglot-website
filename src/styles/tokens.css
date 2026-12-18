@@ -1,0 +1,101 @@
+/*
+ * Linglot design tokens: the one source of colour, type, space, shape and motion.
+ * Spec §10. The control panel can import this file later and use the same names in a
+ * denser mode. Colours are hex only, so tests/unit/tokens.test.ts can check every one.
+ *
+ * Colour rule (D-006):
+ *   - Blue: primary actions (white text), links, headings.
+ *   - Amber: fills only (highlighter, achievement chips). Never text, thin lines or icons
+ *     on white or paper; amber-coloured text uses --amber-dark.
+ *   - About 75% white or paper, 15–20% blue, 5% or less amber. No gradients, no purple.
+ */
+:root {
+  /* Brand */
+  --blue: #034090;
+  --blue-hover: #02316F;
+  --blue-tint: #E7EEF9;
+  --amber: #FBA82E;
+  --amber-dark: #9A5B00;
+  --amber-tint: #FFEED0;
+  --teal: #0F6E6E;
+  --teal-tint: #E1F1EF;
+
+  /* Text and surfaces */
+  --ink: #14213D;
+  --ink-soft: #4A5570;
+  --paper: #FFF7E8;
+  --white: #FFFFFF;
+  --line: #D5DCE8;
+  --line-strong: #9AA6BC;
+  --danger: #B3261E;
+  --danger-tint: #FCEDEC;
+  --success: #1F6B3A;
+
+  /* On the ink footer */
+  --on-ink: #E9EDF5;
+  --on-ink-soft: #C9D2E3;
+  --ink-line: #2E3B5A;
+
+  /* Shadows use 8-digit hex (ink at low alpha) to keep the hex-only rule. */
+  --shadow-1: 0 1px 2px #14213D0F, 0 2px 8px #14213D0A;
+  --shadow-2: 0 2px 4px #14213D12, 0 10px 28px #14213D14;
+
+  /* Type: Be Vietnam Pro only (400, 600, 800). */
+  --font: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --w-regular: 400;
+  --w-semibold: 600;
+  --w-bold: 800;
+
+  /* Fluid scale: ratio 1.2 at 360 px (body 17 px), 1.25 at 1280 px (body 18 px). */
+  --step-n1: clamp(0.8854rem, 0.8797rem + 0.0254vw, 0.9rem);     /* 14.2–14.4 px */
+  --step-0: clamp(1.0625rem, 1.038rem + 0.1087vw, 1.125rem);      /* 17–18 px */
+  --step-1: clamp(1.275rem, 1.2236rem + 0.2283vw, 1.4063rem);     /* 20.4–22.5 px */
+  --step-2: clamp(1.53rem, 1.4409rem + 0.3962vw, 1.7578rem);      /* 24.5–28.1 px */
+  --step-3: clamp(1.836rem, 1.6946rem + 0.6283vw, 2.1973rem);     /* 29.4–35.2 px */
+  --step-4: clamp(2.2032rem, 1.9906rem + 0.945vw, 2.7466rem);     /* 35.3–43.9 px */
+  --step-5: clamp(2.6438rem, 2.3349rem + 1.3728vw, 3.4332rem);    /* 42.3–54.9 px */
+
+  --lh-body: 1.6;
+  /* Stacked Vietnamese accents rise to about 1.15 em: never below 1.2 on headings. */
+  --lh-heading: 1.25;
+  --lh-tight: 1.2;
+  --measure: 65ch;
+
+  /* Space: 4 px grid. */
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.25rem;  /* 20 */
+  --space-6: 1.5rem;   /* 24 */
+  --space-8: 2rem;     /* 32 */
+  --space-10: 2.5rem;  /* 40 */
+  --space-12: 3rem;    /* 48 */
+  --space-16: 4rem;    /* 64 */
+  --space-24: 6rem;    /* 96 */
+
+  --gutter: clamp(1.25rem, 0.761rem + 2.174vw, 2.5rem);           /* 20 → 40 px */
+  --section-pad: clamp(3rem, 1.826rem + 5.217vw, 6rem);            /* 48 → 96 px */
+  --container: 72rem;                                              /* 1152 px */
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-card: 16px;
+  --radius-bubble: 28px;
+  --radius-tail: 4px;
+  --radius-pill: 999px;
+  --tap: 48px;
+
+  /* Motion: button feedback 150–200 ms; nothing moves under prefers-reduced-motion. */
+  --dur: 180ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* The hand-drawn amber highlighter stroke (signature 4), drawn as an SVG fill. */
+  --hl-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath fill='%23FBA82E' d='M4 7.5C38 4 79 5.2 121 4.6 151 4.2 178 4.8 196.5 6.4c1.6 3.6 1.4 8.4-.6 12.2-27 1.4-63 .9-98 1.6-31 .6-61 1.6-92.6.8C3.6 17.2 2.8 11.4 4 7.5Z'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}

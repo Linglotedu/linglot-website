@@ -1,0 +1,81 @@
+---
+/** A programme card: subject, title, goal, grades and group size, class codes, link. */
+import ClassChip from './ClassChip.astro';
+import Icon from './Icon.astro';
+import { routes, type Lang, type PageId } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+type L10n = { vi: string; en?: string };
+interface Props {
+  lang: Lang;
+  programme: {
+    subject: 'english' | 'maths';
+    title: L10n;
+    grades: string;
+    goal: L10n;
+    groupSize?: string;
+    classCodes: string[];
+    pageId: PageId;
+  };
+}
+
+const { lang, programme: p } = Astro.props;
+const pick = (x: L10n) => x[lang] ?? x.vi;
+const href = (lang === 'en' ? routes[p.pageId].en : undefined) ?? routes[p.pageId].vi;
+// "Lớp 6–12" is stored in Vietnamese; English pages read "Grades 6–12".
+const grades = lang === 'en' ? p.grades.replace(/^Lớp\s*/i, 'Grades ') : p.grades;
+const facts = [grades, p.groupSize && `${p.groupSize} ${t(lang, 'programme.groupSize')}`].filter(Boolean);
+---
+<article class:list={['programme', p.subject]}>
+  <p class="subject">{t(lang, p.subject === 'maths' ? 'subject.maths' : 'subject.english')}</p>
+  <h3 class="title"><a href={href}>{pick(p.title)}</a></h3>
+  <p class="goal">{pick(p.goal)}</p>
+  {facts.length > 0 && <p class="facts">{facts.join(' · ')}</p>}
+  {p.classCodes.length > 0 && (
+    <p class="codes">
+      <span class="visually-hidden">{t(lang, 'programme.classes')}: </span>
+      {p.classCodes.map((c) => <ClassChip code={c} subject={p.subject} />)}
+    </p>
+  )}
+  <span class="more" aria-hidden="true">{t(lang, 'programme.more')} <Icon name="arrow-right" size={18} /></span>
+</article>
+
+<style>
+  .programme {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    padding-top: var(--space-5);
+    background: var(--white);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--line);
+    border-top: 6px solid var(--blue);
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .programme.maths { border-top-color: var(--teal); }
+  @media (hover: hover) {
+    .programme:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  }
+  .subject { font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--blue); }
+  .maths .subject, .maths .more { color: var(--teal); }
+  .title { font-size: var(--step-2); font-weight: var(--w-bold); }
+  .title a { color: var(--ink); text-decoration: none; }
+  /* The whole card is the link target; the title link carries the accessible name. */
+  .title a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-card); }
+  .title a:focus-visible { outline: none; }
+  .programme:has(.title a:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .goal { color: var(--ink-soft); }
+  .facts { font-weight: var(--w-semibold); font-size: var(--step-n1); }
+  .codes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-weight: var(--w-semibold);
+    color: var(--blue);
+  }
+</style>

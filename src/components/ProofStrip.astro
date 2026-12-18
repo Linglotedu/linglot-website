@@ -1,0 +1,72 @@
+---
+/**
+ * 3–4 dated facts under the hero (spec §7.2). Every fact shows its year; no animated counters.
+ * Renders nothing when there are no facts in this language.
+ */
+import { getEntry } from 'astro:content';
+import type { Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+type Fact = { value: string; label: { vi: string; en?: string }; period: string; subject: 'english' | 'maths' | 'both' };
+
+interface Props {
+  lang: Lang;
+  items?: Fact[];
+}
+
+const { lang } = Astro.props;
+const items = Astro.props.items ?? (await getEntry('stats', 'stats'))?.data.items ?? [];
+const facts = items
+  .map((f) => ({ ...f, text: f.label[lang] }))
+  .filter((f): f is typeof f & { text: string } => !!f.text)
+  .slice(0, 4);
+---
+{facts.length > 0 && (
+  <section class="proof" aria-label={t(lang, 'proof.label')}>
+    <div class="container"><ul class="facts">
+      {facts.map((f) => (
+        <li class:list={['fact', f.subject]}>
+          <span class="value">{f.value}</span>
+          <span class="text">
+            <span class="label">{f.text}</span>
+            <span class="period">{f.period}</span>
+          </span>
+        </li>
+      ))}
+    </ul></div>
+  </section>
+)}
+
+<style>
+  .proof { background: var(--white); border-block: 1px solid var(--line); }
+  .facts { display: grid; }
+  .fact {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+  }
+  .fact + .fact { border-top: 1px solid var(--line); }
+  .value {
+    flex: none;
+    min-width: 3.2ch;
+    font-size: var(--step-3);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-tight);
+    color: var(--blue);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .maths .value { color: var(--teal); }
+  .text { display: flex; flex-direction: column; line-height: 1.4; }
+  .label { font-weight: var(--w-semibold); }
+  .period { color: var(--ink-soft); font-size: var(--step-n1); }
+
+  @media (min-width: 48rem) {
+    .facts { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
+    .fact { flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-8) var(--space-6); }
+    .fact:first-child { padding-left: 0; }
+    .fact + .fact { border-top: 0; border-left: 1px solid var(--line); }
+    .value { font-size: var(--step-4); }
+  }
+</style>

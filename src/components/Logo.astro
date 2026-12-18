@@ -1,0 +1,22 @@
+---
+/** The header lockup: the two-bubble mark with the "Linglot ACADEMY" wordmark, as paths. */
+import Lockup from '../assets/img/linglot-lockup.svg';
+import { routes, type Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  height?: number;
+  class?: string;
+}
+
+const { lang, height = 44, class: cls } = Astro.props;
+---
+<a class:list={['logo', cls]} href={lang === 'vi' ? routes.home.vi : routes.home.en} aria-label={t(lang, 'nav.homeLink')}>
+  <Lockup aria-hidden="true" role="presentation" height={height} width={Math.round((height * 376) / 100)} />
+</a>
+
+<style>
+  .logo { display: inline-flex; align-items: center; flex: none; border-radius: var(--radius-sm); }
+  .logo :global(svg) { display: block; height: var(--logo-h, 44px); width: auto; }
+</style>

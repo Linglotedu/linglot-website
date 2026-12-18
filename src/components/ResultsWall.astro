@@ -1,0 +1,94 @@
+---
+/**
+ * The results wall ("Bảng vàng Linglot", spec §7.4 and §8.4). Featured results come first and
+ * take a wider card; one parent or student quote may sit inside the grid. Only results with
+ * consent are shown, and a teacher is named only if their profile is published.
+ * Renders nothing when there is nothing to show.
+ */
+import { getCollection } from 'astro:content';
+import ResultCard, { type ResultData } from './ResultCard.astro';
+import Bubble from './Bubble.astro';
+import Icon from './Icon.astro';
+import { routes, type Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+import { published } from '../content/query';
+
+interface Props {
+  lang: Lang;
+  results: Array<{ id: string; data: ResultData & { consent: boolean; featured: boolean } }>;
+  limit?: number;
+  quote?: { text: string; who: string };
+  /** Show the "see all results" link (off on the results page itself). */
+  more?: boolean;
+  title?: string;
+  intro?: string;
+}
+
+const { lang, limit = 6, quote, more = true, intro } = Astro.props;
+const title = Astro.props.title ?? t(lang, 'results.title');
+
+const shown = published(Astro.props.results)
+  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.localeCompare(a.data.date))
+  .slice(0, limit);
+
+const teachers = new Map(published(await getCollection('teachers')).map((e) => [e.id, e.data.name]));
+const resultsHref = (lang === 'en' ? routes.results.en : undefined) ?? routes.results.vi;
+---
+{shown.length > 0 && (
+  <section class="section section--paper wall" aria-labelledby="results-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="results-title">{title}</h2>
+        {intro && <p>{intro}</p>}
+      </div>
+      <ul class="grid">
+        {shown.map((r, i) => (
+          <>
+            <ResultCard
+              as="li"
+              lang={lang}
+              result={r.data}
+              featured={r.data.featured && i === 0}
+              teacherName={r.data.teacher ? teachers.get(r.data.teacher) : undefined}
+            />
+            {quote && i === 2 && (
+              <li class="quote-cell">
+                <Bubble as="figure" tone="blue" tail="bl" class="quote">
+                  <Icon name="quote" size={28} />
+                  <blockquote><p>{quote.text}</p></blockquote>
+                  <figcaption>{quote.who}</figcaption>
+                </Bubble>
+              </li>
+            )}
+          </>
+        ))}
+      </ul>
+      {more && (
+        <p class="more">
+          <a class="btn btn--secondary" href={resultsHref}>
+            {t(lang, 'results.more')}
+            <Icon name="arrow-right" size={18} />
+          </a>
+        </p>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  .grid { display: grid; gap: var(--space-4); list-style: none; padding: 0; margin: 0; }
+  .quote-cell { display: flex; }
+  .quote-cell :global(.quote) { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; justify-content: center; }
+  .quote-cell blockquote { margin: 0; font-size: var(--step-1); font-weight: var(--w-semibold); line-height: 1.45; }
+  .quote-cell figcaption { color: var(--on-ink-soft); font-size: var(--step-n1); }
+  .more { margin-top: var(--space-8); }
+
+  @media (min-width: 40rem) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid > :global(.featured) { grid-column: span 2; }
+  }
+  @media (min-width: 64rem) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+    .grid > :global(.featured) { grid-row: span 2; grid-column: span 1; justify-content: center; }
+  }
+</style>

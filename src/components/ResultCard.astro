@@ -1,0 +1,173 @@
+---
+/**
+ * One result on the wall (spec §8.4): exact score or prize as a large numeral with the amber
+ * highlighter, then student, school, year, class, teacher and a link to the original post.
+ */
+import Icon from './Icon.astro';
+import ClassChip from './ClassChip.astro';
+import type { Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+type Scores = { L: number; R: number; W: number; S: number };
+export interface ResultData {
+  student: string;
+  school?: string;
+  exam: 'ielts' | 'hsg-anh' | 'hsg-toan' | 'chuyen' | 'cambridge' | 'other';
+  label: { vi: string; en?: string };
+  scores?: Scores;
+  overall?: string;
+  prize?: string;
+  date: string;
+  classCode?: string;
+  teacher?: string;
+  sourceUrl?: string;
+}
+
+interface Props {
+  lang: Lang;
+  result: ResultData;
+  /** Display name of the teacher, only when that teacher's profile is published. */
+  teacherName?: string;
+  featured?: boolean;
+  as?: 'article' | 'li';
+}
+
+const { lang, result: r, teacherName, featured = false, as: Tag = 'article' } = Astro.props;
+
+const prizeEn: Record<string, string> = {
+  'giải nhất': 'First prize',
+  'giải nhì': 'Second prize',
+  'giải ba': 'Third prize',
+  'giải khuyến khích': 'Honourable mention',
+};
+const prize = r.prize && lang === 'en' ? (prizeEn[r.prize.toLowerCase()] ?? r.prize) : r.prize;
+const figure = r.overall ?? prize ?? '';
+const label = r.label[lang] ?? r.label.vi;
+// The kicker is the label without the figure, so "IELTS 8.0" reads "IELTS" above a big "8.0".
+const kicker = figure
+  ? label.replace(new RegExp(figure.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '').replace(/[\s,·–-]+$/, '').trim() || label
+  : label;
+const year = r.date.slice(0, 4);
+const subject = r.exam === 'hsg-toan' ? 'maths' : 'english';
+const numeric = /^\d/.test(figure);
+const skills = ['L', 'R', 'W', 'S'] as const;
+---
+<Tag class:list={['result', subject, { featured }]}>
+  <p class="kicker"><span>{kicker}</span><span class="year">{year}</span></p>
+  {figure && (
+    <p class:list={['figure', { word: !numeric }]}><mark class="stroke">{figure}</mark></p>
+  )}
+  {r.scores && (
+    <dl class="scores" aria-label={t(lang, 'results.scores')}>
+      {skills.map((k) => (
+        <div>
+          <dt><abbr title={t(lang, `skill.${k}`)}>{k}</abbr></dt>
+          <dd>{r.scores![k].toFixed(1)}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+  <div class="who">
+    <p class="student">{r.student}</p>
+    {(r.school || r.classCode) && (
+      <p class="meta">
+        {r.school && <span>{r.school}</span>}
+        {r.classCode && <ClassChip code={r.classCode} subject={subject} />}
+      </p>
+    )}
+    {teacherName && <p class="meta">{t(lang, 'results.teacher')}: {teacherName}</p>}
+  </div>
+  {r.sourceUrl && (
+    <a class="source" href={r.sourceUrl} rel="noopener">
+      {t(lang, 'results.source')}
+      <Icon name="external-link" size={16} />
+    </a>
+  )}
+</Tag>
+
+<style>
+  .result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: var(--white);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-1);
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  @media (hover: hover) {
+    .result:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  }
+  .kicker {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+    font-size: var(--step-n1);
+    font-weight: var(--w-semibold);
+    color: var(--blue);
+    line-height: 1.4;
+  }
+  .maths .kicker { color: var(--teal); }
+  .year { color: var(--ink-soft); font-weight: var(--w-regular); font-variant-numeric: tabular-nums; }
+  .figure {
+    font-size: var(--step-5);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    padding-top: 0.1em;
+  }
+  .figure.word { font-size: var(--step-3); padding-block: 0.25em 0.1em; }
+  .stroke {
+    color: inherit;
+    background-color: transparent;
+    background-image: var(--hl-stroke);
+    background-repeat: no-repeat;
+    background-size: 100% 0.42em;
+    background-position: 0 86%;
+    padding-inline: 0.1em;
+    margin-inline: -0.1em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .scores { display: grid; grid-template-columns: repeat(4, max-content); gap: 6px; margin: 0; }
+  .scores div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35em;
+    padding: 0.15em 0.6em;
+    border-radius: var(--radius-sm);
+    background: var(--blue-tint);
+    font-variant-numeric: tabular-nums;
+  }
+  .scores dt { font-size: var(--step-n1); color: var(--ink-soft); }
+  .scores abbr { text-decoration: none; }
+  .scores dd { margin: 0; font-weight: var(--w-semibold); }
+  .who { margin-top: auto; padding-top: var(--space-2); }
+  .student { font-weight: var(--w-semibold); font-size: var(--step-1); line-height: 1.35; }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-1);
+    color: var(--ink-soft);
+    font-size: var(--step-n1);
+  }
+  .source {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    align-self: flex-start;
+    min-height: 40px;
+    font-size: var(--step-n1);
+    font-weight: var(--w-semibold);
+  }
+  .featured .who { margin-top: var(--space-4); }
+  .featured .figure { font-size: clamp(3.5rem, 2.6rem + 4vw, 6rem); }
+  .featured .figure.word { font-size: var(--step-4); }
+</style>

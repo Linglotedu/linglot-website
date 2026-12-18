@@ -1,0 +1,34 @@
+---
+/** The language switch: a plain text link to the same page in the other language (or its home). */
+import { alternate, type Lang, type PageId } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  pageId: PageId;
+  class?: string;
+}
+
+const { lang, pageId, class: cls } = Astro.props;
+const other: Lang = lang === 'vi' ? 'en' : 'vi';
+---
+<a
+  class:list={['lang-link', cls]}
+  href={alternate(pageId, lang)}
+  hreflang={other}
+  lang={other}
+  data-lang-switch
+>{t(lang, 'lang.switch')}</a>
+
+<style>
+  .lang-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: var(--space-1);
+    font-weight: var(--w-semibold);
+    font-size: var(--step-n1);
+    color: var(--blue);
+    white-space: nowrap;
+  }
+</style>

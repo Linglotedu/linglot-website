@@ -1,0 +1,188 @@
+---
+/**
+ * Site header: logo, five nav items, the language link and a Zalo button that is never hidden
+ * in the menu. The mobile menu is a <details>, so it opens without JavaScript. Desktop also
+ * shows the phone number (spec §8.1).
+ */
+import Logo from './Logo.astro';
+import LangLink from './LangLink.astro';
+import Icon from './Icon.astro';
+import { routes, type Lang, type PageId } from '../i18n/routes';
+import { t, type UiKey } from '../i18n/ui';
+import { getSettings } from '../lib/settings';
+import { formatPhone, telHref, zaloHref } from '../lib/contact';
+
+interface Props {
+  lang: Lang;
+  pageId: PageId;
+}
+
+const { lang, pageId } = Astro.props;
+const s = await getSettings();
+const phone = s.phones[0] ?? s.zalo;
+
+const items: Array<{ id: PageId; key: UiKey; also?: PageId[] }> = [
+  { id: 'online', key: 'nav.online' },
+  { id: 'english', key: 'nav.english', also: ['english-exams', 'ielts'] },
+  { id: 'maths', key: 'nav.maths' },
+  { id: 'teachers', key: 'nav.teachers' },
+  { id: 'results', key: 'nav.results' },
+];
+const nav = items.map((i) => ({
+  href: (lang === 'en' ? routes[i.id].en : undefined) ?? routes[i.id].vi,
+  label: t(lang, i.key),
+  current: i.id === pageId || (i.also ?? []).includes(pageId),
+}));
+---
+<header class="site-header">
+  <div class="container bar">
+    <Logo lang={lang} class="brand" />
+
+    <nav class="nav-desktop" aria-label={t(lang, 'nav.primary')}>
+      <ul class="nav-list">
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={n.current ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a class="phone" href={telHref(phone)} data-cta="call" data-loc="header">
+        <Icon name="phone" size={18} />
+        <span>{formatPhone(phone)}</span>
+      </a>
+      <LangLink lang={lang} pageId={pageId} />
+      <a class="btn btn--primary btn--small zalo" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="header">Zalo</a>
+
+      <details class="menu">
+        <summary>
+          <Icon name="menu" size={22} class="i-open" />
+          <Icon name="x" size={22} class="i-close" />
+          <span class="menu-label">{t(lang, 'nav.menu')}</span>
+        </summary>
+        <nav class="menu-panel" aria-label={t(lang, 'nav.primary')}>
+          <ul class="menu-list">
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={n.current ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+            <li><a href={(lang === 'en' ? routes.contact.en : undefined) ?? routes.contact.vi}>{t(lang, 'nav.contact')}</a></li>
+          </ul>
+          <p class="menu-reply">{t(lang, 'reply.promise')}</p>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    z-index: 20;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 64px;
+    padding-inline: max(16px, var(--gutter) - 4px);
+  }
+  .bar :global(.brand) { --logo-h: 34px; margin-right: auto; }
+
+  .nav-desktop { display: none; }
+  .actions { display: flex; align-items: center; gap: var(--space-2); }
+  .phone { display: none; }
+  .zalo { padding-inline: var(--space-4); }
+
+  /* Mobile menu */
+  .menu { position: static; }
+  .menu summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap);
+    min-width: var(--tap);
+    justify-content: center;
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-weight: var(--w-semibold);
+    font-size: var(--step-n1);
+    cursor: pointer;
+    user-select: none;
+  }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu summary:hover { background: var(--blue-tint); }
+  .menu :global(.i-close) { display: none; }
+  .menu[open] :global(.i-open) { display: none; }
+  .menu[open] :global(.i-close) { display: block; }
+  .menu-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-2);
+    padding: var(--space-2) var(--gutter) var(--space-6);
+  }
+  .menu-list a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    font-size: var(--step-1);
+    font-weight: var(--w-semibold);
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .menu-list a[aria-current='page'] { color: var(--blue); }
+  .menu-reply { margin-top: var(--space-4); color: var(--ink-soft); font-size: var(--step-n1); }
+
+  @media (max-width: 389px) {
+    .bar :global(.brand) { --logo-h: 30px; }
+    .zalo { padding-inline: var(--space-3); }
+    .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+
+  @media (min-width: 64rem) {
+    .site-header { position: sticky; top: 0; }
+    .bar { min-height: 76px; gap: var(--space-6); }
+    .bar :global(.brand) { --logo-h: 44px; margin-right: 0; }
+    .nav-desktop { display: block; margin-right: auto; }
+    .nav-list { display: flex; gap: var(--space-1); }
+    .nav-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--tap);
+      padding-inline: var(--space-3);
+      border-radius: var(--radius-pill);
+      color: var(--ink);
+      font-weight: var(--w-semibold);
+      font-size: var(--step-n1);
+      text-decoration: none;
+      transition: background-color var(--dur) var(--ease);
+    }
+    .nav-list a:hover { background: var(--blue-tint); }
+    .nav-list a[aria-current='page'] { color: var(--blue); box-shadow: inset 0 -3px 0 var(--blue); border-radius: 0; }
+    .actions { gap: var(--space-4); }
+    .menu { display: none; }
+  }
+  @media (min-width: 75rem) {
+    .phone {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: var(--tap);
+      font-weight: var(--w-semibold);
+      font-size: var(--step-n1);
+      color: var(--ink);
+      text-decoration: none;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .phone:hover { color: var(--blue); }
+  }
+</style>
