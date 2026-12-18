@@ -1,0 +1,97 @@
+# Sửa nội dung website linglot.vn
+
+Dành cho cô Hà và nhân viên Linglot. Có hai cách sửa, chọn cách nào tiện:
+
+1. **Tự sửa trong trang quản trị (CMS)** tại `https://linglot.vn/admin/cms/`, trên máy tính hoặc điện
+   thoại.
+2. **Nhờ trợ lý AI** bằng tiếng Việt, ví dụ “thêm thành tích IELTS 7.5 của em Nguyễn Minh Anh, trường
+   Phan Bội Châu, thi ngày 15/1/2027, gia đình đã đồng ý”. Trợ lý đọc tệp `AGENTS.md` trong kho mã và
+   làm theo; cô chỉ cần đọc lại bản tóm tắt nó gửi và trả lời “đồng ý”.
+
+Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
+
+## Ba quy tắc luôn nhớ
+
+- **Chỉ đăng thành tích khi gia đình đã đồng ý.** Ô “Đã có sự đồng ý của gia đình” phải được bật.
+  Gia đình xin gỡ: tắt ô này rồi lưu, kết quả biến mất ở lần cập nhật kế tiếp.
+- **Mỗi con số có năm**, và cùng một con số ở mọi chỗ (ví dụ “12 giải HSG Toán cấp tỉnh năm 2026”).
+  Khi thêm hoặc gỡ một giải làm đổi con số tổng, sửa cả “Số liệu nổi bật” và câu giới thiệu chương
+  trình có con số đó. Nếu quên, website sẽ **không cập nhật** cho đến khi sửa xong (xem “Khi website
+  không cập nhật”).
+- **Không dùng từ tuyệt đối, không ghi giá tiền.** Không “nhất”, “số 1”, “hàng đầu”, “cam kết”, “100%”
+  (được ghi “Giải Nhất” vì đó là tên giải). Không ghi học phí bằng tiền.
+
+## Đăng nhập CMS
+
+![Màn hình đăng nhập CMS](anh/cms-dang-nhap.png)
+
+1. Mở `https://linglot.vn/admin/cms/` bằng Chrome hoặc Edge.
+2. Khi anh Trí đã cài “Sveltia CMS Additions” (xem `trien-khai.md`), bấm **Đăng nhập**, nhập tên đăng
+   nhập và mật khẩu anh Trí cấp. Lần đầu, CMS yêu cầu đặt mật khẩu mới, ít nhất 12 ký tự.
+   Trước khi có Additions, đăng nhập bằng tài khoản GitHub được anh Trí thêm vào kho mã.
+3. Giao diện tự hiện tiếng Việt nếu trình duyệt dùng tiếng Việt. Nếu đang là tiếng Anh: bấm ảnh đại
+   diện góc trên bên phải → **Settings** → **Language** → **Tiếng Việt**.
+
+Đừng dùng nút “Làm việc với kho mã nguồn cục bộ”: nút đó dành cho người lập trình.
+
+## Thêm một thành tích
+
+1. Bên trái chọn **Thành tích** → **Tạo mới**.
+2. Điền:
+   - **Tên học sinh** (họ tên đầy đủ, hoặc tên và chữ cái đầu nếu gia đình muốn);
+   - **Trường** (ví dụ “THCS Đặng Thai Mai”);
+   - **Kỳ thi** (IELTS, HSG Tiếng Anh, HSG Toán…);
+   - **Tên kết quả hiển thị**, tiếng Việt và tiếng Anh, ví dụ “HSG Toán cấp tỉnh, Giải Ba” /
+     “Provincial Maths HSG, third prize”;
+   - với IELTS: **Điểm IELTS tổng** (ví dụ 7.5) và bấm thêm **Điểm từng kỹ năng**;
+   - với HSG: **Giải**;
+   - **Thời gian**: `2027`, `2027-03` hoặc `2027-03-15`;
+   - **Link bài đăng gốc**: mở bài đăng trên Facebook, bấm vào dòng thời gian đăng bài, chép đường
+     link trên thanh địa chỉ (có chữ `/posts/`);
+   - bật **Đã có sự đồng ý của gia đình**.
+3. Bấm **Lưu**. Sau 5 phút, mở `https://linglot.vn/thanh-tich` để xem.
+4. Nếu con số tổng thay đổi: vào **Thông tin chung** → **Số liệu nổi bật**, sửa con số và diễn giải;
+   vào **Chương trình học**, sửa câu “Năm …, học viên … đạt … giải” ở cả hai ô tiếng Việt và tiếng Anh.
+
+“Nổi bật” đưa kết quả lên đầu bảng vàng và trang chủ: chỉ để 2–3 kết quả, hỏi anh Trí trước khi đổi.
+
+## Sửa giáo viên
+
+**Giáo viên** → chọn tên. Hồ sơ chỉ hiện trên web khi tắt **Bản nháp**. Chỉ tắt khi chính giáo viên đã
+đọc và đồng ý bằng văn bản. Ảnh chân dung: cùng một buổi chụp, cùng nền cho mọi người.
+
+## Câu hỏi thường gặp, liên hệ, học phí
+
+- **Câu hỏi thường gặp** → **Tạo mới**: viết câu hỏi và trả lời, chọn trang hiện câu hỏi.
+- **Thông tin chung** → **Liên hệ, công ty, học phí**: số Zalo (chỉ chữ số), số điện thoại (số đầu
+  tiên hiện ở nút “Gọi”), tên công ty, mã số thuế, địa chỉ, và cách tính học phí (đóng theo tháng hay
+  khóa, học bù, hoàn phí, những khoản không thu thêm). Ô nào để trống thì website không hiện.
+
+## Ảnh
+
+Ảnh tự được thu nhỏ còn tối đa 1600 px và đổi sang WebP khi tải lên; tệp gốc nên dưới 4 MB. Ảnh giấy
+chứng nhận phải **che ngày sinh và số báo danh** trước khi tải lên. Không dùng ảnh mạng, ảnh người
+nước ngoài hay ảnh do AI vẽ.
+
+## Khi website không cập nhật sau 10 phút
+
+Website chỉ cập nhật khi mọi kiểm tra đều đạt. Nguyên nhân thường gặp: con số tổng chưa sửa đủ chỗ,
+có từ bị cấm, hoặc thiếu một ô bắt buộc. Cách xử lý: nhờ trợ lý AI “kiểm tra vì sao website chưa cập
+nhật và sửa giúp”, hoặc báo anh Trí. Bản cũ vẫn chạy bình thường trong lúc chờ, phụ huynh không thấy
+lỗi.
+
+## Sau khi đổi ảnh hoặc tiêu đề: làm mới bản xem trước trên Facebook và Zalo
+
+Facebook và Zalo nhớ ảnh xem trước của mỗi đường link. Sau khi đổi ảnh chia sẻ hoặc tiêu đề trang:
+
+- Facebook: mở `https://developers.facebook.com/tools/debug/`, dán link trang, bấm **Gỡ lỗi**, rồi
+  **Cào lại**.
+- Zalo: gửi lại link kèm `?v=2` ở cuối (ví dụ `https://linglot.vn/thanh-tich?v=2`); Zalo coi đó là
+  link mới.
+
+## Kiểm tra nội dung mỗi quý (ghi vào lịch)
+
+- Các con số và năm trên trang chủ còn đúng không.
+- Số Zalo, số điện thoại, link Messenger còn hoạt động không (bấm thử từ điện thoại).
+- Giáo viên đã nghỉ thì bật lại **Bản nháp**.
+- Câu hỏi thường gặp có câu nào lỗi thời không.

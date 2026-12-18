@@ -19,7 +19,8 @@ describe('inline phone check', () => {
   it('agrees with the Worker on 5000 random strings of digits and separators', () => {
     const alphabet = '0123456789 .-()+';
     let seed = 42;
-    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    // A 32-bit linear congruential generator: repeatable, so a failure can be reproduced.
+    const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
     for (let i = 0; i < 5000; i++) {
       const prefix = ['', '0', '84', '+84', '840', '+840', '(+84)'][Math.floor(rnd() * 7)];
       let s = prefix;

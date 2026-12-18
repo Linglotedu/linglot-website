@@ -28,6 +28,13 @@ describe('findClaims', () => {
   it('leaves facts alone', () => {
     expect(findClaims('IELTS 8.0 năm 2026')).toEqual([]);
   });
+  it('allows the official prize name "Giải Nhất", and nothing else built on "nhất"', () => {
+    expect(findClaims('HSG Toán cấp tỉnh, Giải Nhất')).toEqual([]);
+    expect(findClaims('prize: Giải Nhất')).toEqual([]);
+    expect(findClaims('giải nhất tỉnh 2026')).toEqual([]);
+    expect(findClaims('Giải Nhất, trung tâm tốt nhất')).toEqual(['tốt nhất']);
+    expect(findClaims('Trung tâm nhất Nghệ An')).toEqual(['nhất']);
+  });
 });
 
 describe('visibleText (R6: lint only what a visitor sees or hears)', () => {

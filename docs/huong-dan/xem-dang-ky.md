@@ -1,0 +1,78 @@
+# Xem và xử lý đăng ký từ website
+
+Dành cho nhân viên trả lời phụ huynh. Mỗi khi phụ huynh gửi form trên linglot.vn:
+
+- một **email báo** gửi ngay tới hộp thư Linglot (tiêu đề bắt đầu bằng “Đăng ký mới”), có nút gọi và
+  nhắn Zalo cho số của phụ huynh;
+- đăng ký được lưu vào **danh sách đăng ký** tại `https://linglot.vn/staff/leads`;
+- **7 giờ sáng mỗi ngày**, một email tổng hợp liệt kê các đăng ký vẫn “Mới” sau 12 giờ.
+
+## Mở danh sách
+
+1. Mở `https://linglot.vn/staff/leads` trên điện thoại hoặc máy tính.
+2. Nhập email của mình (email đã được anh Trí cấp quyền), bấm gửi, rồi nhập **mã PIN** gửi về email
+   đó. Phiên đăng nhập giữ 24 giờ.
+3. Nếu thấy “Không có quyền truy cập”, nhờ anh Trí thêm email của mình (xem `trien-khai.md`).
+
+Mở link trong Zalo cũng được; nếu trang không mở, bấm “Mở bằng trình duyệt”.
+
+## Trả lời phụ huynh
+
+Website hứa với phụ huynh: **“Thường trả lời trong 1–2 giờ, 8h–22h.”** Đăng ký đến ngoài giờ thì trả
+lời trước 9 giờ sáng hôm sau.
+
+1. Bấm **Gọi** hoặc **Nhắn Zalo** ngay trên đăng ký.
+2. Thứ tự trò chuyện: mời kiểm tra trình độ miễn phí → giới thiệu lớp phù hợp → gửi lịch học và bảng
+   thông tin lớp (Mẫu 02, có học phí) qua Zalo **trước khi** phụ huynh đăng ký học.
+3. Hỏi phụ huynh: **“Anh/chị biết Linglot qua đâu?”** và ghi câu trả lời vào ô **Phụ huynh biết
+   Linglot qua đâu?**.
+4. Chọn trạng thái rồi bấm **Lưu**:
+   - **Mới**: chưa ai liên hệ;
+   - **Đã liên hệ**: đã gọi hoặc nhắn Zalo;
+   - **Đã đăng ký học**: con đã vào lớp;
+   - **Đã đóng**: phụ huynh không học, nhầm số, hoặc thư rác.
+5. Chưa liên lạc được: thử lại **ba lần** (cùng ngày, hôm sau, sau 3 ngày) rồi mới chuyển sang “Đã
+   đóng”.
+
+Tên người bấm **Lưu** được ghi lại tự động. Nhãn **Nghi spam** chỉ là gợi ý (gửi quá nhanh, hoặc
+nhiều lần từ một nơi): vẫn gọi thử, có khi đó là phụ huynh thật.
+
+## Tải danh sách về Excel
+
+Bấm **Tải CSV (Excel)**. Mở tệp bằng cách bấm đúp. Nếu Excel hiện tất cả trong một cột hoặc chữ
+tiếng Việt bị lỗi: mở Excel trống → **Dữ liệu** → **Từ Văn bản/CSV** → chọn tệp → **Nguồn tệp:
+65001: Unicode (UTF-8)**, **Dấu phân tách: Dấu phẩy** → **Tải**.
+
+## Sao lưu hàng tuần (cô Hà, sáng thứ Hai)
+
+1. Tải CSV như trên.
+2. Lưu vào thư mục **“Linglot – Đăng ký website”** trên Google Drive của Linglot (chỉ chia sẻ với
+   người quản lý), đặt tên theo ngày, ví dụ `dang-ky-2027-01-04.csv`.
+3. Xóa các bản sao lưu cũ hơn 12 tháng (giống thời hạn lưu trên website).
+
+Ngoài ra, mỗi email báo đăng ký là một bản sao, và Cloudflare tự giữ bản khôi phục của 7 ngày gần
+nhất.
+
+## Khi phụ huynh yêu cầu về thông tin cá nhân
+
+Trả lời trong **2 ngày làm việc**. Người phụ trách: cô Hà, anh Trí thay khi cô vắng.
+
+- **Hỏi Linglot đang giữ thông tin gì:** gửi lại cho phụ huynh những gì có trong đăng ký của họ.
+- **Không muốn được liên hệ nữa** (ví dụ nhắn “HỦY”): chuyển sang **Đã đóng**, ghi “ngừng liên hệ”
+  vào ô “biết Linglot qua đâu” nếu cần, và không gọi hay nhắn lại. Gỡ số đó khỏi danh sách nhận tin
+  trên Zalo.
+- **Yêu cầu xóa thông tin:** mở đăng ký → **Xóa vĩnh viễn (khi phụ huynh yêu cầu)** → đánh dấu ô xác
+  nhận → **Xóa vĩnh viễn**. Xóa cả trong các tệp CSV đã sao lưu và email báo đăng ký của phụ huynh
+  đó. Nhắn phụ huynh rằng đã xóa xong.
+
+Đăng ký không thành học viên được website **tự xóa sau 12 tháng**.
+
+**Nghi lộ thông tin** (mất điện thoại đang đăng nhập, gửi nhầm danh sách cho người ngoài, thấy người lạ
+xem được trang này): báo anh Trí **ngay trong ngày**. Anh Trí xử lý và báo cơ quan chức năng trong
+72 giờ theo quy định.
+
+## Giữ an toàn
+
+- Không chụp màn hình danh sách gửi vào nhóm chat chung.
+- Không chuyển tiếp email báo đăng ký ra ngoài Linglot.
+- Dùng xong trên máy dùng chung thì bấm **Đăng xuất**.

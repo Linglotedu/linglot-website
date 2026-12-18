@@ -49,9 +49,17 @@ test('the form works from the keyboard alone', async ({ page }) => {
   // Radio group: the arrow keys pick a grade.
   await page.keyboard.press('ArrowRight');
   await expect(form.locator('input[name=grade]:checked')).toHaveCount(1);
-  await form.locator('input[name=consent_contact]').focus();
+  await expect(form.locator('input[name=parent_name]')).toHaveValue('Nguyễn Thị Lan');
+  await expect(form.locator('input[name=phone]')).toHaveValue('0961 704 435');
+  // Tab on through the subjects, the note and the privacy links to the required consent box.
+  const consent = form.locator('input[name=consent_contact]');
+  for (let i = 0; i < 12 && !(await consent.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(consent).toBeFocused();
   await page.keyboard.press('Space');
-  await form.locator('button[type=submit]').focus();
+  await expect(consent).toBeChecked();
+  const submit = form.locator('button[type=submit]');
+  for (let i = 0; i < 6 && !(await submit.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(submit).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/cam-on$/);
 });

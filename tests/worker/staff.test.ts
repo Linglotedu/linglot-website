@@ -178,6 +178,42 @@ describe('staff lead view: updating a lead', () => {
   });
 });
 
+describe('staff lead view: deleting a lead on request (spec §13.1)', () => {
+  it('deletes the lead for good when the box is ticked, and says so', async () => {
+    const res = await post(`/staff/leads/${ID1}/delete`, { confirm: 'on', back: 'new' });
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('/staff/leads?status=new&deleted=1');
+    expect(await row(ID1)).toBeNull();
+    const html = await (await get('/staff/leads?deleted=1')).text();
+    expect(html).toContain('Đã xóa vĩnh viễn một đăng ký');
+    expect(html).not.toContain('Nguyễn Thị Lan');
+  });
+
+  it('does nothing without the confirmation box', async () => {
+    const res = await post(`/staff/leads/${ID1}/delete`, {});
+    expect(res.status).toBe(400);
+    expect(await row(ID1)).not.toBeNull();
+  });
+
+  it('refuses a delete from another site or without Access', async () => {
+    const cross = await post(`/staff/leads/${ID1}/delete`, { confirm: 'on' }, await auth({ Origin: 'https://evil.example', 'Content-Type': 'application/x-www-form-urlencoded' }));
+    expect(cross.status).toBe(403);
+    const anon = await post(`/staff/leads/${ID1}/delete`, { confirm: 'on' }, { Origin: ORIGIN, 'Content-Type': 'application/x-www-form-urlencoded' });
+    expect(anon.status).toBe(403);
+    expect(await row(ID1)).not.toBeNull();
+  });
+
+  it('answers 404 for a lead that does not exist', async () => {
+    expect((await post('/staff/leads/33333333-3333-4333-8333-333333333333/delete', { confirm: 'on' })).status).toBe(404);
+  });
+
+  it('offers the delete form on every lead, behind a confirmation box', async () => {
+    const html = await (await get('/staff/leads')).text();
+    expect(html).toContain(`action="/staff/leads/${ID1}/delete"`);
+    expect(html).toMatch(/<input type="checkbox" name="confirm" required/);
+  });
+});
+
 describe('staff lead view: long lists', () => {
   it('shows at most 300 leads and says how many there are in all', async () => {
     const at = Date.UTC(2026, 0, 1);

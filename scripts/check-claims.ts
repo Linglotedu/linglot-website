@@ -26,7 +26,8 @@ function hasWord(text: string, word: string): boolean {
 
 /** Returns the banned phrases found in the text (each once). */
 export function findClaims(text: string): string[] {
-  const t = norm(text);
+  // "Giải Nhất" is the official name of a first prize, not a claim (it is what the certificate says).
+  const t = norm(text).replace(/giải nhất/g, 'giải ');
   const found: string[] = [];
   for (const p of VI) {
     // "nhất" is only a claim as its own word; longer phrases above already cover compounds.

@@ -122,17 +122,18 @@ async function staff(request: Request, env: Env): Promise<Response> {
     if (!read) return text('Method not allowed', 405, { Allow: 'GET' });
     const status = url.searchParams.get('status');
     const saved = url.searchParams.get('saved');
-    return html(await listPage(env, user.email, isStatus(status) ? status : null, saved && UUID.test(saved) ? saved : null));
+    const deleted = url.searchParams.get('deleted') === '1';
+    return html(await listPage(env, user.email, isStatus(status) ? status : null, saved && UUID.test(saved) ? saved : null, deleted));
   }
   if (pathname === '/staff/leads.csv') {
     if (!read) return text('Method not allowed', 405, { Allow: 'GET' });
     return csvResponse(env);
   }
-  const m2 = pathname.match(/^\/staff\/leads\/([^/]+)$/);
+  const m2 = pathname.match(/^\/staff\/leads\/([^/]+?)(\/delete)?$/);
   if (m2) {
     if (m !== 'POST') return text('Method not allowed', 405, { Allow: 'POST' });
     if (!sameOrigin(request, url.origin)) return text('Yêu cầu phải gửi từ trang danh sách. (Cross-site request refused.)', 403);
-    return updateLead(request, env, m2[1], user.email);
+    return m2[2] ? deleteLead(request, env, m2[1], user.email) : updateLead(request, env, m2[1], user.email);
   }
   return text('Không tìm thấy trang. (Not found.)', 404);
 }
@@ -163,7 +164,28 @@ async function updateLead(request: Request, env: Env, id: string, email: string)
   return redirect(`/staff/leads?${q}#lead-${id}`);
 }
 
-async function listPage(env: Env, email: string, filter: Status | null, savedId: string | null): Promise<string> {
+/**
+ * Deletes a lead for good, when the parent asks for their data to be erased (spec §13.1). The
+ * form carries a required confirmation box. Only the fact and who did it are logged, never the
+ * parent's details.
+ */
+async function deleteLead(request: Request, env: Env, id: string, email: string): Promise<Response> {
+  if (!UUID.test(id)) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
+  const buf = await readCapped(request, MAX_UPDATE_BODY);
+  if (!buf) return text('Payload too large', 413);
+  const form = new URLSearchParams(new TextDecoder().decode(buf));
+  if (form.get('confirm') !== 'on') return text('Chưa đánh dấu ô xác nhận nên chưa xóa. (Not confirmed.)', 400);
+  const res = await env.DB.prepare('DELETE FROM leads WHERE id = ?').bind(id).run();
+  if (!res.meta.changes) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
+  console.log(`lead deleted on request by ${email}`);
+  const q = new URLSearchParams();
+  const back = form.get('back');
+  if (isStatus(back)) q.set('status', back);
+  q.set('deleted', '1');
+  return redirect(`/staff/leads?${q}`);
+}
+
+async function listPage(env: Env, email: string, filter: Status | null, savedId: string | null, deleted = false): Promise<string> {
   const saved = savedId
     ? await env.DB.prepare('SELECT parent_name, status FROM leads WHERE id = ?').bind(savedId).first<{ parent_name: string; status: Status }>()
     : null;
@@ -175,7 +197,7 @@ async function listPage(env: Env, email: string, filter: Status | null, savedId:
   ]);
   const n: Partial<Record<Status, number>> = {};
   for (const r of counts.results as Array<{ status: Status; n: number }>) n[r.status] = r.n;
-  return renderList(rows.results as unknown as LeadRow[], n, email, filter, saved);
+  return renderList(rows.results as unknown as LeadRow[], n, email, filter, saved, deleted);
 }
 
 /** The list page from rows already read (newest first) and the count per status. */
@@ -185,6 +207,7 @@ export function renderList(
   email: string,
   filter: Status | null,
   saved: { parent_name: string; status: Status } | null = null,
+  deleted = false,
 ): string {
   const total = STATUSES.reduce((a, s) => a + (n[s] ?? 0), 0);
   const shown = filter ? (n[filter] ?? 0) : total;
@@ -254,6 +277,12 @@ input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2px solid #
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .done{font-size:13px;color:#4A5570}
 .saved{background:#DDF1EC;color:#0F6E6E;font-weight:600;border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.erase{margin-top:10px;font-size:14px}
+.erase summary{cursor:pointer;color:#B3261E;min-height:44px;display:flex;align-items:center}
+.erase form{border-top:0;padding-top:4px}
+.confirm{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
+.confirm input{width:22px;height:22px;margin:2px 0 0}
+.btn.danger{border-color:#B3261E;color:#B3261E}
 .empty,.note{background:#fff;border-radius:12px;padding:14px;margin:0 0 12px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
@@ -266,6 +295,7 @@ input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2px solid #
 </header>
 <nav aria-label="Lọc theo trạng thái">${tabs}</nav>
 ${saved ? `<p class="saved" role="status">Đã lưu: ${esc(saved.parent_name)} → ${STATUS_LABEL[saved.status]}</p>` : ''}
+${deleted ? '<p class="saved" role="status">Đã xóa vĩnh viễn một đăng ký theo yêu cầu của phụ huynh.</p>' : ''}
 ${more}
 ${leads.length ? `<ol>${leads.map((l) => leadItem(l, filter)).join('\n')}</ol>` : empty}
 <datalist id="heard-list">${HEARD_SUGGESTIONS.map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
@@ -307,6 +337,13 @@ function leadItem(l: LeadRow, filter: Status | null): string {
 ${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}
 <div class="row"><button class="btn primary" type="submit">Lưu</button>${done}</div>
 </form>
+<details class="erase"><summary>Xóa vĩnh viễn (khi phụ huynh yêu cầu)</summary>
+<form method="post" action="/staff/leads/${l.id}/delete">
+<label class="confirm"><input type="checkbox" name="confirm" required> Phụ huynh đã yêu cầu xóa. Tôi hiểu thông tin này sẽ mất hẳn, không khôi phục được.</label>
+${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}
+<button class="btn danger" type="submit">Xóa vĩnh viễn</button>
+</form>
+</details>
 </li>`;
 }
 

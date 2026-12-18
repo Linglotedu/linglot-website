@@ -48,7 +48,8 @@ let pages: Map<string, string>;
 beforeAll(() => {
   if (!existsSync(join(DIST, 'index.html'))) throw new Error('dist/ is missing: run `npm run build` first');
   pages = new Map();
-  for (const f of walk(DIST)) if (f.endsWith('.html')) pages.set(f, readFileSync(f, 'utf8'));
+  // The CMS (dist/admin/) is a separate app, not a page of the site.
+  for (const f of walk(DIST)) if (f.endsWith('.html') && !f.startsWith(join(DIST, 'admin'))) pages.set(f, readFileSync(f, 'utf8'));
 });
 const label = (f: string) => relative(DIST, f).replace(/\\/g, '/');
 const meta = (html: string, prop: string) =>

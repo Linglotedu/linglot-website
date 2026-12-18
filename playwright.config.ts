@@ -20,7 +20,7 @@ export default defineConfig({
   projects: [
     { name: 'mobile', use: { ...devices['Desktop Chrome'], ...phone, userAgent: ANDROID_UA } },
     { name: 'facebook', use: { ...devices['Desktop Chrome'], ...phone, userAgent: FB_UA }, testMatch: /sticky\.spec\.ts/ },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } }, testMatch: /(a11y|layout|links)\.spec\.ts/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } }, testMatch: /(a11y|layout|links|cms)\.spec\.ts/ },
   ],
   webServer: {
     command: 'node scripts/e2e-server.mjs',

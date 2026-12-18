@@ -1,0 +1,327 @@
+# Sveltia CMS for linglot.vn: the editor cô Hà uses at https://linglot.vn/admin/cms/.
+# Every collection mirrors a content schema in src/content/schemas.ts
+# (tests/unit/cms-config.test.ts checks this). Texts shown on the site are { vi, en } pairs:
+# Vietnamese is required, English is optional until it is written.
+# Saving commits straight to main, and the site deploys itself in a few minutes.
+backend:
+  name: github
+  repo: Linglotedu/linglot-website
+  branch: main
+  # Sign-in with a username and password through Sveltia CMS Additions (no GitHub account needed).
+  # Once the Additions Worker is deployed (docs/huong-dan/trien-khai.md, "Sveltia CMS Additions"),
+  # remove the "# " in front of the next two lines and put the Worker's address in base_url.
+  # Until then the CMS signs in with a GitHub account that can write to the repository.
+  # auth_type: additions
+  # base_url: https://<the Additions Worker address>
+  commit_messages:
+    create: 'Thêm {{collection}}: {{slug}}'
+    update: 'Sửa {{collection}}: {{slug}}'
+    delete: 'Xóa {{collection}}: {{slug}}'
+    uploadMedia: 'Tải ảnh lên: {{path}}'
+    deleteMedia: 'Xóa ảnh: {{path}}'
+
+publish_mode: simple
+app_title: Linglot · Sửa nội dung website
+site_url: https://linglot.vn
+display_url: https://linglot.vn
+logo:
+  src: /favicon.svg
+
+media_folder: src/assets/uploads
+public_folder: ~/assets/uploads
+media_libraries:
+  default:
+    config:
+      max_file_size: 4000000
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 1600
+          height: 1600
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  lowercase: true
+
+collections:
+  - name: results
+    label: Thành tích
+    label_singular: thành tích
+    description: >-
+      Mỗi thành tích là một tệp. Chỉ đăng khi gia đình đã đồng ý. Mỗi con số phải kèm năm.
+      Không dùng "nhất", "số 1", "hàng đầu", "cam kết", "100%".
+    folder: src/content/results
+    extension: yaml
+    format: yaml
+    identifier_field: student
+    slug: '{{exam}}-{{student}}'
+    media_folder: /src/assets/uploads
+    public_folder: ../../assets/uploads
+    summary: '{{student}} · {{label.vi}} · {{date}}'
+    sortable_fields: [date, student, exam]
+    view_groups:
+      - { label: Kỳ thi, field: exam }
+    fields:
+      - { name: student, label: Tên học sinh, widget: string, hint: 'Họ tên đầy đủ, hoặc tên và chữ cái đầu của họ nếu gia đình muốn.' }
+      - { name: school, label: Trường, widget: string, required: false, hint: 'Ví dụ: THCS Đặng Thai Mai' }
+      - name: exam
+        label: Kỳ thi
+        widget: select
+        options:
+          - { label: IELTS, value: ielts }
+          - { label: HSG Tiếng Anh, value: hsg-anh }
+          - { label: HSG Toán, value: hsg-toan }
+          - { label: Thi vào lớp 10 chuyên, value: chuyen }
+          - { label: Cambridge, value: cambridge }
+          - { label: Khác, value: other }
+      - name: label
+        label: Tên kết quả hiển thị
+        widget: object
+        hint: 'Ví dụ: "HSG Toán cấp tỉnh, Giải Nhì" hoặc "IELTS 8.0".'
+        fields:
+          - { name: vi, label: Tiếng Việt, widget: string }
+          - { name: en, label: Tiếng Anh, widget: string, required: false, hint: 'Ví dụ: Provincial Maths HSG, second prize' }
+      - name: scores
+        label: Điểm từng kỹ năng IELTS
+        widget: object
+        required: false
+        hint: 'Chỉ dùng cho IELTS.'
+        fields:
+          - { name: L, label: Listening, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
+          - { name: R, label: Reading, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
+          - { name: W, label: Writing, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
+          - { name: S, label: Speaking, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
+      - { name: overall, label: Điểm IELTS tổng (Overall), widget: string, required: false, hint: 'Ví dụ: 8.0', pattern: ['^\d(\.\d)?$', 'Viết như 7.5 hoặc 8.0'] }
+      - { name: prize, label: Giải, widget: select, required: false, options: [Giải Nhất, Giải Nhì, Giải Ba, Giải Khuyến khích] }
+      - { name: date, label: Thời gian, widget: string, hint: 'Năm (2026), năm-tháng (2026-12) hoặc ngày thi (2026-08-08).', pattern: ['^\d{4}(-\d{2}(-\d{2})?)?$', 'Viết như 2026, 2026-12 hoặc 2026-08-08'] }
+      - { name: classCode, label: Mã lớp, widget: string, required: false, hint: 'Ví dụ: B2.5, C1.1, Toán 9.1' }
+      - { name: teacher, label: Giáo viên dạy, widget: relation, collection: teachers, value_field: '{{slug}}', search_fields: [name], display_fields: [name], required: false }
+      - { name: sourceUrl, label: Link bài đăng gốc trên Facebook, widget: string, required: false, hint: 'Mở bài đăng, bấm vào thời gian đăng, rồi chép đường link (có /posts/...).', pattern: ['^https://', 'Link phải bắt đầu bằng https://'] }
+      - { name: photo, label: Ảnh, widget: image, required: false, hint: 'Ảnh chứng chỉ phải che ngày sinh và số báo danh.' }
+      - { name: consent, label: Đã có sự đồng ý của gia đình, widget: boolean, required: true, default: false, hint: 'Chỉ bật khi phụ huynh và học sinh đã đồng ý đăng. Tắt để gỡ khỏi website ngay.' }
+      - { name: featured, label: Nổi bật (lên đầu bảng vàng và trang chủ), widget: boolean, required: false, default: false, hint: 'Chỉ chọn 2–3 kết quả.' }
+
+  - name: teachers
+    label: Giáo viên
+    label_singular: giáo viên
+    description: Hồ sơ chỉ hiện trên web khi tắt "Bản nháp". Mỗi giáo viên duyệt hồ sơ của mình trước.
+    folder: src/content/teachers
+    extension: md
+    format: frontmatter
+    identifier_field: name
+    slug: '{{name}}'
+    media_folder: /src/assets/uploads
+    public_folder: ../../assets/uploads
+    summary: '{{name}}'
+    fields:
+      - { name: name, label: Họ tên, widget: string }
+      - name: role
+        label: Vai trò
+        widget: object
+        fields:
+          - { name: vi, label: Tiếng Việt, widget: string, required: false, hint: 'Ví dụ: Giáo viên Tiếng Anh, phụ trách lớp IELTS' }
+          - { name: en, label: Tiếng Anh, widget: string, required: false }
+      - { name: subjects, label: Môn dạy, widget: list, required: false, hint: 'Ví dụ: Tiếng Anh, Toán' }
+      - { name: classes, label: Lớp đang dạy, widget: list, required: false, hint: 'Mã lớp, ví dụ: B2.5, Toán 9.1' }
+      - name: credentials
+        label: Bằng cấp và thành tích của giáo viên
+        widget: list
+        required: false
+        summary: '{{fields.text.vi}} {{fields.year}}'
+        fields:
+          - name: text
+            label: Nội dung
+            widget: object
+            fields:
+              - { name: vi, label: Tiếng Việt, widget: string, hint: 'Ví dụ: IELTS 8.5 (Reading 9.0)' }
+              - { name: en, label: Tiếng Anh, widget: string, required: false }
+          - { name: year, label: Năm, widget: number, value_type: int, required: false, min: 1990, max: 2100 }
+      - { name: yearsTeaching, label: Số năm dạy học sinh cấp 2–3, widget: number, value_type: int, required: false, min: 0, max: 60 }
+      - name: voice
+        label: Lời giáo viên (2–3 câu về cách dạy)
+        widget: object
+        fields:
+          - { name: vi, label: Tiếng Việt, widget: text, required: false }
+          - { name: en, label: Tiếng Anh, widget: text, required: false }
+      - { name: photo, label: Ảnh chân dung, widget: image, required: false }
+      - { name: order, label: Thứ tự hiển thị, widget: number, value_type: int, default: 10 }
+      - { name: draft, label: Bản nháp (chưa hiện trên web), widget: boolean, default: true }
+      - { name: body, label: Giới thiệu thêm (không bắt buộc), widget: markdown, required: false }
+
+  - name: programmes
+    label: Chương trình học
+    label_singular: chương trình
+    description: Bốn chương trình gắn với bốn trang của website. Không thêm hay xóa, chỉ sửa nội dung.
+    folder: src/content/programmes
+    extension: md
+    format: frontmatter
+    create: false
+    delete: false
+    identifier_field: id
+    summary: '{{title.vi}}'
+    fields:
+      - { name: id, label: Mã (không sửa), widget: string, readonly: true }
+      - { name: subject, label: Môn, widget: select, options: [{ label: Tiếng Anh, value: english }, { label: Toán, value: maths }] }
+      - name: title
+        label: Tên chương trình
+        widget: object
+        fields:
+          - { name: vi, label: Tiếng Việt, widget: string }
+          - { name: en, label: Tiếng Anh, widget: string, required: false }
+      - { name: grades, label: Dành cho lớp, widget: string, hint: 'Ví dụ: Lớp 6–12' }
+      - name: goal
+        label: Mục tiêu
+        widget: object
+        fields:
+          - { name: vi, label: Tiếng Việt, widget: text }
+          - { name: en, label: Tiếng Anh, widget: text, required: false }
+      - { name: groupSize, label: Số học sinh mỗi lớp, widget: string, required: false, hint: 'Ví dụ: 3–5. Để trống nếu chưa chắc.' }
+      - { name: sessions, label: Số buổi mỗi tuần, widget: string, required: false, hint: 'Ví dụ: 2 buổi/tuần' }
+      - { name: classCodes, label: Mã lớp, widget: list, required: false }
+      - { name: order, label: Thứ tự, widget: number, value_type: int }
+      - name: pageId
+        label: Trang (không sửa)
+        widget: select
+        readonly: true
+        options: [home, online, english, english-exams, ielts, maths, teachers, results, about, schedule, faq, contact, privacy, legal, thanks]
+      - { name: draft, label: Bản nháp, widget: boolean, default: false }
+      - { name: body, label: Giới thiệu (tiếng Việt), widget: markdown }
+      - { name: bodyEn, label: Giới thiệu (tiếng Anh), widget: text, required: false }
+
+  - name: faq
+    label: Câu hỏi thường gặp
+    label_singular: câu hỏi
+    folder: src/content/faq
+    extension: yaml
+    format: yaml
+    identifier_field: q.vi
+    slug: 'cau-hoi-{{uuid_short}}'
+    summary: '{{q.vi}}'
+    sortable_fields: [order]
+    fields:
+      - name: q
+        label: Câu hỏi
+        widget: object
+        fields:
+          - { name: vi, label: Tiếng Việt, widget: string }
+          - { name: en, label: Tiếng Anh, widget: string, required: false }
+      - name: a
+        label: Trả lời
+        widget: object
+        fields:
+          - { name: vi, label: Tiếng Việt, widget: text }
+          - { name: en, label: Tiếng Anh, widget: text, required: false }
+      - { name: order, label: Thứ tự, widget: number, value_type: int }
+      - name: pages
+        label: Hiện trên trang
+        widget: select
+        multiple: true
+        hint: 'Trang Hỏi đáp luôn hiện mọi câu hỏi. Chọn thêm trang khác nếu muốn.'
+        options:
+          - { label: Trang chủ, value: home }
+          - { label: Học online, value: online }
+          - { label: Tiếng Anh, value: english }
+          - { label: Thi chuyên và HSG Tiếng Anh, value: english-exams }
+          - { label: IELTS, value: ielts }
+          - { label: Toán, value: maths }
+          - { label: Đội ngũ, value: teachers }
+          - { label: Thành tích, value: results }
+          - { label: Về Linglot, value: about }
+          - { label: Lịch học, value: schedule }
+          - { label: Hỏi đáp, value: faq }
+          - { label: Liên hệ, value: contact }
+          - { label: Chính sách bảo mật, value: privacy }
+          - { label: Thông tin pháp lý, value: legal }
+          - { label: Trang cảm ơn, value: thanks }
+      - { name: draft, label: Bản nháp, widget: boolean, default: false, required: false }
+
+  - name: site
+    label: Thông tin chung
+    files:
+      - name: settings
+        label: Liên hệ, công ty, học phí
+        file: src/content/settings/site.yaml
+        format: yaml
+        fields:
+          - { name: zalo, label: Số Zalo của trung tâm (chỉ chữ số), widget: string, pattern: ['^\d+$', 'Chỉ chữ số, ví dụ 0961704435'] }
+          - { name: phones, label: Số điện thoại, widget: list, hint: 'Số đầu tiên là số chính, hiện ở nút Gọi.' }
+          - { name: messenger, label: Link Messenger, widget: string }
+          - { name: facebook, label: Link trang Facebook, widget: string }
+          - { name: email, label: Email, widget: string, required: false }
+          - name: replyPromise
+            label: Lời hẹn trả lời
+            widget: object
+            fields:
+              - { name: vi, label: Tiếng Việt, widget: string }
+              - { name: en, label: Tiếng Anh, widget: string, required: false }
+          - name: company
+            label: Thông tin công ty (chân trang và trang pháp lý)
+            widget: object
+            fields:
+              - { name: name, label: Tên công ty, widget: string, required: false }
+              - { name: taxCode, label: Mã số thuế, widget: string, required: false }
+              - { name: address, label: Địa chỉ đăng ký, widget: string, required: false }
+              - { name: representative, label: Người đại diện, widget: string, required: false }
+          - name: offlineAddress
+            label: Địa chỉ học trực tiếp
+            widget: object
+            required: false
+            fields:
+              - { name: vi, label: Tiếng Việt, widget: string, required: false }
+              - { name: en, label: Tiếng Anh, widget: string, required: false }
+          - name: fees
+            label: Cách tính học phí (không ghi giá tiền)
+            widget: object
+            required: false
+            fields:
+              - name: paymentModel
+                label: Đóng theo tháng hay theo khóa
+                widget: object
+                required: false
+                fields:
+                  - { name: vi, label: Tiếng Việt, widget: text, required: false }
+                  - { name: en, label: Tiếng Anh, widget: text, required: false }
+              - name: makeup
+                label: Học bù khi nghỉ
+                widget: object
+                required: false
+                fields:
+                  - { name: vi, label: Tiếng Việt, widget: text, required: false }
+                  - { name: en, label: Tiếng Anh, widget: text, required: false }
+              - name: refund
+                label: Hoàn học phí
+                widget: object
+                required: false
+                fields:
+                  - { name: vi, label: Tiếng Việt, widget: text, required: false }
+                  - { name: en, label: Tiếng Anh, widget: text, required: false }
+              - name: neverCharged
+                label: Những khoản không bao giờ thu thêm
+                widget: object
+                required: false
+                fields:
+                  - { name: vi, label: Tiếng Việt, widget: text, required: false }
+                  - { name: en, label: Tiếng Anh, widget: text, required: false }
+      - name: stats
+        label: Số liệu nổi bật (dải số liệu đầu trang chủ)
+        file: src/content/stats/stats.yaml
+        format: yaml
+        fields:
+          - name: items
+            label: Số liệu
+            widget: list
+            summary: '{{fields.value}} {{fields.label.vi}} ({{fields.period}})'
+            hint: 'Mỗi số liệu phải có năm. Con số phải khớp với bảng vàng.'
+            fields:
+              - { name: value, label: Con số, widget: string, hint: 'Ví dụ: 12 hoặc 8.0' }
+              - name: label
+                label: Diễn giải
+                widget: object
+                fields:
+                  - { name: vi, label: Tiếng Việt, widget: string }
+                  - { name: en, label: Tiếng Anh, widget: string, required: false }
+              - { name: period, label: Năm hoặc năm học, widget: string, hint: 'Ví dụ: 2026 hoặc 2025–26' }
+              - { name: subject, label: Môn, widget: select, options: [{ label: Tiếng Anh, value: english }, { label: Toán, value: maths }, { label: Cả hai, value: both }] }

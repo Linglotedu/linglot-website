@@ -7,7 +7,9 @@
     "node": ">=24.24.0"
   },
   "scripts": {
+    "predev": "node scripts/copy-cms.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/copy-cms.mjs",
     "build": "astro check && astro build && npm run typecheck:worker",
     "test": "vitest run --project unit --project worker",
     "test:dist": "vitest run --project dist",
@@ -33,6 +35,8 @@
     "@cloudflare/workers-types": "5.20261217.1",
     "@fontsource/be-vietnam-pro": "5.3.1",
     "@playwright/test": "1.66.1",
+    "@sveltia/cms": "5.11.0",
+    "ajv": "8.20.0",
     "lucide-static": "1.94.0",
     "wrangler": "4.176.0",
     "yaml": "2.9.1"

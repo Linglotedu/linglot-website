@@ -11,3 +11,6 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 worker/generated/
+# Copied from node_modules by scripts/copy-cms.mjs
+public/admin/cms/sveltia-cms.js
+public/admin/cms/chunks/

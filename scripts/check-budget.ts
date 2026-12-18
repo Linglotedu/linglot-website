@@ -107,6 +107,7 @@ export function measurePage(dist: string, page: string): PageWeight {
     }
   }
   // A hero section with an image that is not marked fetchpriority="high" would count as 0 KB.
+  // (The hero ends at its first closing tag of the same name; heroes have no nested sections.)
   for (const m of htmlText.matchAll(/<(section|div|header)\b[^>]*\sdata-hero\b[^>]*>/gi)) {
     const rest = htmlText.slice(m.index! + m[0].length);
     const end = rest.search(new RegExp(`</${m[1]}>`, 'i'));

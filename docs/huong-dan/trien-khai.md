@@ -1,0 +1,177 @@
+# Đưa website linglot.vn lên mạng: các bước còn lại
+
+Cập nhật 18/12/2026. Mỗi bước ghi rõ **ai làm**: **anh Trí** (cần tài khoản hoặc thiết bị của anh),
+**cô Hà**, hoặc **phiên làm việc trên máy anh Trí** (trợ lý AI chạy trên máy anh, có quyền
+Cloudflare). Các giá trị dưới đây không phải mật khẩu; mật khẩu và mã bí mật không bao giờ ghi vào
+tệp này.
+
+## Đã xong
+
+- Tài khoản Cloudflare của Linglot (ID tài khoản `95ea9602c1565f60bba6d8c01564c3ff`).
+- Tên miền `linglot.vn` đã chuyển DNS sang Cloudflare (gói Free), máy chủ tên `chuck` và `sandra`.
+- Cơ sở dữ liệu D1 `linglot-leads` (`10b15f48-97ae-4a13-a379-3625feeeeb80`), chưa có bảng: bảng được
+  tạo ở lần triển khai đầu (bước 3).
+- Zero Trust (nhóm `linglot`), ứng dụng Access “Linglot staff leads” bảo vệ `linglot.vn/staff`, đăng
+  nhập bằng mã PIN qua email.
+- Email Routing: `lienhe@linglot.vn` và `tuyensinh@linglot.vn` chuyển về Gmail của Linglot.
+- Các giá trị trên đã nằm trong `wrangler.jsonc`.
+
+## 1. Khóa triển khai cho GitHub (anh Trí)
+
+1. Vào `https://dash.cloudflare.com/profile/api-tokens` → **Create Token** → **Create Custom Token**.
+2. Đặt tên `linglot-website deploy`. Quyền:
+   - **Account** → **Workers Scripts** → **Edit**;
+   - **Account** → **D1** → **Edit**;
+   - **Account** → **Account Settings** → **Read**;
+   - **Zone** → **Workers Routes** → **Edit**;
+   - **Zone** → **DNS** → **Edit**;
+   - **Zone** → **Zone** → **Read**.
+   Phạm vi: **Account Resources** = tài khoản Linglot; **Zone Resources** = `linglot.vn`.
+3. Bấm **Continue to summary** → **Create Token**, sao chép khóa (chỉ hiện một lần).
+4. Vào `https://github.com/Linglotedu/linglot-website/settings/secrets/actions` → **New repository
+   secret**:
+   - `CLOUDFLARE_API_TOKEN` = khóa vừa tạo;
+   - `CLOUDFLARE_ACCOUNT_ID` = `95ea9602c1565f60bba6d8c01564c3ff`.
+
+Chưa có hai mục này thì việc triển khai tự bỏ qua, không báo lỗi.
+
+## 2. Mã bí mật của máy chủ (phiên làm việc trên máy anh Trí)
+
+Trong thư mục kho mã, sau khi đã đăng nhập `npx wrangler login`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+```bash
+npx wrangler secret put IP_SALT
+```
+
+Dán chuỗi vừa in ra khi được hỏi. Không lưu chuỗi này ở đâu khác. (Thiếu `IP_SALT` thì website vẫn
+chạy, chỉ không đếm số lần gửi từ cùng một nơi để đánh dấu thư rác.)
+
+Nếu muốn nhận báo đăng ký qua Telegram (không bắt buộc): `npx wrangler secret put TELEGRAM_TOKEN` và
+`npx wrangler secret put TELEGRAM_CHAT`.
+
+## 3. Lần triển khai đầu (anh Trí bấm hợp nhất)
+
+1. Hợp nhất (merge) PR từ `build/site-v1` vào `main` trên GitHub.
+2. GitHub Actions chạy **Deploy**: kiểm tra toàn bộ, tạo bảng trong D1
+   (`wrangler d1 migrations apply`), rồi triển khai Worker và gắn tên miền `linglot.vn` và
+   `www.linglot.vn` (Cloudflare tự tạo bản ghi DNS và chứng chỉ). Mất khoảng 5 phút.
+3. Mở `https://linglot.vn` và `https://www.linglot.vn` (phải tự chuyển về `https://linglot.vn`).
+
+Các nhánh khác có bản xem trước: Actions → lần chạy **Deploy** của nhánh → dòng “Preview URL”.
+
+## 4. Kiểm tra ngay sau triển khai (phiên làm việc trên máy anh Trí)
+
+```bash
+curl -sI https://linglot.vn/ | grep -iE "content-security|strict-transport|x-content-type|referrer"
+```
+
+```bash
+curl -sI https://linglot.vn/admin/cms/ | grep -iE "content-security|x-robots"
+```
+
+```bash
+curl -s https://linglot.vn/cdn-cgi/trace
+```
+
+- Trang chủ có đủ 4 dòng bảo mật; `strict-transport-security` là `max-age=31536000`, **không** có
+  `includeSubDomains`.
+- Gửi thử form ở `https://linglot.vn/lien-he` bằng số của mình → email “Đăng ký mới” về Gmail trong
+  1 phút → mở `https://linglot.vn/staff/leads`, đăng nhập bằng PIN, thấy đăng ký thử → **Xóa vĩnh
+  viễn** nó.
+- Thử `https://linglot.vn/staff/leads` ở cửa sổ ẩn danh: phải hiện trang đăng nhập Cloudflare.
+
+## 5. Người được xem đăng ký (anh Trí)
+
+Zero Trust → **Access** → **Policies** → `Linglot staff` → thêm email của cô Hà, anh Trí và nhân viên
+trả lời phụ huynh → **Save**. Người nghỉ việc: xóa email khỏi đây.
+
+## 6. Đếm lượt xem trang (anh Trí)
+
+Cloudflare → **Analytics & Logs** → **Web Analytics** → **Add a site** → `linglot.vn` → **Enable**
+(chế độ tự động, không cần thêm mã). Không dùng cookie, nên website không cần hỏi đồng ý cookie.
+
+## 7. Đăng nhập CMS bằng tên và mật khẩu: Sveltia CMS Additions (anh Trí)
+
+Cho cô Hà sửa nội dung mà không cần tài khoản GitHub.
+
+1. Tạo một chuỗi bí mật quản trị dài ít nhất 32 ký tự (dùng lệnh ở bước 2) và lưu vào trình quản lý
+   mật khẩu.
+2. Mở `https://sveltiacms.app/docs/additions/setup`, bấm **Deploy to Cloudflare**, chọn tài khoản
+   Linglot, nhập chuỗi bí mật vào `ADMIN_SECRET`.
+3. Cloudflare → **Workers & Pages** → Worker vừa tạo → **Domains** → bật địa chỉ **workers.dev**.
+   Chép địa chỉ (dạng `https://….workers.dev`).
+4. Trong `public/admin/cms/config.yml`, bỏ dấu `# ` trước hai dòng `auth_type: additions` và
+   `base_url:`, điền địa chỉ vừa chép vào `base_url`, lưu và đăng lên `main` (hoặc nhờ trợ lý AI).
+5. Mở `https://linglot.vn/admin/cms/` → **Use Admin Secret** → nhập chuỗi bí mật. Làm theo hướng dẫn:
+   tạo tài khoản quản trị cho anh Trí, thêm tên miền `linglot.vn`, tạo GitHub App và cài vào **chỉ**
+   kho `Linglotedu/linglot-website`.
+6. **Administration** → **Users** → **Add User**: tài khoản cho cô Hà, vai trò **editor**. Gửi cô mật
+   khẩu tạm; cô đổi ở lần đăng nhập đầu.
+
+Nếu sau này đặt Additions dưới tên miền riêng (không phải `workers.dev`), thêm tên miền đó vào chính
+sách bảo mật của CMS trong `worker/headers.ts` và `public/_headers` (nhờ trợ lý AI).
+
+## 8. Bảo vệ nhánh `main` (anh Trí)
+
+GitHub → **Settings** → **Rules** → **Rulesets** → **New branch ruleset**: tên `main`, nhắm nhánh mặc
+định, bật **Restrict deletions** và **Block force pushes**. **Không** bật “Require a pull request”: CMS
+và trợ lý AI lưu thẳng vào `main`. Nội dung lỗi không lên được website vì bước Deploy kiểm tra trước.
+
+GitHub → ảnh đại diện → **Settings** → **Notifications** → **Actions**: bật email khi workflow lỗi,
+để biết khi một lần triển khai hoặc kiểm tra hoạt động bị lỗi.
+
+## 9. Bảo mật tên miền (anh Trí, không bắt buộc)
+
+DNSSEC: P.A Việt Nam bán DNSSEC như dịch vụ trả phí. Nếu gia hạn, nhập bản ghi DS sau ở P.A rồi bật
+DNSSEC trong Cloudflare: `2371 13 2 DDBDB1AC8DD506A538EF403A46D74B0ED24990402616300C65BFA46649A703BB`.
+Không gia hạn thì bỏ qua, website vẫn chạy bình thường.
+
+Kiểm tra thông tin chủ thể tên miền `linglot.vn` ở P.A là công ty hoặc anh Trí, còn đúng.
+
+## 10. Mạng Việt Nam (anh Trí hoặc nhân viên, bằng điện thoại)
+
+1. Mở `https://linglot.vn` và `https://linglot.vn/cdn-cgi/trace` trên mạng **VNPT**, **Viettel**,
+   **FPT** (wifi nhà) và **4G**. Trang phải mở trong vài giây; dòng `colo=` thường là `SIN` hoặc `HKG`.
+2. Nếu VNPT không mở được hoặc rất chậm: Cloudflare → `linglot.vn` → **SSL/TLS** → **Edge
+   Certificates** → tắt **Encrypted Client Hello (ECH)** nếu có mục này, thử lại.
+3. Nếu vẫn lỗi: báo phiên làm việc trên máy anh Trí (phương án dự phòng: gói Pro, hoặc chuyển tạm sang
+   máy chủ tĩnh khác).
+
+## 11. Thử trên điện thoại thật (trước khi quảng bá)
+
+Trên từng trình duyệt: **Chrome Android**, **trình duyệt trong Facebook**, **trong Zalo**, **Safari
+iPhone**, **trong Messenger**:
+
+- gửi form (một lần có mạng tốt, một lần bật chế độ máy bay giữa chừng rồi tắt);
+- bấm các nút **Nhắn Zalo**, **Gọi**, **Messenger**;
+- bấm **English** / **Tiếng Việt**;
+- dán link vào Zalo và Facebook, xem ảnh và tiêu đề xem trước;
+- trang không giật khi tải (chữ tiêu đề không nhảy dòng), mở trong khoảng 2 giây trên 4G;
+- mở lần thứ hai: tiêu đề hiện đúng phông Be Vietnam Pro;
+- trên Android 12 trở lên: lần đầu mở trên mạng chậm, tiêu đề hiện phông thay thế đậm cùng cỡ.
+
+Ghi kết quả vào `docs/launch-checklist.md` (phiên làm việc trên máy anh Trí giữ tệp này).
+
+## 12. Kết nối kênh (cô Hà)
+
+- Trang Facebook Linglot → **Chỉnh sửa nút** → **Tìm hiểu thêm** → `https://linglot.vn/?utm_source=facebook&utm_medium=page-button`.
+- Zalo OA (nếu có): menu → link `https://linglot.vn/?utm_source=zalo&utm_medium=oa-menu`.
+- Bài đăng thành tích mới: dẫn link tới `https://linglot.vn/thanh-tich?utm_source=facebook&utm_medium=post`.
+- Số Zalo của trung tâm: vào **Cài đặt** → **Quyền riêng tư** → cho phép người lạ tìm bằng số điện
+  thoại. Nhờ một người chưa kết bạn thử tìm.
+
+## 13. Nội dung còn thiếu (cô Hà)
+
+Gửi các thông tin trong `docs/cau-hoi-cho-trung-tam.md` (tên công ty, mã số thuế, địa chỉ, cách tính
+học phí, hồ sơ giáo viên, số Zalo chính thức). Có thể tự điền trong CMS (`sua-noi-dung.md`) hoặc nhờ
+trợ lý AI.
+
+## Để dành, không làm bây giờ
+
+- `app.linglot.vn` dành cho bảng điều khiển Linglot Assistant (xem `docs/app-subdomain-plan.md` trên
+  nhánh `local/launch-prep`). Không tạo bản ghi DNS nào cho tên này cho đến khi làm bảng điều khiển.
+- Các tên miền phụ `.io.vn`, `.xyz`, `.cloud`, `.store`, `.online` để hết hạn tháng 6/2027.
