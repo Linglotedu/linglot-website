@@ -195,7 +195,7 @@ const cards = {
   },
   'linglot-en': {
     lang: 'en',
-    h: 'Small live online classes. One teacher, <mark>all course long</mark>.',
+    h: 'Small live online classes, with <mark>the same teacher</mark> all the way through.',
     sub: 'English & Maths · grades 6–12 · linglot.vn',
   },
   'results-vi': { lang: 'vi', results: true, eyebrow: 'Bảng vàng Linglot', sub: 'Tên thật, năm thi, điểm từng kỹ năng · linglot.vn/thanh-tich' },

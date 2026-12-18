@@ -82,7 +82,7 @@ const inPerson = inPersonPlace(s, lang);
     font-size: var(--step-n1);
   }
   .grid { display: grid; gap: var(--space-10); }
-  .about p { margin-top: var(--space-4); max-width: 38ch; }
+  .about p { margin-top: var(--space-4); max-width: calc(38 * var(--ch)); }
   .about .place { margin-top: var(--space-2); }
   .site-footer :global(.footer-logo) { --logo-h: 48px; }
   .col-title {

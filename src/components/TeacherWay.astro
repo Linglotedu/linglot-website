@@ -52,8 +52,8 @@ const points: Array<{ h: string; p: string }> = vi
 </div>
 
 <style>
-  .title { max-width: 24ch; margin-bottom: var(--space-6); }
-  .points { display: grid; gap: var(--space-5); max-width: 62ch; }
+  .title { max-width: calc(24 * var(--ch-bold)); margin-bottom: var(--space-6); }
+  .points { display: grid; gap: var(--space-5); max-width: calc(62 * var(--ch)); }
   li { padding-left: var(--space-4); border-left: 3px solid var(--blue-tint); }
   strong { font-weight: var(--w-bold); }
 </style>

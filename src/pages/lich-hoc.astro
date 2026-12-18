@@ -24,7 +24,7 @@ const firstEnglish = programmes.find((p) => p.data.subject === 'english' && p.da
 const steps = [
   { h: 'Nhắn Zalo hoặc để lại số', p: 'Cho Linglot biết con học lớp mấy và muốn học gì, rồi chờ tin nhắn hẹn giờ kiểm tra.' },
   { h: 'Kiểm tra trình độ miễn phí', p: 'Khoảng 30–45 phút qua Zoom với một thầy cô Linglot, vào giờ thuận tiện cho con.' },
-  { h: 'Nhận kết quả qua Zalo', p: 'Trình độ của con, lớp nên học, các khung giờ còn chỗ và báo phí, gửi trong một tin nhắn.' },
+  { h: 'Nhận kết quả qua Zalo', p: 'Trình độ của con, lớp nên học, các khung giờ còn chỗ và học phí, gửi trong một tin nhắn.' },
   { h: 'Vào lớp', p: 'Trước buổi đầu, Linglot gửi bố mẹ thông tin lớp và đường link Zoom. Nếu lớp còn chỗ, con có thể học thử một buổi trước.' },
 ];
 ---
@@ -32,7 +32,7 @@ const steps = [
   lang="vi"
   pageId="schedule"
   title="Lịch học và đăng ký học"
-  description="Đăng ký học ở Linglot gồm bốn bước: nhắn Zalo, kiểm tra trình độ miễn phí qua Zoom, nhận lớp đề xuất và báo phí, rồi vào lớp. Lịch học theo từng lớp, gửi qua Zalo."
+  description="Đăng ký học ở Linglot gồm bốn bước: nhắn Zalo, kiểm tra trình độ miễn phí qua Zoom, nhận lớp đề xuất và học phí, rồi vào lớp. Lịch học theo từng lớp, gửi qua Zalo."
 >
   <PageHero lang="vi" eyebrow="Lịch học & đăng ký">
     <Fragment slot="title">Đăng ký học ở Linglot trong bốn bước</Fragment>
@@ -89,7 +89,7 @@ const steps = [
   .steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-4); }
   .n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--white); font-weight: var(--w-bold); }
   .steps h3 { padding-top: 0.3em; }
-  .steps p { margin-top: var(--space-1); color: var(--ink-soft); max-width: 40ch; }
+  .steps p { margin-top: var(--space-1); color: var(--ink-soft); max-width: calc(40 * var(--ch)); }
   .two { display: grid; gap: var(--space-12); }
   .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
   .two p + p { margin-top: var(--space-3); }

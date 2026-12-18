@@ -5,6 +5,7 @@
  * the form with Zalo and call. The hero's picture is the example after-lesson note: there is no
  * real class photo yet, and the note is the thing no competitor shows.
  */
+import { FEE_FREE_CHECK, FEE_INTRO } from '../lib/fees';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
@@ -76,11 +77,9 @@ const facts = [
   {
     icon: 'square-pen' as const,
     h: vi ? 'Học phí' : 'Fees',
-    p: vi
-      ? 'Tùy chương trình và số buổi mỗi tuần. Bố mẹ nhắn Zalo để nhận báo phí trong ngày. Buổi kiểm tra trình độ không mất phí.'
-      : 'They depend on the programme and the number of lessons per week. Message us on Zalo for a quote the same day. The level check is free.',
-    href: vi ? `${pagePath('schedule', 'vi')}#hoc-phi` : undefined,
-    link: vi ? 'Học phí được tính thế nào' : undefined,
+    p: `${FEE_INTRO[lang]} ${FEE_FREE_CHECK[lang]}`,
+    href: vi ? `${pagePath('schedule', 'vi')}#hoc-phi` : `${pagePath('english', 'en')}#fees`,
+    link: vi ? 'Học phí được tính thế nào' : 'How fees work',
   },
   {
     icon: 'video' as const,
@@ -103,7 +102,7 @@ const facts = [
     <Fragment slot="title">
       {vi
         ? <>Lớp online nhỏ, một thầy cô theo con <Highlight>suốt khóa</Highlight></>
-        : <>Small live online classes. One teacher, <Highlight>all course long</Highlight>.</>}
+        : <>Small live online classes, with <Highlight>the same teacher</Highlight> all the way through.</>}
     </Fragment>
     <Fragment slot="lead">
       <p>{vi
@@ -156,7 +155,7 @@ const facts = [
       <OnlineSteps lang={lang} note={false} title={vi ? 'Học online ở Linglot diễn ra thế nào' : 'How online classes work at Linglot'} />
       <p class="more">
         <a href={pagePath('online', lang)}>
-          {vi ? 'Con cần chuẩn bị gì, lớp học an toàn ra sao' : 'What your child needs, and how we keep classes safe'}
+          {vi ? 'Chuẩn bị và an toàn' : 'Setup and safety'}
           <Icon name="arrow-right" size={18} />
         </a>
       </p>
@@ -181,7 +180,7 @@ const facts = [
       </dl>
       <p class="zalo-line">
         <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
-          <Icon name="message-circle" />{vi ? 'Nhắn Zalo hỏi lịch và học phí' : 'Ask about times and fees on Zalo'}
+          <Icon name="message-circle" />{vi ? 'Nhắn Zalo hỏi học phí' : 'Ask about fees'}
         </a>
       </p>
     </div>
@@ -201,7 +200,7 @@ const facts = [
   .fact { padding-top: var(--space-4); border-top: 1px solid var(--line); }
   dt { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--w-bold); font-size: var(--step-1); }
   dt :global(svg) { color: var(--blue); flex: none; }
-  dd { margin: var(--space-2) 0 0; color: var(--ink-soft); max-width: 48ch; }
+  dd { margin: var(--space-2) 0 0; color: var(--ink-soft); max-width: calc(48 * var(--ch)); }
   .zalo-line { margin-top: var(--space-10); }
   @media (min-width: 48rem) {
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-10); }

@@ -29,9 +29,10 @@ const NAME: Record<CefrLevel, [string, string]> = {
   C2: ['thành thạo', 'proficient'],
 };
 const USE: Record<string, [string, string]> = {
-  'english-exams': ['thi chuyên, HSG', 'selective entry, HSG'],
+  'english-exams': ['thi chuyên, HSG', 'selective-school and HSG'],
   ielts: ['IELTS', 'IELTS'],
 };
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 const uses = (ids: string[]) => ids.map((id) => USE[id]?.[vi ? 0 : 1]).filter(Boolean).join(vi ? ', ' : ', ');
 ---
 {ladder.length > 0 && (
@@ -42,7 +43,7 @@ const uses = (ids: string[]) => ids.map((id) => USE[id]?.[vi ? 0 : 1]).filter(Bo
         <li class="rung">
           <p class="lvl"><span class="code">{s.level}</span> <span class="name">{vi ? `bậc ${s.bac} · ${NAME[s.level][0]}` : `${NAME[s.level][1]} · bậc ${s.bac}`}</span></p>
           <p class="chips">{s.codes.map((c) => <ClassChip code={c} subject="english" />)}</p>
-          {s.uses.length > 0 && <p class="use">{vi ? `Có lớp ôn ${uses(s.uses)}` : `Includes ${uses(s.uses)} classes`}</p>}
+          {s.uses.length > 0 && <p class="use">{vi ? `Có lớp ôn ${uses(s.uses)}` : `${cap(uses(s.uses))} classes at this level`}</p>}
         </li>
       ))}
     </ol>

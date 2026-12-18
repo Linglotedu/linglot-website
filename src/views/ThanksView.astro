@@ -21,7 +21,8 @@ interface Props {
 const { lang } = Astro.props;
 const vi = lang === 'vi';
 const s = await getSettings();
-const zalo = formatPhone(s.zalo);
+// The number never breaks across lines in the sentence below.
+const zalo = formatPhone(s.zalo).replace(/ /g, '\u00a0');
 const phone = s.phones[0] ?? s.zalo;
 const who = replierOf(s, lang) ?? (vi ? 'Linglot' : 'we');
 const lead = vi ? 'Linglot đã nhận số của anh/chị.' : 'We have your number.';

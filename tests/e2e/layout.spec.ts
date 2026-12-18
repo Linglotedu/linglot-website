@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { open, PAGES } from './pages';
+import { bindCompounds } from '../../src/lib/nbsp';
 
-const STRESS = 'HỌC SINH ĐẠT GIẢI NHẤT TỈNH';
+// Long accented capitals, and a heading whose words split badly at 360 px before they were bound
+// (critique item 17). Both go through the same binding the build applies to headings.
+const STRESS = ['HỌC SINH ĐẠT GIẢI NHẤT TỈNH', 'Kiểm tra trình độ qua Zoom'].map(bindCompounds);
 
 for (const p of PAGES) {
   test(`${p.path}: no sideways scroll, and long accented headings are not clipped`, async ({ page }) => {
@@ -10,23 +13,36 @@ for (const p of PAGES) {
     const width = await page.evaluate(() => window.innerWidth);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 
-    // Put the stress heading in every heading, then check each still fits its box.
-    const problems = await page.evaluate((text) => {
+    // Put each stress heading in every heading, then check each still fits its box and no bound
+    // word is split over two lines.
+    const problems = await page.evaluate((texts) => {
       const out: string[] = [];
-      for (const h of Array.from(document.querySelectorAll<HTMLElement>('h1, h2, h3'))) {
-        // Skip headings not shown on screen (display:none, or the 1 px visually-hidden pattern for screen readers).
-        if (!h.offsetParent || h.getBoundingClientRect().width < 2) continue;
-        h.textContent = text;
-        const box = h.getBoundingClientRect();
-        const range = document.createRange();
-        range.selectNodeContents(h);
-        const r = range.getBoundingClientRect();
-        const style = getComputedStyle(h);
-        const clips = [style.overflow, style.overflowX, style.overflowY].some((v) => v !== 'visible');
-        // Allow 1 px for rounding.
-        if (r.right > box.right + 1 || r.left < box.left - 1) out.push(`${h.tagName} wider than its box`);
-        if (clips && (r.top < box.top - 1 || r.bottom > box.bottom + 1)) out.push(`${h.tagName} accents clipped`);
-        if (r.right > window.innerWidth + 1) out.push(`${h.tagName} past the screen edge`);
+      for (const text of texts) {
+        for (const h of Array.from(document.querySelectorAll<HTMLElement>('h1, h2, h3'))) {
+          // Skip headings not shown on screen (display:none, or the 1 px visually-hidden pattern for screen readers).
+          if (!h.offsetParent || h.getBoundingClientRect().width < 2) continue;
+          h.textContent = text;
+          const node = h.firstChild as Text;
+          const top = (i: number) => {
+            const r = document.createRange();
+            r.setStart(node, i);
+            r.setEnd(node, i + 1);
+            return r.getBoundingClientRect().top;
+          };
+          for (let i = text.indexOf('\u00a0'); i > 0; i = text.indexOf('\u00a0', i + 1)) {
+            if (Math.abs(top(i - 1) - top(i + 1)) > 1) out.push(`${h.tagName} splits "${text.slice(i - 4, i + 4)}"`);
+          }
+          const box = h.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(h);
+          const r = range.getBoundingClientRect();
+          const style = getComputedStyle(h);
+          const clips = [style.overflow, style.overflowX, style.overflowY].some((v) => v !== 'visible');
+          // Allow 1 px for rounding.
+          if (r.right > box.right + 1 || r.left < box.left - 1) out.push(`${h.tagName} wider than its box`);
+          if (clips && (r.top < box.top - 1 || r.bottom > box.bottom + 1)) out.push(`${h.tagName} accents clipped`);
+          if (r.right > window.innerWidth + 1) out.push(`${h.tagName} past the screen edge`);
+        }
       }
       return out;
     }, STRESS);

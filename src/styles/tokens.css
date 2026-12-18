@@ -64,7 +64,13 @@
   /* Stacked Vietnamese accents rise to about 1.15 em: never below 1.2 on headings. */
   --lh-heading: 1.25;
   --lh-tight: 1.2;
-  --measure: 65ch;
+  /* Line lengths in "characters", fixed to Be Vietnam Pro's own `ch` (the width of its 0) instead
+     of the CSS `ch` unit, which follows whatever font is drawn: before the web font lands, the
+     fallback's narrower 0 made every ch-based box about 15% narrower, so text rewrapped and moved
+     when the font swapped in (D-024). --ch is for 400/600 text, --ch-bold for 800 headings. */
+  --ch: 0.676em;
+  --ch-bold: 0.708em;
+  --measure: calc(65 * var(--ch));
 
   /* Space: 4 px grid. */
   --space-1: 0.25rem;  /* 4 */

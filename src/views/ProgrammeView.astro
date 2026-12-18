@@ -122,7 +122,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
   <section class="section">
     <div class="container two">
       <LevelCheck lang={lang} />
-      <FeeExplainer lang={lang} />
+      <FeeExplainer lang={lang} id={vi ? 'hoc-phi' : 'fees'} />
     </div>
   </section>
 
@@ -163,9 +163,9 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
 </Base>
 
 <style>
-  .h { font-size: var(--step-2); margin-bottom: var(--space-4); max-width: 28ch; }
+  .h { font-size: var(--step-2); margin-bottom: var(--space-4); max-width: calc(28 * var(--ch-bold)); }
   .two { display: grid; gap: var(--space-12); }
-  .body { max-width: 60ch; }
+  .body { max-width: calc(60 * var(--ch)); }
   .body :global(ul) { padding-left: 1.2em; display: grid; gap: var(--space-2); }
   #ma-lop, #results-title { scroll-margin-top: var(--space-24); }
   .hero-card { display: grid; gap: var(--space-2); max-width: 26rem; }

@@ -51,7 +51,7 @@ const ways = vi
   : [
       { h: 'Placed by real level', p: 'Every student starts with a level check with a teacher and joins the class that fits them, not the one that matches their school year.' },
       { h: 'Small classes', p: `${mathsSize ? `Maths classes have ${mathsSize} students, and English classes are small too:` : 'Maths and English classes are both small:'} few enough that the teacher hears every student speak and sees their work in every lesson.` },
-      { h: 'The same teacher from start to finish', p: 'The teacher does not change halfway. They know your child from the first lesson, so they know what your child needs.' },
+      { h: 'The same teacher from start to finish', p: 'The teacher does not change halfway. They get to know your child from the first lesson and build on what they see.' },
       { h: 'Parents know what was learnt', p: 'After every lesson the teacher messages you on Zalo: what was covered, what went well, what to practise.' },
       { h: 'Results you can check', p: `Every result we publish has the student’s name, the exam year and the exact score or prize. ${allLinked ? 'Each one links to the original post on Linglot’s Facebook page.' : 'Many were also posted on Linglot’s Facebook page.'}` },
     ];
@@ -146,13 +146,15 @@ const company = [
 
 <style>
   /* Principles, not steps: one column, bold lead-ins, no numbers (critique item 18). */
-  .ways { display: grid; gap: var(--space-5); max-width: 62ch; }
+  .ways { display: grid; gap: var(--space-5); max-width: calc(62 * var(--ch)); }
   .ways li { padding-left: var(--space-4); border-left: 3px solid var(--blue-tint); }
   .ways strong { font-weight: var(--w-bold); }
   .facts-card { padding: var(--space-6); border-radius: var(--radius-card); background: var(--paper); }
   .facts-title { font-weight: var(--w-semibold); color: var(--ink-soft); font-size: var(--step-n1); margin-bottom: var(--space-3); }
   .facts { display: grid; gap: var(--space-3); margin: 0; }
   .facts > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+  /* On a phone the label sits above its value, so the value keeps the card's full width. */
+  @media (max-width: 29.99rem) { .facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); } }
   .facts dt { color: var(--ink-soft); }
   .facts dd { margin: 0; font-weight: var(--w-semibold); }
   .prize-lines { display: grid; gap: var(--space-1); }

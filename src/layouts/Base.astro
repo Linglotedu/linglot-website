@@ -12,9 +12,10 @@ import Footer from '../components/Footer.astro';
 import StickyBar from '../components/StickyBar.astro';
 import { t } from '../i18n/ui';
 import type { Lang, PageId } from '../i18n/routes';
-// Preload only the two 400 subsets a first paint needs; 600 and 800 load on demand.
-import latin400 from '../assets/fonts/be-vietnam-pro-latin-400-normal.woff2?url';
-import vi400 from '../assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2?url';
+// Preload the two weights a first screen needs: 400 (body) and 800 (headings, figures). Each file
+// holds the latin and Vietnamese letters together (D-024). 600 loads on demand.
+import font400 from '../assets/fonts/be-vietnam-pro-latin-vietnamese-400-normal.woff2?url';
+import font800 from '../assets/fonts/be-vietnam-pro-latin-vietnamese-800-normal.woff2?url';
 
 interface Props {
   lang: Lang;
@@ -32,8 +33,8 @@ const { lang, pageId, title, description, ogImage, noindex } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="preload" href={latin400} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={vi400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font800} as="font" type="font/woff2" crossorigin />
     <Seo lang={lang} pageId={pageId} title={title} description={description} ogImage={ogImage} noindex={noindex} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

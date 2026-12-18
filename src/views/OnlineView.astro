@@ -78,10 +78,10 @@ const needs: Array<{ icon: IconName; text: string }> = vi
   title={vi ? 'Học online ở Linglot: lớp nhỏ qua Zoom, bố mẹ nắm được từng buổi' : 'Online classes at Linglot: small live groups on Zoom'}
   description={vi
     ? 'Một buổi học online ở Linglot diễn ra thế nào: lớp nhỏ bật camera, một thầy cô dạy cả khóa, tin nhắn Zalo cho bố mẹ sau mỗi buổi. Con cần chuẩn bị gì và lớp học an toàn ra sao.'
-    : 'How a Linglot online lesson works: small camera-on groups, one teacher all course, and a Zalo note to parents after every lesson. What your child needs, and how we keep classes safe.'}
+    : 'How a Linglot online lesson works: small camera-on groups, the same teacher for the whole course, and a Zalo note to parents after every lesson. What your child needs, and how we keep classes safe.'}
 >
   <PageHero lang={lang} eyebrow={vi ? 'Học online qua Zoom' : 'Live classes on Zoom'}>
-    <Fragment slot="title">{vi ? 'Học online mà thầy cô vẫn biết con đang ở đâu' : 'Online, and the teacher still knows where your child is'}</Fragment>
+    <Fragment slot="title">{vi ? 'Học online mà thầy cô vẫn biết con đang ở đâu' : 'Online, and the teacher still knows exactly where your child is up to'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
         ? 'Con học trực tiếp với thầy cô qua Zoom, cùng vài bạn cùng trình độ, ai cũng bật camera. Hết buổi, bố mẹ nhận tin nhắn Zalo kể lại con đã học gì.'
@@ -159,19 +159,19 @@ const needs: Array<{ icon: IconName; text: string }> = vi
 
 <style>
   /* Principles, not steps: one column, bold lead-ins, no numbers (critique item 18). */
-  .why { display: grid; gap: var(--space-5); max-width: 62ch; }
+  .why { display: grid; gap: var(--space-5); max-width: calc(62 * var(--ch)); }
   .why li { padding-left: var(--space-4); border-left: 3px solid var(--blue-tint); }
   .why strong { font-weight: var(--w-bold); color: var(--ink); }
-  .lesson { display: grid; gap: var(--space-3); max-width: 62ch; }
+  .lesson { display: grid; gap: var(--space-3); max-width: calc(62 * var(--ch)); }
   .lesson li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); }
   .lesson li :global(svg) { color: var(--success); margin-top: 0.25em; }
   .two { display: grid; gap: var(--space-12); }
   .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
   .needs { display: grid; gap: var(--space-4); }
-  .needs li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); max-width: 52ch; }
+  .needs li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); max-width: calc(52 * var(--ch)); }
   .needs li :global(svg) { color: var(--blue); margin-top: 0.25em; }
   .side { display: grid; gap: var(--space-10); align-content: start; }
-  .side p { max-width: 52ch; }
+  .side p { max-width: calc(52 * var(--ch)); }
   .side :global(.safe) p + p { margin-top: var(--space-3); }
   .narrow { max-width: 48rem; }
   @media (min-width: 64rem) {
