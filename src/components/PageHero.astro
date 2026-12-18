@@ -3,7 +3,9 @@
  * The top of every content page: eyebrow, the page's one <h1>, a lead paragraph, and the two
  * first actions (free level check, Zalo). Marked [data-hero] so the mobile sticky bar stays
  * hidden while these buttons are on screen. An optional aside (slot "aside") sits beside the
- * text on desktop and below it on phones.
+ * text on desktop and below it on phones. An optional "proof" slot (the home page's stats strip)
+ * sits under both on desktop and straight after the buttons on phones, before the aside, so a
+ * result is inside the first phone screen (critique item 12).
  */
 import Icon from './Icon.astro';
 import { t } from '../i18n/ui';
@@ -28,16 +30,19 @@ interface Props {
    * "kết quả" would read as exam results or the hero is not about booking (results, contact, FAQ, about).
    */
   note?: boolean;
+  /** Less space under the hero, when the page's own content starts right after it (results page). */
+  tight?: boolean;
 }
 
-const { lang, eyebrow, formHref = '#dang-ky', actions = true, tone = 'white', size = 'normal' } = Astro.props;
+const { lang, eyebrow, formHref = '#dang-ky', actions = true, tone = 'white', size = 'normal', tight = false } = Astro.props;
 const primary = Astro.props.primary ?? t(lang, 'cta.levelCheck');
 const showNote = (Astro.props.note ?? true) && primary === t(lang, 'cta.levelCheck');
 const s = await getSettings();
 const hasAside = Astro.slots.has('aside');
+const hasProof = Astro.slots.has('proof');
 ---
-<section class:list={['hero', `tone-${tone}`, `size-${size}`]} data-hero={actions ? '' : undefined}>
-  <div class:list={['container', 'grid', { 'has-aside': hasAside }]}>
+<section class:list={['hero', `tone-${tone}`, `size-${size}`, { tight }]} data-hero={actions ? '' : undefined}>
+  <div class:list={['container', 'grid', { 'has-aside': hasAside, 'has-proof': hasProof }]}>
     <div class="copy">
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}
       <h1><slot name="title" /></h1>
@@ -54,12 +59,14 @@ const hasAside = Astro.slots.has('aside');
         </>
       )}
     </div>
+    {hasProof && <div class="proof-slot"><slot name="proof" /></div>}
     {hasAside && <div class="aside"><slot name="aside" /></div>}
   </div>
 </section>
 
 <style>
   .hero { padding-block: var(--space-8) var(--space-12); }
+  .hero.tight { padding-bottom: var(--space-6); }
   .tone-white { background: var(--white); }
   .tone-paper { background: var(--paper); }
   .tone-tint { background: var(--blue-tint); }
@@ -74,6 +81,7 @@ const hasAside = Astro.slots.has('aside');
   .zalo { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: var(--w-semibold); }
   .note { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-4); color: var(--ink-soft); font-size: var(--step-n1); }
   .note :global(svg) { color: var(--success); flex: none; margin-top: 0.2em; }
+  .has-proof { row-gap: var(--space-8); }
   @media (min-width: 48rem) {
     .primary { padding-inline: var(--space-8); font-size: var(--step-1); }
     .lead-text { font-size: var(--step-1); }
@@ -81,6 +89,11 @@ const hasAside = Astro.slots.has('aside');
   @media (min-width: 64rem) {
     .hero { padding-block: var(--space-16) var(--space-24); }
     .has-aside { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); }
+    .has-aside.has-proof .copy { grid-column: 1; grid-row: 1; }
+    .has-aside.has-proof .aside { grid-column: 2; grid-row: 1; }
+    .has-proof .proof-slot { grid-column: 1 / -1; grid-row: 2; }
+    .size-large:has(.has-proof) { padding-bottom: var(--space-12); }
+    .hero.tight { padding-bottom: var(--space-8); }
     h1 { font-size: var(--step-4); }
   }
 </style>

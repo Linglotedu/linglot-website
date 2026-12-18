@@ -20,7 +20,7 @@ import FormSection from '../components/FormSection.astro';
 import { published } from '../content/query';
 import { pagePath, type Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
-import { zaloHref } from '../lib/contact';
+import { isPostUrl, zaloHref } from '../lib/contact';
 import { founderOf, inPersonPlace } from '../lib/identity';
 
 interface Props {
@@ -31,6 +31,8 @@ const { lang } = Astro.props;
 const vi = lang === 'vi';
 const s = await getSettings();
 const results = await getCollection('results');
+// Every published result links to its own Facebook post: the intro can say so.
+const allLinked = published(results).every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
 const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
 const programmes = published(await getCollection('programmes'));
 const sized = programmes.filter((p) => p.data.groupSize);
@@ -105,16 +107,15 @@ const facts = [
     </Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Tiếng Anh theo trình độ, luyện IELTS, ôn thi HSG và vào 10 chuyên; Toán từ lớp 6 đến lớp 12. Hết mỗi buổi, thầy cô nhắn bố mẹ qua Zalo con đã học gì, làm được gì, cần ôn gì.'
-        : 'English by level, IELTS, selective high-school entry and HSG (the provincial competitions for gifted students), and Maths from grade 6 to 12. After every lesson the teacher messages you on Zalo: what your child covered, what went well, what to practise.'}</p>
+        ? 'Tiếng Anh, IELTS, thi HSG, thi chuyên và Toán lớp 6–12. Hết mỗi buổi, thầy cô nhắn bố mẹ qua Zalo.'
+        : 'English, IELTS, exam prep and Maths for grades 6–12. After every lesson, the teacher messages you on Zalo.'}</p>
     </Fragment>
+    <ProofStrip slot="proof" lang={lang} inset />
     <div slot="aside">
       <ParentNote lang={lang} />
       {founderLine && <p class="founder-line">{founderLine}</p>}
     </div>
   </PageHero>
-
-  <ProofStrip lang={lang} />
 
   <section class="section">
     <div class="container">
@@ -128,10 +129,14 @@ const facts = [
   <ResultsWall
     lang={lang}
     results={results}
-    limit={5}
-    intro={vi
-      ? 'Tên thật, năm thi, điểm từng kỹ năng. Nhiều kết quả có bài đăng trên trang Facebook của Linglot.'
-      : 'Real names, the exam year and the score for each skill. Many of these results were also posted on Linglot’s Facebook page.'}
+    limit={6}
+    intro={allLinked
+      ? (vi
+        ? 'Tên thật, năm thi, điểm từng kỹ năng, và link tới bài đăng gốc trên Facebook của Linglot.'
+        : 'Real names, the exam year, the score for each skill, and a link to the original post on Linglot’s Facebook page.')
+      : (vi
+        ? 'Tên thật, năm thi, điểm từng kỹ năng. Nhiều kết quả có bài đăng trên trang Facebook của Linglot.'
+        : 'Real names, the exam year and the score for each skill. Many of these results were also posted on Linglot’s Facebook page.')}
   />
 
   {teachers.length > 0 && (

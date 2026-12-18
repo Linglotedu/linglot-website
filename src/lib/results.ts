@@ -1,0 +1,114 @@
+/**
+ * Words used around results (critique items 5, 8, 25): the scope of a provincial prize names the
+ * province, IELTS results show the month of the test when the date has one, and the results page
+ * groups have one title per exam. Provincial prizes are the ones with "cấp tỉnh" in their label,
+ * the same rule src/content/totals.ts counts by. Linglot's HSG prizes are all Nghệ An's
+ * (orchestrator ruling, 19 Dec 2026), so "cấp tỉnh" reads "tỉnh Nghệ An" on screen.
+ */
+import type { Lang } from '../i18n/routes';
+
+export const PROVINCE = 'Nghệ An';
+
+type Text = { vi: string; en?: string };
+interface ResultLike {
+  exam: string;
+  label: Text;
+  date: string;
+  prize?: string;
+  overall?: string;
+}
+
+const PRIZE_EN: Record<string, string> = {
+  'giải nhất': 'First prize',
+  'giải nhì': 'Second prize',
+  'giải ba': 'Third prize',
+  'giải khuyến khích': 'Honourable mention',
+};
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export const isProvincial = (r: { exam: string; label: Text }) => r.exam.startsWith('hsg') && r.label.vi.includes('cấp tỉnh');
+
+/** The prize as printed: "Giải Nhì" / "Second prize". */
+export function prizeName(prize: string, lang: Lang): string {
+  return lang === 'en' ? (PRIZE_EN[prize.toLowerCase()] ?? prize) : prize;
+}
+
+/** The prize without "Giải", for a roster column headed "Giải": "Nhì" / "Second". */
+export function prizeShort(prize: string, lang: Lang): string {
+  return lang === 'en' ? prizeName(prize, lang).replace(/ prize$/, '') : prize.replace(/^Giải\s+/i, '');
+}
+
+/** "cấp tỉnh" → "tỉnh Nghệ An", "Provincial …" → "Nghệ An provincial …". */
+export function withProvince(text: string, lang: Lang): string {
+  return lang === 'en'
+    ? text.replace(/\b[Pp]rovincial\b/, (m) => `${PROVINCE} ${m.toLowerCase()}`)
+    : text.replace(/cấp tỉnh/, `tỉnh ${PROVINCE}`);
+}
+
+/** The big figure of a card: the overall score, or the prize. */
+export function figureOf(r: ResultLike, lang: Lang): string {
+  return r.overall ?? (r.prize ? prizeName(r.prize, lang) : '');
+}
+
+/** The line above the figure: the label without the figure, with the province named ("HSG Toán tỉnh Nghệ An"). */
+export function kickerOf(r: ResultLike, lang: Lang): string {
+  const label = (lang === 'en' ? r.label.en : undefined) || r.label.vi;
+  const figure = figureOf(r, lang);
+  const bare = figure
+    ? label.replace(new RegExp(figure.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '').replace(/[\s,·–-]+$/, '').trim() || label
+    : label;
+  return isProvincial(r) ? withProvince(bare, lang) : bare;
+}
+
+/**
+ * When the result was achieved: the month and year for an IELTS test when the date has a month
+ * ("08/2026", "Aug 2026"), otherwise the year.
+ */
+export function whenOf(r: ResultLike, lang: Lang): string {
+  const [y, m] = r.date.split('-');
+  if (r.exam !== 'ielts' || !m) return y;
+  return lang === 'en' ? `${MONTHS_EN[Number(m) - 1]} ${y}` : `${m}/${y}`;
+}
+
+/** The title of a results-page group: "HSG Toán tỉnh Nghệ An", "Nghệ An provincial English HSG", "IELTS". */
+export function groupTitle(exam: string, provincial: boolean, lang: Lang): string {
+  const vi = lang === 'vi';
+  const subject = exam === 'hsg-toan' ? (vi ? 'Toán' : 'Maths') : vi ? 'Tiếng Anh' : 'English';
+  if (exam.startsWith('hsg')) {
+    if (provincial) return vi ? `HSG ${subject} tỉnh ${PROVINCE}` : `${PROVINCE} provincial ${subject} HSG`;
+    return vi ? `Các giải HSG ${subject} khác` : `Other ${subject} HSG results`;
+  }
+  const names: Record<string, [string, string]> = {
+    ielts: ['IELTS', 'IELTS'],
+    chuyen: ['Thi vào lớp 10 chuyên', 'Selective high-school entry'],
+    cambridge: ['Chứng chỉ Cambridge', 'Cambridge certificates'],
+    other: ['Kết quả khác', 'Other results'],
+  };
+  return (names[exam] ?? names.other)[vi ? 0 : 1];
+}
+
+/** The noun after a provincial prize count, as the stats strip words it: "giải HSG Toán tỉnh Nghệ An". */
+export function prizeNoun(exam: string, lang: Lang): string {
+  const vi = lang === 'vi';
+  const subject = exam === 'hsg-toan' ? (vi ? 'Toán' : 'Maths') : vi ? 'Tiếng Anh' : 'English';
+  return vi ? `giải HSG ${subject} tỉnh ${PROVINCE}` : `${PROVINCE} provincial ${subject} HSG prizes`;
+}
+
+/** Keeps "Nghệ An" and "Khuyến khích" on one line. */
+export function bindNames(text: string): string {
+  return text.replace(/Nghệ An/g, 'Nghệ\u00a0An').replace(/Khuyến khích/g, 'Khuyến\u00a0khích');
+}
+
+/** The exam in two words, for the short rows on a phone: "HSG Toán", "HSG Anh", "IELTS". */
+export function examShort(exam: string, lang: Lang): string {
+  const vi = lang === 'vi';
+  const names: Record<string, [string, string]> = {
+    'hsg-toan': ['HSG Toán', 'Maths HSG'],
+    'hsg-anh': ['HSG Anh', 'English HSG'],
+    ielts: ['IELTS', 'IELTS'],
+    chuyen: ['Thi chuyên', 'Selective'],
+    cambridge: ['Cambridge', 'Cambridge'],
+    other: ['Khác', 'Other'],
+  };
+  return (names[exam] ?? names.other)[vi ? 0 : 1];
+}

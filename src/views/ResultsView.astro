@@ -1,16 +1,24 @@
 ---
 /**
- * The results page, "Bảng vàng Linglot" (spec §8.4): every published result with consent, the
- * dated totals, and how results are checked and published.
+ * The results page, "Bảng vàng Linglot" (spec §8.4, critique items 5 and 20): every published
+ * result with consent, grouped by exam with Maths first (ResultGroup), with plain anchor chips to
+ * each group (no script). Every result has an anchor (#ket-qua-<file name>) for links from
+ * Facebook posts. The level-check buttons come after the first group, so the first result is near
+ * the top; the hero lead is one sentence.
  */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import ProofStrip from '../components/ProofStrip.astro';
-import ResultsWall from '../components/ResultsWall.astro';
+import ResultGroup from '../components/ResultGroup.astro';
+import Highlight from '../components/Highlight.astro';
+import Icon from '../components/Icon.astro';
 import FormSection from '../components/FormSection.astro';
-import { published } from '../content/query';
+import { groupResults, published } from '../content/query';
+import { isPostUrl, zaloHref } from '../lib/contact';
+import { examShort, groupTitle } from '../lib/results';
+import { getSettings } from '../lib/settings';
 import type { Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -18,42 +26,82 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
-const results = await getCollection('results');
-const count = published(results).length;
+const s = await getSettings();
+const results = published(await getCollection('results'));
+const groups = groupResults(results);
+const teachers = new Map(published(await getCollection('teachers')).map((e) => [e.id, e.data.name]));
+const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
+const examsWithManyYears = new Set(groups.map((g) => g.exam).filter((e, i, a) => a.indexOf(e) !== i));
+
+const shortTitle = (exam: string, provincial: boolean) => {
+  if (!exam.startsWith('hsg') || !provincial) return groupTitle(exam, provincial, lang);
+  return examShort(exam, lang);
+};
+
+const view = groups.map((g) => ({ ...g, subject: g.exam === 'hsg-toan' ? 'maths' : 'english' }));
+const ctaAfter = 0;
 ---
 <Base
   lang={lang}
   pageId="results"
-  title={vi ? 'Bảng vàng Linglot: kết quả thật của học viên' : 'Linglot results: real students, real scores'}
+  title={vi ? 'Bảng vàng Linglot: kết quả thật của học sinh' : 'Linglot results: real students, real scores'}
   description={vi
-    ? 'Kết quả IELTS, giải HSG Tiếng Anh và Toán cấp tỉnh của học viên Linglot, có tên học sinh, trường và năm thi.'
-    : 'IELTS scores and provincial HSG prizes in English and Maths won by Linglot students, with names, schools and exam years.'}
+    ? 'Kết quả IELTS, giải HSG Tiếng Anh và Toán tỉnh Nghệ An của học sinh Linglot, có tên, trường và năm thi.'
+    : 'IELTS scores and Nghệ An provincial HSG prizes in English and Maths won by Linglot students, with names, schools and exam years.'}
 >
-  <PageHero lang={lang} eyebrow={vi ? 'Thành tích' : 'Results'} note={false}>
+  <PageHero lang={lang} eyebrow={vi ? 'Thành tích' : 'Results'} actions={false} tight>
     <Fragment slot="title">{vi ? 'Bảng vàng Linglot' : 'Linglot results'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Mỗi kết quả ở đây có tên học sinh, kỳ thi và năm thi. Nhiều kết quả có bài đăng trên trang Facebook của Linglot. Linglot chỉ đăng khi gia đình và học sinh đã đồng ý.'
-        : 'Every result here shows the student’s name, the exam and the year. Many were also posted on Linglot’s Facebook page. We only publish with the agreement of the student and their family.'}</p>
+        ? <>Tên thật, năm thi, điểm từng kỹ năng; <Highlight>chỉ đăng khi gia đình đồng ý</Highlight>.</>
+        : <>Real names, exam years and every skill score, <Highlight>published only with the family’s agreement</Highlight>.</>}</p>
     </Fragment>
   </PageHero>
 
-  <ProofStrip lang={lang} />
+  {groups.length > 0 && (
+    <section class="section list" aria-label={vi ? 'Từng kết quả' : 'Every result'}>
+      <div class="container">
+        {allLinked && (
+          <p class="intro">{vi
+            ? 'Mỗi kết quả đều có link tới bài đăng gốc trên Facebook của Linglot.'
+            : 'Every result links to the original post on Linglot’s Facebook page.'}</p>
+        )}
+        {view.length > 1 && (
+          <nav class="jump" aria-label={vi ? 'Nhóm kết quả' : 'Result groups'}>
+            <ul class="jump-list">
+              {view.map((g) => (
+                <li><a class:list={['jump-chip', g.subject]} href={`#${g.id}`}>
+                  {shortTitle(g.exam, g.provincial)}{examsWithManyYears.has(g.exam) && ` ${g.year}`} ({g.items.length})
+                </a></li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
-  <ResultsWall
-    lang={lang}
-    results={results}
-    limit={count}
-    more={false}
-    title={vi ? 'Từng kết quả' : 'Every result'}
-  />
+        {view.map((g, gi) => (
+          <>
+            <ResultGroup lang={lang} group={g} teachers={teachers} />
+            {gi === ctaAfter && (
+              <div class="cta">
+                <p class="cta-text">{vi ? 'Muốn biết con đang ở trình độ nào?' : 'Want to know where your child stands?'}</p>
+                <div class="cta-actions">
+                  <a class="btn btn--primary" href="#dang-ky" data-cta="form" data-loc="results">{t(lang, 'cta.levelCheck')}</a>
+                  <a class="zalo" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="results"><Icon name="message-circle" size={20} />{t(lang, 'contact.zalo')}</a>
+                </div>
+              </div>
+            )}
+          </>
+        ))}
+      </div>
+    </section>
+  )}
 
-  <section class="section">
+  <section class="section section--tint">
     <div class="container prose">
       <h2 class="h">{vi ? 'Linglot đăng kết quả thế nào' : 'How we publish results'}</h2>
       <p>{vi
-        ? 'Con số nào cũng đi kèm năm thi và phạm vi: giải nào ghi rõ cấp tỉnh hay cấp trường, điểm IELTS ghi đủ bốn kỹ năng. Bảng điểm và giấy chứng nhận được lưu lại; bản chụp nếu đăng đều che ngày sinh và số báo danh.'
-        : 'Every number comes with its year and its scope: a provincial prize is called a provincial prize, and IELTS scores show all four skills. Score reports and certificates are kept on file, and any copy we show has the date of birth and candidate number covered.'}</p>
+        ? 'Con số nào cũng đi kèm năm thi và phạm vi: giải nào ghi rõ cấp tỉnh hay cấp trường, điểm IELTS ghi đủ bốn kỹ năng. Linglot giữ bản gốc bảng điểm và giấy chứng nhận. Ảnh chụp đăng lên đều đã che ngày sinh và số báo danh.'
+        : 'Every number comes with its year and its scope: a provincial prize is called a provincial prize, and IELTS scores show all four skills. We keep the original score reports and certificates, and every photo we post has the date of birth and candidate number covered.'}</p>
       <p>{vi
         ? 'Gia đình muốn gỡ kết quả của con khỏi trang, chỉ cần nhắn Zalo cho Linglot.'
         : 'If a family would like a result taken down, they only need to message us on Zalo.'}</p>
@@ -65,4 +113,34 @@ const count = published(results).length;
 
 <style>
   .h { font-size: var(--step-2); }
+  .list { padding-top: 0; }
+  .intro { color: var(--ink-soft); max-width: var(--measure); }
+
+  .jump { position: sticky; top: 0; z-index: 5; margin: var(--space-4) calc(-1 * var(--gutter)) 0; padding: var(--space-2) var(--gutter); background: var(--white); border-bottom: 1px solid var(--line); }
+  .jump-list { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+  .jump-list li { flex: none; }
+  .jump-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--blue-tint);
+    color: var(--blue);
+    font-weight: var(--w-semibold);
+    font-size: var(--step-n1);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .jump-chip.maths { background: var(--teal-tint); color: var(--teal); }
+
+  .cta { margin-top: var(--space-10); padding: var(--space-6); border-radius: var(--radius-card); background: var(--blue-tint); display: grid; gap: var(--space-4); }
+  .cta-text { font-weight: var(--w-semibold); font-size: var(--step-1); }
+  .cta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
+  .zalo { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: var(--w-semibold); }
+
+  @media (min-width: 64rem) {
+    .jump { position: static; margin-inline: 0; padding-inline: 0; }
+    .cta { grid-template-columns: 1fr auto; align-items: center; }
+  }
 </style>

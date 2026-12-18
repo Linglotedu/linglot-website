@@ -14,6 +14,6 @@ order: 4
 pageId: maths
 draft: false
 bodyEn: >-
-  Classes of 3–5 students, so the teacher sees each student’s working during the lesson. In 2026, Linglot Maths students won 12 provincial Maths HSG prizes.
+  Classes of 3–5 students, so the teacher sees each student’s working during the lesson. In 2026, Linglot Maths students won 12 Nghệ An provincial Maths HSG prizes.
 ---
-Lớp chỉ 3–5 học sinh, nên thầy cô xem được bài làm của từng con ngay trong giờ. Năm 2026, học viên lớp Toán Linglot đạt 12 giải HSG Toán cấp tỉnh.
+Lớp chỉ 3–5 học sinh, nên thầy cô xem được bài làm của từng con ngay trong giờ. Năm 2026, học sinh lớp Toán Linglot đạt 12 giải HSG Toán tỉnh Nghệ An.

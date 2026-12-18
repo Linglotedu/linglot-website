@@ -120,8 +120,12 @@ featured: false
 - `date`: `"2027"`, `"2027-03"` hoặc `"2027-03-15"`, luôn trong dấu ngoặc kép.
 - `sourceUrl`: link **đến đúng bài đăng** (mở bài trên Facebook, bấm vào thời gian đăng, chép link có
   `/posts/`). Khi đó thẻ hiện “Xem bài đăng gốc”.
-- `featured: true` đưa kết quả lên đầu bảng vàng và trang chủ. Chỉ để 2–3 kết quả nổi bật; hỏi người
-  nhờ trước khi đổi.
+- `featured: true` cho kết quả được chọn trước trong nhóm kỳ thi của nó trên trang chủ (trang chủ lấy
+  lần lượt Toán, IELTS, HSG Tiếng Anh). Chỉ để 2–3 kết quả nổi bật; hỏi người nhờ trước khi đổi.
+- `start` (không bắt buộc): trình độ khi con bắt đầu học, ví dụ `{ vi: "B1 (9/2025)" }`; thẻ hiện
+  “Đầu vào: …”. Chỉ ghi khi người nhờ nói rõ.
+- Trang Thành tích tự xếp theo kỳ thi (Toán trước) và tự đếm số giải từng nhóm; mỗi kết quả có link
+  riêng `linglot.vn/thanh-tich#ket-qua-<tên tệp>` để dán vào bài Facebook.
 - `teacher`: tên tệp của giáo viên (ví dụ `co-ha`), chỉ khi hồ sơ giáo viên đó đã công khai.
 
 ### Gỡ một thành tích (gia đình xin gỡ)
@@ -194,18 +198,18 @@ của trang Toán và chữ mô tả ảnh chia sẻ **tự đếm** từ các t
 ứng trong `stats.yaml` (trường `key`). Những chỗ viết tay sau thì phải sửa khi số thành tích thay đổi
 (lệnh `npm run verify` báo lỗi và chỉ ra trang nào còn ghi số cũ):
 
-- `src/content/stats/stats.yaml`: con số và phần diễn giải (ví dụ “6 Nhì, 4 Ba, 2 Khuyến khích”, “3 học
-  viên”);
+- `src/content/stats/stats.yaml`: con số, diễn giải và dòng phụ `detail` (ví dụ “6 Nhì · 4 Ba · 2 Khuyến
+  khích”, “3 học sinh đạt IELTS 8.0”, “1 bạn đạt 9.0 kỹ năng Đọc”);
 - `src/content/programmes/toan.md`, `ielts.md`, `thi-chuyen-hsg-anh.md`: câu “Năm 2026, …” trong phần
   giới thiệu và trong `bodyEn`, kể cả phần chia giải (“2 giải Nhì, 2 giải Ba”).
 
-Chỉ đếm giải **cấp tỉnh** (có chữ “cấp tỉnh” trong tên kết quả). Khi bắt đầu một năm mới, đổi `period`
+Chỉ đếm giải **cấp tỉnh** (có chữ “cấp tỉnh” trong tên kết quả; trên trang hiện là “tỉnh Nghệ An”). Khi bắt đầu một năm mới, đổi `period`
 của số liệu sang năm mới cùng lúc với con số và diễn giải; các câu tự đếm sẽ theo năm đó.
 
 Ảnh chia sẻ trang Thành tích (`public/og/results-*.png`) vẽ các con số từ `stats.yaml`. Sau khi đổi số
 liệu, nhắc anh Trí chạy lại `node scripts/make-brand-assets.mjs`.
 
-Một con số tổng luôn đi kèm phạm vi và năm (“12 giải HSG Toán cấp tỉnh, năm 2026”), không bao giờ cộng
+Một con số tổng luôn đi kèm phạm vi và năm (“12 giải HSG Toán tỉnh Nghệ An, năm 2026”), không bao giờ cộng
 dồn nhiều năm mà không nói rõ.
 
 ## 6. Quy tắc nội dung (bắt buộc)

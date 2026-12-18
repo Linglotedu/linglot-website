@@ -1,66 +1,65 @@
 ---
 /**
- * One result on the wall (spec §8.4): exact score or prize as a large numeral with the amber
- * highlighter, then student, school, year, class, teacher and a link to the original post.
+ * One result (spec §8.4): exam and when, the exact score or prize, skill scores for IELTS, then the
+ * student, school, class, teacher and starting point when known, and a link to the original post.
+ * Every card has the same figure size and the same row slots, so cards side by side line up
+ * (critique item 15). The amber stroke goes on one figure per wall only (`stroke`, item 22).
+ * `compact`: below 40rem the card becomes one short row (figure | student and school | link), as
+ * the home page shows its fourth to sixth results (item 3).
  */
 import Icon from './Icon.astro';
 import ClassChip from './ClassChip.astro';
 import type { Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 import { isPostUrl } from '../lib/contact';
+import { examShort, figureOf, kickerOf, whenOf } from '../lib/results';
 
 type Scores = { L: number; R: number; W: number; S: number };
+type Text = { vi: string; en?: string };
 export interface ResultData {
   student: string;
   school?: string;
   exam: 'ielts' | 'hsg-anh' | 'hsg-toan' | 'chuyen' | 'cambridge' | 'other';
-  label: { vi: string; en?: string };
+  label: Text;
   scores?: Scores;
   overall?: string;
   prize?: string;
   date: string;
   classCode?: string;
   teacher?: string;
+  start?: Text;
   sourceUrl?: string;
 }
 
 interface Props {
   lang: Lang;
   result: ResultData;
+  /** Anchor id, e.g. "ket-qua-ielts-nguyen-chuong" on the results page. */
+  id?: string;
   /** Display name of the teacher, only when that teacher's profile is published. */
   teacherName?: string;
-  featured?: boolean;
-  /** Columns the featured card spans at 40rem (2-column grid) and 64rem (3-column grid). */
-  span?: { md: number; lg: number };
+  stroke?: boolean;
+  compact?: boolean;
   as?: 'article' | 'li';
 }
 
-const { lang, result: r, teacherName, featured = false, span, as: Tag = 'article' } = Astro.props;
+const { lang, result: r, id, teacherName, stroke = false, compact = false, as: Tag = 'article' } = Astro.props;
 
-const prizeEn: Record<string, string> = {
-  'giải nhất': 'First prize',
-  'giải nhì': 'Second prize',
-  'giải ba': 'Third prize',
-  'giải khuyến khích': 'Honourable mention',
-};
-const prize = r.prize && lang === 'en' ? (prizeEn[r.prize.toLowerCase()] ?? r.prize) : r.prize;
-const figure = r.overall ?? prize ?? '';
-const label = r.label[lang] || r.label.vi;
-// The kicker is the label without the figure, so "IELTS 8.0" reads "IELTS" above a big "8.0".
-const kicker = figure
-  ? label.replace(new RegExp(figure.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '').replace(/[\s,·–-]+$/, '').trim() || label
-  : label;
-const year = r.date.slice(0, 4);
+const figure = figureOf(r, lang);
+const kicker = kickerOf(r, lang);
+const when = whenOf(r, lang);
 const subject = r.exam === 'hsg-toan' ? 'maths' : 'english';
 const numeric = /^\d/.test(figure);
+const short = examShort(r.exam, lang);
+const start = (lang === 'en' ? r.start?.en : r.start?.vi)?.trim();
 const skills = ['L', 'R', 'W', 'S'] as const;
 ---
-<Tag class:list={['result', subject, { featured }, span && [`md-${span.md}`, `lg-${span.lg}`]]}>
-  <div class="r-main">
-  <p class="kicker"><span>{kicker}</span><span class="year">{year}</span></p>
+<Tag class:list={['result', subject, { compact }]} id={id}>
+  <p class="kicker"><span>{kicker}</span><span class="when">{when}</span></p>
   {figure && (
-    <p class:list={['figure', { word: !numeric }]}><mark class="stroke">{figure}</mark></p>
+    <p class:list={['figure', { word: !numeric }]}>{stroke ? <mark class="stroke">{figure}</mark> : figure}</p>
   )}
+  {compact && <p class="short">{short}</p>}
   {r.scores && (
     <dl class="scores" aria-label={t(lang, 'results.scores')}>
       {skills.map((k) => (
@@ -71,8 +70,6 @@ const skills = ['L', 'R', 'W', 'S'] as const;
       ))}
     </dl>
   )}
-  </div>
-  <div class="r-side">
   <div class="who">
     <p class="student">{r.student}</p>
     {(r.school || r.classCode) && (
@@ -81,32 +78,45 @@ const skills = ['L', 'R', 'W', 'S'] as const;
         {r.classCode && <ClassChip code={r.classCode} subject={subject} />}
       </p>
     )}
-    {teacherName && <p class="meta">{t(lang, 'results.teacher')}: {teacherName}</p>}
+    {teacherName && <p class="meta extra">{t(lang, 'results.teacher')}: {teacherName}</p>}
+    {start && <p class="meta extra">{t(lang, 'results.start')}: {start}</p>}
   </div>
   {r.sourceUrl && (
     <a class="source" href={r.sourceUrl} rel="noopener">
-      {t(lang, isPostUrl(r.sourceUrl) ? 'results.source' : 'results.onFacebook')}
+      <span class="source-text">{t(lang, isPostUrl(r.sourceUrl) ? 'results.source' : 'results.onFacebook')}</span>
       <Icon name="external-link" size={16} />
     </a>
   )}
-  </div>
 </Tag>
 
 <style>
   .result {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+    display: grid;
+    /* Row slots: kicker, figure, scores, student, link. On a wall each card takes five rows of the
+       wall's grid (subgrid), so figures and names sit at the same height across a row of cards. */
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-row: span 5;
+    row-gap: var(--space-3);
     padding: var(--space-6);
     background: var(--white);
     border-radius: var(--radius-card);
     border: 1px solid var(--line);
     box-shadow: var(--shadow-1);
+    scroll-margin-top: var(--space-24);
     transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  @supports (grid-template-rows: subgrid) {
+    :global(.result-grid) > .result { grid-template-rows: subgrid; }
   }
   @media (hover: hover) {
     .result:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
   }
+  .result:target { background: var(--amber-tint); outline: 2px solid var(--amber-dark); outline-offset: 2px; }
+  .kicker { grid-row: 1; }
+  .figure { grid-row: 2; }
+  .scores { grid-row: 3; }
+  .who { grid-row: 4; }
+  .source { grid-row: 5; }
   .kicker {
     display: flex;
     justify-content: space-between;
@@ -118,17 +128,17 @@ const skills = ['L', 'R', 'W', 'S'] as const;
     line-height: 1.4;
   }
   .maths .kicker { color: var(--teal); }
-  .year { color: var(--ink-soft); font-weight: var(--w-regular); font-variant-numeric: tabular-nums; }
+  .when { flex: none; color: var(--ink-soft); font-weight: var(--w-regular); font-variant-numeric: tabular-nums; }
+  /* One size for every figure, scores and prizes alike; a prize sits on the same baseline as a score. */
   .figure {
-    font-size: var(--step-5);
+    align-self: end;
+    font-size: var(--step-4);
     font-weight: var(--w-bold);
     line-height: var(--lh-tight);
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
-    padding-top: 0.1em;
   }
-  .figure.word { font-size: var(--step-3); padding-block: 0.25em 0.1em; }
   .stroke {
     color: inherit;
     background-color: transparent;
@@ -141,12 +151,15 @@ const skills = ['L', 'R', 'W', 'S'] as const;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
-  .scores { display: grid; grid-template-columns: repeat(4, max-content); gap: 6px; margin: 0; }
+  @media (forced-colors: active) {
+    .stroke { background-image: none; text-decoration: underline; }
+  }
+  .scores { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; align-self: start; }
   .scores div {
     display: flex;
     align-items: baseline;
-    gap: 0.35em;
-    padding: 0.15em 0.6em;
+    gap: 0.3em;
+    padding: 0.15em 0.5em;
     border-radius: var(--radius-sm);
     background: var(--blue-tint);
     font-variant-numeric: tabular-nums;
@@ -154,7 +167,7 @@ const skills = ['L', 'R', 'W', 'S'] as const;
   .scores dt { font-size: var(--step-n1); color: var(--ink-soft); }
   .scores abbr { text-decoration: none; }
   .scores dd { margin: 0; font-weight: var(--w-semibold); }
-  .who { margin-top: auto; padding-top: var(--space-2); }
+  .who { align-self: start; padding-top: var(--space-2); }
   .student { font-weight: var(--w-semibold); font-size: var(--step-1); line-height: 1.35; }
   .meta {
     display: flex;
@@ -169,34 +182,38 @@ const skills = ['L', 'R', 'W', 'S'] as const;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    align-self: flex-start;
+    justify-self: start;
     min-height: 40px;
     font-size: var(--step-n1);
     font-weight: var(--w-semibold);
   }
-  .featured .who { margin-top: var(--space-4); }
-  .featured .figure { font-size: clamp(3.5rem, 2.6rem + 4vw, 6rem); }
-  .featured .figure.word { font-size: var(--step-4); }
 
-  /* The two halves only group the card when it is wide; otherwise they do not take part in layout. */
-  .r-main, .r-side { display: contents; }
+  .short { display: none; }
 
-  /* A featured card that spans two or three columns lies on its side: the figure and skill
-     scores on the left, the student and the source on the right, so the row has no empty space. */
-  @media (min-width: 40rem) and (max-width: 63.99rem) {
-    .md-2 { flex-direction: row; gap: var(--space-8); }
-    .md-2 .r-main, .md-2 .r-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-    .md-2 .r-main { flex: 1 1 55%; }
-    .md-2 .r-side { flex: 1 1 45%; justify-content: flex-end; padding-left: var(--space-8); border-left: 1px solid var(--line); }
-    .md-2 .who { margin-top: 0; }
-  }
-  @media (min-width: 64rem) {
-    .lg-2, .lg-3 { flex-direction: row; gap: var(--space-8); padding: var(--space-8); }
-    .lg-2 .r-main, .lg-2 .r-side, .lg-3 .r-main, .lg-3 .r-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-    .lg-2 .r-main, .lg-3 .r-main { flex: 1 1 55%; }
-    .lg-2 .r-side, .lg-3 .r-side { flex: 1 1 45%; justify-content: flex-end; padding-left: var(--space-8); border-left: 1px solid var(--line); }
-    .lg-2 .who, .lg-3 .who { margin-top: 0; }
-    .lg-3 .r-main { flex-basis: 64%; }
-    .lg-3 .r-side { flex-basis: 36%; }
+  /* Fourth to sixth results on a phone: one row each, about 56 px tall:
+     prize and exam | student and school | link. */
+  @media (max-width: 39.99rem) {
+    :global(.result-grid) > .compact,
+    .compact {
+      grid-row: auto;
+      grid-template-rows: auto auto;
+      grid-template-columns: 5.25rem minmax(0, 1fr) var(--tap);
+      grid-template-areas: 'fig who src' 'short who src';
+      align-items: center;
+      column-gap: var(--space-2);
+      row-gap: 0;
+      padding: var(--space-2) 0 var(--space-2) var(--space-3);
+    }
+    .compact .kicker, .compact .scores, .compact .extra, .compact .meta :global(.chip) { display: none; }
+    .compact .figure { grid-area: fig; align-self: end; font-size: var(--step-0); letter-spacing: 0; }
+    .compact .short { display: block; grid-area: short; align-self: start; font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--blue); line-height: 1.35; }
+    .compact.maths .short { color: var(--teal); }
+    .compact .who { grid-area: who; padding-top: 0; align-self: center; }
+    .compact .student { font-size: var(--step-0); }
+    .compact .meta { margin-top: 0; }
+    .compact .source { grid-area: src; justify-content: center; min-width: var(--tap); min-height: var(--tap); }
+    .compact .source-text {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
   }
 </style>

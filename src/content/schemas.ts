@@ -98,6 +98,8 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
     date,
     classCode: z.string().optional(),
     teacher: z.string().optional(),
+    /** Where the student started, e.g. "B1 (9/2025)" or "IELTS 6.5"; shown only when filled (spec §8.4). */
+    start: l10nLoose.optional(),
     sourceUrl: z.string().url().optional(),
     photo: image.optional(),
     consent: z.boolean(),
@@ -114,7 +116,10 @@ export const statsSchema = z.object({
   items: z.array(
     z.object({
       value: z.string().min(1),
+      /** First line under the figure, the same on every page: "giải HSG Toán tỉnh Nghệ An". */
       label: l10n,
+      /** Second, smaller line after the year: the prize breakdown or a note ("6 Nhì · 4 Ba · 2 Khuyến khích"). */
+      detail: z.object({ vi: z.string().default(''), en: z.string().optional() }).optional(),
       period: z.string().min(1, 'every statistic needs a year or school year'),
       subject: z.enum(['english', 'maths', 'both']),
       /** Which counted total this item states (src/content/totals.ts); its period sets that total's year. */

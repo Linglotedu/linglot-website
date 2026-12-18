@@ -234,3 +234,60 @@ describe('honest wording', () => {
     expect(pages.get(join(DIST, '404.html'))).not.toMatch(/rel="canonical"/);
   });
 });
+
+describe('results (critique items 3, 5, 20, 22, 25)', () => {
+  const resultFiles = readdirSync('src/content/results').filter((f) => f.endsWith('.yaml'));
+  const consented = resultFiles.filter((f) => /^consent: true$/m.test(readFileSync(join('src/content/results', f), 'utf8'))).map((f) => f.replace(/\.yaml$/, ''));
+
+  it('the results pages give every published result its own anchor, grouped with Maths first', () => {
+    for (const path of [routes.results.vi, routes.results.en!]) {
+      const html = read(path);
+      const pageIds = ids(html);
+      for (const id of consented) expect(pageIds, `${path}: #ket-qua-${id}`).toContain(`ket-qua-${id}`);
+      const groups = [...html.matchAll(/<section class="group[^"]*"[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
+      expect(groups[0], path).toMatch(/^hsg-toan-/);
+      // The jump chips are plain links to the groups.
+      for (const g of groups) expect(hrefs(html), path).toContain(`#${g}`);
+      // One highlighter stroke per group, plus the hero phrase.
+      expect((html.match(/<mark\b/g) ?? []).length, path).toBe(groups.length + 1);
+    }
+  });
+
+  it('the Maths prizes on the results page are a roster table, not cards', () => {
+    const html = read(routes.results.vi);
+    const maths = html.slice(html.indexOf('id="hsg-toan-'), html.indexOf('id="hsg-anh-'));
+    expect(maths).toMatch(/<table class="roster"/);
+    expect(maths).not.toMatch(/class="result /);
+    expect(visible(html)).toContain('Mỗi kết quả đều có link tới bài đăng gốc trên Facebook của Linglot.');
+  });
+
+  it('the home preview shows six results, opens with a Maths prize, includes the Reading 9.0 and strokes one figure', () => {
+    for (const path of [routes.home.vi, routes.home.en!]) {
+      const html = read(path);
+      const wall = html.slice(html.indexOf('class="section section--paper wall"'));
+      const cards = [...wall.matchAll(/<li\b[^>]*\bclass="result ([a-z]+)/g)].map((m) => m[1]);
+      expect(cards, path).toHaveLength(6);
+      expect(cards[0], path).toBe('maths');
+      expect(cards.filter((c) => c === 'maths'), path).toHaveLength(2);
+      expect(visible(wall), path).toMatch(/R 9\.0/);
+      expect((wall.match(/<mark\b/g) ?? []).length, path).toBe(1);
+      expect(wall.slice(wall.indexOf('<mark'), wall.indexOf('</mark>')), path).toContain('8.0');
+    }
+  });
+
+  it('IELTS cards show the month of the test', () => {
+    const html = read(routes.results.vi);
+    const ielts = html.slice(html.indexOf('id="ielts-'));
+    expect(visible(ielts)).toMatch(/\b08\/2026\b/);
+    expect(visible(read(routes.results.en!))).toMatch(/\bAug 2026\b/);
+  });
+
+  it('the stats strip names the province and has two lines under each figure, the same on every page', () => {
+    const facts = (path: string) => [...read(path).matchAll(/<li class="fact[\s\S]*?<\/li>/g)].map((m) => visible(m[0]).trim());
+    const home = facts(routes.home.vi);
+    expect(home.join(' | ')).toContain('giải HSG Toán tỉnh Nghệ An');
+    for (const path of [routes.maths.vi, routes.english.vi, routes.ielts.vi, routes['english-exams'].vi]) {
+      for (const f of facts(path)) expect(home, path).toContain(f);
+    }
+  });
+});

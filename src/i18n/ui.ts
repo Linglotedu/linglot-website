@@ -86,7 +86,7 @@ const vi = {
   'bar.label': 'Liên hệ nhanh',
   'bar.messenger': 'Messenger',
   // proof strip
-  'proof.label': 'Kết quả của học viên Linglot',
+  'proof.label': 'Kết quả của học sinh Linglot',
   // chooser
   'chooser.title': 'Con đang học lớp mấy, mục tiêu gì?',
   'chooser.grade': 'Con đang học lớp',
@@ -107,6 +107,7 @@ const vi = {
   'results.source': 'Xem bài đăng gốc',
   'results.onFacebook': 'Xem trên Facebook',
   'results.teacher': 'Giáo viên',
+  'results.start': 'Đầu vào',
   'results.class': 'Lớp',
   'results.scores': 'Điểm từng kỹ năng',
   'skill.L': 'Nghe',
@@ -242,6 +243,7 @@ const en: Record<UiKey, string> = {
   'results.source': 'See the original post',
   'results.onFacebook': 'See on Facebook',
   'results.teacher': 'Teacher',
+  'results.start': 'Starting point',
   'results.class': 'Class',
   'results.scores': 'Scores by skill',
   'skill.L': 'Listening',

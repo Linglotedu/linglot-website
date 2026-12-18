@@ -1,7 +1,8 @@
 ---
 /**
  * One programme page (Task 5 brief): who it is for, what a lesson looks like, class codes and
- * group size, the level check and trial, how fees work, results filtered by exam, teachers of
+ * group size, the level check and trial, how fees work, results of its exams grouped as on the
+ * results page, teachers of
  * the subject, the FAQ for this page, and the form. Blocks without data are left out.
  * The hero lead is the programme's own Markdown body, so staff edit it in the CMS.
  */
@@ -11,13 +12,15 @@ import PageHero from '../components/PageHero.astro';
 import ClassChip from '../components/ClassChip.astro';
 import LevelCheck from '../components/LevelCheck.astro';
 import FeeExplainer from '../components/FeeExplainer.astro';
-import ResultsWall from '../components/ResultsWall.astro';
+import ResultGroup from '../components/ResultGroup.astro';
+import Icon from '../components/Icon.astro';
 import TeacherCard from '../components/TeacherCard.astro';
 import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
 import ProofStrip from '../components/ProofStrip.astro';
-import { published } from '../content/query';
-import type { Lang, PageId } from '../i18n/routes';
+import { groupResults, published } from '../content/query';
+import { t } from '../i18n/ui';
+import { pagePath, type Lang, type PageId } from '../i18n/routes';
 
 type Exam = 'ielts' | 'hsg-anh' | 'hsg-toan' | 'chuyen' | 'cambridge' | 'other';
 
@@ -41,7 +44,9 @@ if (!entry) throw new Error(`programme ${Astro.props.programme} is missing`);
 const p = entry.data;
 const { Content } = await render(entry);
 
-const results = (await getCollection('results')).filter((r) => exams.includes(r.data.exam));
+// The programme's results, grouped as on the results page: a prize roster for HSG, cards for IELTS.
+const groups = groupResults(published((await getCollection('results')).filter((r) => exams.includes(r.data.exam))));
+const teacherNames = new Map(published(await getCollection('teachers')).map((e) => [e.id, e.data.name]));
 const teachers = published(await getCollection('teachers'))
   .filter((x) => x.data.subjects.some((s) => (p.subject === 'maths' ? /maths|toán/i : /english|anh|ielts/i).test(s)))
   .sort((a, b) => a.data.order - b.data.order);
@@ -98,7 +103,23 @@ const source = Astro.props.programme;
     </div>
   </section>
 
-  <ResultsWall lang={lang} results={results} limit={6} title={vi ? 'Kết quả của học viên' : 'Our students’ results'} intro={resultsIntro} />
+  {groups.length > 0 && (
+    <section class="section section--paper" aria-labelledby="results-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="results-title">{vi ? 'Kết quả của học sinh Linglot' : 'Our students’ results'}</h2>
+          {resultsIntro && <p>{resultsIntro}</p>}
+        </div>
+        {groups.map((g) => <ResultGroup lang={lang} group={g} teachers={teacherNames} level={3} />)}
+        <p class="more">
+          <a class="btn btn--secondary" href={pagePath('results', lang)}>
+            {t(lang, 'results.more')}
+            <Icon name="arrow-right" size={18} />
+          </a>
+        </p>
+      </div>
+    </section>
+  )}
 
   {teachers.length > 0 && (
     <section class="section">
@@ -127,6 +148,7 @@ const source = Astro.props.programme;
   .size { margin-top: var(--space-6); font-weight: var(--w-semibold); }
   .cards { display: grid; gap: var(--space-4); }
   .narrow { max-width: 48rem; }
+  .more { margin-top: var(--space-10); }
   @media (min-width: 64rem) {
     .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
     .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }

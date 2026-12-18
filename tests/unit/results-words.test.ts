@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { groupTitle, kickerOf, prizeNoun, prizeShort, whenOf } from '../../src/lib/results';
+
+const toan = { exam: 'hsg-toan', date: '2026-12', prize: 'Giải Nhì', label: { vi: 'HSG Toán cấp tỉnh, Giải Nhì', en: 'Provincial Maths HSG, second prize' } };
+const ielts = { exam: 'ielts', date: '2026-08-08', overall: '8.0', label: { vi: 'IELTS 8.0', en: 'IELTS 8.0' } };
+
+describe('result wording', () => {
+  it('names the province on provincial prizes, in both languages', () => {
+    expect(kickerOf(toan, 'vi')).toBe('HSG Toán tỉnh Nghệ An');
+    expect(kickerOf(toan, 'en')).toBe('Nghệ An provincial Maths HSG');
+    expect(kickerOf({ ...toan, label: { vi: 'HSG Toán cấp thành phố, Giải Nhì' } }, 'vi')).toBe('HSG Toán cấp thành phố');
+  });
+
+  it('shows the month of an IELTS test when the date has one (critique item 25), the year otherwise', () => {
+    expect(whenOf(ielts, 'vi')).toBe('08/2026');
+    expect(whenOf(ielts, 'en')).toBe('Aug 2026');
+    expect(whenOf({ ...ielts, date: '2026' }, 'vi')).toBe('2026');
+    expect(whenOf(toan, 'vi')).toBe('2026');
+  });
+
+  it('words prizes and group titles the way the stats strip does', () => {
+    expect(prizeShort('Giải Khuyến khích', 'vi')).toBe('Khuyến khích');
+    expect(prizeShort('Giải Nhì', 'en')).toBe('Second');
+    expect(prizeShort('Giải Khuyến khích', 'en')).toBe('Honourable mention');
+    expect(groupTitle('hsg-anh', true, 'vi')).toBe('HSG Tiếng Anh tỉnh Nghệ An');
+    expect(groupTitle('hsg-toan', true, 'en')).toBe('Nghệ An provincial Maths HSG');
+    expect(prizeNoun('hsg-toan', 'vi')).toBe('giải HSG Toán tỉnh Nghệ An');
+    expect(prizeNoun('hsg-anh', 'en')).toBe('Nghệ An provincial English HSG prizes');
+  });
+});

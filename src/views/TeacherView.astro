@@ -24,7 +24,7 @@ const results = (await getCollection('results')).filter(
   lang={lang}
   pageId="teachers"
   title={vi ? `${d.name}, ${role}` : `${d.name}, ${role}`}
-  description={vi ? `Hồ sơ của ${d.name} tại Linglot Academy: lớp đang dạy, bằng cấp và kết quả của học viên.` : `${d.name} at Linglot Academy: classes taught, qualifications and students’ results.`}
+  description={vi ? `Hồ sơ của ${d.name} tại Linglot Academy: lớp đang dạy, bằng cấp và kết quả của học sinh.` : `${d.name} at Linglot Academy: classes taught, qualifications and students’ results.`}
 >
   <section class="section">
     <div class="container narrow">
@@ -33,7 +33,7 @@ const results = (await getCollection('results')).filter(
       <div class="card"><TeacherCard lang={lang} teacher={teacher} link={false} /></div>
     </div>
   </section>
-  <ResultsWall lang={lang} results={results} limit={6} title={vi ? 'Kết quả của học viên lớp mình' : 'Results from their classes'} />
+  <ResultsWall lang={lang} results={results} limit={6} title={vi ? 'Kết quả của học sinh lớp mình' : 'Results from their classes'} />
   <FormSection lang={lang} source={`teacher-${teacher.id}`} />
 </Base>
 
