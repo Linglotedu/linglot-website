@@ -9,6 +9,7 @@ import { handleEvent } from './event';
 import { handleLead } from './lead';
 import { SECURITY_HEADERS } from './headers';
 import { runDaily } from './scheduled';
+import { handleStaff } from './staff';
 
 function secure(res: Response, privatePath: boolean): Response {
   const out = new Response(res.body, res);
@@ -53,8 +54,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     return text('Method not allowed', 405, { Allow: 'POST' });
   }
   if (pathname.startsWith('/api/')) return text('Not found', 404);
-  // The staff lead list comes with Cloudflare Access (Task 7). Closed until then.
-  if (pathname === '/staff' || pathname.startsWith('/staff/')) return text('Not found', 404);
+  // The staff lead list, behind Cloudflare Access; worker/staff.ts checks the Access token itself.
+  if (pathname === '/staff' || pathname.startsWith('/staff/')) return handleStaff(request, env);
   return env.ASSETS.fetch(request);
 }
 

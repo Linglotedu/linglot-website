@@ -1,0 +1,192 @@
+import { env } from 'cloudflare:test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { accessEnv, mockCerts, token } from './access-helpers';
+import { call, ORIGIN } from './helpers';
+
+const ID1 = '11111111-1111-4111-8111-111111111111';
+const ID2 = '22222222-2222-4222-8222-222222222222';
+
+async function seed() {
+  const base = Date.UTC(2026, 11, 18, 3, 5); // 10:05 in Vietnam
+  const ins = (id: string, at: number, name: string, phone: string, status: string, extra: Partial<Record<string, unknown>> = {}) =>
+    env.DB.prepare(
+      `INSERT INTO leads (id, created_at, parent_name, phone, grade, subjects, note, lang, page, page_path, utm_source,
+        in_app, suspect, consent_contact, consent_news, consent_text_version, status, handled_by, source_heard, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'home', '/', ?, ?, ?, 1, 0, '2026-12-18', ?, NULL, NULL, ?)`,
+    ).bind(id, at, name, phone, extra.grade ?? 9, extra.subjects ?? 'english,maths', extra.note ?? '', extra.lang ?? 'vi',
+      extra.utm ?? null, extra.in_app ?? 0, extra.suspect ?? 0, status, at);
+  await env.DB.batch([
+    ins(ID1, base, 'Nguyễn Thị Lan', '0961704435', 'new', { note: 'Con cần ôn thi <vào 10> & "chuyên"', utm: 'facebook', in_app: 1 }),
+    ins(ID2, base + 3600_000, '=HYPERLINK("http://x")', '0869026403', 'contacted', { suspect: 1, lang: 'en' }),
+  ]);
+}
+
+const auth = async (headers: Record<string, string> = {}) => ({ 'Cf-Access-Jwt-Assertion': await token(), ...headers });
+const get = async (path: string, headers?: Record<string, string>) =>
+  call(new Request(`${ORIGIN}${path}`, { headers: headers ?? (await auth()) }), accessEnv);
+const post = async (path: string, fields: Record<string, string>, headers?: Record<string, string>) =>
+  call(
+    new Request(`${ORIGIN}${path}`, {
+      method: 'POST',
+      headers: headers ?? (await auth({ Origin: ORIGIN, 'Content-Type': 'application/x-www-form-urlencoded' })),
+      body: new URLSearchParams(fields),
+    }),
+    accessEnv,
+  );
+const row = (id: string) => env.DB.prepare('SELECT * FROM leads WHERE id = ?').bind(id).first<Record<string, unknown>>();
+
+beforeEach(async () => {
+  mockCerts();
+  await seed();
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe('staff lead view: access', () => {
+  it('answers 403 to every /staff path without an Access token, and never shows a lead', async () => {
+    for (const path of ['/staff', '/staff/', '/staff/leads', '/staff/leads.csv', '/staff/anything']) {
+      const res = await get(path, {});
+      expect(res.status, path).toBe(403);
+      const body = await res.text();
+      expect(body).not.toContain('Nguyễn Thị Lan');
+      expect(res.headers.get('x-robots-tag')).toContain('noindex');
+      expect(res.headers.get('cache-control')).toBe('no-store');
+    }
+    const p = await post(`/staff/leads/${ID1}`, { status: 'enrolled' }, { Origin: ORIGIN, 'Content-Type': 'application/x-www-form-urlencoded' });
+    expect(p.status).toBe(403);
+    expect((await row(ID1))!.status).toBe('new');
+  });
+
+  it('answers 403 to a token for another Access app', async () => {
+    const res = await get('/staff/leads', { 'Cf-Access-Jwt-Assertion': await token({ aud: ['other-app'] }) });
+    expect(res.status).toBe(403);
+  });
+
+  it('stays closed when Access is not configured, even with a token', async () => {
+    const res = await call(new Request(`${ORIGIN}/staff/leads`, { headers: await auth() }), { ACCESS_TEAM_DOMAIN: '', ACCESS_AUD: '' });
+    expect(res.status).toBe(403);
+  });
+});
+
+describe('staff lead view: list', () => {
+  it('lists the seeded leads newest first, escaped, with call and Zalo links, in Vietnamese', async () => {
+    const res = await get('/staff/leads');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('text/html');
+    expect(res.headers.get('x-robots-tag')).toContain('noindex');
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    const html = await res.text();
+    expect(html).toContain('<html lang="vi">');
+    expect(html).toContain('Nguyễn Thị Lan');
+    expect(html).toContain('href="tel:+84961704435"');
+    expect(html).toContain('href="https://zalo.me/0961704435"');
+    expect(html).toContain('0961 704 435');
+    expect(html).toContain('18/12/2026 10:05');
+    expect(html).toContain('Con cần ôn thi &lt;vào 10&gt; &amp; &quot;chuyên&quot;');
+    expect(html).not.toContain('<vào 10>');
+    // newest first
+    expect(html.indexOf('HYPERLINK')).toBeLessThan(html.indexOf('Nguyễn Thị Lan'));
+    // one update form per lead, posting to its own URL
+    expect(html).toContain(`action="/staff/leads/${ID1}"`);
+    expect(html).toContain(`action="/staff/leads/${ID2}"`);
+    // the signed-in email is shown
+    expect(html).toContain('staff@linglot.vn');
+    // suspect flag is visible
+    expect(html).toContain('Nghi spam');
+    // no script at all
+    expect(html).not.toContain('<script');
+  });
+
+  it('filters by status', async () => {
+    const html = await (await get('/staff/leads?status=new')).text();
+    expect(html).toContain('Nguyễn Thị Lan');
+    expect(html).not.toContain('HYPERLINK');
+    const all = await (await get('/staff/leads?status=bogus')).text();
+    expect(all).toContain('Nguyễn Thị Lan');
+    expect(all).toContain('HYPERLINK');
+  });
+
+  it('sends /staff and /staff/ to the list', async () => {
+    for (const p of ['/staff', '/staff/']) {
+      const res = await get(p);
+      expect(res.status).toBe(303);
+      expect(res.headers.get('location')).toBe('/staff/leads');
+    }
+  });
+
+  it('answers 404 to unknown staff paths once signed in', async () => {
+    expect((await get('/staff/nope')).status).toBe(404);
+  });
+});
+
+describe('staff lead view: updating a lead', () => {
+  it('changes the status and "heard from", records who did it, and goes back to the list', async () => {
+    const res = await post(`/staff/leads/${ID1}`, { status: 'contacted', source_heard: '  Facebook \n nhóm phụ huynh ', back: 'new' });
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe(`/staff/leads?status=new#lead-${ID1}`);
+    const r = (await row(ID1))!;
+    expect(r.status).toBe('contacted');
+    expect(r.handled_by).toBe('staff@linglot.vn');
+    expect(r.source_heard).toBe('Facebook nhóm phụ huynh');
+    expect(r.updated_at as number).toBeGreaterThan(Date.UTC(2026, 11, 18, 3, 5));
+  });
+
+  it('ignores an unknown "back" filter', async () => {
+    const res = await post(`/staff/leads/${ID1}`, { status: 'enrolled', back: 'https://evil.example' });
+    expect(res.headers.get('location')).toBe(`/staff/leads#lead-${ID1}`);
+  });
+
+  it('refuses an unknown status with 400 and changes nothing', async () => {
+    const res = await post(`/staff/leads/${ID1}`, { status: 'deleted' });
+    expect(res.status).toBe(400);
+    expect((await row(ID1))!.status).toBe('new');
+  });
+
+  it('answers 404 for a lead that does not exist', async () => {
+    const res = await post('/staff/leads/33333333-3333-4333-8333-333333333333', { status: 'contacted' });
+    expect(res.status).toBe(404);
+    expect((await post('/staff/leads/not-a-uuid', { status: 'contacted' })).status).toBe(404);
+  });
+
+  it('refuses a post from another site (CSRF), even with a valid token', async () => {
+    for (const origin of ['https://evil.example', 'null']) {
+      const res = await post(`/staff/leads/${ID1}`, { status: 'closed' }, await auth({ Origin: origin, 'Content-Type': 'application/x-www-form-urlencoded' }));
+      expect(res.status).toBe(403);
+    }
+    const noOrigin = await post(`/staff/leads/${ID1}`, { status: 'closed' }, await auth({ 'Content-Type': 'application/x-www-form-urlencoded' }));
+    expect(noOrigin.status).toBe(403);
+    const viaReferer = await post(`/staff/leads/${ID1}`, { status: 'closed' }, await auth({ Referer: `${ORIGIN}/staff/leads`, 'Content-Type': 'application/x-www-form-urlencoded' }));
+    expect(viaReferer.status).toBe(303);
+    expect((await row(ID1))!.status).toBe('closed');
+  });
+
+  it('caps "heard from" at 120 characters', async () => {
+    await post(`/staff/leads/${ID1}`, { status: 'contacted', source_heard: 'x'.repeat(500) });
+    expect(((await row(ID1))!.source_heard as string).length).toBe(120);
+  });
+
+  it('answers 405 to other methods on a lead', async () => {
+    const res = await call(new Request(`${ORIGIN}/staff/leads/${ID1}`, { method: 'DELETE', headers: await auth({ Origin: ORIGIN }) }), accessEnv);
+    expect(res.status).toBe(405);
+  });
+});
+
+describe('staff lead view: CSV export', () => {
+  it('is UTF-8 with a BOM, a header row and one row per lead, safe to open in Excel', async () => {
+    const res = await get('/staff/leads.csv');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/csv; charset=utf-8');
+    expect(res.headers.get('content-disposition')).toMatch(/^attachment; filename="linglot-leads-\d{4}-\d{2}-\d{2}\.csv"$/);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    const text = new TextDecoder().decode(bytes.slice(3));
+    const lines = text.trimEnd().split('\r\n');
+    expect(lines[0]).toMatch(/^Ngày gửi,Phụ huynh,Số điện thoại,Lớp,/);
+    expect(lines).toHaveLength(3);
+    expect(text).toContain('Nguyễn Thị Lan');
+    expect(text).toContain('"Con cần ôn thi <vào 10> & ""chuyên"""');
+    // a cell that starts with = is defused so Excel does not run it as a formula
+    expect(text).toContain(`"'=HYPERLINK(""http://x"")"`);
+    // phone spaced, so Excel keeps it as text with its leading zero
+    expect(text).toContain(',0961 704 435,');
+  });
+});

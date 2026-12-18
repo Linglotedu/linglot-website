@@ -1,0 +1,332 @@
+/**
+ * The staff lead list at /staff/* (spec §11.1): a phone-friendly page in Vietnamese where staff
+ * see the form leads, call or message the parent, mark each lead new → contacted → enrolled /
+ * closed with "how did you hear about Linglot", and download everything as CSV for Excel.
+ *
+ * Cloudflare Access guards linglot.vn/staff; the Worker checks the Access token again on every
+ * request (worker/access.ts) and records the signed-in email as `handled_by`. Plain HTML forms,
+ * no script, inline styles and system fonts. index.ts adds `Cache-Control: no-store` and
+ * `X-Robots-Tag: noindex` to everything here.
+ */
+import { telHref, zaloHref } from '../src/lib/contact';
+import { t } from '../src/i18n/ui';
+import { verifyAccess } from './access';
+import { readCapped } from './body';
+import type { Env } from './env';
+import { vnTime } from './mail';
+import { displayPhone } from './phone';
+import { SUBJECT_KEYS, SUBJECTS, type Subject } from './thanks';
+
+export const STATUSES = ['new', 'contacted', 'enrolled', 'closed'] as const;
+export type Status = (typeof STATUSES)[number];
+const STATUS_LABEL: Record<Status, string> = {
+  new: 'Mới',
+  contacted: 'Đã liên hệ',
+  enrolled: 'Đã đăng ký học',
+  closed: 'Đã đóng',
+};
+const STATUS_HELP: Record<Status, string> = {
+  new: 'chưa ai liên hệ',
+  contacted: 'đã gọi hoặc nhắn Zalo',
+  enrolled: 'con đã vào lớp',
+  closed: 'không học, sai số hoặc spam',
+};
+/** Suggestions for "Anh/chị biết Linglot qua đâu?" (spec §8.5); staff can type anything. */
+const HEARD_SUGGESTIONS = ['Facebook', 'Zalo', 'Google', 'Người quen giới thiệu', 'Học sinh cũ', 'Trường học', 'Khác'];
+
+/** How many leads the page shows; the CSV always has all of them. */
+export const LIST_LIMIT = 300;
+const MAX_UPDATE_BODY = 4 * 1024;
+const HEARD_MAX = 120;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export interface LeadRow {
+  id: string;
+  created_at: number;
+  parent_name: string;
+  phone: string;
+  grade: number;
+  subjects: string;
+  note: string;
+  lang: string;
+  page: string;
+  page_path: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  in_app: number;
+  suspect: number;
+  consent_contact: number;
+  consent_news: number;
+  consent_text_version: string;
+  status: Status;
+  handled_by: string | null;
+  source_heard: string | null;
+  updated_at: number;
+}
+
+const isStatus = (s: unknown): s is Status => typeof s === 'string' && (STATUSES as readonly string[]).includes(s);
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+const subjectNames = (list: string) =>
+  list
+    .split(',')
+    .filter((s): s is Subject => (SUBJECTS as readonly string[]).includes(s))
+    .map((s) => t('vi', SUBJECT_KEYS[s]))
+    .join(', ');
+
+const text = (body: string, status: number, headers: Record<string, string> = {}) =>
+  new Response(body, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...headers } });
+const html = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+const redirect = (location: string) => new Response(null, { status: 303, headers: { Location: location } });
+
+/** A state-changing request must come from a page on this site (the Access cookie alone is not enough). */
+function sameOrigin(request: Request, origin: string): boolean {
+  const o = request.headers.get('Origin');
+  if (o !== null) return o === origin;
+  try {
+    return new URL(request.headers.get('Referer') ?? '').origin === origin;
+  } catch {
+    return false;
+  }
+}
+
+const FORBIDDEN = `Không có quyền truy cập trang này.
+
+Trang dành cho nhân viên Linglot. Hãy mở lại https://linglot.vn/staff/leads và đăng nhập bằng
+email đã được cấp quyền (mã PIN gửi qua email). Nếu vẫn thấy trang này, báo anh Trí hoặc cô Hà
+để được thêm email.
+
+(403: no valid Cloudflare Access sign-in for this page.)
+`;
+
+export async function handleStaff(request: Request, env: Env): Promise<Response> {
+  const user = await verifyAccess(request, env);
+  if (!user) return text(FORBIDDEN, 403);
+
+  const url = new URL(request.url);
+  const { pathname } = url;
+  const m = request.method;
+  const read = m === 'GET' || m === 'HEAD';
+
+  if (pathname === '/staff' || pathname === '/staff/') return read ? redirect('/staff/leads') : text('Method not allowed', 405, { Allow: 'GET' });
+  if (pathname === '/staff/leads') {
+    if (!read) return text('Method not allowed', 405, { Allow: 'GET' });
+    const status = url.searchParams.get('status');
+    return html(await listPage(env, user.email, isStatus(status) ? status : null));
+  }
+  if (pathname === '/staff/leads.csv') {
+    if (!read) return text('Method not allowed', 405, { Allow: 'GET' });
+    return csvResponse(env);
+  }
+  const m2 = pathname.match(/^\/staff\/leads\/([^/]+)$/);
+  if (m2) {
+    if (m !== 'POST') return text('Method not allowed', 405, { Allow: 'POST' });
+    if (!sameOrigin(request, url.origin)) return text('Yêu cầu phải gửi từ trang danh sách. (Cross-site request refused.)', 403);
+    return updateLead(request, env, m2[1], user.email);
+  }
+  return text('Không tìm thấy trang. (Not found.)', 404);
+}
+
+async function updateLead(request: Request, env: Env, id: string, email: string): Promise<Response> {
+  if (!UUID.test(id)) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
+  const buf = await readCapped(request, MAX_UPDATE_BODY);
+  if (!buf) return text('Payload too large', 413);
+  const form = new URLSearchParams(new TextDecoder().decode(buf));
+  const status = form.get('status');
+  if (!isStatus(status)) return text('Trạng thái không hợp lệ. (Unknown status.)', 400);
+  const heard = (form.get('source_heard') ?? '')
+    .replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, HEARD_MAX);
+  const back = form.get('back');
+
+  const res = await env.DB.prepare('UPDATE leads SET status = ?, source_heard = ?, handled_by = ?, updated_at = ? WHERE id = ?')
+    .bind(status, heard || null, email, Date.now(), id)
+    .run();
+  if (!res.meta.changes) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
+  return redirect(`/staff/leads${isStatus(back) ? `?status=${back}` : ''}#lead-${id}`);
+}
+
+async function listPage(env: Env, email: string, filter: Status | null): Promise<string> {
+  const [counts, rows] = await env.DB.batch<Record<string, unknown>>([
+    env.DB.prepare('SELECT status, COUNT(*) AS n FROM leads GROUP BY status'),
+    filter
+      ? env.DB.prepare('SELECT * FROM leads WHERE status = ? ORDER BY created_at DESC LIMIT ?').bind(filter, LIST_LIMIT)
+      : env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT ?').bind(LIST_LIMIT),
+  ]);
+  const n: Partial<Record<Status, number>> = {};
+  for (const r of counts.results as Array<{ status: Status; n: number }>) n[r.status] = r.n;
+  return renderList(rows.results as unknown as LeadRow[], n, email, filter);
+}
+
+/** The list page from rows already read (newest first) and the count per status. */
+export function renderList(leads: LeadRow[], n: Partial<Record<Status, number>>, email: string, filter: Status | null): string {
+  const total = STATUSES.reduce((a, s) => a + (n[s] ?? 0), 0);
+  const shown = filter ? (n[filter] ?? 0) : total;
+
+  const tabs = [
+    `<a href="/staff/leads"${filter ? '' : ' aria-current="page"'}>Tất cả <span>${total}</span></a>`,
+    ...STATUSES.map(
+      (s) => `<a href="/staff/leads?status=${s}"${filter === s ? ' aria-current="page"' : ''}>${STATUS_LABEL[s]} <span>${n[s] ?? 0}</span></a>`,
+    ),
+  ].join('');
+
+  const empty = `<p class="empty">${filter ? `Không có đăng ký nào ở mục “${STATUS_LABEL[filter]}”.` : 'Chưa có đăng ký nào từ website.'}</p>`;
+  const more =
+    shown > leads.length
+      ? `<p class="note">Đang hiện ${leads.length} đăng ký mới nhất trên tổng số ${shown}. Tải file CSV để xem đủ.</p>`
+      : '';
+
+  return `<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Đăng ký từ website | Linglot</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FFF7E8;color:#14213D;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:#034090}
+.wrap{max-width:48rem;margin:0 auto;padding:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 12px}
+h1{font-size:22px;line-height:1.25;margin:0}
+.who{margin:0;font-size:14px;color:#4A5570}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:999px;border:2px solid #034090;background:#fff;color:#034090;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.primary{background:#034090;color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 12px}
+nav a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #C9D3E3;background:#fff;text-decoration:none;font-weight:600;color:#14213D}
+nav a[aria-current=page]{background:#034090;border-color:#034090;color:#fff}
+nav span{font-weight:400}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+li{background:#fff;border:1px solid #D5DCE8;border-radius:16px;padding:14px}
+li:target{outline:3px solid #034090}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:#4A5570}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#E7EEF9;color:#034090}
+.badge.new{background:#034090;color:#fff}
+.badge.enrolled{background:#DDF1EC;color:#0F6E6E}
+.badge.closed{background:#EEF0F4;color:#4A5570}
+.badge.suspect{background:#FCEDEC;color:#B3261E}
+h2{font-size:19px;line-height:1.3;margin:6px 0 2px;overflow-wrap:anywhere}
+.phone{font-size:18px;font-weight:700;margin:0 0 8px}
+.contact{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0 0 10px;font-size:15px}
+dt{color:#4A5570}dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.meta{font-size:13px;color:#4A5570;margin:0 0 10px}
+form{border-top:1px solid #E3E8F0;padding-top:10px;display:grid;gap:10px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+legend{font-size:14px;font-weight:600;padding:0 0 4px}
+.chip{position:relative}
+.chip input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.chip>span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid #7D889E;border-radius:999px;background:#fff;font-weight:600;font-size:15px}
+.chip input:checked+span{background:#034090;border-color:#034090;color:#fff}
+.chip input:focus-visible+span{outline:3px solid #034090;outline-offset:2px}
+label.heard{display:grid;gap:4px;font-size:14px;font-weight:600}
+input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2px solid #7D889E;border-radius:12px;font:inherit;font-size:16px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.done{font-size:13px;color:#4A5570}
+.empty,.note{background:#fff;border-radius:12px;padding:14px;margin:0 0 12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><h1>Đăng ký từ website</h1><p class="who">Đang đăng nhập: ${esc(email)}</p></div>
+<div class="tools"><a class="btn" href="/staff/leads.csv">Tải CSV (Excel)</a><a class="btn" href="/cdn-cgi/access/logout">Đăng xuất</a></div>
+</header>
+<nav aria-label="Lọc theo trạng thái">${tabs}</nav>
+${more}
+${leads.length ? `<ol>${leads.map((l) => leadItem(l, filter)).join('\n')}</ol>` : empty}
+<datalist id="heard-list">${HEARD_SUGGESTIONS.map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
+</div>
+</body>
+</html>`;
+}
+
+function leadItem(l: LeadRow, filter: Status | null): string {
+  const phone = displayPhone(l.phone);
+  const subjects = subjectNames(l.subjects);
+  const utm = [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(' / ');
+  const meta = [
+    `Gửi từ trang ${esc(l.page_path || '?')} (form “${esc(l.page)}”)`,
+    l.lang === 'en' ? 'bản tiếng Anh' : 'bản tiếng Việt',
+    l.in_app ? 'mở trong Facebook/Zalo' : '',
+    utm ? `UTM: ${esc(utm)}` : '',
+    l.consent_news ? 'muốn nhận tin khai giảng' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const radios = STATUSES.map(
+    (s) =>
+      `<label class="chip"><input type="radio" name="status" value="${s}"${l.status === s ? ' checked' : ''}><span>${STATUS_LABEL[s]}<span class="vh">: ${STATUS_HELP[s]}</span></span></label>`,
+  ).join('');
+  const done = l.handled_by ? `<span class="done">Cập nhật: ${esc(l.handled_by)}, ${vnTime(l.updated_at)}</span>` : '';
+  return `<li id="lead-${l.id}">
+<div class="top"><span class="badge ${l.status}">${STATUS_LABEL[l.status]}</span>${l.suspect ? '<span class="badge suspect">Nghi spam</span>' : ''}<time>${vnTime(l.created_at)}</time></div>
+<h2>${esc(l.parent_name)}</h2>
+<p class="phone">${esc(phone)}</p>
+<p class="contact"><a class="btn primary" href="${telHref(l.phone)}">Gọi</a><a class="btn" href="${zaloHref(l.phone)}">Nhắn Zalo</a></p>
+<dl><dt>Lớp</dt><dd>Lớp ${l.grade}</dd><dt>Muốn học</dt><dd>${subjects ? esc(subjects) : '(chưa chọn)'}</dd>${
+    l.note ? `<dt>Ghi chú</dt><dd>${esc(l.note)}</dd>` : ''
+  }${l.source_heard ? `<dt>Biết qua</dt><dd>${esc(l.source_heard)}</dd>` : ''}</dl>
+<p class="meta">${meta}</p>
+<form method="post" action="/staff/leads/${l.id}">
+<fieldset><legend>Trạng thái</legend>${radios}</fieldset>
+<label class="heard">Anh/chị biết Linglot qua đâu?<input type="text" name="source_heard" list="heard-list" maxlength="${HEARD_MAX}" value="${esc(l.source_heard ?? '')}" autocomplete="off"></label>
+${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}
+<div class="row"><button class="btn primary" type="submit">Lưu</button>${done}</div>
+</form>
+</li>`;
+}
+
+/** A CSV cell: formulas defused (Excel would run "=…", "+…", "-…", "@…"), quoted when needed. */
+export function csvCell(v: unknown): string {
+  let s = v === null || v === undefined ? '' : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\r\n]|^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+const CSV_COLUMNS: Array<[string, (l: LeadRow) => unknown]> = [
+  ['Ngày gửi', (l) => vnTime(l.created_at)],
+  ['Phụ huynh', (l) => l.parent_name],
+  // Spaced like "0961 704 435" so Excel keeps it as text with its leading 0.
+  ['Số điện thoại', (l) => displayPhone(l.phone)],
+  ['Lớp', (l) => l.grade],
+  ['Muốn học', (l) => subjectNames(l.subjects)],
+  ['Ghi chú', (l) => l.note],
+  ['Trạng thái', (l) => STATUS_LABEL[l.status] ?? l.status],
+  ['Người cập nhật', (l) => l.handled_by],
+  ['Biết Linglot qua', (l) => l.source_heard],
+  ['Cập nhật lúc', (l) => (l.handled_by ? vnTime(l.updated_at) : '')],
+  ['Nghi spam', (l) => (l.suspect ? 'Có' : '')],
+  ['Bản', (l) => (l.lang === 'en' ? 'Tiếng Anh' : 'Tiếng Việt')],
+  ['Form', (l) => l.page],
+  ['Trang', (l) => l.page_path],
+  ['UTM source', (l) => l.utm_source],
+  ['UTM medium', (l) => l.utm_medium],
+  ['UTM campaign', (l) => l.utm_campaign],
+  ['Trong Facebook/Zalo', (l) => (l.in_app ? 'Có' : '')],
+  ['Đồng ý được liên hệ', (l) => (l.consent_contact ? 'Có' : 'Không')],
+  ['Nhận tin khai giảng', (l) => (l.consent_news ? 'Có' : 'Không')],
+  ['Bản lời đồng ý', (l) => l.consent_text_version],
+  ['Mã', (l) => l.id],
+];
+
+async function csvResponse(env: Env): Promise<Response> {
+  const { results } = await env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC').all<LeadRow>();
+  const lines = [CSV_COLUMNS.map(([h]) => csvCell(h)).join(','), ...results.map((l) => CSV_COLUMNS.map(([, f]) => csvCell(f(l))).join(','))];
+  const today = vnTime(Date.now()).slice(0, 10).split('/').reverse().join('-');
+  return new Response('\uFEFF' + lines.join('\r\n') + '\r\n', {
+    headers: {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="linglot-leads-${today}.csv"`,
+    },
+  });
+}

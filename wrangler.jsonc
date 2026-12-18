@@ -22,25 +22,24 @@
     {
       "binding": "DB",
       "database_name": "linglot-leads",
-      // PLACEHOLDER: replace with the id printed by `npx wrangler d1 create linglot-leads`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Created in the Linglot Cloudflare account (Asia-Pacific); not a secret.
+      "database_id": "10b15f48-97ae-4a13-a379-3625feeeeb80",
       "migrations_dir": "migrations"
     }
   ],
-  // Lead alerts by email through Cloudflare Email Routing. The sender (ALERT_FROM) must be on a
-  // domain with Email Routing on, and ALERT_TO must be a verified destination address. Once
-  // ALERT_TO is known, add "destination_address": "<same address>" here to lock the binding to it.
-  "send_email": [{ "name": "MAIL" }],
+  // Lead alerts by email through Cloudflare Email Routing. The sender (ALERT_FROM) is on linglot.vn,
+  // where Email Routing is on; ALERT_TO is a verified destination, and the binding is locked to it.
+  "send_email": [{ "name": "MAIL", "destination_address": "thaihuutri.linglot@gmail.com" }],
   // 00:00 UTC = 07:00 Vietnam time: retention clean-up and the morning digest of unanswered leads.
   "triggers": { "crons": ["0 0 * * *"] },
   "vars": {
     // Who receives lead alerts and the morning digest, and the sender address. Empty = no email.
-    "ALERT_TO": "",
-    "ALERT_FROM": "",
-    // Cloudflare Access for /staff/* (Task 7): team domain (https://<team>.cloudflareaccess.com) and
-    // the application's AUD tag. Empty = /staff/* stays closed.
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ALERT_TO": "thaihuutri.linglot@gmail.com",
+    "ALERT_FROM": "website@linglot.vn",
+    // Cloudflare Access for /staff/*: the Zero Trust team domain and the AUD tag of the Access app
+    // "Linglot staff leads" (linglot.vn/staff and below). Not secrets. Empty = /staff/* stays closed.
+    "ACCESS_TEAM_DOMAIN": "https://linglot.cloudflareaccess.com",
+    "ACCESS_AUD": "8edefde6ed001f84403849bb10417f151a4dc620e3ea406e1d98ced9722b827a"
   },
   "observability": { "enabled": true }
 }

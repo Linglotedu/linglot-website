@@ -36,11 +36,12 @@ describe('routing and headers', () => {
     expect(res.headers.get('location')).toBe('/lien-he#dang-ky');
   });
 
-  it('answers 404 for unknown API paths and keeps /staff closed for now', async () => {
+  it('answers 404 for unknown API paths and 403 on /staff without Cloudflare Access', async () => {
     expect((await call(new Request(`${ORIGIN}/api/nope`, { method: 'POST' }))).status).toBe(404);
     const staff = await call(new Request(`${ORIGIN}/staff/leads`));
-    expect(staff.status).toBe(404);
+    expect(staff.status).toBe(403);
     expect(staff.headers.get('x-robots-tag')).toContain('noindex');
+    expectSecurityHeaders(staff);
   });
 
   it('refuses a lead body over 32 KB', async () => {
