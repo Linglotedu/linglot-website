@@ -60,3 +60,9 @@ PAUSE requested (via side session 'btw: Cloud session for development', on Tri's
 Task 6: fix round 1/5 (all addressed; commits 9ac3db0..17e2679)
 Task 6: complete (commits f91b4ef..17e2679, review clean after 1 round; minor deferred: NEL not stripped in oneLine; alert failure after 3s timeout when D1 down only logged (D-011); M-2 consent page from Referer only; weekly D1 export owner)
 PAUSED after Task 6 per Tri via side session. Not dispatched: Task 7 (staff view), 8 (e2e/a11y/budget — check:budget still a stub), 9 (CMS + AGENTS.md + guides), 10 (deploy pipeline + final whole-branch review).
+
+## Cloud session (Tasks 7–10)
+- Task 7 implemented in the cloud session (base 9e2a562, commit 18db23d); verify green.
+Task 7: review 1 — no Critical; Important: CSV in Excel on a vi-VN Windows (list separator ";"), cert-refetch throttle untested; minors: no single-flight/failure backoff on certs, "/staff" not in run_worker_first, staff label read as a question to staff, saved lead vanished from filtered list, <time> without datetime, names in the 403 text, 300-row limit and HEAD untested.
+Ruling R8: the CSV stays UTF-8 with BOM and commas, as the plan says — it opens correctly in Excel with an English list separator, Google Sheets and LibreOffice; the local session double-click-tests a real export on the owner's PC, and the staff guide documents "Dữ liệu → Từ Văn bản/CSV" as the fallback — cost if wrong: one extra import step for staff until we switch to UTF-16 tab-separated.
+Task 7: fix round 1/5 (all other findings addressed)

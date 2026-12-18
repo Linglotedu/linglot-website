@@ -16,7 +16,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/staff/*"]
+    "run_worker_first": ["/api/*", "/staff", "/staff/*"]
   },
   "d1_databases": [
     {

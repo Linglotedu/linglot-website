@@ -96,8 +96,8 @@ function sameOrigin(request: Request, origin: string): boolean {
 const FORBIDDEN = `Không có quyền truy cập trang này.
 
 Trang dành cho nhân viên Linglot. Hãy mở lại https://linglot.vn/staff/leads và đăng nhập bằng
-email đã được cấp quyền (mã PIN gửi qua email). Nếu vẫn thấy trang này, báo anh Trí hoặc cô Hà
-để được thêm email.
+email đã được cấp quyền (mã PIN gửi qua email). Nếu vẫn thấy trang này, báo quản lý trung tâm để
+được thêm email.
 
 (403: no valid Cloudflare Access sign-in for this page.)
 `;
@@ -115,7 +115,8 @@ export async function handleStaff(request: Request, env: Env): Promise<Response>
   if (pathname === '/staff/leads') {
     if (!read) return text('Method not allowed', 405, { Allow: 'GET' });
     const status = url.searchParams.get('status');
-    return html(await listPage(env, user.email, isStatus(status) ? status : null));
+    const saved = url.searchParams.get('saved');
+    return html(await listPage(env, user.email, isStatus(status) ? status : null, saved && UUID.test(saved) ? saved : null));
   }
   if (pathname === '/staff/leads.csv') {
     if (!read) return text('Method not allowed', 405, { Allow: 'GET' });
@@ -148,10 +149,18 @@ async function updateLead(request: Request, env: Env, id: string, email: string)
     .bind(status, heard || null, email, Date.now(), id)
     .run();
   if (!res.meta.changes) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
-  return redirect(`/staff/leads${isStatus(back) ? `?status=${back}` : ''}#lead-${id}`);
+  // Back to the same tab, with a line saying what was saved: a lead that moved out of the filter
+  // would otherwise just vanish from the list.
+  const q = new URLSearchParams();
+  if (isStatus(back)) q.set('status', back);
+  q.set('saved', id);
+  return redirect(`/staff/leads?${q}#lead-${id}`);
 }
 
-async function listPage(env: Env, email: string, filter: Status | null): Promise<string> {
+async function listPage(env: Env, email: string, filter: Status | null, savedId: string | null): Promise<string> {
+  const saved = savedId
+    ? await env.DB.prepare('SELECT parent_name, status FROM leads WHERE id = ?').bind(savedId).first<{ parent_name: string; status: Status }>()
+    : null;
   const [counts, rows] = await env.DB.batch<Record<string, unknown>>([
     env.DB.prepare('SELECT status, COUNT(*) AS n FROM leads GROUP BY status'),
     filter
@@ -160,11 +169,17 @@ async function listPage(env: Env, email: string, filter: Status | null): Promise
   ]);
   const n: Partial<Record<Status, number>> = {};
   for (const r of counts.results as Array<{ status: Status; n: number }>) n[r.status] = r.n;
-  return renderList(rows.results as unknown as LeadRow[], n, email, filter);
+  return renderList(rows.results as unknown as LeadRow[], n, email, filter, saved);
 }
 
 /** The list page from rows already read (newest first) and the count per status. */
-export function renderList(leads: LeadRow[], n: Partial<Record<Status, number>>, email: string, filter: Status | null): string {
+export function renderList(
+  leads: LeadRow[],
+  n: Partial<Record<Status, number>>,
+  email: string,
+  filter: Status | null,
+  saved: { parent_name: string; status: Status } | null = null,
+): string {
   const total = STATUSES.reduce((a, s) => a + (n[s] ?? 0), 0);
   const shown = filter ? (n[filter] ?? 0) : total;
 
@@ -228,9 +243,11 @@ legend{font-size:14px;font-weight:600;padding:0 0 4px}
 .chip input:checked+span{background:#034090;border-color:#034090;color:#fff}
 .chip input:focus-visible+span{outline:3px solid #034090;outline-offset:2px}
 label.heard{display:grid;gap:4px;font-size:14px;font-weight:600}
+.hint{font-weight:400;color:#4A5570}
 input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2px solid #7D889E;border-radius:12px;font:inherit;font-size:16px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .done{font-size:13px;color:#4A5570}
+.saved{background:#DDF1EC;color:#0F6E6E;font-weight:600;border-radius:12px;padding:12px 14px;margin:0 0 12px}
 .empty,.note{background:#fff;border-radius:12px;padding:14px;margin:0 0 12px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
@@ -242,6 +259,7 @@ input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2px solid #
 <div class="tools"><a class="btn" href="/staff/leads.csv">Tải CSV (Excel)</a><a class="btn" href="/cdn-cgi/access/logout">Đăng xuất</a></div>
 </header>
 <nav aria-label="Lọc theo trạng thái">${tabs}</nav>
+${saved ? `<p class="saved" role="status">Đã lưu: ${esc(saved.parent_name)} → ${STATUS_LABEL[saved.status]}</p>` : ''}
 ${more}
 ${leads.length ? `<ol>${leads.map((l) => leadItem(l, filter)).join('\n')}</ol>` : empty}
 <datalist id="heard-list">${HEARD_SUGGESTIONS.map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
@@ -269,7 +287,7 @@ function leadItem(l: LeadRow, filter: Status | null): string {
   ).join('');
   const done = l.handled_by ? `<span class="done">Cập nhật: ${esc(l.handled_by)}, ${vnTime(l.updated_at)}</span>` : '';
   return `<li id="lead-${l.id}">
-<div class="top"><span class="badge ${l.status}">${STATUS_LABEL[l.status]}</span>${l.suspect ? '<span class="badge suspect">Nghi spam</span>' : ''}<time>${vnTime(l.created_at)}</time></div>
+<div class="top"><span class="badge ${l.status}">${STATUS_LABEL[l.status]}</span>${l.suspect ? '<span class="badge suspect">Nghi spam</span>' : ''}<time datetime="${new Date(l.created_at).toISOString()}">${vnTime(l.created_at)}</time></div>
 <h2>${esc(l.parent_name)}</h2>
 <p class="phone">${esc(phone)}</p>
 <p class="contact"><a class="btn primary" href="${telHref(l.phone)}">Gọi</a><a class="btn" href="${zaloHref(l.phone)}">Nhắn Zalo</a></p>
@@ -279,7 +297,7 @@ function leadItem(l: LeadRow, filter: Status | null): string {
 <p class="meta">${meta}</p>
 <form method="post" action="/staff/leads/${l.id}">
 <fieldset><legend>Trạng thái</legend>${radios}</fieldset>
-<label class="heard">Anh/chị biết Linglot qua đâu?<input type="text" name="source_heard" list="heard-list" maxlength="${HEARD_MAX}" value="${esc(l.source_heard ?? '')}" autocomplete="off"></label>
+<label class="heard">Phụ huynh biết Linglot qua đâu? <span class="hint">(hỏi: “Anh/chị biết Linglot qua đâu?”)</span><input type="text" name="source_heard" list="heard-list" maxlength="${HEARD_MAX}" value="${esc(l.source_heard ?? '')}" autocomplete="off"></label>
 ${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}
 <div class="row"><button class="btn primary" type="submit">Lưu</button>${done}</div>
 </form>

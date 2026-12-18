@@ -122,7 +122,7 @@ describe('staff lead view: updating a lead', () => {
   it('changes the status and "heard from", records who did it, and goes back to the list', async () => {
     const res = await post(`/staff/leads/${ID1}`, { status: 'contacted', source_heard: '  Facebook \n nhóm phụ huynh ', back: 'new' });
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe(`/staff/leads?status=new#lead-${ID1}`);
+    expect(res.headers.get('location')).toBe(`/staff/leads?status=new&saved=${ID1}#lead-${ID1}`);
     const r = (await row(ID1))!;
     expect(r.status).toBe('contacted');
     expect(r.handled_by).toBe('staff@linglot.vn');
@@ -130,9 +130,17 @@ describe('staff lead view: updating a lead', () => {
     expect(r.updated_at as number).toBeGreaterThan(Date.UTC(2026, 11, 18, 3, 5));
   });
 
+  it('says what was saved when it goes back to the list, even if the lead left the filter', async () => {
+    const res = await post(`/staff/leads/${ID1}`, { status: 'contacted', back: 'new' });
+    const html = await (await get(res.headers.get('location')!.split('#')[0])).text();
+    expect(html).toContain('Đã lưu: Nguyễn Thị Lan → Đã liên hệ');
+    expect(html).not.toContain(`id="lead-${ID1}"`);
+    expect(await (await get('/staff/leads?saved=<script>')).text()).not.toContain('Đã lưu');
+  });
+
   it('ignores an unknown "back" filter', async () => {
     const res = await post(`/staff/leads/${ID1}`, { status: 'enrolled', back: 'https://evil.example' });
-    expect(res.headers.get('location')).toBe(`/staff/leads#lead-${ID1}`);
+    expect(res.headers.get('location')).toBe(`/staff/leads?saved=${ID1}#lead-${ID1}`);
   });
 
   it('refuses an unknown status with 400 and changes nothing', async () => {
@@ -167,6 +175,30 @@ describe('staff lead view: updating a lead', () => {
   it('answers 405 to other methods on a lead', async () => {
     const res = await call(new Request(`${ORIGIN}/staff/leads/${ID1}`, { method: 'DELETE', headers: await auth({ Origin: ORIGIN }) }), accessEnv);
     expect(res.status).toBe(405);
+  });
+});
+
+describe('staff lead view: long lists', () => {
+  it('shows at most 300 leads and says how many there are in all', async () => {
+    const at = Date.UTC(2026, 0, 1);
+    const stmts = [];
+    for (let i = 0; i < 305; i++) {
+      stmts.push(
+        env.DB.prepare(
+          `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_text_version, updated_at)
+           VALUES (?, ?, ?, '0912345678', 8, 'vi', 1, '2026-12-18', ?)`,
+        ).bind(crypto.randomUUID(), at + i, `PH ${i}`, at),
+      );
+    }
+    await env.DB.batch(stmts);
+    const html = await (await get('/staff/leads?status=new')).text();
+    expect(html.match(/<li id="lead-/g)).toHaveLength(300);
+    expect(html).toContain('Đang hiện 300 đăng ký mới nhất trên tổng số 306');
+  });
+
+  it('answers HEAD like GET', async () => {
+    const res = await call(new Request(`${ORIGIN}/staff/leads`, { method: 'HEAD', headers: await auth() }), accessEnv);
+    expect(res.status).toBe(200);
   });
 });
 

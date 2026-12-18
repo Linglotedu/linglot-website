@@ -21,10 +21,25 @@ interface CertCache {
   keys: Map<string, CryptoKey>;
 }
 let cache: CertCache | null = null;
+/** One fetch at a time: requests arriving while the certs load wait for that same fetch. */
+let inflight: Promise<CertCache | null> | null = null;
+/** After a failed fetch, try again at most this often. */
+const FAIL_BACKOFF_MS = 15_000;
+let failedAt = -Infinity;
 
 /** Tests only: forget the cached certs. */
 export function resetAccessCache(): void {
   cache = null;
+  inflight = null;
+  failedAt = -Infinity;
+}
+
+function fetchCerts(team: string, now: number): Promise<CertCache | null> {
+  if (now - failedAt < FAIL_BACKOFF_MS) return Promise.resolve(null);
+  inflight ??= loadCerts(team, now).finally(() => {
+    inflight = null;
+  });
+  return inflight;
 }
 
 /** "linglot.cloudflareaccess.com", "https://linglot.cloudflareaccess.com/" -> "https://linglot.cloudflareaccess.com". */
@@ -75,14 +90,15 @@ async function loadCerts(team: string, now: number): Promise<CertCache | null> {
     return cache;
   } catch (e) {
     console.error('access certs fetch failed:', String(e));
+    failedAt = now;
     return null;
   }
 }
 
 async function keyFor(team: string, kid: string, now: number): Promise<CryptoKey | null> {
   let c = cache && cache.team === team && now - cache.fetchedAt < CERTS_TTL_MS ? cache : null;
-  if (!c) c = await loadCerts(team, now);
-  else if (!c.keys.has(kid) && now - c.fetchedAt >= REFETCH_MIN_MS) c = (await loadCerts(team, now)) ?? c;
+  if (!c) c = await fetchCerts(team, now);
+  else if (!c.keys.has(kid) && now - c.fetchedAt >= REFETCH_MIN_MS) c = (await fetchCerts(team, now)) ?? c;
   return c?.keys.get(kid) ?? null;
 }
 

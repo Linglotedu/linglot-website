@@ -116,6 +116,30 @@ describe('verifyAccess', () => {
     expect(spy).toHaveBeenCalledTimes(2);
   });
 
+  it('fetches again for an unknown kid at most once a minute (no forced refetch flood)', async () => {
+    const { calls } = mockCerts();
+    const t0 = Date.now();
+    expect(await verifyAccess(req(await token()), e)).not.toBeNull();
+    vi.spyOn(Date, 'now').mockReturnValue(t0 + 30_000);
+    for (let i = 0; i < 5; i++) expect(await verifyAccess(req(await token({ kid: 'bogus' })), e)).toBeNull();
+    expect(calls).toHaveLength(1);
+    vi.spyOn(Date, 'now').mockReturnValue(t0 + 61_000);
+    for (let i = 0; i < 3; i++) await verifyAccess(req(await token({ kid: 'bogus' })), e);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('shares one certs fetch between simultaneous requests, and backs off after a failure', async () => {
+    const { calls } = mockCerts();
+    const jwt = await token();
+    const results = await Promise.all([1, 2, 3, 4].map(() => verifyAccess(req(jwt), e)));
+    expect(results.every((r) => r?.email === 'staff@linglot.vn')).toBe(true);
+    expect(calls).toHaveLength(1);
+
+    const failing = mockCerts({ error: 'down' }, 500);
+    for (let i = 0; i < 4; i++) expect(await verifyAccess(req(jwt), e)).toBeNull();
+    expect(failing.calls).toHaveLength(1);
+  });
+
   it('refuses everything (no exception) when the certs endpoint fails', async () => {
     mockCerts({ error: 'down' }, 500);
     expect(await verifyAccess(req(await token()), e)).toBeNull();
