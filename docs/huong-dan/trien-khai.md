@@ -104,26 +104,13 @@ nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt v
 
 ## 3. Lần triển khai đầu (anh Trí bấm hợp nhất)
 
-1. Trước khi hợp nhất, gom cả nhánh thành **một commit** mang tên anh Trí, trên một nhánh mới, vì
-   `build/site-v1` có commit mang tên tác giả khác và kho mã là công khai (tab **Commits** của một PR
-   vẫn giữ tên tác giả từng commit sau khi hợp nhất). Trên máy anh Trí, trong thư mục kho mã:
-
-   ```bash
-   git fetch origin
-   git switch -c site-v1 origin/main
-   git merge --squash origin/build/site-v1
-   git commit -m "Website linglot.vn bản 1"
-   git push -u origin site-v1
-   ```
-
-   Mở PR từ `site-v1` (không mở PR từ `build/site-v1`) và chờ lần chạy **CI** báo xanh cả hai job
-   `verify` và `e2e` (tab **Checks** của PR). Chưa xanh thì chưa hợp nhất: `npm run verify` cũng là cửa
-   của lần triển khai đầu.
-2. Hợp nhất PR từ `site-v1` vào `main` trên GitHub bằng **Squash and merge** (không dùng
-   **Create a merge commit** hay **Rebase and merge**). Trước khi bấm **Confirm squash and merge**, xóa
-   hết các dòng `Co-authored-by:` trong ô nội dung commit, và để tác giả là tài khoản của anh Trí. Sau
-   khi hợp nhất, xóa cả hai nhánh `site-v1` và `build/site-v1` trên GitHub (trang **Branches** → biểu
-   tượng thùng rác; hoặc trên máy: `git push origin --delete site-v1 build/site-v1`).
+1. Mở PR **Website linglot.vn bản 1** từ `build/site-v1` vào `main` (đã có sẵn; mọi commit của nhánh
+   mang tên anh Trí). Chờ lần chạy **CI** báo xanh cả hai job `verify` và `e2e` (tab **Checks** của
+   PR). Chưa xanh thì chưa hợp nhất: `npm run verify` cũng là cửa của lần triển khai đầu.
+2. Hợp nhất PR vào `main` trên GitHub bằng **Squash and merge** (không dùng **Create a merge commit**
+   hay **Rebase and merge**). Trước khi bấm **Confirm squash and merge**, xóa hết các dòng
+   `Co-authored-by:` trong ô nội dung commit (nếu có), và để tác giả là tài khoản của anh Trí. Sau khi
+   hợp nhất, xóa nhánh `build/site-v1` trên GitHub (nút **Delete branch** trên trang PR).
 3. GitHub Actions chạy **Deploy**: kiểm tra toàn bộ, tạo bảng trong D1
    (`wrangler d1 migrations apply`), triển khai Worker và gắn tên miền `linglot.vn` (Cloudflare tự tạo
    bản ghi DNS và chứng chỉ), rồi tự kiểm tra trang chủ và `/api/lead`. Mất khoảng 5 phút.
