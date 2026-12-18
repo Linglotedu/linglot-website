@@ -12,7 +12,8 @@ tệp trừ khi họ hỏi.
 
 **Được sửa** (nội dung):
 
-- `src/content/` — toàn bộ nội dung của website (xem mục 3);
+- các tệp `.md` và `.yaml` trong `src/content/` — toàn bộ nội dung của website (xem mục 3); **không** sửa
+  các tệp `.ts` trong thư mục đó;
 - `src/assets/uploads/` — ảnh tải lên.
 
 **Không tự ý sửa** khi chưa có anh Trí đồng ý, kể cả khi được nhờ:
@@ -49,7 +50,8 @@ việc này cần anh Trí, và ghi lại yêu cầu.
    7.5 của Nguyễn Minh Anh”), rồi push. Thay đổi chỉ gồm nội dung (mục 3) tự triển khai sau khoảng 5
    phút (GitHub Actions → Cloudflare). Thay đổi có đụng tới tệp khác (ví dụ con số trong một tệp
    `.astro`) phải chờ anh Trí duyệt trên GitHub; khi đó báo người nhờ rằng website cập nhật sau khi
-   anh Trí duyệt. Mở `https://linglot.vn` để xác nhận, rồi báo lại người nhờ.
+   anh Trí duyệt. Khi đang có một thay đổi chờ duyệt, các lần lưu nội dung sau cũng chờ theo. Mở
+   `https://linglot.vn` để xác nhận, rồi báo lại người nhờ.
 
 Nếu không có quyền push lên `main`, hoặc lần triển khai trên GitHub Actions báo lỗi, dừng lại và báo
 anh Trí kèm thông báo lỗi.

@@ -160,12 +160,13 @@ async function updateLead(request: Request, env: Env, id: string, email: string)
 
   // "Ngừng nhận tin khai giảng" only ever withdraws the news consent; staff cannot give it.
   const stopNews = form.get('stop_news') === 'on';
-  const res = await env.DB.prepare(
-    `UPDATE leads SET status = ?, source_heard = ?, handled_by = ?, updated_at = ?,
-       consent_news = CASE WHEN ? THEN 0 ELSE consent_news END WHERE id = ?`,
-  )
-    .bind(status, heard || null, email, Date.now(), stopNews ? 1 : 0, id)
+  const res = await env.DB.prepare('UPDATE leads SET status = ?, source_heard = ?, handled_by = ?, updated_at = ? WHERE id = ?')
+    .bind(status, heard || null, email, Date.now(), id)
     .run();
+  // The withdrawal is the parent's, so it covers every lead from that phone, not just this one.
+  if (res.meta.changes && stopNews) {
+    await env.DB.prepare('UPDATE leads SET consent_news = 0 WHERE phone = (SELECT phone FROM leads WHERE id = ?)').bind(id).run();
+  }
   if (!res.meta.changes) return text('Không tìm thấy đăng ký này. (Lead not found.)', 404);
   // Back to the same tab, with a line saying what was saved: a lead that moved out of the filter
   // would otherwise just vanish from the list.

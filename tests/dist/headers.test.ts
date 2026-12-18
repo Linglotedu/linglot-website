@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { CMS_HEADERS, SECURITY_HEADERS } from '../../worker/headers';
 
@@ -43,7 +44,9 @@ describe('dist/_headers', () => {
   });
 
   it('narrows the CMS CSP to the Additions address as soon as config.yml names it', () => {
-    const m = readFileSync('public/admin/cms/config.yml', 'utf8').match(/^\s*base_url:\s*(https:\/\/\S+)/m);
+    // Parsed, so a commented line never counts and a quoted value does.
+    const url: string | undefined = parse(readFileSync('public/admin/cms/config.yml', 'utf8')).backend?.base_url;
+    const m = url ? [url, url] : null;
     const csp = CMS_HEADERS['Content-Security-Policy'];
     if (!m) {
       expect(csp).toContain('https://*.workers.dev');

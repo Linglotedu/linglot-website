@@ -257,10 +257,9 @@ collections:
           - { name: facebook, label: Link trang Facebook, widget: string }
           - { name: email, label: Email, widget: string, required: false }
           - name: replyPromise
-            label: Lời hẹn trả lời (không sửa ở đây)
+            label: 'Lời hẹn trả lời (chỉ xem; muốn đổi giờ trả lời, báo anh Trí)'
             widget: object
             readonly: true
-            hint: 'Lời hẹn này còn nằm trong nhiều câu trên website. Muốn đổi giờ trả lời, báo anh Trí.'
             fields:
               - { name: vi, label: Tiếng Việt, widget: string }
               - { name: en, label: Tiếng Anh, widget: string, required: false }

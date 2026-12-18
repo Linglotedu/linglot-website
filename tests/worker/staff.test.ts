@@ -271,6 +271,22 @@ describe('staff lead view: news consent withdrawn', () => {
     expect((await row(ID1))!.consent_news).toBe(0);
   });
 
+  it('withdraws the news consent on every lead from the same phone', async () => {
+    const ID3 = '33333333-3333-4333-8333-333333333333';
+    await env.DB.batch([
+      env.DB.prepare('UPDATE leads SET consent_news = 1 WHERE id IN (?, ?)').bind(ID1, ID2),
+      env.DB.prepare(
+        `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_news, consent_text_version, updated_at)
+         VALUES (?, ?, 'Nguyễn Thị Lan', '0961704435', 9, 'vi', 1, 1, '2026-12-18', ?)`,
+      ).bind(ID3, Date.now(), Date.now()),
+    ]);
+    await post(`/staff/leads/${ID1}`, { status: 'contacted', stop_news: 'on' });
+    expect((await row(ID1))!.consent_news).toBe(0);
+    expect((await row(ID3))!.consent_news).toBe(0);
+    // another parent's phone keeps their consent
+    expect((await row(ID2))!.consent_news).toBe(1);
+  });
+
   it('a lead that never asked for news shows no such box', async () => {
     const html = await (await get('/staff/leads?status=new')).text();
     expect(html).not.toContain('name="stop_news"');

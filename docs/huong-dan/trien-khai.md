@@ -6,7 +6,8 @@ Cloudflare). Các giá trị dưới đây không phải mật khẩu; mật kh�
 tệp này.
 
 ## Đã xong
-- Khóa triển khai Cloudflare đã lưu trong GitHub (bước 1).
+- Khóa triển khai Cloudflare đã tạo và lưu trong GitHub. **Còn phải** chuyển vào ba môi trường và xóa
+  khỏi mục chung (bước 1, mục 1–4) **trước** bước 3.
 - Tài khoản Cloudflare của Linglot (ID tài khoản `95ea9602c1565f60bba6d8c01564c3ff`).
 - Tên miền `linglot.vn` đã chuyển DNS sang Cloudflare (gói Free), máy chủ tên `chuck` và `sandra`.
 - Cơ sở dữ liệu D1 `linglot-leads` (`10b15f48-97ae-4a13-a379-3625feeeeb80`), chưa có bảng: bảng được
@@ -32,8 +33,10 @@ khóa chỉ nằm trong ba “môi trường” của GitHub (D-016). Kho mã �
 4. Quay lại **Settings** → **Secrets and variables** → **Actions** → xóa hai mã ở mục **Repository
    secrets**.
 
-Từ đó: một lần lưu chỉ đổi nội dung (thành tích, giáo viên, câu hỏi, ảnh, tài liệu) lên website ngay;
-mọi thay đổi khác chờ anh Trí bấm **Review deployments** → **Approve** trong email GitHub gửi. Bản xem
+Từ đó: một lần lưu chỉ đổi nội dung (thành tích, giáo viên, câu hỏi, ảnh, tài liệu) so với lần đưa lên
+gần nhất thì lên website ngay; mọi thay đổi khác chờ anh Trí bấm **Review deployments** → chọn
+`production` → **Approve and deploy** (GitHub gửi email). Khi một thay đổi đang chờ duyệt, các lần lưu
+nội dung sau cũng chờ theo, nên anh Trí duyệt hoặc từ chối sớm. Bản xem
 trước của một nhánh chỉ chạy khi bấm tay (Actions → **Deploy** → **Run workflow**) và cũng chờ duyệt.
 
 Nếu lần triển khai đầu (bước 3) báo lỗi quyền khi gắn tên miền `linglot.vn` (thông báo có chữ
@@ -78,8 +81,12 @@ nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt v
 4. Mở `https://linglot.vn` và `https://www.linglot.vn/toan?x=1` (phải chuyển về
    `https://linglot.vn/toan?x=1`).
 
-Các nhánh khác có bản xem trước: Actions → lần chạy **Deploy** của nhánh → dòng “Preview URL”. Bản xem
-trước dùng chung cơ sở dữ liệu thật: form gửi ở đó là đăng ký thật, nhớ xóa đăng ký thử.
+Lần triển khai đầu chứa mã, nên chờ anh Trí duyệt: **Review deployments** → `production` → **Approve
+and deploy**.
+
+Bản xem trước của nhánh khác: Actions → **Deploy** → **Run workflow**, chọn nhánh, anh Trí duyệt trong
+`preview`; dòng “Preview URL” hiện trong lần chạy đó. Bản xem trước dùng chung cơ sở dữ liệu thật: form
+gửi ở đó là đăng ký thật, nhớ xóa đăng ký thử.
 
 ## 4. Kiểm tra ngay sau triển khai (phiên làm việc trên máy anh Trí)
 

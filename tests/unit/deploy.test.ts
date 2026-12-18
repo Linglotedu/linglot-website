@@ -5,7 +5,7 @@
  * from another branch; without the secrets everything is skipped with a notice, never failed.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse } from 'yaml';
@@ -62,26 +62,84 @@ describe('deploy workflow', () => {
       'src/pages/index.astro',
       'wrangler.jsonc',
       'src/content/results/../../../worker/x.yaml',
+      'src/content/junk/x.md',
     ])('treats %s as code', (p) => expect(re.test(p)).toBe(false));
 
-    it('says false for a new branch, a manual run or a diff with any code file', () => {
-      const script = step.run!;
-      const run = (before: string, files: string[]) => {
-        // Stand-in git: `cat-file` succeeds only for the commit "good"; `diff` prints the files.
-        const git = `git(){ case "$1" in cat-file) [ "$3" = 'good^{commit}' ];; diff) printf '%s\\n' ${files.map((f) => `'${f}'`).join(' ')};; esac; }`;
-        const output = join(mkdtempSync(join(tmpdir(), 'gh-out-')), 'out');
-        writeFileSync(output, '');
-        execFileSync('bash', ['-c', `${git}\n${script}`], {
-          env: { ...process.env, BEFORE: before, GITHUB_SHA: 'head', GITHUB_OUTPUT: output, CONTENT_PATHS: step.env!.CONTENT_PATHS },
-          stdio: 'ignore',
-        });
-        return readFileSync(output, 'utf8').match(/content_only=(true|false)/)![1];
-      };
-      expect(run('good', ['src/content/results/a.yaml', 'src/assets/uploads/b.webp'])).toBe('true');
-      expect(run('good', ['src/content/results/a.yaml', 'worker/lead.ts'])).toBe('false');
-      expect(run('0000000000000000000000000000000000000000', ['src/content/results/a.yaml'])).toBe('false');
-      expect(run('', ['src/content/results/a.yaml'])).toBe('false');
-      expect(run('missing', ['src/content/results/a.yaml'])).toBe('false');
+    /**
+     * Runs the real classify step in a temporary git repository. `gh` is a stand-in that reports
+     * `deployed` as the last successful deployment (or none). Returns content_only.
+     */
+    function classify(setup: (git: (...a: string[]) => string) => { deployed: string | null; event?: string }) {
+      const dir = mkdtempSync(join(tmpdir(), 'classify-'));
+      const git = (...a: string[]) =>
+        execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: dir }).toString().trim();
+      git('init', '-q', '-b', 'main');
+      const { deployed, event = 'push' } = setup(git);
+      const head = git('rev-parse', 'HEAD');
+      const gh = deployed
+        ? `gh(){ case "$2" in *statuses*) echo success;; *deployments/1) echo ${deployed};; *'environment=production&'*) echo 1;; *) ;; esac; }`
+        : 'gh(){ :; }';
+      const output = join(dir, '.out');
+      writeFileSync(output, '');
+      execFileSync('bash', ['-c', `${gh}\n${step.run}`], {
+        cwd: dir,
+        env: { ...process.env, EVENT: event, GITHUB_SHA: head, GITHUB_OUTPUT: output, GITHUB_REPOSITORY: 'o/r', CONTENT_PATHS: step.env!.CONTENT_PATHS },
+        stdio: ['ignore', 'ignore', 'pipe'],
+      });
+      return readFileSync(output, 'utf8').match(/content_only=(true|false)/)![1];
+    }
+    const commit = (git: (...a: string[]) => string, files: Record<string, string>, msg: string) => {
+      for (const [f, body] of Object.entries(files)) {
+        mkdirSync(join(git('rev-parse', '--show-toplevel'), f, '..'), { recursive: true });
+        writeFileSync(join(git('rev-parse', '--show-toplevel'), f), body);
+        git('add', f);
+      }
+      git('commit', '-q', '-m', msg);
+      return git('rev-parse', 'HEAD');
+    };
+
+    it('deploys a content-only change since the last deployed commit at once', () => {
+      expect(
+        classify((git) => {
+          const base = commit(git, { 'worker/lead.ts': 'x' }, 'code');
+          commit(git, { 'src/content/results/a.yaml': 'a: 1', 'src/assets/uploads/b.webp': 'b' }, 'content');
+          return { deployed: base };
+        }),
+      ).toBe('true');
+    });
+
+    it('a rejected code commit followed by a content edit still needs approval', () => {
+      expect(
+        classify((git) => {
+          const base = commit(git, { 'worker/lead.ts': 'x' }, 'deployed');
+          commit(git, { 'worker/lead.ts': 'evil' }, 'code, rejected');
+          commit(git, { 'src/content/faq/q.yaml': 'q: 1' }, 'content');
+          return { deployed: base };
+        }),
+      ).toBe('false');
+    });
+
+    it('a code file moved into src/content counts as code (renames are split)', () => {
+      expect(
+        classify((git) => {
+          const base = commit(git, { 'public/_headers': 'h', 'src/content/faq/keep.yaml': 'k' }, 'deployed');
+          git('mv', 'public/_headers', 'src/content/faq/x.yaml');
+          git('commit', '-q', '-m', 'move');
+          return { deployed: base };
+        }),
+      ).toBe('false');
+    });
+
+    it('no deployment yet, a manual run, or a deployed commit that is not an ancestor: approval needed', () => {
+      expect(classify((git) => (commit(git, { 'src/content/faq/q.yaml': 'q' }, 'c'), { deployed: null }))).toBe('false');
+      expect(
+        classify((git) => {
+          const base = commit(git, { 'a.md': 'a' }, 'deployed');
+          commit(git, { 'src/content/faq/q.yaml': 'q' }, 'content');
+          return { deployed: base, event: 'workflow_dispatch' };
+        }),
+      ).toBe('false');
+      expect(classify((git) => (commit(git, { 'src/content/faq/q.yaml': 'q' }, 'c'), { deployed: 'f'.repeat(40) }))).toBe('false');
     });
   });
 
