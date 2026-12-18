@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 // Vietnamese phrases: matched as case-insensitive substrings.
 const VI = [
-  'số 1', 'duy nhất', 'tốt nhất', 'hàng đầu', 'uy tín nhất', 'cam kết', 'đảm bảo đầu ra',
+  'duy nhất', 'tốt nhất', 'hàng đầu', 'uy tín nhất', 'cam kết', 'đảm bảo đầu ra',
   'bao đậu', 'bao đỗ', '100%', 'nhất',
 ];
 // English: whole words only, so "stop" and "laptop" are not "top".
@@ -13,8 +13,6 @@ const SYMBOLS = ['#1'];
 
 const norm = (s: string) => s.normalize('NFC').toLowerCase();
 
-// A highest score stated as a number is a fact, not a claim ("Reading cao nhất 9.0", "top Reading 9.0").
-const FACTUAL = /cao nhất\s+\d|top\s+(?:reading|listening|writing|speaking|score)\s+\d/gu;
 const isWordChar = (c: string | undefined) => !!c && /[\p{L}\p{N}_]/u.test(c);
 
 function hasWord(text: string, word: string): boolean {
@@ -28,12 +26,13 @@ function hasWord(text: string, word: string): boolean {
 
 /** Returns the banned phrases found in the text (each once). */
 export function findClaims(text: string): string[] {
-  const t = norm(text).replace(FACTUAL, ' ');
+  const t = norm(text);
   const found: string[] = [];
   for (const p of VI) {
     // "nhất" is only a claim as its own word; longer phrases above already cover compounds.
     if (p === 'nhất' ? hasWord(t, p) : t.includes(norm(p))) found.push(p);
   }
+  if (/số 1(?!\d)/u.test(t)) found.push('số 1');
   for (const w of EN) if (hasWord(t, w)) found.push(w);
   for (const s of SYMBOLS) if (t.includes(s)) found.push(s);
   // Drop "nhất" when a longer phrase containing it already matched.

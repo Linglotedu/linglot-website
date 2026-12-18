@@ -17,10 +17,13 @@ describe('findClaims', () => {
   it('does not flag words that merely contain a banned word', () => {
     expect(findClaims('Please stop using your laptop; bestow, topic')).toEqual([]);
   });
-  it('allows a highest score stated as a number', () => {
-    expect(findClaims('IELTS, 3 học viên (Reading cao nhất 9.0)')).toEqual([]);
-    expect(findClaims('IELTS band for 3 students (top Reading 9.0)')).toEqual([]);
-    expect(findClaims('Học sinh giỏi nhất lớp')).toEqual(['nhất']);
+  it('handles edge cases', () => {
+    expect(findClaims('tốt nhất')).toEqual(['tốt nhất']);
+    expect(findClaims('top 1')).toEqual(['top']);
+    expect(findClaims('số 12 Lê Lợi')).toEqual([]);
+    expect(findClaims('cao nhất 100%')).toEqual(expect.arrayContaining(['100%']));
+    expect(findClaims('stop at the laptop')).toEqual([]);
+    expect(findClaims('IELTS 8.0, 3 học viên (Reading đến 9.0)')).toEqual([]);
   });
   it('leaves facts alone', () => {
     expect(findClaims('IELTS 8.0 năm 2026')).toEqual([]);

@@ -13,7 +13,7 @@ items:
     subject: english
   - value: "8.0"
     label:
-      vi: IELTS, 3 học viên (Reading cao nhất 9.0)
-      en: IELTS band for 3 students (top Reading 9.0)
+      vi: IELTS 8.0, 3 học viên (Reading đến 9.0)
+      en: IELTS 8.0, 3 students (Reading up to 9.0)
     period: "2026"
     subject: english
