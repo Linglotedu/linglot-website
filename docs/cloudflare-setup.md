@@ -24,6 +24,6 @@ here.
    verified destination).
 4. Zero Trust and the staff Access app are done (see the table). `app.linglot.vn` gets its own Access app
    when the tunnel is built; see `docs/app-subdomain-plan.md`.
-5. **Tri:** create the deploy API token and store it as a GitHub secret himself (it never passes
-   through chat).
+5. Done 18 Dec 2026: token `linglot-website-deploy` (Edit Cloudflare Workers + D1 Edit) stored by Tri
+   as GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 7. Turn on Web Analytics for linglot.vn (cookieless; the CSP already allows it).
