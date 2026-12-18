@@ -57,11 +57,21 @@ Nếu muốn nhận báo đăng ký qua Telegram (không bắt buộc): `npx wra
 
 1. Hợp nhất (merge) PR từ `build/site-v1` vào `main` trên GitHub.
 2. GitHub Actions chạy **Deploy**: kiểm tra toàn bộ, tạo bảng trong D1
-   (`wrangler d1 migrations apply`), rồi triển khai Worker và gắn tên miền `linglot.vn` và
-   `www.linglot.vn` (Cloudflare tự tạo bản ghi DNS và chứng chỉ). Mất khoảng 5 phút.
-3. Mở `https://linglot.vn` và `https://www.linglot.vn` (phải tự chuyển về `https://linglot.vn`).
+   (`wrangler d1 migrations apply`), triển khai Worker và gắn tên miền `linglot.vn` (Cloudflare tự tạo
+   bản ghi DNS và chứng chỉ), rồi tự kiểm tra trang chủ và `/api/lead`. Mất khoảng 5 phút.
+3. **`www` chuyển về tên miền chính** (phiên làm việc trên máy anh Trí, trong bảng điều khiển
+   Cloudflare của `linglot.vn`):
+   - **DNS** → **Add record**: loại `AAAA`, tên `www`, địa chỉ `100::`, bật **Proxied** (đám mây cam).
+   - **Rules** → **Redirect Rules** → **Create rule** → mẫu **Redirect from WWW to root**, hoặc tự
+     đặt: khi `Hostname` bằng `www.linglot.vn` → **Dynamic**,
+     `concat("https://linglot.vn", http.request.uri.path)`, mã **301**, bật **Preserve query
+     string**.
+   - Không tạo bản ghi nào cho `app`.
+4. Mở `https://linglot.vn` và `https://www.linglot.vn/toan?x=1` (phải chuyển về
+   `https://linglot.vn/toan?x=1`).
 
-Các nhánh khác có bản xem trước: Actions → lần chạy **Deploy** của nhánh → dòng “Preview URL”.
+Các nhánh khác có bản xem trước: Actions → lần chạy **Deploy** của nhánh → dòng “Preview URL”. Bản xem
+trước dùng chung cơ sở dữ liệu thật: form gửi ở đó là đăng ký thật, nhớ xóa đăng ký thử.
 
 ## 4. Kiểm tra ngay sau triển khai (phiên làm việc trên máy anh Trí)
 
@@ -123,6 +133,11 @@ và trợ lý AI lưu thẳng vào `main`. Nội dung lỗi không lên được
 
 GitHub → ảnh đại diện → **Settings** → **Notifications** → **Actions**: bật email khi workflow lỗi,
 để biết khi một lần triển khai hoặc kiểm tra hoạt động bị lỗi.
+
+Bật kiểm tra website mỗi 30 phút (sau khi website đã chạy): kho mã → **Settings** → **Secrets and
+variables** → **Actions** → tab **Variables** → **New repository variable**: tên `UPTIME_CHECK`, giá
+trị `on`. Khi website không trả lời, GitHub gửi email báo lỗi. Ngoài ra, trong mùa tuyển sinh, website
+tự gửi email nếu 2 ngày liền không có đăng ký nào.
 
 ## 9. Bảo mật tên miền (anh Trí, không bắt buộc)
 

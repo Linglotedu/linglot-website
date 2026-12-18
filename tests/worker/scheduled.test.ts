@@ -67,3 +67,55 @@ describe('scheduled()', () => {
     expect(mail.send).not.toHaveBeenCalled();
   });
 });
+
+describe('the "no leads for 48 hours" alert (spec §14, enrolment season)', async () => {
+  const { runDaily } = await import('../../worker/scheduled');
+  const H = 3600_000;
+  // 07:00 Vietnam time on Tuesday 10 Feb 2027 (season) and on Tuesday 14 Sep 2027 (not season).
+  const FEB = Date.UTC(2027, 1, 10, 0, 0);
+  const SEP = Date.UTC(2027, 8, 14, 0, 0);
+  const MON = Date.UTC(2027, 1, 15, 0, 0);
+  const at = async (id: string, t: number) =>
+    env.DB.prepare(
+      `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_text_version, status, updated_at)
+       VALUES (?, ?, 'PH', '0961704435', 8, 'vi', 1, '2026-12-18', 'contacted', ?)`,
+    ).bind(id, t, t).run();
+  const mailEnv = () => {
+    const mail = fakeMail();
+    return { mail, env: { ...env, MAIL: mail as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' } as Env };
+  };
+  const subjects = (mail: ReturnType<typeof fakeMail>) => mail.send.mock.calls.map((c) => (c[0] as { subject: string }).subject);
+
+  it('emails once the newest lead is 48 hours old in season', async () => {
+    await at('a', FEB - 50 * H);
+    const { mail, env: e } = mailEnv();
+    await runDaily(e, FEB);
+    expect(subjects(mail)).toEqual(['Không có đăng ký nào từ website trong 2 ngày']);
+    expect((mail.send.mock.calls[0][0] as { text: string }).text).toContain('https://linglot.vn/lien-he');
+  });
+
+  it('stays quiet when a lead came in the last 48 hours', async () => {
+    await at('a', FEB - 30 * H);
+    const { mail, env: e } = mailEnv();
+    await runDaily(e, FEB);
+    expect(subjects(mail)).toEqual([]);
+  });
+
+  it('stays quiet out of season, and before the first lead ever', async () => {
+    await at('a', SEP - 50 * H);
+    const { mail, env: e } = mailEnv();
+    await runDaily(e, SEP);
+    await env.DB.prepare('DELETE FROM leads').run();
+    await runDaily(e, FEB);
+    expect(subjects(mail)).toEqual([]);
+  });
+
+  it('after the first alert, reminds only on Mondays', async () => {
+    await at('a', FEB - 100 * H);
+    const { mail, env: e } = mailEnv();
+    await runDaily(e, FEB);
+    expect(subjects(mail)).toEqual([]);
+    await runDaily(e, MON);
+    expect(subjects(mail)).toEqual(['Không có đăng ký nào từ website trong 2 ngày']);
+  });
+});

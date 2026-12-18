@@ -10,6 +10,13 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
+  // linglot.vn is the Worker's custom domain: the deploy creates its DNS record and certificate.
+  // www.linglot.vn is not attached: static files are served before the Worker runs, so the Worker
+  // could not redirect it. A zone Redirect Rule sends www to the apex instead (D-015,
+  // docs/huong-dan/trien-khai.md step 3).
+  "routes": [{ "pattern": "linglot.vn", "custom_domain": true }],
+  // Branches other than main upload preview versions (.github/workflows/deploy.yml).
+  "preview_urls": true,
   // Writes worker/generated/settings.json (Zalo and phone numbers) from src/content/settings/site.yaml.
   "build": { "command": "node scripts/worker-settings.mjs" },
   "assets": {

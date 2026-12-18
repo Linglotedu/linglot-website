@@ -1,0 +1,90 @@
+name: Deploy
+# main: check everything, migrate D1, deploy linglot.vn. Other branches: upload a preview version.
+# Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
+# (docs/huong-dan/trien-khai.md, step 1). Without them every job is skipped with a notice.
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Deploy skipped::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set, so nothing was deployed. See docs/huong-dan/trien-khai.md, step 1."
+          fi
+
+  production:
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://linglot.vn
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Content edited in the CMS or by an agent lands here: nothing broken goes live.
+      - run: npm run verify
+      - name: Apply D1 migrations
+        run: npx wrangler d1 migrations apply linglot-leads --remote
+      - name: Deploy
+        run: npx wrangler deploy
+      - name: Check the live site
+        run: |
+          sleep 10
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://linglot.vn/)
+          lead=$(curl -s -o /dev/null -w '%{http_code}' https://linglot.vn/api/lead)
+          echo "home: $code, /api/lead: $lead"
+          [ "$code" = 200 ] && [ "$lead" = 303 ] || { echo "::error::The live site did not answer as expected after the deploy."; exit 1; }
+
+  preview:
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # A preview version shares the production D1 database: a form sent there is a real lead
+      # (delete test leads in /staff/leads). Migrations are applied only from main.
+      - name: Upload a preview version
+        id: upload
+        run: |
+          alias=$(echo "${GITHUB_REF_NAME}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40)
+          npx wrangler versions upload --preview-alias "$alias" --message "Preview of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}" | tee upload.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' upload.log | tail -1)
+          echo "Preview: ${url:-see the log above}" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Preview URL::${url:-see the upload log}"

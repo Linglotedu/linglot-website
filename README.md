@@ -1,0 +1,98 @@
+# linglot.vn
+
+The website of Linglot Academy, an English and Maths centre for grades 6–12 (online first, also in
+person). Vietnamese at `/`, English at `/en/`. Its one job is to turn a parent who has just heard of
+Linglot into a Zalo conversation, a call or a form lead, and to make that conversation start from
+trust: dated, named results, real teachers, and no claims that cannot be checked.
+
+**Editing content?** Read [`AGENTS.md`](AGENTS.md) (Vietnamese; for AI agents and people alike) or
+the CMS guide [`docs/huong-dan/sua-noi-dung.md`](docs/huong-dan/sua-noi-dung.md). Content changes
+never need code.
+
+## How it works
+
+```
+Parent's phone ──> linglot.vn (Cloudflare) ──> one Worker
+                                                 ├─ static pages from dist/ (Astro, no framework JS)
+                                                 ├─ POST /api/lead   form → D1 + email alert
+                                                 ├─ POST /api/event  first-party click beacon → D1
+                                                 ├─ /staff/*         lead list, behind Cloudflare Access
+                                                 └─ daily cron       retention, morning digest, quiet alert
+Staff laptop ──> linglot.vn/admin/cms/ (Sveltia CMS) ──> commits to main ──> GitHub Actions deploys
+```
+
+- **Site:** Astro 7, static output, content in `src/content/` (one Markdown or YAML file per result,
+  teacher, programme and question), design tokens in `src/styles/tokens.css`.
+- **Worker:** `worker/` (lead form without JavaScript or CAPTCHA, spam marked not rejected, D1
+  storage, alerts, staff view with Access JWT verification, security headers).
+- **Data:** D1 `linglot-leads`, schema in `migrations/`. Leads not enrolled are deleted after 12 months.
+- **CMS:** Sveltia CMS, pinned in `package.json`, copied into `public/admin/cms/` at build.
+- **Hosting:** Cloudflare Workers with Static Assets, free plan. `app.linglot.vn` is reserved for the
+  Linglot Assistant control panel and is not used by this site.
+
+## Run it
+
+Node 24 (`.nvmrc`). On the owner's Windows PC, `scripts/env.ps1` puts a portable Node on the PATH.
+
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+Opens the site at http://localhost:4321 (pages only; the form needs the Worker).
+
+```bash
+npm run dev:worker
+```
+
+Builds, creates a local D1 and serves the whole thing, form included, through `wrangler dev`.
+
+## Check it
+
+```bash
+npm run verify
+```
+
+Build and type check, unit and Worker tests, built-page tests (routes, hreflang, links, headers,
+totals that must agree, no prices), the claims linter (no superlatives or guarantees) and the
+page-weight budget (≤ 100 KB critical weight, ≤ 30 KB JavaScript, hero ≤ 120 KB).
+
+```bash
+npm run e2e
+```
+
+Playwright through `wrangler dev`: the form with JavaScript off, phone validation, 360 px layout
+with long Vietnamese headings, layout shift on slow 4G, touch targets, language links, axe
+accessibility on every page, the sticky bar inside Facebook's browser, and the CMS page.
+`PLAYWRIGHT_CHROMIUM_PATH` points it at a preinstalled Chromium if there is one.
+
+## Deploy
+
+Pushes to `main` deploy through `.github/workflows/deploy.yml`: `verify`, D1 migrations, `wrangler
+deploy`, then a check of the live site. Other branches upload a preview version. Without the
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets the workflow skips with a notice. Worker
+secrets (`IP_SALT`, optional Telegram) are set with `wrangler secret put`, never committed. The
+launch steps, with who does each, are in [`docs/huong-dan/trien-khai.md`](docs/huong-dan/trien-khai.md).
+
+## Docs
+
+| | |
+|---|---|
+| Design and its reasons | [`docs/superpowers/specs/2026-12-18-linglot-website-design.md`](docs/superpowers/specs/2026-12-18-linglot-website-design.md) |
+| Build plan | [`docs/superpowers/plans/2026-12-18-linglot-website-v1.md`](docs/superpowers/plans/2026-12-18-linglot-website-v1.md) |
+| Decisions (D-001…) | [`docs/decisions.md`](docs/decisions.md) |
+| Brand: logo, colours, type | [`docs/brand.md`](docs/brand.md) |
+| Staff guides (Vietnamese) | [`docs/huong-dan/`](docs/huong-dan/): editing, the lead list, launch |
+| Questions for the centre | [`docs/cau-hoi-cho-trung-tam.md`](docs/cau-hoi-cho-trung-tam.md) |
+
+## Rules that keep it honest
+
+- No superlatives, no guarantees, every number with its year, and the same number on every page
+  (enforced by `lint:claims` and `tests/dist/numbers.test.ts`).
+- No prices anywhere; the fee explainer says what a fee depends on and invites a Zalo message.
+- A result is shown only with the family's consent on file.
+- No third-party scripts, pixels or cookies on the public site; cookies are host-only; HSTS without
+  `includeSubDomains`, so `app.linglot.vn` stays free.

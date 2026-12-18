@@ -1,0 +1,32 @@
+name: Uptime
+# Spec §14: an uptime check on the site and /api/lead. Runs every 30 minutes once the repository
+# variable UPTIME_CHECK is "on" (docs/huong-dan/trien-khai.md, step 8), so it stays quiet before
+# launch. A failed run emails whoever has GitHub Actions notifications turned on.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check:
+    if: vars.UPTIME_CHECK == 'on' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Home page, English home, form target and staff gate
+        run: |
+          fail=0
+          check() {
+            got=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 "$1")
+            echo "$1 -> $got (want $2)"
+            [ "$got" = "$2" ] || fail=1
+          }
+          check https://linglot.vn/ 200
+          check https://linglot.vn/en 200
+          check https://linglot.vn/lien-he 200
+          check https://linglot.vn/api/lead 303
+          # The staff list must never answer 200 without Cloudflare Access.
+          staff=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://linglot.vn/staff/leads)
+          echo "https://linglot.vn/staff/leads -> $staff (want anything but 200)"
+          [ "$staff" != 200 ] || fail=1
+          if [ "$fail" = 1 ]; then echo "::error::linglot.vn is not answering as expected."; exit 1; fi
