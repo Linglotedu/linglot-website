@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { PAGES } from './pages';
+import { open, PAGES } from './pages';
 
 const STRESS = 'HỌC SINH ĐẠT GIẢI NHẤT TỈNH';
 
 for (const p of PAGES) {
   test(`${p.path}: no sideways scroll, and long accented headings are not clipped`, async ({ page }) => {
-    await page.goto(p.path);
+    await open(page, p.path);
     await page.evaluate(() => document.fonts.ready);
     const width = await page.evaluate(() => window.innerWidth);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -37,7 +37,11 @@ for (const p of PAGES) {
 
 for (const p of PAGES) {
   test(`${p.path}: layout shift while loading stays at or under 0.05`, async ({ page }) => {
-    await page.goto(p.path, { waitUntil: 'load' });
+    // Slow 4G, so the fonts arrive late as they do on a phone and any swap shift shows up.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 90_000 });
+    await open(page, p.path, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const cls = await page.evaluate(
@@ -53,5 +57,27 @@ for (const p of PAGES) {
         }),
     );
     expect(cls).toBeLessThanOrEqual(0.05);
+  });
+}
+
+for (const p of PAGES) {
+  test(`${p.path}: touch targets are at least 48 px and inputs at least 16 px`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile');
+    await open(page, p.path);
+    const small = await page.evaluate(() => {
+      const out: string[] = [];
+      const sel = '.btn, .slot, .chip > span, a.lang-link, summary, input[type=tel], input[type=text], textarea, button';
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !el.offsetParent || el.closest('.hp')) continue;
+        if (r.height < 47.5 || r.width < 47.5) out.push(`${el.tagName}.${el.className} ${Math.round(r.width)}×${Math.round(r.height)}`);
+      }
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>('input:not([type=hidden]):not([type=radio]):not([type=checkbox]), textarea, select'))) {
+        if (el.closest('.hp')) continue;
+        if (parseFloat(getComputedStyle(el).fontSize) < 16) out.push(`${el.tagName} font ${getComputedStyle(el).fontSize}`);
+      }
+      return out;
+    });
+    expect(small).toEqual([]);
   });
 }

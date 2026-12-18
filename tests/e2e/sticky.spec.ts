@@ -33,3 +33,9 @@ test('without JavaScript the sticky bar is always there', async ({ browser }, in
   await expect(page.locator('.sticky-bar .slot--third')).toContainText('Đăng ký');
   await ctx.close();
 });
+
+test('a visitor arriving from a Facebook link (referrer) also gets Messenger', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await page.goto('/toan', { referer: 'https://m.facebook.com/' });
+  await expect(page.locator('.sticky-bar .slot--third')).toHaveAttribute('href', 'https://m.me/linglotacademy');
+});

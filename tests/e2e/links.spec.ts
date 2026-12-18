@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { alternate } from '../../src/i18n/routes';
-import { PAGES } from './pages';
+import { open, PAGES } from './pages';
 
 for (const p of PAGES) {
   test(`${p.path}: the language link opens the page in the other language`, async ({ page }) => {
-    await page.goto(p.path);
+    await open(page, p.path);
     const link = page.locator('a[data-lang-switch]').first();
     const href = await link.getAttribute('href');
     expect(href).toBe(alternate(p.id, p.lang));

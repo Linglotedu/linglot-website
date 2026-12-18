@@ -35,13 +35,21 @@ export interface PageWeight {
 const gz = (b: Buffer | string) => gzipSync(b, { level: 9 }).length;
 const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(2).find((x) => x !== undefined);
 const tags = (html: string, name: string) => html.match(new RegExp(`<${name}\\b[^>]*>`, 'gi')) ?? [];
+const srcsetUrls = (srcset: string | undefined) => (srcset ?? '').split(',').map((c) => c.trim().split(/\s+/)[0]).filter(Boolean);
 
 export function measurePage(dist: string, page: string): PageWeight {
   const problems: string[] = [];
   const htmlText = readFileSync(join(dist, page), 'utf8');
   const file = (href: string | undefined): Buffer | null => {
     if (!href || /^(https?:)?\/\//i.test(href) || href.startsWith('data:')) return null;
-    const p = join(dist, decodeURI(href.split(/[?#]/)[0]));
+    let path: string;
+    try {
+      path = decodeURI(href.split(/[?#]/)[0]);
+    } catch {
+      problems.push(`malformed ${href}`);
+      return null;
+    }
+    const p = join(dist, path);
     if (!existsSync(p) || !statSync(p).isFile()) {
       problems.push(`missing ${href}`);
       return null;
@@ -86,11 +94,24 @@ export function measurePage(dist: string, page: string): PageWeight {
     const src = attr(heroTag, 'src');
     const main = file(src);
     if (main) hero = main.length;
-    const candidates = [src, ...(attr(heroTag, 'srcset') ?? '').split(',').map((c) => c.trim().split(/\s+/)[0])].filter(Boolean) as string[];
-    for (const c of new Set(candidates)) {
+    const candidates = [src, ...srcsetUrls(attr(heroTag, 'srcset'))];
+    // Inside <picture>, the AVIF/WebP a phone actually downloads is in the <source> elements.
+    const at = htmlText.indexOf(heroTag);
+    const open = htmlText.lastIndexOf('<picture', at);
+    if (open !== -1 && htmlText.lastIndexOf('</picture>', at) < open) {
+      for (const t of tags(htmlText.slice(open, at), 'source')) candidates.push(...srcsetUrls(attr(t, 'srcset')));
+    }
+    for (const c of new Set(candidates.filter(Boolean) as string[])) {
       const b = c === src ? main : file(c);
       if (b && b.length > BUDGET.hero) problems.push(`hero image ${c} is ${kb(b.length)} (max ${kb(BUDGET.hero)})`);
     }
+  }
+  // A hero section with an image that is not marked fetchpriority="high" would count as 0 KB.
+  for (const m of htmlText.matchAll(/<(section|div|header)\b[^>]*\sdata-hero\b[^>]*>/gi)) {
+    const rest = htmlText.slice(m.index! + m[0].length);
+    const end = rest.search(new RegExp(`</${m[1]}>`, 'i'));
+    const img = tags(end === -1 ? rest : rest.slice(0, end), 'img')[0];
+    if (img && attr(img, 'fetchpriority') !== 'high') problems.push('hero image without fetchpriority="high"');
   }
 
   const total = html + css + js + fonts + hero;

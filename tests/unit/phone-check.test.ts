@@ -16,6 +16,18 @@ describe('inline phone check', () => {
       expect(ok(c)).toBe(normalizePhone(c) !== null);
     });
   }
+  it('agrees with the Worker on 5000 random strings of digits and separators', () => {
+    const alphabet = '0123456789 .-()+';
+    let seed = 42;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    for (let i = 0; i < 5000; i++) {
+      const prefix = ['', '0', '84', '+84', '840', '+840', '(+84)'][Math.floor(rnd() * 7)];
+      let s = prefix;
+      const n = 6 + Math.floor(rnd() * 8);
+      for (let j = 0; j < n; j++) s += alphabet[Math.floor(rnd() * (rnd() < 0.8 ? 10 : alphabet.length))];
+      expect(ok(s), s).toBe(normalizePhone(s) !== null);
+    }
+  });
   it('is small enough to inline', () => {
     expect(PHONE_OK_JS.length).toBeLessThan(400);
   });

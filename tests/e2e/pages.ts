@@ -1,3 +1,4 @@
+import { expect, type Page } from '@playwright/test';
 import { routes, type Lang, type PageId } from '../../src/i18n/routes';
 
 export interface PageRef {
@@ -20,3 +21,10 @@ export const PAGES: PageRef[] = (() => {
   }
   return out;
 })();
+
+/** Opens a page and fails unless it answered 200, so a broken route can never pass as its 404 page. */
+export async function open(page: Page, path: string, opts?: Parameters<Page['goto']>[1]) {
+  const res = await page.goto(path, opts);
+  expect(res?.status(), path).toBe(200);
+  return res;
+}

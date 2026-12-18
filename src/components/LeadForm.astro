@@ -49,7 +49,7 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
     <form class="form" method="post" action="/api/lead" data-lead-form>
       <div class="field">
         <label for={id('phone')}>{t(lang, 'form.phone')}</label>
-        <p class="err" id={id('phone-err')} hidden>{t(lang, 'error.phone')}</p>
+        <p class="err" id={id('phone-err')} role="alert" hidden>{t(lang, 'error.phone')}</p>
         <input
           id={id('phone')}
           name="phone"
@@ -177,7 +177,9 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
   input:user-invalid, textarea:user-invalid { border-color: var(--danger); }
 
   .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .grades { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  /* 4 + 3 on a phone so every grade chip is at least 48 px wide; one row of 7 when there is room. */
+  .grades { display: grid; grid-template-columns: repeat(4, minmax(48px, 1fr)); }
+  @media (min-width: 40rem) { .grades { grid-template-columns: repeat(7, minmax(48px, 1fr)); } }
   .chip { position: relative; }
   .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
   .chip > span {

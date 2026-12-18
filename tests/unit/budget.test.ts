@@ -58,6 +58,33 @@ describe('measurePage', () => {
     expect(measurePage(dir, 'hero.html').problems.join()).toMatch(/hero/);
   });
 
+  it('checks the <source> candidates of a hero inside <picture>', () => {
+    const dir = site({
+      'p.html': page(
+        '',
+        '<picture><source type="image/avif" srcset="/h.avif 800w, /big.avif 1600w"><source type="image/webp" srcset="/h.webp">' +
+          '<img src="/h.jpg" fetchpriority="high" alt=""></picture>',
+      ),
+      'h.avif': noise(10_000),
+      'big.avif': noise(BUDGET.hero + 1),
+      'h.webp': noise(10_000),
+      'h.jpg': noise(30_000),
+    });
+    const m = measurePage(dir, 'p.html');
+    expect(m.hero).toBe(30_000);
+    expect(m.problems.join()).toMatch(/big\.avif/);
+  });
+
+  it('fails a hero section whose image is not marked fetchpriority="high"', () => {
+    const dir = site({ 'h.html': page('', '<section class="hero" data-hero><img src="/a.webp" alt=""></section>'), 'a.webp': noise(100) });
+    expect(measurePage(dir, 'h.html').problems.join()).toMatch(/fetchpriority/);
+  });
+
+  it('reports a malformed href instead of crashing', () => {
+    const dir = site({ 'm.html': page('<link rel="stylesheet" href="/%E0%A4%A.css">') });
+    expect(measurePage(dir, 'm.html').problems.join()).toMatch(/malformed/);
+  });
+
   it('reports a referenced file that is missing from dist', () => {
     const dir = site({ 'x.html': page('<link rel="stylesheet" href="/_astro/gone.css">') });
     expect(measurePage(dir, 'x.html').problems.join()).toMatch(/missing/);

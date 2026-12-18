@@ -37,3 +37,37 @@ test('with JavaScript on, the form sends the render time and UTM tags', async ({
   const ts = Number(await form.locator('input[name=ts]').inputValue());
   expect(Math.abs(Date.now() - ts)).toBeLessThan(60_000);
 });
+
+test('the form works from the keyboard alone', async ({ page }) => {
+  await page.goto('/lien-he#dang-ky');
+  const form = page.locator('form[data-lead-form]').first();
+  await form.locator('input[name=phone]').focus();
+  await page.keyboard.type('0961 704 435');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Nguyễn Thị Lan');
+  await page.keyboard.press('Tab');
+  // Radio group: the arrow keys pick a grade.
+  await page.keyboard.press('ArrowRight');
+  await expect(form.locator('input[name=grade]:checked')).toHaveCount(1);
+  await form.locator('input[name=consent_contact]').focus();
+  await page.keyboard.press('Space');
+  await form.locator('button[type=submit]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/cam-on$/);
+});
+
+test('the phone and Zalo are printed next to every form', async ({ page }) => {
+  await page.goto('/lien-he');
+  const side = page.locator('.lead-side').first();
+  await expect(side.locator('a[href^="https://zalo.me/"]')).toBeVisible();
+  await expect(side.locator('a[href^="tel:+84"]')).toBeVisible();
+});
+
+test('the footer shows the current year and the FAQ uses native details', async ({ page }) => {
+  await page.goto('/hoi-dap');
+  await expect(page.locator('footer')).toContainText(`© ${new Date().getFullYear()}`);
+  expect(await page.locator('main details').count()).toBeGreaterThan(0);
+  const first = page.locator('main details').first();
+  await first.locator('summary').click();
+  await expect(first).toHaveAttribute('open', '');
+});
