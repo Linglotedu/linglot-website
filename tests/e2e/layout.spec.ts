@@ -89,7 +89,7 @@ for (const p of PAGES) {
     await open(page, p.path);
     const small = await page.evaluate(() => {
       const out: string[] = [];
-      const sel = '.btn, .slot, .chip > span, a.lang-link, summary, input[type=tel], input[type=text], textarea, button';
+      const sel = '.btn, .slot, .chip > span, a.lang-link, summary, input[type=tel], input[type=text], textarea, button, .site-footer .links li a, .site-footer .legal-links a';
       for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
         const r = el.getBoundingClientRect();
         if (!r.width || !el.offsetParent || el.closest('.hp')) continue;

@@ -91,9 +91,14 @@ async function sha256Hex(s: string): Promise<string> {
 /** The form's own path field, when it looks like a path on this site. */
 const formPath = (p: string) => (/^\/[a-z0-9\-/]{0,199}$/.test(p) ? p : null);
 
+/**
+ * The page path from a same-site Referer. A resubmit from the validation-error page carries the
+ * Referer /api/lead; that is not a page, so the form's own path is used instead (final review SEC3-2).
+ */
 function samePath(request: Request): string | null {
   try {
     const ref = new URL(request.headers.get('Referer') ?? '');
+    if (ref.pathname.startsWith('/api/')) return null;
     return ref.origin === new URL(request.url).origin ? ref.pathname.slice(0, 200) : null;
   } catch {
     return null;

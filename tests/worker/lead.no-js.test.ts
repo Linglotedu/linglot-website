@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONSENT_VERSION } from '../../src/i18n/ui';
-import { leads, noJsForm, postLead } from './helpers';
+import { ORIGIN, leads, noJsForm, postLead } from './helpers';
 
 describe('POST /api/lead without JavaScript', () => {
   it('stores the lead and redirects to /cam-on (no ts, no UTM is not spam)', async () => {
@@ -78,5 +78,10 @@ describe('the consent record keeps the page the form was sent from', () => {
   it('keeps the path through a validation error', async () => {
     const res = await postLead(noJsForm({ path: '/toan', phone: '123' }));
     expect(await res.text()).toContain('name="path" value="/toan"');
+  });
+
+  it('stores the form\'s page, not /api/lead, when the parent resubmits from the error page (SEC3-2)', async () => {
+    await postLead(noJsForm({ path: '/toan' }), { headers: { Referer: `${ORIGIN}/api/lead` } });
+    expect((await leads())[0].page_path).toBe('/toan');
   });
 });

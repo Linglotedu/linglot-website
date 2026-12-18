@@ -41,6 +41,14 @@ describe('identity from settings (critique items 1, 2, 4)', () => {
     expect(inPersonPlace(s, 'vi').text).toBe(`12 Lê Lợi, ${CITY.vi}`);
   });
 
+  it('does not add the province twice to an unaccented address, and drops a final full stop (FE3-6)', () => {
+    const en = { ...filled, offlineAddress: { vi: '12 Lê Lợi, Vinh, Nghệ An', en: '12 Le Hong Phong, Vinh, Nghe An' } };
+    expect(inPersonPlace(en, 'en').text).toBe('12 Le Hong Phong, Vinh, Nghe An');
+    const dot = { ...filled, offlineAddress: { vi: '12 Lê Hồng Phong, Thành phố Vinh, tỉnh Nghệ An.' } };
+    expect(inPersonPlace(dot, 'vi').text).toBe('12 Lê Hồng Phong, Thành phố Vinh, tỉnh Nghệ An');
+    expect(inPersonPlace({ ...filled, offlineAddress: { vi: '12 Lê Lợi, TP VINH' } }, 'vi').text).toBe('12 Lê Lợi, TP VINH, Nghệ An');
+  });
+
   it('the live settings file parses with every new field empty', () => {
     expect(site.founder.name.vi).toBe('');
     expect(site.company.founded).toBe('');

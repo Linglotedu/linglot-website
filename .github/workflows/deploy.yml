@@ -87,7 +87,9 @@ jobs:
           if [ "$EVENT" = push ] && [ -n "$base" ]; then
             # --no-renames: a file moved into src/content must also show where it came from.
             changed=$(git diff --no-renames --name-only "$base" "$GITHUB_SHA")
-            if [ -n "$changed" ] && ! echo "$changed" | grep -vqE "$CONTENT_PATHS"; then content_only=true; fi
+            # No difference at all (for example a revert of a rejected code commit) is the tree that is
+            # already live, so it needs no approval (final review DEPLOY3-2).
+            if [ -z "$changed" ] || ! echo "$changed" | grep -vqE "$CONTENT_PATHS"; then content_only=true; fi
             echo "Changed since then:"; echo "$changed"
           fi
           # The approval prompt shows only the newest commit, so say on the run page what an approval
@@ -117,6 +119,10 @@ jobs:
     environment:
       name: ${{ needs.classify.outputs.content_only == 'true' && 'production-content' || 'production' }}
       url: https://linglot.vn
+    permissions:
+      contents: read
+      # Reading the last successful deployment for the check below.
+      deployments: read
     steps:
       - id: ready
         env:
@@ -131,6 +137,32 @@ jobs:
           fi
       - if: steps.ready.outputs.ready == 'true'
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # "Re-run failed jobs" on an old run reuses that run's classification and would put its older
+      # commit back live without approval (final review DEPLOY3-3). Stop unless every commit that went
+      # live is part of this one. A manual run (Run workflow on main) is Tri's own choice and skips this.
+      - name: Check that this commit is not older than the live one
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then echo "Manual run: not checked."; exit 0; fi
+          for envname in production production-content; do
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=$envname&per_page=30" --jq '.[].id' 2>/dev/null); do
+              state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[0].state' 2>/dev/null)
+              if [ "$state" = success ]; then
+                sha=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id" --jq '.sha' 2>/dev/null)
+                if [ -n "$sha" ] && git cat-file -e "$sha^{commit}" 2>/dev/null && ! git merge-base --is-ancestor "$sha" "$GITHUB_SHA"; then
+                  echo "::error title=Deploy stopped::$sha is already live and is newer than this run's commit $GITHUB_SHA, so deploying would undo it. Use Re-run all jobs on the newest run, or push again (docs/huong-dan/trien-khai.md)."
+                  exit 1
+                fi
+                break
+              fi
+            done
+          done
+          echo "This commit contains every commit that is live."
       - if: steps.ready.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:

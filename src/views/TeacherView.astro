@@ -19,7 +19,7 @@ interface Props {
 const { lang, teacher } = Astro.props;
 const vi = lang === 'vi';
 const d = teacher.data;
-const role = d.role[lang] || d.role.vi;
+const role = (d.role[lang] ?? '').trim();
 const results = d.publicSchool
   ? []
   : (await getCollection('results')).filter((r) => r.data.teacher === teacher.id || (r.data.classCode && d.classes.includes(r.data.classCode)));

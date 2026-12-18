@@ -55,3 +55,44 @@ export function classLadder(programmes: ProgrammeLike[]): LadderStep[] {
 }
 
 export const showMathsCodes = (codes: string[]) => codes.length > 1;
+
+interface SizedProgramme {
+  subject: 'english' | 'maths';
+  title: { vi: string; en?: string };
+  groupSize?: string;
+  order: number;
+}
+
+/**
+ * The home page's "Sĩ số" fact (final review FE3-3), one sentence per subject, Maths first: the
+ * subject's size when every programme of it has the same one, otherwise one sentence per sized
+ * programme by name ("Lớp IELTS: 4–6 học sinh."). The "small too, we confirm on Zalo" sentence
+ * appears only while no English programme states a size.
+ */
+export function classSizeFact(programmes: SizedProgramme[], lang: 'vi' | 'en'): string {
+  const vi = lang === 'vi';
+  const subjectName = (x: 'english' | 'maths') => (vi ? (x === 'maths' ? 'Toán' : 'Tiếng Anh') : x === 'maths' ? 'Maths' : 'English');
+  const line = (name: string, size: string) => (vi ? `Lớp ${name}: ${size} học sinh.` : `${name}: ${size} students per class.`);
+  const out: string[] = [];
+  for (const subject of ['maths', 'english'] as const) {
+    const all = programmes.filter((p) => p.subject === subject).sort((a, b) => a.order - b.order);
+    const sized = all.filter((p) => p.groupSize?.trim());
+    if (!sized.length) continue;
+    const sizes = new Set(sized.map((p) => p.groupSize!.trim()));
+    if (sized.length === all.length && sizes.size === 1) out.push(line(subjectName(subject), [...sizes][0]));
+    else for (const p of sized) out.push(line((vi ? p.title.vi : p.title.en || p.title.vi).trim(), p.groupSize!.trim()));
+  }
+  const englishSized = programmes.some((p) => p.subject === 'english' && p.groupSize?.trim());
+  if (!englishSized && programmes.some((p) => p.subject === 'english')) {
+    out.push(
+      out.length
+        ? vi
+          ? 'Lớp Tiếng Anh cũng là lớp nhỏ; sĩ số từng lớp, Linglot báo khi bố mẹ nhắn Zalo.'
+          : 'English classes are small too; we confirm the size of each class on Zalo.'
+        : vi
+          ? 'Lớp nhỏ; sĩ số từng lớp, Linglot báo khi bố mẹ nhắn Zalo.'
+          : 'Classes are small; we confirm the size of each class on Zalo.',
+    );
+  }
+  return out.join(' ');
+}

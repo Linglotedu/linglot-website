@@ -173,6 +173,16 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
      heading, figures and table header above a first roster row. */
   .cards > :global(.result:first-child) { scroll-margin-top: calc(var(--tap) + var(--space-8) + 8rem); }
   .roster tbody tr:first-child { scroll-margin-top: calc(var(--tap) + var(--space-8) + 15rem); }
+  /* On the results pages below 64rem the page's scroll-padding already clears the sticky chips
+     (base.css), so the targets keep only the room for the group heading; the two used to add up
+     (final review FE3-4). */
+  @media (max-width: 63.99rem) {
+    :global(html:has(.jump)) .group,
+    :global(html:has(.jump)) .roster tbody tr,
+    :global(html:has(.jump)) .cards > :global(.result) { scroll-margin-top: 0; }
+    :global(html:has(.jump)) .cards > :global(.result:first-child) { scroll-margin-top: 8rem; }
+    :global(html:has(.jump)) .roster tbody tr:first-child { scroll-margin-top: 17rem; }
+  }
 
 
   @media (min-width: 40rem) {

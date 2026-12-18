@@ -118,3 +118,14 @@ export function groupResults<D extends Pickable, T extends Entry<D>>(entries: T[
       return { ...g, items, prizes: count((d) => d.prize, PRIZE_ORDER), bands: count((d) => d.overall) };
     });
 }
+
+/**
+ * Teacher names that may be printed on a result card or roster row: published profiles only, and
+ * never a teacher who also teaches at a public school, so no such teacher is shown next to a
+ * student's name and school (spec §8.3, D-031, final review SPEC3-1).
+ */
+export function resultTeacherNames<T extends { id: string; data: { name: string; draft?: boolean; publicSchool?: boolean } }>(
+  entries: T[],
+): Map<string, string> {
+  return new Map(published(entries).filter((e) => !e.data.publicSchool).map((e) => [e.id, e.data.name]));
+}

@@ -48,9 +48,11 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
    - **Tên kết quả hiển thị**, tiếng Việt và tiếng Anh, ví dụ “HSG Toán cấp tỉnh, Giải Ba” /
      “Provincial Maths HSG, third prize”. Giải học sinh giỏi cấp tỉnh **phải có đúng chữ “cấp tỉnh”**
      trong tên tiếng Việt (không viết “tỉnh Nghệ An”: website tự đổi thành như vậy khi hiện); thiếu
-     chữ này thì giải không được đếm vào tổng và nằm ở nhóm riêng;
+     chữ này thì giải không được đếm vào tổng và nằm ở nhóm riêng. Website coi mọi giải cấp tỉnh là của
+     **tỉnh Nghệ An**: giải cấp tỉnh của tỉnh khác (ví dụ Hà Tĩnh) thì **chưa đăng**, báo anh Trí trước;
    - với IELTS: **Điểm IELTS tổng**, luôn có số sau dấu chấm (7.5, 8.0, không viết 8), và bấm thêm
-     **Điểm từng kỹ năng**;
+     **Điểm từng kỹ năng** (khi một kết quả IELTS thiếu điểm từng kỹ năng hoặc thiếu tháng thi, trang
+     IELTS tự bỏ lời giới thiệu “đủ từng kỹ năng”, “kèm tháng thi”);
    - với HSG: **Giải**;
    - **Thời gian**: `2027`, `2027-03` hoặc `2027-03-15`;
    - **Link bài đăng gốc**: mở bài đăng trên Facebook, bấm vào dòng thời gian đăng bài, chép đường
@@ -88,7 +90,9 @@ thẻ trong danh sách hiện 3 bằng cấp đầu, trang hồ sơ hiện đủ
 
 ## Câu hỏi thường gặp, liên hệ, học phí
 
-- **Câu hỏi thường gặp** → **Tạo mới**: viết câu hỏi và trả lời, chọn trang hiện câu hỏi.
+- **Câu hỏi thường gặp** → **Tạo mới**: viết câu hỏi và trả lời, chọn thêm trang hiện câu hỏi nếu muốn
+  (Học online, bốn trang chương trình, Liên hệ). Trang Hỏi đáp luôn hiện mọi câu hỏi; trang chủ không có
+  khối câu hỏi.
 - **Lời hẹn trả lời** (“Thường trả lời trong 1–2 giờ, 8h–22h”) chỉ xem, không sửa ở CMS: câu này còn
   nằm trong nhiều chỗ trên website. Muốn đổi giờ trả lời, báo anh Trí.
 - **Thông tin chung** → **Liên hệ, công ty, học phí**: số Zalo (chỉ chữ số), số điện thoại (số đầu
@@ -135,4 +139,6 @@ Facebook và Zalo nhớ ảnh xem trước của mỗi đường link. Sau khi �
 - Các con số và năm trên trang chủ còn đúng không.
 - Số Zalo, số điện thoại, link Messenger còn hoạt động không (bấm thử từ điện thoại).
 - Giáo viên đã nghỉ thì bật lại **Bản nháp**.
+- Học sinh đã nghỉ học hẳn ở Linglot: chuyển đăng ký của gia đình đó từ **Đã đăng ký học** sang **Đã
+  đóng** trên trang xem đăng ký (xem `xem-dang-ky.md`).
 - Câu hỏi thường gặp có câu nào lỗi thời không.

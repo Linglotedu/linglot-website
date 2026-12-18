@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classLadder, levelOf, showMathsCodes } from '../../src/lib/classes';
+import { classLadder, classSizeFact, levelOf, showMathsCodes } from '../../src/lib/classes';
 
 const programmes = [
   { subject: 'english' as const, pageId: 'english', classCodes: ['A2', 'B1.7', 'B2.5', 'B2.7', 'B2.10', 'C1.1'] },
@@ -34,5 +34,23 @@ describe('class codes (critique items 16, 23)', () => {
     expect(showMathsCodes(['Toán 9.1'])).toBe(false);
     expect(showMathsCodes([])).toBe(false);
     expect(showMathsCodes(['Toán 9.1', 'Toán 7.1'])).toBe(true);
+  });
+});
+
+describe('classSizeFact (home "Sĩ số", final review FE3-3)', () => {
+  const p = (subject: 'english' | 'maths', vi: string, order: number, groupSize?: string) => ({ subject, title: { vi, en: vi }, order, groupSize });
+  it('today: Maths only, then the English "small too" sentence', () => {
+    const list = [p('english', 'Tiếng Anh theo trình độ', 1), p('english', 'IELTS', 3), p('maths', 'Toán', 4, '3–5')];
+    expect(classSizeFact(list, 'vi')).toBe('Lớp Toán: 3–5 học sinh. Lớp Tiếng Anh cũng là lớp nhỏ; sĩ số từng lớp, Linglot báo khi bố mẹ nhắn Zalo.');
+  });
+  it('every English programme with the same size: one English sentence, after Maths', () => {
+    const list = [p('english', 'A', 1, '4–6'), p('english', 'IELTS', 3, '4–6'), p('maths', 'Toán', 4, '3–5')];
+    expect(classSizeFact(list, 'vi')).toBe('Lớp Toán: 3–5 học sinh. Lớp Tiếng Anh: 4–6 học sinh.');
+  });
+  it('different or partly filled English sizes: named by programme, in order, and no "small too" sentence', () => {
+    const list = [p('english', 'IELTS', 3, '4–6'), p('english', 'Tiếng Anh theo trình độ', 1, '6–8'), p('english', 'Thi chuyên', 2), p('maths', 'Toán', 4, '3–5')];
+    const vi = classSizeFact(list, 'vi');
+    expect(vi).toBe('Lớp Toán: 3–5 học sinh. Lớp Tiếng Anh theo trình độ: 6–8 học sinh. Lớp IELTS: 4–6 học sinh.');
+    expect(classSizeFact(list, 'en')).toBe('Maths: 3–5 students per class. Tiếng Anh theo trình độ: 6–8 students per class. IELTS: 4–6 students per class.');
   });
 });

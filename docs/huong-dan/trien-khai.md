@@ -50,7 +50,13 @@ website. Trước khi bấm **Approve and deploy**, mở lần chạy → job **
 trang: mục “Duyệt lần triển khai này cũng đưa lên các tệp mã sau” liệt kê mọi tệp không phải nội dung sẽ
 lên. Từ chối thì chưa đủ: sau khi từ chối, **hoàn tác commit đó trên `main`** (trên máy:
 `git revert <commit>` rồi `git push`; hoặc trên GitHub, mở PR của commit → **Revert**). Sau khi hoàn
-tác, `main` chỉ còn khác bản đang chạy ở phần nội dung, nên các lần lưu nội dung lại lên ngay.
+tác, `main` chỉ còn khác bản đang chạy ở phần nội dung (hoặc không khác gì), nên lần chạy của chính
+commit hoàn tác và các lần lưu nội dung sau lại lên ngay, không chờ duyệt.
+
+**Chạy lại một lần chạy: luôn bấm Re-run all jobs**, không bấm **Re-run failed jobs**. Chạy lại một lần
+chạy cũ khi đã có bản mới hơn lên website sẽ dừng với thông báo “Deploy stopped … newer than this run's
+commit”: đó là đúng, vì đưa lên sẽ quay website về bản cũ. Khi đó bấm **Re-run all jobs** ở lần chạy mới
+nhất, hoặc chạy tay (Actions → **Deploy** → **Run workflow** trên `main`, chờ duyệt).
 
 Nếu lần triển khai đầu (bước 3) báo lỗi quyền khi gắn tên miền `linglot.vn` (thông báo có chữ
 `Authentication error` hoặc `custom domain`): vào `https://dash.cloudflare.com/profile/api-tokens` →

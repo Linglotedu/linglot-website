@@ -167,6 +167,35 @@ describe('totals agree with the published results', () => {
     for (const p of ['index.html', 'en.html', 'thanh-tich.html', 'en/results.html']) expect(seen, p).toContain(`${p} hsg-toan`);
   });
 
+  it('every Reading score a page states ("9.0 kỹ năng Đọc", "with 9.0 in Reading") belongs to a published IELTS result of that year (CONTENT-3-1)', () => {
+    const fallback = statFor('ielts')?.period.slice(0, 4) ?? '';
+    const wrong: string[] = [];
+    for (const { page, text } of pages) {
+      for (const m of text.matchAll(/(\d\.\d) kỹ năng Đọc|with (\d\.\d) in Reading/g)) {
+        const score = Number(m[1] ?? m[2]);
+        const year = nearbyYear(text, m.index!) ?? fallback;
+        if (!results.some((r) => r.exam === 'ielts' && r.date.startsWith(year) && r.scores?.R === score)) wrong.push(`${page}: "${m[0]}" (${year})`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('the Maths class size written on the Maths pages and in answers equals the programme\'s "Số học sinh mỗi lớp" (CONTENT-3-4)', () => {
+    const maths = readdirSync('src/content/programmes')
+      .map((f) => parse(/^---\n([\s\S]*?)\n---/.exec(readFileSync(join('src/content/programmes', f), 'utf8'))?.[1] ?? '{}'))
+      .find((d) => d?.subject === 'maths');
+    const size = String(maths?.groupSize ?? '').trim();
+    const wrong: string[] = [];
+    for (const { page, text } of pages) {
+      const onMaths = page === 'toan.html' || page === 'en/maths.html';
+      const re = onMaths
+        ? /(\d+–\d+) (?:học sinh|bạn|students)|classes of (\d+–\d+)/g
+        : /Lớp Toán(?::| có) (\d+–\d+)|Maths(?::| classes have| classes of) (\d+–\d+)/g;
+      for (const m of text.matchAll(re)) if ((m[1] ?? m[2]) !== size) wrong.push(`${page}: "${m[0]}" (Số học sinh mỗi lớp: "${size}")`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it('the stats strip matches the result files', () => {
     for (const s of stats) {
       if (!s.key) continue;

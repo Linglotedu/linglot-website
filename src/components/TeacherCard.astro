@@ -35,8 +35,14 @@ interface Props {
 
 const { lang, teacher, link = true } = Astro.props;
 const d = teacher.data;
+// Credentials are mostly scores and certificate names ("IELTS 8.5 (Reading 9.0)") that read the same
+// in both languages, so English falls back to the Vietnamese text. The role and the voice are
+// sentences: on English pages they show only when written in English (AGENTS.md §3, FE3-5).
 const pick = (x: { vi: string; en?: string }) => x[lang] || x.vi;
+const role = (d.role[lang] ?? '').trim();
 const voice = d.voice[lang];
+const years = typeof d.yearsTeaching === 'number' && d.yearsTeaching > 0 ? d.yearsTeaching : 0;
+const yearsWord = lang === 'en' && years === 1 ? 'year teaching' : t(lang, 'teacher.years');
 const initials = d.name.split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
 const photo = d.photo && typeof d.photo === 'object' && 'src' in d.photo ? (d.photo as ImageMetadata) : undefined;
 const maths = d.subjects.some((s) => /maths|toán/i.test(s));
@@ -52,16 +58,16 @@ const maths = d.subjects.some((s) => /maths|toán/i.test(s));
   <div class="body">
     {/* On the profile page the name is already the h1 (final review FE-4). */}
     {link && <h3 class="name">{d.name}</h3>}
-    {pick(d.role) && <p class="role">{pick(d.role)}</p>}
+    {role && <p class="role">{role}</p>}
     {d.classes.length > 0 && (
       <p class="classes">
         <span class="visually-hidden">{t(lang, 'teacher.classes')}: </span>
         {d.classes.map((c) => <ClassChip code={c} small />)}
       </p>
     )}
-    {(d.credentials.length > 0 || d.yearsTeaching) && (
+    {(d.credentials.length > 0 || years > 0) && (
       <ul class="creds">
-        {d.yearsTeaching && <li><Icon name="badge-check" size={18} />{d.yearsTeaching} {t(lang, 'teacher.years')}</li>}
+        {years > 0 && <li><Icon name="badge-check" size={18} />{years} {yearsWord}</li>}
         {/* The card in a list shows three; the profile page (link={false}) shows every one (SPEC2-5). */}
         {(link ? d.credentials.slice(0, 3) : d.credentials).map((c) => (
           <li><Icon name="badge-check" size={18} />{pick(c.text)}{c.year && <span class="year"> · {c.year}</span>}</li>

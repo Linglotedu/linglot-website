@@ -87,9 +87,12 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
     id: z.string(),
     subject,
     title: l10n,
-    /** "Lớp 6–12"; empty until the centre confirms it (ProgrammeCard hides an empty one). */
-    grades: z.string().default(''),
-    goal: l10n,
+    /**
+     * grades, goal and sessions are kept from the first files but shown nowhere, so the CMS no longer
+     * offers them (final review FE3-1): an edit there would change nothing on the site.
+     */
+    grades: z.string().optional(),
+    goal: l10nLoose.optional(),
     groupSize: z.string().optional(),
     sessions: z.string().optional(),
     classCodes: z.array(z.string()).default([]),
@@ -101,7 +104,8 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
   teacher: z.object({
     name: z.string(),
     role: l10nLoose.default({ vi: '' }),
-    subjects: z.array(z.string()).default([]),
+    /** A fixed choice in the CMS, so the Maths page and the card colour always recognise it (FE3-5). */
+    subjects: z.array(z.enum(['Tiếng Anh', 'Toán'])).default([]),
     classes: z.array(z.string()).default([]),
     credentials: z.array(z.object({ text: l10n, year: z.number().optional() })).default([]),
     yearsTeaching: z.number().optional(),
@@ -163,6 +167,7 @@ export const faqSchema = z.object({
   q: l10n,
   a: l10n,
   order: z.number(),
-  pages: z.array(pageId),
+  /** Pages with a questions block besides /hoi-dap (final review CONTENT-3-3); empty: /hoi-dap only. */
+  pages: z.array(z.enum(['online', 'english', 'english-exams', 'ielts', 'maths', 'faq', 'contact'])).default([]),
   draft: z.boolean().default(false),
 });

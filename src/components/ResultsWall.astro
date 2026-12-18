@@ -14,7 +14,7 @@ import Bubble from './Bubble.astro';
 import Icon from './Icon.astro';
 import { routes, type Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
-import { previewResults, published } from '../content/query';
+import { previewResults, published, resultTeacherNames } from '../content/query';
 
 interface Props {
   lang: Lang;
@@ -37,7 +37,7 @@ const shown = previewResults(published(Astro.props.results), limit);
 const top = (d: ResultData) => (d.overall ? Number(d.overall) * 100 + (d.scores ? Math.max(d.scores.L, d.scores.R, d.scores.W, d.scores.S) : 0) : -1);
 const strokeAt = shown.reduce((best, r, i) => (top(r.data) > top(shown[best].data) ? i : best), 0);
 
-const teachers = new Map(published(await getCollection('teachers')).map((e) => [e.id, e.data.name]));
+const teachers = resultTeacherNames(await getCollection('teachers'));
 const resultsHref = (lang === 'en' ? routes.results.en : undefined) ?? routes.results.vi;
 ---
 {shown.length > 0 && (

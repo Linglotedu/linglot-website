@@ -208,7 +208,7 @@ Linglot already reads as a real, specific centre and not a chain: its copy is ca
 
 ---
 
-## Orchestrator rulings (local session, 19 Dec 2026)
+## Orchestrator rulings (local session, 18 Dec 2026)
 
 - **Do now, in full:** items 3, 5, 6, 7, 8 (layout, scope and labels), 9, 11 (nav per §6; /doi-ngu without unapproved profiles) and every other item that uses data already in the repo.
 - **Province:** state "Nghệ An" (and "TP Vinh" for in-person classes) where the critique asks. The HSG prizes are Nghệ An provincial and the schools are in Vinh.

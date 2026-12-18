@@ -35,7 +35,7 @@ export function feeTerms(s: FeeSettings, lang: Lang): FeeTerm[] {
     { label: vi ? 'Cách đóng học phí' : 'How fees are paid', text: pick(s.fees.paymentModel) },
     {
       label: vi ? 'Buổi nghỉ và hoàn phí' : 'Missed lessons and refunds',
-      text: [pick(s.fees.makeup), pick(s.fees.refund)].filter(Boolean).join(' '),
+      text: [pick(s.fees.makeup), pick(s.fees.refund)].filter(Boolean).map((x, i, a) => (i < a.length - 1 && !/[.!?…]$/.test(x) ? `${x}.` : x)).join(' '),
     },
     { label: vi ? 'Không thu thêm' : 'Never charged extra', text: pick(s.fees.neverCharged) },
   ];

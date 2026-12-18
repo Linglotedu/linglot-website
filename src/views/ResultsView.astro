@@ -13,7 +13,7 @@ import ResultGroup from '../components/ResultGroup.astro';
 import Highlight from '../components/Highlight.astro';
 import Icon from '../components/Icon.astro';
 import FormSection from '../components/FormSection.astro';
-import { groupResults, published } from '../content/query';
+import { groupResults, published, resultTeacherNames } from '../content/query';
 import { isPostUrl, zaloHref } from '../lib/contact';
 import { bindNames, examShort, groupTitle, prizeNoun, soleBand } from '../lib/results';
 import { getSettings } from '../lib/settings';
@@ -30,7 +30,7 @@ const vi = lang === 'vi';
 const s = await getSettings();
 const results = published(await getCollection('results'));
 const groups = groupResults(results);
-const teachers = new Map(published(await getCollection('teachers')).map((e) => [e.id, e.data.name]));
+const teachers = resultTeacherNames(await getCollection('teachers'));
 const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
 // "IELTS scores show all four skills" only while every IELTS result carries them (final review C11).
 const ieltsFull = results.filter((r) => r.data.exam === 'ielts').every((r) => !!r.data.scores);

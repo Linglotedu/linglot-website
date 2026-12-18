@@ -5,7 +5,7 @@
  * from another branch; on main a missing secret fails the run (final review DEPLOY-2), the run stops
  * unless the environments require a reviewer (DEPLOY-1), and a failure opens an issue (DEPLOY-3).
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -155,6 +155,29 @@ describe('deploy workflow', () => {
       expect(lastSummary).toBe('');
     });
 
+    it('reverting a rejected code commit leaves the live tree, so it deploys at once with no approval list (DEPLOY3-2)', () => {
+      expect(
+        classify((git) => {
+          const base = commit(git, { 'worker/lead.ts': 'x' }, 'deployed');
+          commit(git, { 'worker/lead.ts': 'evil' }, 'code, rejected');
+          git('revert', '--no-edit', 'HEAD');
+          return { deployed: base };
+        }),
+      ).toBe('true');
+      expect(lastSummary).toBe('');
+    });
+
+    it('says "the whole main branch" only when there is no live commit to compare with or the run is manual', () => {
+      classify((git) => {
+        const base = commit(git, { 'worker/lead.ts': 'x' }, 'deployed');
+        commit(git, { 'src/content/faq/q.yaml': 'q' }, 'content');
+        return { deployed: base, event: 'workflow_dispatch' };
+      });
+      expect(lastSummary).toContain('toàn bộ nhánh main');
+      classify((git) => (commit(git, { 'src/content/faq/q.yaml': 'q' }, 'c'), { deployed: null }));
+      expect(lastSummary).toContain('toàn bộ nhánh main');
+    });
+
     it('a code file moved into src/content counts as code (renames are split)', () => {
       expect(
         classify((git) => {
@@ -176,6 +199,63 @@ describe('deploy workflow', () => {
         }),
       ).toBe('false');
       expect(classify((git) => (commit(git, { 'src/content/faq/q.yaml': 'q' }, 'c'), { deployed: 'f'.repeat(40) }))).toBe('false');
+    });
+  });
+
+  describe('the production job never deploys a commit older than the live one (DEPLOY3-3)', () => {
+    const job = deploy.jobs.production;
+    const guard = job.steps.find((s: Step) => /older than the live/.test(s.name ?? '')) as Step;
+    it('checks before migrating or deploying, with the full history and read access to deployments', () => {
+      const names = job.steps.map((s: Step) => s.name ?? s.run ?? s.uses ?? '');
+      const at = job.steps.indexOf(guard);
+      expect(at).toBeGreaterThan(0);
+      expect(at).toBeLessThan(names.findIndex((n: string) => /Apply D1 migrations/.test(n)));
+      const checkout = job.steps.find((s: Step & { with?: Record<string, unknown> }) => s.uses?.startsWith('actions/checkout')) as Step & { with?: Record<string, unknown> };
+      expect(checkout.with?.['fetch-depth']).toBe(0);
+      expect(job.permissions).toMatchObject({ contents: 'read', deployments: 'read' });
+    });
+    function runGuard(setup: (git: (...a: string[]) => string) => { deployed: string | null; event?: string }) {
+      const dir = mkdtempSync(join(tmpdir(), 'guard-'));
+      const git = (...a: string[]) =>
+        execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: dir }).toString().trim();
+      git('init', '-q', '-b', 'main');
+      const { deployed, event = 'push' } = setup(git);
+      const gh = deployed
+        ? `gh(){ case "$2" in *statuses*) echo success;; *deployments/1) echo ${deployed};; *'environment=production&'*) echo 1;; *) ;; esac; }`
+        : 'gh(){ :; }';
+      return spawnSync('bash', ['-eo', 'pipefail', '-c', `${gh}\n${guard.run}`], {
+        cwd: dir,
+        env: { ...process.env, EVENT: event, GITHUB_REPOSITORY: 'o/r', GITHUB_SHA: git('rev-parse', 'HEAD') },
+        encoding: 'utf8',
+      }).status;
+    }
+    const c = (git: (...a: string[]) => string, f: string, msg: string) => {
+      writeFileSync(join(git('rev-parse', '--show-toplevel'), f), msg);
+      git('add', f);
+      git('commit', '-q', '-m', msg);
+      return git('rev-parse', 'HEAD');
+    };
+    it('fails a re-run of an old run once a newer commit is live', () => {
+      expect(
+        runGuard((git) => {
+          const old = c(git, 'a.md', 'old');
+          const live = c(git, 'a.md', 'newer, live');
+          git('checkout', '-q', old);
+          return { deployed: live };
+        }),
+      ).not.toBe(0);
+    });
+    it('passes for a newer commit, the first deploy, and a manual run', () => {
+      expect(runGuard((git) => ({ deployed: (c(git, 'a.md', 'live'), c(git, 'a.md', 'new'), git('rev-parse', 'HEAD~1')) }))).toBe(0);
+      expect(runGuard((git) => (c(git, 'a.md', 'first'), { deployed: null }))).toBe(0);
+      expect(
+        runGuard((git) => {
+          const old = c(git, 'a.md', 'old');
+          const live = c(git, 'a.md', 'live');
+          git('checkout', '-q', old);
+          return { deployed: live, event: 'workflow_dispatch' };
+        }),
+      ).toBe(0);
     });
   });
 
@@ -282,7 +362,9 @@ describe('deploy workflow', () => {
       // Commenting re-assigns, so the assignee's email is sent even if someone unassigned the issue.
       expect(again).toMatch(/repos\/o\/r\/issues\/7\/assignees -f assignees\[\]=tri/);
     });
-    it.each(jobs)('%s: looks only at issues the workflow opened, not one a stranger titled the same (DEPLOY2-3)', (_, job) => {
+    // The filter runs through the jq program (on every GitHub runner); skipped where it is not installed.
+    const hasJq = spawnSync('jq', ['--version']).status === 0;
+    it.skipIf(!hasJq).each(jobs)('%s: looks only at issues the workflow opened, not one a stranger titled the same (DEPLOY2-3)', (_, job) => {
       const run = job.steps[0].run!;
       expect(run).toContain('creator=github-actions%5Bbot%5D');
       expect(run).toContain('.user.login == \\"github-actions[bot]\\"');

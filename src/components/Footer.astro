@@ -96,7 +96,8 @@ const inPerson = inPersonPlace(s, lang);
   .links li a {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: var(--tap);
+    min-width: var(--tap);
     text-decoration: none;
   }
   .links li a:hover { text-decoration: underline; }
@@ -116,7 +117,7 @@ const inPerson = inPersonPlace(s, lang);
     border-top: 1px solid var(--on-blue-line);
   }
   .legal-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); align-items: center; }
-  .legal-links a { display: inline-flex; align-items: center; min-height: 40px; }
+  .legal-links a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); }
   .legal-links :global(.lang-link) { color: var(--on-blue); }
   .company { color: var(--on-blue-soft); }
 

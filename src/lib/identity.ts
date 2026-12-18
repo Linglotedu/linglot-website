@@ -38,10 +38,13 @@ export function replierOf(s: IdentitySettings, lang: Lang): string | null {
 
 /** Where the in-person classes are: the street address when filled, else the city. */
 export function inPersonPlace(s: IdentitySettings, lang: Lang): { text: string; street: boolean } {
-  const street = pick(s.offlineAddress, lang);
+  // Sentences continue after the address ("tại …; bố mẹ nhắn Zalo"), so drop a final full stop.
+  const street = pick(s.offlineAddress, lang)?.replace(/[\s.,;]+$/, '');
   if (!street) return { text: CITY[lang], street: false };
-  // Always end with the province; add the city when the address does not name it.
-  const text = /Nghệ An/.test(street) ? street : /Vinh/.test(street) ? `${street}, Nghệ An` : `${street}, ${CITY[lang]}`;
+  // Always end with the province; add the city when the address does not name it. Accents and
+  // case are ignored, so "Nghe An" in an English address is not doubled (final review FE3-6).
+  const plain = street.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd');
+  const text = /nghe an/i.test(plain) ? street : /\bvinh\b/i.test(plain) ? `${street}, Nghệ An` : `${street}, ${CITY[lang]}`;
   return { text, street: true };
 }
 

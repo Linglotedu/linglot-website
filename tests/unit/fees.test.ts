@@ -28,4 +28,9 @@ describe('the shared fee text (critique item 10)', () => {
     // English shows only what is written in English.
     expect(feeTerms({ fees }, 'en')).toEqual([{ label: 'Missed lessons and refunds', text: 'A lesson missed with notice is made up.' }]);
   });
+
+  it('ends a missed-lesson term with a full stop before the refund term (FE3-6)', () => {
+    const fees = { makeup: { vi: 'Nghỉ có báo trước được học bù' }, refund: { vi: 'Hoàn phí các buổi chưa học.' } };
+    expect(feeTerms({ fees }, 'vi')[0].text).toBe('Nghỉ có báo trước được học bù. Hoàn phí các buổi chưa học.');
+  });
 });

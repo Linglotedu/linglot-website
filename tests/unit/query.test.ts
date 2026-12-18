@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { groupResults, previewResults, published } from '../../src/content/query';
+import { groupResults, previewResults, published, resultTeacherNames } from '../../src/content/query';
 
 describe('published', () => {
   it('drops drafts and results without consent', () => {
     const rows = [{ data: { draft: true } }, { data: { consent: false } }, { data: {} }];
     expect(published(rows)).toHaveLength(1);
+  });
+});
+
+describe('resultTeacherNames', () => {
+  it('names published teachers on results, but never a draft or a public-school teacher (SPEC3-1)', () => {
+    const names = resultTeacherNames([
+      { id: 'co-ha', data: { name: 'Cô Hà', draft: false } },
+      { id: 'nhap', data: { name: 'Nháp', draft: true } },
+      { id: 'cong-lap', data: { name: 'Thầy Công Lập', draft: false, publicSchool: true } },
+    ]);
+    expect([...names.entries()]).toEqual([['co-ha', 'Cô Hà']]);
   });
 });
 

@@ -1,7 +1,11 @@
 ---
+import { getCollection } from 'astro:content';
 import { getTotals } from '../../lib/totals';
+import { ieltsIntro } from '../../lib/results';
+import { published } from '../../content/query';
 import ProgrammeView from '../../views/ProgrammeView.astro';
 const t = await getTotals();
+const intro = ieltsIntro(published(await getCollection('results')).map((r) => r.data));
 ---
 <ProgrammeView
   lang="vi"
@@ -12,7 +16,7 @@ const t = await getTotals();
   eyebrow="Tiếng Anh · IELTS"
   exams={['ielts']}
   hero="ielts"
-  resultsIntro="Điểm IELTS của học sinh Linglot, đủ từng kỹ năng Nghe, Đọc, Viết, Nói, kèm tháng thi."
+  resultsIntro={intro}
 >
   <Fragment slot="h1">Luyện IELTS cho học sinh THCS và THPT</Fragment>
   <Fragment slot="who">

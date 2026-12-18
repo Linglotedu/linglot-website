@@ -124,7 +124,8 @@ featured: false
 - `date`: `"2027"`, `"2027-03"` hoặc `"2027-03-15"`, luôn trong dấu ngoặc kép.
 - `overall` (IELTS): luôn có số sau dấu chấm, trong dấu ngoặc kép: `"7.5"`, `"8.0"` (không viết `"8"`).
 - Giải HSG cấp tỉnh: tên tiếng Việt (`label.vi`) phải có đúng chữ “cấp tỉnh”, nếu không giải đó không
-  được đếm vào tổng.
+  được đếm vào tổng. Website coi mọi giải cấp tỉnh là của tỉnh Nghệ An; giải cấp tỉnh của tỉnh khác thì
+  chưa tạo tệp, báo anh Trí.
 - `sourceUrl`: link **đến đúng bài đăng** (mở bài trên Facebook, bấm vào thời gian đăng, chép link có
   `/posts/`). Khi đó thẻ hiện “Xem bài đăng gốc”.
 - `featured: true` cho kết quả được chọn trước trong nhóm kỳ thi của nó trên trang chủ (trang chủ lấy
@@ -133,7 +134,8 @@ featured: false
   sinh hiện “Đầu vào: …” (trên thẻ IELTS và trong bảng giải HSG). Chỉ ghi khi người nhờ nói rõ.
 - Trang Thành tích tự xếp theo kỳ thi (Toán trước) và tự đếm số giải từng nhóm; mỗi kết quả có link
   riêng `linglot.vn/thanh-tich#ket-qua-<tên tệp>` để dán vào bài Facebook.
-- `teacher`: tên tệp của giáo viên (ví dụ `co-ha`), chỉ khi hồ sơ giáo viên đó đã công khai.
+- `teacher`: tên tệp của giáo viên (ví dụ `co-ha`), chỉ khi hồ sơ giáo viên đó đã công khai. Giáo viên
+  có `publicSchool: true` (đang dạy ở trường công lập) không bao giờ hiện tên trên thành tích.
 
 ### Gỡ một thành tích (gia đình xin gỡ)
 
@@ -219,7 +221,13 @@ dòng” của trang Về Linglot, các nhóm kết quả và chữ mô tả ả
 - `src/content/stats/stats.yaml`: con số, diễn giải và dòng phụ `detail` (ví dụ “6 Nhì · 4 Ba · 2 Khuyến
   khích”, “3 học sinh đạt IELTS 8.0”, “1 bạn đạt 9.0 kỹ năng Đọc”);
 - `src/content/programmes/toan.md`, `ielts.md`, `thi-chuyen-hsg-anh.md`: câu “Năm 2026, …” trong phần
-  giới thiệu và trong `bodyEn`, kể cả phần chia giải (“2 giải Nhì, 2 giải Ba”).
+  giới thiệu và trong `bodyEn`, kể cả phần chia giải (“2 giải Nhì, 2 giải Ba”), và câu điểm Đọc của
+  `ielts.md` (“có bạn đạt 9.0 kỹ năng Đọc” / “one of them with 9.0 in Reading”): gỡ kết quả có điểm
+  Đọc đó thì sửa hoặc bỏ cả câu này (`npm run verify` báo khi không còn kết quả nào có điểm Đọc đó).
+
+Sĩ số lớp Toán (`groupSize` của `toan.md`, “3–5”) còn được viết trong tiêu đề và phần giới thiệu trang
+Toán và trong câu hỏi về sĩ số; `npm run verify` báo khi chúng lệch nhau. Đổi sĩ số Toán là việc của
+anh Trí.
 
 Chỉ đếm giải **cấp tỉnh** (có chữ “cấp tỉnh” trong tên kết quả; trên trang hiện là “tỉnh Nghệ An”). Khi bắt đầu một năm mới, đổi `period`
 của số liệu sang năm mới cùng lúc với con số và diễn giải; các câu tự đếm sẽ theo năm đó.

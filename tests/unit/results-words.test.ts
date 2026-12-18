@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupTitle, kickerOf, prizeNoun, prizeShort, whenOf } from '../../src/lib/results';
+import { groupTitle, ieltsIntro, kickerOf, prizeNoun, prizeShort, whenOf } from '../../src/lib/results';
 
 const toan = { exam: 'hsg-toan', date: '2026-12', prize: 'Giải Nhì', label: { vi: 'HSG Toán cấp tỉnh, Giải Nhì', en: 'Provincial Maths HSG, second prize' } };
 const ielts = { exam: 'ielts', date: '2026-08-08', overall: '8.0', label: { vi: 'IELTS 8.0', en: 'IELTS 8.0' } };
@@ -29,5 +29,15 @@ describe('result wording', () => {
     // One prize in a new year's group (final review FE-5).
     expect(prizeNoun('hsg-toan', 'en', 1)).toBe('Nghệ An provincial Maths HSG prize');
     expect(prizeNoun('hsg-toan', 'vi', 1)).toBe('giải HSG Toán tỉnh Nghệ An');
+  });
+});
+
+describe('ieltsIntro (CONTENT-3-7)', () => {
+  const s = { L: 8, R: 9, W: 7, S: 7 };
+  it('promises skills and the month only while every IELTS result has them', () => {
+    expect(ieltsIntro([{ exam: 'ielts', date: '2026-08-08', scores: s }, { exam: 'hsg-toan', date: '2026' }])).toBe(
+      'Điểm IELTS của học sinh Linglot, đủ từng kỹ năng Nghe, Đọc, Viết, Nói, kèm tháng thi.',
+    );
+    expect(ieltsIntro([{ exam: 'ielts', date: '2026-08', scores: s }, { exam: 'ielts', date: '2027' }])).toBe('Điểm IELTS của học sinh Linglot, kèm năm thi.');
   });
 });

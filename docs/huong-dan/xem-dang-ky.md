@@ -41,6 +41,20 @@ nhiều lần từ một nơi): vẫn gọi thử, có khi đó là phụ huynh 
 gom các đăng ký này lại để xử lý nhanh. Khi một nơi gửi hơn 20 đăng ký trong 10 phút, các đăng ký sau
 vẫn được lưu nhưng không gửi email báo nữa, để hộp thư không bị ngập.
 
+## Đếm mỗi tháng: phụ huynh mới và số con vào học
+
+Con số Linglot theo dõi là **số phụ huynh mới mỗi tháng và bao nhiêu con vào học**, kèm phụ huynh biết
+Linglot qua đâu. Nhiều gia đình nhắn Zalo hoặc gọi thẳng mà không qua form, nên không có đăng ký trên
+website để ghi.
+
+- Mỗi gia đình mới **không qua form** (Zalo, điện thoại, người quen giới thiệu): ghi một dòng vào bảng
+  tính **“Linglot – Phụ huynh mới”** trong thư mục Linglot trên Google Drive: tháng, phụ huynh biết
+  Linglot qua đâu, con có vào học không. Không ghi số điện thoại vào bảng này.
+- Gia đình **qua form**: ghi vào ô **Phụ huynh biết Linglot qua đâu?** trên đăng ký như ở trên.
+- **Đầu mỗi tháng** (cùng lúc sao lưu thứ Hai đầu tháng): tải CSV, lọc theo cột ngày gửi của tháng
+  trước, đếm số đăng ký, số **Đã đăng ký học** và cột **Biết Linglot qua**; cộng với các dòng của tháng đó
+  trong bảng tính. Ghi tổng vào một dòng cuối bảng tính.
+
 ## Tải danh sách về Excel
 
 Bấm **Tải CSV (Excel)**. Mở tệp bằng cách bấm đúp. Nếu Excel hiện tất cả trong một cột hoặc chữ
@@ -69,16 +83,20 @@ Trả lời trong **2 ngày làm việc**. Người phụ trách: cô Hà, anh T
 - **Hỏi Linglot đang giữ thông tin gì:** gửi lại cho phụ huynh những gì có trong đăng ký của họ.
 - **Chỉ không muốn nhận tin khai giảng nữa:** mở đăng ký → đánh dấu **Phụ huynh xin ngừng nhận tin
   khai giảng** → **Lưu**, và gỡ số đó khỏi danh sách gửi tin trên Zalo.
-- **Không muốn được liên hệ nữa** (ví dụ nhắn “HỦY”): chuyển sang **Đã đóng**, ghi “ngừng liên hệ”
-  vào ô “biết Linglot qua đâu” nếu cần, và không gọi hay nhắn lại. Gỡ số đó khỏi danh sách nhận tin
-  trên Zalo.
+- **Không muốn được liên hệ nữa** (ví dụ nhắn “HỦY”): mở đăng ký → chuyển sang **Đã đóng** → đánh dấu
+  **Phụ huynh xin ngừng nhận tin khai giảng** (áp dụng cho mọi đăng ký từ số đó) → **Lưu**, và không
+  gọi hay nhắn lại. Gỡ số đó khỏi danh sách nhận tin trên Zalo. Không ghi “ngừng liên hệ” vào ô “biết
+  Linglot qua đâu”: ô đó chỉ để đếm phụ huynh biết Linglot từ đâu.
 - **Yêu cầu xóa thông tin:** mở đăng ký → **Xóa vĩnh viễn (khi phụ huynh yêu cầu)** → đánh dấu ô xác
   nhận → **Xóa vĩnh viễn**. Nút này xóa **mọi** đăng ký từ số điện thoại đó (phụ huynh gửi form nhiều
   lần cũng xóa hết) và báo số đăng ký đã xóa. Xóa cả trong các tệp CSV đã sao lưu, email báo đăng ký (và tin Telegram,
   nếu có dùng) của phụ huynh đó. Bản khôi phục tự động của Cloudflare tự hết hạn sau 7 ngày. Nhắn phụ
   huynh rằng đã xóa xong.
 
-Đăng ký không thành học viên được website **tự xóa sau 12 tháng**.
+Đăng ký không thành học viên được website **tự xóa sau 12 tháng**. Đăng ký **Đã đăng ký học** được giữ
+trong thời gian con học tại Linglot (trang Chính sách bảo mật hứa như vậy), nên **khi con nghỉ học hẳn ở
+Linglot**, mở đăng ký của gia đình đó → chuyển sang **Đã đóng** → **Lưu**. Website tự xóa đăng ký đó khi
+đã quá 12 tháng kể từ ngày gửi (nếu đã quá thì xóa ngay sáng hôm sau).
 
 **Nghi lộ thông tin** (mất điện thoại đang đăng nhập, gửi nhầm danh sách cho người ngoài, thấy người lạ
 xem được trang này): báo anh Trí **ngay trong ngày**. Anh Trí xử lý và báo cơ quan chức năng trong

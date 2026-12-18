@@ -23,6 +23,7 @@ import { pagePath, type Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { isPostUrl, zaloHref } from '../lib/contact';
 import { founderOf, inPersonPlace } from '../lib/identity';
+import { classSizeFact } from '../lib/classes';
 
 interface Props {
   lang: Lang;
@@ -36,7 +37,6 @@ const results = await getCollection('results');
 const allLinked = published(results).every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
 const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
 const programmes = published(await getCollection('programmes'));
-const sized = programmes.filter((p) => p.data.groupSize);
 const inPerson = inPersonPlace(s, lang);
 const place = inPerson.text;
 const founder = founderOf(s, lang);
@@ -45,20 +45,12 @@ const founderLine = founder
   ? [founder.name, founder.role].filter(Boolean).join(', ') +
     (s.founder.repliesOnZalo ? (vi ? ', trực tiếp trả lời tin nhắn Zalo của bố mẹ.' : ', answers parents’ Zalo messages herself.') : '.')
   : '';
-const subjectName = (x: 'english' | 'maths') => (vi ? (x === 'maths' ? 'Toán' : 'Tiếng Anh') : x === 'maths' ? 'Maths' : 'English');
 
 const facts = [
   {
     icon: 'users' as const,
     h: vi ? 'Sĩ số' : 'Class size',
-    p: [
-      ...sized.map((p) =>
-        vi ? `Lớp ${subjectName(p.data.subject)}: ${p.data.groupSize} học sinh.` : `${subjectName(p.data.subject)}: ${p.data.groupSize} students per class.`,
-      ),
-      ...(programmes.some((p) => !p.data.groupSize && p.data.subject === 'english')
-        ? [vi ? 'Lớp Tiếng Anh cũng là lớp nhỏ; sĩ số từng lớp, Linglot báo khi bố mẹ nhắn Zalo.' : 'English classes are small too; we confirm the size of each class on Zalo.']
-        : []),
-    ].join(' '),
+    p: classSizeFact(programmes.map((p) => p.data), lang),
   },
   {
     icon: 'calendar' as const,

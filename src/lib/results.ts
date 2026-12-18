@@ -3,7 +3,7 @@
  * province, IELTS results show the month of the test when the date has one, and the results page
  * groups have one title per exam. Provincial prizes are the ones with "cấp tỉnh" in their label,
  * the same rule src/content/totals.ts counts by. Linglot's HSG prizes are all Nghệ An's
- * (orchestrator ruling, 19 Dec 2026), so "cấp tỉnh" reads "tỉnh Nghệ An" on screen.
+ * (orchestrator ruling, 18 Dec 2026), so "cấp tỉnh" reads "tỉnh Nghệ An" on screen.
  */
 import type { Lang } from '../i18n/routes';
 
@@ -131,4 +131,15 @@ export function prizeBreakdown(prizes: Array<[string, number]>, lang: Lang): str
       })
       .join(' · '),
   );
+}
+
+/**
+ * The results intro on /tieng-anh/ielts (final review CONTENT-3-7): it promises every skill score
+ * only while every IELTS result has them, and the test month only while every date has a month.
+ */
+export function ieltsIntro(results: Array<{ exam: string; date: string; scores?: unknown }>): string {
+  const ielts = results.filter((r) => r.exam === 'ielts');
+  const skills = ielts.length > 0 && ielts.every((r) => !!r.scores);
+  const months = ielts.length > 0 && ielts.every((r) => /^\d{4}-\d{2}/.test(r.date));
+  return `Điểm IELTS của học sinh Linglot${skills ? ', đủ từng kỹ năng Nghe, Đọc, Viết, Nói' : ''}, kèm ${months ? 'tháng' : 'năm'} thi.`;
 }
