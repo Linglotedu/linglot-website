@@ -2,7 +2,7 @@ q:
   vi: "Nếu con nghỉ một buổi thì sao?"
   en: "What if my child misses a lesson?"
 a:
-  vi: "Bố mẹ nhắn Zalo báo trước cho trung tâm. Trung tâm sẽ trao đổi cách xử lý buổi nghỉ với từng gia đình."
-  en: "Please tell us on Zalo in advance. We will agree with each family how to handle the missed lesson."
+  vi: "Bố mẹ nhắn Zalo cho thầy cô của lớp, báo trước nếu được. Thầy cô sẽ trao đổi với gia đình cách để con theo kịp phần bị lỡ."
+  en: "Message the class teacher on Zalo, ahead of time if you can. The teacher will agree with you how your child catches up on what they missed."
 order: 4
-pages: ["online", "faq"]
+pages: ["faq"]

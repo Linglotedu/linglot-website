@@ -1,0 +1,24 @@
+---
+/** The closing section of a page: the lead form with Zalo and call beside it (spec §7.8). */
+import LeadForm from './LeadForm.astro';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  source: string;
+  title?: string;
+  intro?: string;
+}
+
+const { lang, source } = Astro.props;
+const vi = lang === 'vi';
+const title = Astro.props.title ?? (vi ? 'Đăng ký kiểm tra trình độ miễn phí' : 'Book a free level check');
+const intro = Astro.props.intro ?? (vi
+  ? 'Anh/chị để lại số điện thoại, Linglot nhắn Zalo để hẹn giờ kiểm tra cho con. Buổi kiểm tra khoảng 30–45 phút qua Zoom, không mất phí.'
+  : 'Leave your number and we will message you on Zalo to arrange a time. The level check takes about 30–45 minutes on Zoom and is free.');
+---
+<section class="section section--paper">
+  <div class="container">
+    <LeadForm lang={lang} source={source} title={title} intro={intro} />
+  </div>
+</section>

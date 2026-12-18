@@ -3,7 +3,8 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import { hreflangs, routes, SITE_ORIGIN, type Lang, type PageId } from '../i18n/routes';
-import defaultOg from '../assets/img/linglot-logo-original.jpg';
+import ogVi from '../assets/img/og-vi.png';
+import ogEn from '../assets/img/og-en.png';
 
 interface Props {
   lang: Lang;
@@ -27,7 +28,7 @@ const isRoutePage = routes[pageId][lang] === path;
 const alternates = isRoutePage ? hreflangs(pageId) : [];
 
 const fullTitle = /linglot/i.test(title) ? title : `${title} · Linglot Academy`;
-const og = await getImage({ src: ogImage ?? defaultOg, width: 1200, format: 'jpeg' });
+const og = await getImage({ src: ogImage ?? (lang === 'en' ? ogEn : ogVi), width: 1200, format: 'jpeg' });
 const ogUrl = new URL(og.src, SITE_ORIGIN).href;
 ---
 <title>{fullTitle}</title>

@@ -1,0 +1,48 @@
+---
+/**
+ * The offer (spec §8.1): the free level check, run by a named teacher on Zoom, with results on
+ * Zalo; and the trial lesson, offered only when the right class has a free place.
+ */
+import Icon from './Icon.astro';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  /** Heading level: h2 on its own, h3 inside another section. */
+  as?: 'h2' | 'h3';
+}
+
+const { lang, as: H = 'h2' } = Astro.props;
+const vi = lang === 'vi';
+---
+<div class="level">
+  <H class="title">{vi ? 'Kiểm tra trình độ miễn phí, rồi mới xếp lớp' : 'A free level check first, then the right class'}</H>
+  <ul class="points">
+    <li>
+      <Icon name="video" />
+      <p>{vi
+        ? 'Con làm bài kiểm tra khoảng 30–45 phút qua Zoom, trực tiếp với một thầy cô Linglot. Bố mẹ biết tên người kiểm tra cho con.'
+        : 'Your child spends about 30–45 minutes on Zoom with a Linglot teacher, whose name you are told in advance.'}</p>
+    </li>
+    <li>
+      <Icon name="message-circle" />
+      <p>{vi
+        ? 'Sau buổi kiểm tra, Linglot nhắn bố mẹ qua Zalo: trình độ hiện tại của con, lớp nên học và các khung giờ lớp đó còn chỗ.'
+        : 'Afterwards we message you on Zalo with your child’s current level, the class we recommend and the times that class has a place.'}</p>
+    </li>
+    <li>
+      <Icon name="users" />
+      <p>{vi
+        ? 'Nếu lớp hợp với con còn chỗ, con được học thử một buổi cùng lớp trước khi bố mẹ quyết định.'
+        : 'If the right class has a free place, your child can join one lesson as a trial before you decide.'}</p>
+    </li>
+  </ul>
+</div>
+
+<style>
+  .title { font-size: var(--step-2); max-width: 26ch; }
+  .points { list-style: none; padding: 0; margin: var(--space-6) 0 0; display: grid; gap: var(--space-4); }
+  .points li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+  .points li :global(svg) { color: var(--blue); margin-top: 0.25em; }
+  .points p { max-width: 56ch; }
+</style>

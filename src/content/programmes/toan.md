@@ -14,6 +14,6 @@ order: 4
 pageId: maths
 draft: false
 bodyEn: >-
-  Small classes of 3–5 students so the teacher can follow each child closely. In 2026, the classes won 12 provincial Maths HSG prizes.
+  Classes of 3–5 students, so the teacher sees each student’s working during the lesson. In 2026, Linglot Maths students won 12 provincial Maths HSG prizes.
 ---
-Lớp nhỏ 3–5 học sinh để thầy cô theo sát từng con. Năm 2026 lớp đạt 12 giải HSG Toán cấp tỉnh.
+Lớp chỉ 3–5 học sinh, nên thầy cô xem được bài làm của từng con ngay trong giờ. Năm 2026, học viên lớp Toán Linglot đạt 12 giải HSG Toán cấp tỉnh.

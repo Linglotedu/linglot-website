@@ -1,0 +1,61 @@
+---
+/**
+ * How fees work (spec §8.6). Fees are not published, so this says what a fee depends on, what is
+ * never charged, what parents get in writing before enrolment, and how to get a quote the same
+ * day. No figures, ever.
+ */
+import Icon from './Icon.astro';
+import type { Lang } from '../i18n/routes';
+import { getSettings } from '../lib/settings';
+import { zaloHref } from '../lib/contact';
+
+interface Props {
+  lang: Lang;
+  as?: 'h2' | 'h3';
+  id?: string;
+}
+
+const { lang, as: H = 'h2', id } = Astro.props;
+const vi = lang === 'vi';
+const s = await getSettings();
+---
+<div class="fees" id={id}>
+  <H class="title">{vi ? 'Học phí được tính thế nào' : 'How fees work'}</H>
+  <p class="intro">{vi
+    ? 'Mỗi lớp một mức học phí, nên Linglot báo phí riêng cho từng gia đình. Bố mẹ nhắn Zalo là nhận được báo phí ngay trong ngày.'
+    : 'Each class has its own fee, so we quote each family individually. Message us on Zalo and you will have a quote the same day.'}</p>
+  <div class="cols">
+    <div>
+      <p class="sub">{vi ? 'Học phí phụ thuộc vào' : 'The fee depends on'}</p>
+      <ul>
+        <li>{vi ? 'chương trình con học: Tiếng Anh theo trình độ, IELTS, thi chuyên và HSG, hay Toán;' : 'the programme: English by level, IELTS, selective-school and HSG English, or Maths;'}</li>
+        <li>{vi ? 'số buổi học mỗi tuần;' : 'the number of lessons per week;'}</li>
+        <li>{vi ? 'học online hay học trực tiếp.' : 'whether your child studies online or in person.'}</li>
+      </ul>
+    </div>
+    <div>
+      <p class="sub">{vi ? 'Bố mẹ biết trước' : 'What you know up front'}</p>
+      <ul>
+        <li>{vi ? 'Buổi kiểm tra trình độ không mất phí.' : 'The level check is free.'}</li>
+        <li>{vi
+          ? 'Trước khi con vào lớp, Linglot gửi bố mẹ qua Zalo bản thông tin lớp: lịch học, thầy cô dạy, số buổi, học phí, cách đóng phí và cách xử lý buổi nghỉ.'
+          : 'Before your child starts, we send you the class details on Zalo: timetable, teacher, number of lessons, the fee, how to pay and what happens if a lesson is missed.'}</li>
+      </ul>
+    </div>
+  </div>
+  <p class="act">
+    <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
+      <Icon name="message-circle" />{vi ? 'Nhắn Zalo hỏi học phí' : 'Ask about fees on Zalo'}
+    </a>
+  </p>
+</div>
+
+<style>
+  .title { font-size: var(--step-2); }
+  .intro { margin-top: var(--space-3); max-width: 60ch; color: var(--ink-soft); }
+  .cols { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+  .sub { font-weight: var(--w-semibold); }
+  ul { margin: var(--space-2) 0 0; padding-left: 1.2em; display: grid; gap: var(--space-2); max-width: 52ch; }
+  .act { margin-top: var(--space-6); }
+  @media (min-width: 48rem) { .cols { grid-template-columns: 1fr 1fr; gap: var(--space-10); } }
+</style>

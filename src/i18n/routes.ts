@@ -53,3 +53,8 @@ export function hreflangs(id: PageId): Array<{ hreflang: 'vi' | 'en' | 'x-defaul
     { hreflang: 'x-default', href: abs(r.vi) },
   ];
 }
+
+/** The page's path in this language, or the Vietnamese page when it has no English version. */
+export function pagePath(id: PageId, lang: Lang): string {
+  return (lang === 'en' ? routes[id].en : undefined) ?? routes[id].vi;
+}

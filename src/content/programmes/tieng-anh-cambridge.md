@@ -13,6 +13,6 @@ order: 1
 pageId: english
 draft: false
 bodyEn: >-
-  Classes are coded by level, for example A2, B1.7, B2.5 and C1.1. After a level check, your child is placed in a suitable class. After each lesson the teacher sends parents a short note on Zalo.
+  Your child is placed by actual level after a level check, not by school year. Each class code, such as A2, B1.7, B2.5 or C1.1, sits on a step of the Cambridge scale, so you always know where your child is and what comes next.
 ---
-Con học theo mã lớp gắn với trình độ, ví dụ A2, B1.7, B2.5, C1.1. Sau buổi kiểm tra trình độ, trung tâm xếp con vào lớp phù hợp. Sau mỗi buổi học, thầy cô gửi nhận xét ngắn cho bố mẹ qua Zalo.
+Con được xếp lớp theo trình độ thật sau buổi kiểm tra, không theo lớp đang học ở trường. Mỗi mã lớp như A2, B1.7, B2.5 hay C1.1 gắn với một bậc trên khung Cambridge, nên bố mẹ luôn biết con đang ở đâu và sắp học lên đâu.

@@ -13,6 +13,6 @@ order: 3
 pageId: ielts
 draft: false
 bodyEn: >-
-  A study path covering all four skills, following the IELTS test format. In 2026, 3 students reached IELTS 8.0 (Reading up to 9.0).
+  All four skills, practised in the exact task types of the IELTS test, for secondary and high-school students. In 2026, 3 Linglot students scored IELTS 8.0, one of them with 9.0 in Reading.
 ---
-Lộ trình luyện đủ bốn kỹ năng, bám theo cấu trúc bài thi IELTS. Năm 2026 có 3 học viên đạt IELTS 8.0 (Reading đến 9.0).
+Luyện đủ bốn kỹ năng theo đúng dạng bài của kỳ thi IELTS, dành cho học sinh THCS và THPT. Năm 2026, 3 học viên Linglot đạt IELTS 8.0, trong đó có bạn đạt Reading 9.0.
