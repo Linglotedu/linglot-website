@@ -14,6 +14,18 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const at = (p) => resolve(root, p);
 const script = process.argv[2] ?? 'verify';
 
+// A run killed outright (closed window, kill -9) cannot restore anything. Refuse to start from that
+// state: otherwise the leftovers would be saved below as the "originals" and put back for good.
+const tracked = ['src/content/settings/site.yaml', 'src/content/teachers/co-ha.md'];
+const dirty = spawnSync('git', ['diff', '--quiet', 'HEAD', '--', ...tracked], { cwd: root }).status !== 0;
+const leftover = existsSync(resolve(root, 'src/assets/uploads/fixture-co-ha.jpg'));
+if (dirty || leftover) {
+  console.error('rehearse-filled: src/ is not clean (an earlier run may have been killed). Clean it first:');
+  console.error(`  git checkout HEAD -- ${tracked.join(' ')}`);
+  console.error('  and delete src/assets/uploads/fixture-co-ha.jpg if it is there');
+  process.exit(1);
+}
+
 /** [fixture, file it replaces while the checks run] */
 const overlays = [
   ['tests/fixtures/site.filled.yaml', 'src/content/settings/site.yaml'],
