@@ -124,7 +124,7 @@ export interface WeekCounts {
   /** Leads that came in during the 7 days before the run, suspect ones included. */
   total: number;
   suspect: number;
-  /** Leads still "new" (nobody marked them as contacted), of any age. */
+  /** Leads still "new" (nobody marked them as contacted), of any age, suspect ones included: "tổng cộng" in the subject. */
   open: number;
 }
 
@@ -134,17 +134,16 @@ export interface WeekCounts {
  */
 export function weekly(c: WeekCounts, origin: string, now: number): Message {
   return {
-    subject: `Tuần qua: ${c.total} đăng ký mới (${c.suspect} nghi spam), ${c.open} chưa liên hệ`,
+    subject: `Tuần qua: ${c.total} đăng ký mới (${c.suspect} nghi spam), tổng cộng ${c.open} chưa liên hệ`,
     text: [
       `Website linglot.vn, 7 ngày tính đến ${vnTime(now)}:`,
       '',
       `- Đăng ký mới: ${c.total} (trong đó ${c.suspect} nghi spam)`,
-      `- Chưa liên hệ (đang ở trạng thái "Mới"): ${c.open}`,
+      `- Tổng cộng chưa liên hệ (đang ở trạng thái "Mới", kể cả đăng ký từ trước tuần này và đăng ký nghi spam): ${c.open}`,
       '',
       `Xem và cập nhật: ${origin}/staff/leads`,
       '',
-      'Email này đến mỗi sáng thứ Hai, kể cả khi không có đăng ký nào, để biết email báo đăng ký vẫn gửi được.',
-      `Sáng thứ Hai nào không thấy email này: mở ${origin}/staff/leads xem có đăng ký mới không, rồi báo anh Trí.`,
+      'Email này đến mỗi sáng thứ Hai, kể cả khi không có đăng ký nào, để biết email báo đăng ký vẫn gửi được. Tuần nào không thấy, báo anh Trí.',
     ].join('\n'),
   };
 }

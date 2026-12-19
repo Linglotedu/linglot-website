@@ -38,10 +38,14 @@
   // Lead alerts by email through Cloudflare Email Routing. The sender (ALERT_FROM) is on linglot.vn,
   // where Email Routing is on; ALERT_TO is a verified destination, and the binding is locked to it.
   "send_email": [{ "name": "MAIL", "destination_address": "thaihuutri.linglot@gmail.com" }],
-  // 00:00 UTC = 07:00 Vietnam time: retention clean-up and the morning digest of unanswered leads.
+  // 00:00 UTC = 07:00 Vietnam time: retention clean-up, the morning digest of unanswered leads, the
+  // in-season "no leads for 48 hours" alert (D-042) and, on Mondays, the heartbeat email (D-041).
+  // The staff guide (docs/huong-dan/xem-dang-ky.md) promises that email at 7 a.m. on Monday: moving
+  // this schedule changes that promise.
   "triggers": { "crons": ["0 0 * * *"] },
   "vars": {
-    // Who receives lead alerts and the morning digest, and the sender address. Empty = no email.
+    // Who receives lead alerts, the morning digest, the quiet alert and the Monday heartbeat (D-041),
+    // and the sender address. Empty = no email, and then no heartbeat either.
     "ALERT_TO": "thaihuutri.linglot@gmail.com",
     "ALERT_FROM": "website@linglot.vn",
     // Cloudflare Access for /staff/*: the Zero Trust team domain and the AUD tag of the Access app
