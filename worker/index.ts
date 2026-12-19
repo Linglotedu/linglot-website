@@ -1,6 +1,7 @@
 /**
- * The linglot-website Worker. Static Assets serve dist/ directly; only /api/*, /staff and /staff/* run
- * this code first (wrangler.jsonc run_worker_first), and everything else that reaches it goes to
+ * The linglot-website Worker. Static Assets serve dist/ directly; only /api/*, /staff, /staff/*, and
+ * /admin and /admin/ (a redirect to the CMS) run this code first (wrangler.jsonc run_worker_first),
+ * and everything else that reaches it goes to
  * ASSETS. Every response it returns carries the security headers and no cookie; static files get
  * the same headers from public/_headers.
  */
@@ -56,6 +57,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     return text('Method not allowed', 405, { Allow: 'POST' });
   }
   if (pathname.startsWith('/api/')) return text('Not found', 404);
+  // The CMS lives at /admin/cms/; a typed or remembered /admin used to end on the 404 page (D-037).
+  if (pathname === '/admin' || pathname === '/admin/') return new Response(null, { status: 301, headers: { Location: '/admin/cms/' } });
   // The staff lead list, behind Cloudflare Access; worker/staff.ts checks the Access token itself.
   if (pathname === '/staff' || pathname.startsWith('/staff/')) return handleStaff(request, env);
   return env.ASSETS.fetch(request);
@@ -64,7 +67,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 export default {
   async fetch(request, env, ctx): Promise<Response> {
     const { pathname } = new URL(request.url);
-    const privatePath = pathname.startsWith('/api/') || pathname === '/staff' || pathname.startsWith('/staff/');
+    const privatePath =
+      pathname.startsWith('/api/') || pathname === '/staff' || pathname.startsWith('/staff/') || pathname === '/admin' || pathname === '/admin/';
     let res: Response;
     try {
       res = await route(request, env, ctx);

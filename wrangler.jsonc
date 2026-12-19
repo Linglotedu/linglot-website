@@ -23,7 +23,8 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/staff", "/staff/*"]
+    // /admin and /admin/ only: the Worker sends them to the CMS at /admin/cms/ (D-037).
+    "run_worker_first": ["/api/*", "/staff", "/staff/*", "/admin", "/admin/"]
   },
   "d1_databases": [
     {
