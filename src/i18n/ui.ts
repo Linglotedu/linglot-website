@@ -184,7 +184,7 @@ const en: Record<UiKey, string> = {
   'header.zalo': 'Zalo',
   'bar.zalo': 'Zalo',
   'bar.call': 'Call',
-  'bar.signup': 'Book a check',
+  'bar.signup': 'Sign up',
   'bar.save': 'Save number',
   'form.title': 'Book a free level check',
   'form.intro': 'Leave your number and we will message you on Zalo to book the level check.',
