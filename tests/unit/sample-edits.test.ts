@@ -62,7 +62,7 @@ describe.skipIf(!!process.env.SAMPLE_EDITS)('documented content edits keep the u
       // AGENTS.md section 4 samples.
       writeFileSync(
         c('faq', 'hoc-thu.yaml'),
-        'q:\n  vi: "Con có được học thử không?"\n  en: "Can my child try a lesson?"\na:\n  vi: "Bố mẹ nhắn Zalo cho Linglot."\n  en: "Message us on Zalo."\norder: 7\npages: ["faq", "contact"]\n',
+        'q:\n  vi: "Con có được học thử không?"\n  en: "Can my child try a lesson?"\na:\n  vi: "Bố mẹ nhắn Zalo cho Linglot."\n  en: "Message us on Zalo."\norder: 10\npages: ["faq", "contact"]\n',
       );
       writeFileSync(
         c('results', 'ielts-nguyen-minh-anh.yaml'),

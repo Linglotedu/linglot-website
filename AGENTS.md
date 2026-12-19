@@ -74,7 +74,8 @@ anh Trí kèm thông báo lỗi.
 | Câu hỏi thường gặp | `src/content/faq/<ten>.yaml` | một tệp mỗi câu |
 | Số liệu nổi bật (đầu trang chủ) | `src/content/stats/stats.yaml` | mỗi số phải có năm |
 | Liên hệ, Zalo, công ty, cách tính học phí, một buổi học (số phút, số buổi mỗi tuần) | `src/content/settings/site.yaml` | ô trống thì web không hiện khối đó |
-| Người sáng lập (`founder`), địa chỉ học trực tiếp (`offlineAddress`), năm thành lập (`company.founded`) | `src/content/settings/site.yaml` | để trống tới khi trung tâm xác nhận; tên người sáng lập chỉ điền khi cô đồng ý (mục 4) |
+| Người sáng lập (`founder`, cả `founder.teacher`), địa chỉ và giờ mở cửa lớp trực tiếp (`offlineAddress`, `offlineHours`), năm thành lập và giấy phép giáo dục (`company.founded`, `company.licence`) | `src/content/settings/site.yaml` | để trống tới khi trung tâm xác nhận; tên người sáng lập chỉ điền khi cô đồng ý (mục 4) |
+| Sĩ số | trường `groupSize` của từng chương trình (ví dụ `"3–5"`) | trang chủ, Về Linglot, các trang chương trình và trang Đội ngũ tự lấy từ đây; câu hỏi `class-size.yaml` viết tay, sửa cùng lúc |
 | Mã lớp | trường `classCodes` của từng chương trình | thang A2 → C1 trên trang Tiếng Anh tự lấy từ đây; Toán chỉ hiện mã khi có từ hai mã trở lên |
 | Ảnh | `src/assets/uploads/` | tối đa khoảng 1600 px, dưới 4 MB |
 
@@ -141,7 +142,9 @@ featured: false
 - Trang Thành tích tự xếp theo kỳ thi (Toán trước) và tự đếm số giải từng nhóm; mỗi kết quả có link
   riêng `linglot.vn/thanh-tich#ket-qua-<tên tệp>` để dán vào bài Facebook.
 - `teacher`: tên tệp của giáo viên (ví dụ `co-ha`), chỉ khi hồ sơ giáo viên đó đã công khai. Giáo viên
-  có `publicSchool: true` (đang dạy ở trường công lập) không bao giờ hiện tên trên thành tích.
+  có `publicSchool: true` (đang dạy ở trường công lập) không bao giờ hiện tên trên thành tích. Chỉ
+  trường này quyết định thành tích nào hiện trên trang hồ sơ của giáo viên: `classCode` không tính,
+  vì một lớp có thể đổi người dạy.
 
 ### Gỡ một thành tích (gia đình xin gỡ)
 
@@ -205,9 +208,11 @@ q:
 a:
   vi: "Câu trả lời ngắn, rõ, xưng Linglot, gọi phụ huynh là bố mẹ."
   en: "A short, clear answer."
-order: 7
+order: 10
 pages: ["faq", "contact"]
 ```
+
+`order` là thứ tự trên trang Hỏi đáp: dùng một số chưa có ở câu hỏi nào khác (hiện các số 1–9 đã dùng).
 
 ### Số liệu, liên hệ, học phí
 
@@ -219,9 +224,48 @@ thoại đầu tiên trong `phones` là số hiện ở nút “Gọi”.
 **Người sáng lập** (`founder` trong `site.yaml`): chỉ điền tên khi chính cô đã đồng ý được nêu tên trên
 website; nếu người nhờ không nói rõ là cô đã đồng ý, hỏi lại trước. `name` là cách phụ huynh gọi cô
 (`vi: Cô Hà`, `en: Ms Hà`). `repliesOnZalo: true` chỉ khi cô trực tiếp trả lời Zalo; khi đó trang cảm ơn
-và cạnh form ghi tên cô thay cho “Linglot”. Địa chỉ (`offlineAddress`), năm thành lập
-(`company.founded`), và các ô của `lesson` (số phút, số buổi mỗi tuần, ghi chú) chỉ điền điều trung tâm
+và cạnh form ghi tên cô thay cho “Linglot”. `role` viết chữ thường ở đầu (`vi: người sáng lập Linglot, dạy
+Tiếng Anh`), vì trang chủ ghi liền sau tên: “Cô Hà, người sáng lập…”. `teacher` là tên tệp hồ sơ giáo
+viên của cô (`co-ha`): khi hồ sơ đó đã công khai, khối “Ai đứng sau Linglot” hiện ảnh và link tới hồ sơ,
+và trang Đội ngũ không hiện cô lần thứ hai; để trống thì không có gì thay đổi. Địa chỉ (`offlineAddress`),
+giờ mở cửa lớp trực tiếp (`offlineHours`, hiện ở trang Liên hệ cạnh địa chỉ), năm thành lập
+(`company.founded`), giấy phép giáo dục (`company.licence`: số, ngày cấp, cơ quan cấp; hiện ở trang
+Thông tin pháp lý) và các ô của `lesson` (số phút, số buổi mỗi tuần, ghi chú) chỉ điền điều trung tâm
 đã xác nhận; không điền số mẫu. Ô trống là đúng: web không hiện khối đó và vẫn triển khai bình thường.
+
+### Câu trả lời của cô Hà → sửa ở đâu
+
+Khi cô Hà trả lời danh sách câu hỏi của trung tâm (`docs/cau-hoi-cho-trung-tam.md`), mỗi loại câu trả
+lời được ghi vào đúng một chỗ dưới đây. Ghi đúng lời cô, không thêm số hay câu chữ cô chưa nói.
+
+| Câu trả lời | Tệp | Trường |
+|---|---|---|
+| Số Zalo của trung tâm | `src/content/settings/site.yaml` | `zalo` (chỉ chữ số) |
+| Số điện thoại | `site.yaml` | `phones` (số đầu là số ở nút “Gọi”) |
+| Email | `site.yaml` | `email`: **CÔNG KHAI**, hiện trên trang Liên hệ và Thông tin pháp lý; chỉ ghi email cô muốn phụ huynh thấy |
+| Tên công ty, mã số thuế, nơi cấp đăng ký, địa chỉ đăng ký, người đại diện, năm thành lập | `site.yaml` | `company.name`, `company.taxCode`, `company.issuedBy`, `company.address`, `company.representative`, `company.founded` |
+| Giấy phép hoạt động giáo dục | `site.yaml` | `company.licence.number`, `company.licence.date`, `company.licence.issuedBy` |
+| Cô đồng ý được nêu tên, cách gọi, vai trò, một câu của cô, có tự trả lời Zalo không | `site.yaml` | `founder.name`, `founder.role` (chữ thường ở đầu), `founder.voice`, `founder.repliesOnZalo` |
+| Hồ sơ giáo viên của cô | `site.yaml` | `founder.teacher` (`co-ha`), sau khi hồ sơ `src/content/teachers/co-ha.md` đã công khai |
+| Địa chỉ lớp học trực tiếp, giờ mở cửa | `site.yaml` | `offlineAddress`, `offlineHours` |
+| Một buổi học: số phút, nghỉ giữa giờ, số buổi mỗi tuần, cách chữa bài | `site.yaml` | `lesson.minutes`, `lesson.breakMinutes`, `lesson.perWeek`, `lesson.notes` |
+| Cách tính học phí (không bao giờ ghi giá tiền) | `site.yaml` | `fees.paymentModel`, `fees.makeup`, `fees.refund`, `fees.neverCharged` |
+| Sĩ số từng chương trình | `src/content/programmes/*.md` | `groupSize` (sửa cả `faq/class-size.yaml`) |
+| Mã lớp đang mở | `src/content/programmes/*.md` | `classCodes` |
+| Giáo viên: vai trò, môn, lớp đang dạy, bằng cấp, số năm, lời giáo viên, ảnh | `src/content/teachers/<tên>.md` | `role`, `subjects`, `classes`, `credentials`, `yearsTeaching`, `voice`, `photo`; `draft: false` chỉ khi có **văn bản** đồng ý của chính giáo viên; giáo viên dạy trường công lập: `publicSchool: true` và hỏi anh Trí trước (mục 4) |
+| Thành tích: giáo viên dạy, đầu vào, mã lớp | `src/content/results/<tệp>.yaml` | `teacher`, `start`, `classCode`; sau đó sửa các con số tổng (mục 5) |
+| Câu trả lời nhắc lại các điều trên | `src/content/faq/` | `level-check.yaml`, `make-up-lessons.yaml`, `class-size.yaml`, `online-lessons.yaml`, `online-setup.yaml`: sửa `a` cho khớp |
+
+Những điều sau đang **viết trong mã**, không có ô trong CMS. Nếu câu trả lời của cô khác, không tự sửa:
+báo anh Trí, kèm câu trả lời của cô.
+
+- Buổi kiểm tra trình độ dài khoảng **30–45 phút** (`src/components/LevelCheck.astro`, `src/i18n/ui.ts`,
+  `src/pages/lich-hoc.astro`, trang chủ, khung form; câu hỏi `level-check.yaml` cũng ghi số này).
+- Con được **học thử một buổi** khi lớp còn chỗ (`LevelCheck.astro`, `lich-hoc.astro`).
+- Lớp học online qua **Zoom** (nhiều trang và câu hỏi thường gặp).
+- Giờ gọi điện **8h–22h** (trang Liên hệ, form; cùng giờ với lời hẹn trả lời `replyPromise`).
+- **Tin nhắn mẫu sau buổi học** ở trang chủ (`src/components/ParentNote.astro`).
+- Hộp thư nhận email báo đăng ký và email tuần (`ALERT_TO` và `send_email` trong `wrangler.jsonc`).
 
 ## 5. Con số tổng: sửa ở đâu khi thêm hoặc gỡ thành tích
 
