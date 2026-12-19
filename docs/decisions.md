@@ -430,6 +430,12 @@ Each entry: date, decision, why, alternatives considered.
 - Why: once cô Hà's profile (`co-ha.md`) is published she would appear twice on /doi-ngu, once in "Ai đứng sau Linglot" and once as a card.
 - Alternatives: hiding the founder block whenever her profile is published (loses her own words at the top of the page); matching the founder to a teacher by name (names are written differently in the two places, "Cô Hà" and "Nguyễn Thu Hà").
 
+## D-043: Groups of 3–5 for every subject, read from the programmes
+- Date: 2026-12-19
+- Decision: All four programmes state `groupSize: "3–5"`. The class-size FAQ says every class, Maths and English, has 3–5 students. /ve-linglot no longer hard-codes "lớp Tiếng Anh cũng nhỏ": its "Lớp nhỏ" paragraph uses the same sentence as the home page's "Sĩ số" fact (`classSizeFact`), which now says "Mỗi lớp Toán và Tiếng Anh có 3–5 học sinh." when every programme of both subjects has the same size, and its facts card shows "Sĩ số" when the size is common. A dist test checks that every "N–M học sinh / students / classes of N–M" on any page is the size of some published programme.
+- Why: groups of 3–5 students are a final fact for every subject; the English pages and the FAQ said only "small".
+- Alternatives: a single site-wide size setting (the programme field already exists, is in the CMS and drives the programme pages).
+
 ## D-044: Two optional owner facts: the education licence and in-person opening hours
 - Date: 2026-12-19
 - Decision: `company.licence` (`number`, `date`, `issuedBy`, each optional) shows as rows "Giấy phép hoạt động giáo dục", "Ngày cấp giấy phép" and "Cơ quan cấp giấy phép" on /thong-tin-phap-ly, only the filled ones (`legalRows()`). `offlineHours` (vi/en) shows as "Giờ mở cửa: …" / "Opening hours: …" under the in-person address on /lien-he and /en/contact, only when filled (`offlineHoursOf()`). Both have CMS fields with Vietnamese labels and hints, empty keys in site.yaml, and filled values in tests/fixtures/site.filled.yaml; unit tests cover empty and filled, and a dist test checks the built pages against the settings.

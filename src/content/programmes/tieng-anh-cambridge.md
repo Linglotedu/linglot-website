@@ -8,6 +8,7 @@ grades: ""
 goal:
   vi: Học tiếng Anh theo từng trình độ, từ A2 lên B2 và C1.
   en: English taught by level, from A2 up to B2 and C1.
+groupSize: "3–5"
 classCodes: ["A2", "B1.7", "B2.5", "B2.7", "B2.10", "C1.1"]
 order: 1
 pageId: english

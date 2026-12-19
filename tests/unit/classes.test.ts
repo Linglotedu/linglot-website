@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classLadder, classSizeFact, levelOf, showMathsCodes, unplacedCodes } from '../../src/lib/classes';
+import { classLadder, classSizeFact, commonGroupSize, levelOf, showMathsCodes, unplacedCodes } from '../../src/lib/classes';
 
 const programmes = [
   { subject: 'english' as const, pageId: 'english', classCodes: ['A2', 'B1.7', 'B2.5', 'B2.7', 'B2.10', 'C1.1'] },
@@ -53,6 +53,14 @@ describe('classSizeFact (home "Sĩ số", final review FE3-3)', () => {
   it('every English programme with the same size: one English sentence, after Maths', () => {
     const list = [p('english', 'A', 1, '4–6'), p('english', 'IELTS', 3, '4–6'), p('maths', 'Toán', 4, '3–5')];
     expect(classSizeFact(list, 'vi')).toBe('Lớp Toán: 3–5 học sinh. Lớp Tiếng Anh: 4–6 học sinh.');
+  });
+  it('the same size for every class of both subjects: one sentence (D-043)', () => {
+    const list = [p('english', 'Tiếng Anh theo trình độ', 1, '3–5'), p('english', 'IELTS', 3, '3–5'), p('maths', 'Toán', 4, '3–5')];
+    expect(classSizeFact(list, 'vi')).toBe('Mỗi lớp Toán và Tiếng Anh có 3–5 học sinh.');
+    expect(classSizeFact(list, 'en')).toBe('Maths and English classes have 3–5 students each.');
+    expect(commonGroupSize(list)).toBe('3–5');
+    expect(commonGroupSize([...list, p('english', 'Thi chuyên', 2)])).toBeUndefined();
+    expect(commonGroupSize([])).toBeUndefined();
   });
   it('different or partly filled English sizes: named by programme, in order, and no "small too" sentence', () => {
     const list = [p('english', 'IELTS', 3, '4–6'), p('english', 'Tiếng Anh theo trình độ', 1, '6–8'), p('english', 'Thi chuyên', 2), p('maths', 'Toán', 4, '3–5')];
