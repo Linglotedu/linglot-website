@@ -190,12 +190,12 @@ const statOrder = ['ielts', 'hsg-toan', 'hsg-anh'];
 const cards = {
   'linglot-vi': {
     lang: 'vi',
-    h: 'Lớp học hợp với con, một thầy cô theo con <mark>suốt khóa</mark>',
+    h: 'Lớp học hợp với con, cả đội&nbsp;ngũ Linglot <mark>theo sát</mark> từng&nbsp;con',
     sub: 'Tiếng Anh & Toán · lớp 6–12 · linglot.vn',
   },
   'linglot-en': {
     lang: 'en',
-    h: 'A class that fits your child, with <mark>the same teacher</mark> all the way through.',
+    h: 'A class that fits your child, and a whole team <mark>looking&nbsp;out</mark> for them.',
     sub: 'English & Maths · grades 6–12 · linglot.vn',
   },
   'results-vi': { lang: 'vi', results: true, eyebrow: 'Bảng vàng Linglot', sub: 'Tên thật, năm thi, điểm từng kỹ năng · linglot.vn/thanh-tich' },

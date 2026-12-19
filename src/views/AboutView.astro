@@ -55,14 +55,14 @@ const ways = vi
   ? [
       { h: 'Kiểm tra trước, xếp lớp sau', p: 'Con bắt đầu bằng một buổi kiểm tra với thầy cô, rồi mới vào lớp. Lớp Tiếng Anh xếp theo trình độ thật, không theo lớp đang học ở trường; lớp Toán xếp theo khối, và thầy cô nắm được sức học của con ngay từ buổi đầu.' },
       { h: 'Lớp hợp với con', p: sizeFact },
-      { h: 'Một thầy cô cả khóa', p: 'Lớp không đổi người dạy giữa chừng. Thầy cô theo con từ buổi đầu, nên biết con cần gì.' },
+      { h: 'Cả đội ngũ theo sát con', p: 'Thầy cô dạy lớp và đội ngũ Linglot cùng theo dõi việc học của con mỗi tuần, nên biết con cần gì và buổi sau tiếp nối buổi trước.' },
       { h: 'Bố mẹ biết con học gì', p: 'Sau mỗi buổi, thầy cô gửi nhận xét trong nhóm Zalo: học gì, làm tốt phần nào, cần ôn gì.' },
       { h: 'Kết quả ghi rõ ràng', p: `Mỗi kết quả Linglot đăng có tên học sinh, năm thi và điểm hoặc giải cụ thể. ${allLinked ? 'Kết quả nào cũng có link tới bài đăng gốc trên trang Facebook của Linglot.' : 'Nhiều kết quả có bài đăng trên trang Facebook của Linglot.'}` },
     ]
   : [
       { h: 'Level check first', p: 'Every student starts with a level check with a teacher before joining a class. English classes go by real level, not by school year; Maths classes go by school grade, and the teacher knows where your child stands from the first lesson.' },
       { h: 'A class that fits', p: sizeFact },
-      { h: 'The same teacher from start to finish', p: 'The teacher does not change halfway. They get to know your child from the first lesson and build on what they see.' },
+      { h: 'A whole team following your child', p: 'The class teacher and the Linglot team follow your child’s progress every week, so they know what your child needs and each lesson builds on the last.' },
       { h: 'Parents know what was learnt', p: 'After every lesson the teacher posts a comment in the Zalo group: what was covered, what went well, what to practise.' },
       { h: 'Results you can check', p: `Every result we publish has the student’s name, the exam year and the exact score or prize. ${allLinked ? 'Each one links to the original post on Linglot’s Facebook page.' : 'Many were also posted on Linglot’s Facebook page.'}` },
     ];
@@ -127,8 +127,8 @@ const company = [
           ? 'Kết quả thi còn tùy vào sức học của con và đề thi năm đó, nên Linglot không hứa trước điểm số hay giải thưởng.'
           : 'We don’t promise scores or prizes in advance: an exam result depends on the student and on that year’s paper.'}</p>
         <p>{vi
-          ? 'Linglot chỉ hứa những gì nằm trong tay mình: lớp học hợp với con, một thầy cô cả khóa, nhận xét sau mỗi buổi và thường trả lời bố mẹ trong 1–2 giờ.'
-          : 'We only promise what is in our hands: a class that fits your child, the same teacher for the whole course, a comment after every lesson, and usually a reply within 1–2 hours.'}</p>
+          ? 'Linglot chỉ hứa những gì nằm trong tay mình: lớp học hợp với con, cả đội ngũ theo sát từng con, nhận xét sau mỗi buổi và thường trả lời bố mẹ trong 1–2 giờ.'
+          : 'We only promise what is in our hands: a class that fits your child, a whole team looking out for them, a comment after every lesson, and usually a reply within 1–2 hours.'}</p>
       </Bubble>
       <div>
         <h2 class="h">{vi ? 'Xem thêm' : 'See for yourself'}</h2>

@@ -144,7 +144,7 @@ featured: false
 - `teacher`: tên tệp của giáo viên (ví dụ `co-ha`), chỉ khi hồ sơ giáo viên đó đã công khai. Giáo viên
   có `publicSchool: true` (đang dạy ở trường công lập) không bao giờ hiện tên trên thành tích. Chỉ
   trường này quyết định thành tích nào hiện trên trang hồ sơ của giáo viên: `classCode` không tính,
-  vì một lớp có thể đổi người dạy.
+  vì thành tích chỉ gắn với giáo viên được ghi ở `teacher`.
 
 ### Gỡ một thành tích (gia đình xin gỡ)
 

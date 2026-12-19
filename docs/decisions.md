@@ -532,3 +532,9 @@ Each entry: date, decision, why, alternatives considered.
 - Held back (waiting on follow-up questions): Văn, Lý and Hóa are not added; the privacy page, alert and contact addresses, phone and Zalo numbers, company and licence fields, teachers and the founder are unchanged; recordings are mentioned only as "ghi hình để con xem lại", with nothing on who sees them or how long they are kept. The Open Graph PNGs still need `node scripts/make-brand-assets.mjs` to redraw the new headline.
 - Why: the site said things the centre's answers contradict (30–45 minutes on Zoom, Zoom only, private messages after each lesson, 3–5 students in every class).
 - Alternatives: per-programme class sizes (the centre did not give one per programme).
+
+## D-054: No one-teacher promise; the whole team follows each child
+- Date: 2026-12-19
+- Decision: The site no longer promises one teacher for the whole course. The home H1 is "Lớp học hợp với con, cả đội ngũ Linglot theo sát từng con" / "A class that fits your child, and a whole team looking out for them.", and the share images, their alt text and `make-brand-assets.mjs` use the same words. Every "một thầy cô theo lớp suốt khóa" / "same teacher" point now speaks of the class teacher and the Linglot team following each child (setting, marking and correcting work, a comment after every lesson, progress tracked each week). The site never mentions a teacher changing. A dist test fails when "suốt khóa", "cả khóa", "same teacher", "one teacher", "whole course", "đổi thầy cô/giáo viên/người dạy", "không cố định" or "teacher changes" appears in a built page.
+- Why: the owner cannot promise the same teacher for a whole course; what Linglot stands behind is the quality of teaching and the team's attention to each child.
+- Alternatives: none considered.

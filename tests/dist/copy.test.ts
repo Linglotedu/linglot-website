@@ -97,6 +97,14 @@ describe('no placeholders on screen (orchestrator ruling)', () => {
   });
 });
 
+describe('no one-teacher promise (D-054)', () => {
+  it('no page promises the same teacher for the whole course, or mentions a teacher changing', () => {
+    const banned = /suốt\s+khóa|cả\s+khóa|same\s+teacher|one\s+teacher|whole\s+course|start\s+to\s+finish|đổi\s+(?:thầy\s+cô|giáo\s+viên|người\s+dạy)|không\s+cố\s+định|teachers?\s+(?:can\s+)?chang/i;
+    // Visible text and attributes (meta description, Open Graph alt), with no-break spaces as spaces.
+    for (const p of pages) expect(p.text.replace(/\u2060/g, ''), p.page).not.toMatch(banned);
+  });
+});
+
 describe('English copy (item 24, polish 12)', () => {
   it('drops the calques the critique named', () => {
     for (const p of pages.filter((x) => x.en)) {
@@ -107,7 +115,7 @@ describe('English copy (item 24, polish 12)', () => {
 
   it('the home and online-classes headlines read as natural English', () => {
     const t = (name: string) => pages.find((x) => x.page === name)!.text;
-    expect(t('en.html')).toContain('A class that fits your child, with the same teacher all the way through.');
+    expect(t('en.html')).toContain('A class that fits your child, and a whole team looking out for them.');
     expect(t('en/online-classes.html')).toContain('Online, and the teacher still knows exactly where your child is up to');
   });
 
