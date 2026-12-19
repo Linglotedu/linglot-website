@@ -247,3 +247,29 @@ test.describe('anchors and focus clear the sticky header', () => {
     expect(top).toBeGreaterThanOrEqual(await headerBottom(page));
   });
 });
+
+test('/thong-tin-phap-ly: a long email or company name wraps at 360 px instead of widening the page (D-039)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await open(page, '/thong-tin-phap-ly');
+  // The identity list appears only once the company fields are filled, so build one here with the
+  // page's own scoped-style attribute and the longest values the centre might enter.
+  const width = await page.evaluate(() => {
+    const doc = document.querySelector<HTMLElement>('.doc')!;
+    const scope = Array.from(doc.attributes).filter((a) => a.name.startsWith('data-astro-cid-'));
+    const el = (tag: string, text = '') => {
+      const e = document.createElement(tag);
+      for (const a of scope) e.setAttribute(a.name, a.value);
+      e.textContent = text;
+      return e;
+    };
+    const dl = el('dl');
+    for (const [k, v] of [
+      ['Email', 'tuyensinh.linglotacademy.vinh@gmail.com'],
+      ['Tên doanh nghiệp', 'CÔNG TY TNHH GIÁO DỤC VÀ ĐÀO TẠO NGOẠI NGỮ LINGLOT ACADEMY'],
+      ['Nơi cấp đăng ký kinh doanh', 'Sở Kế hoạch và Đầu tư tỉnh Nghệ An'],
+    ]) dl.append(el('dt', k), el('dd', v));
+    doc.querySelector('h2')!.after(dl);
+    return window.innerWidth;
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+});

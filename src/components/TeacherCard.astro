@@ -67,10 +67,10 @@ const maths = d.subjects.some((s) => /maths|toán/i.test(s));
     )}
     {(d.credentials.length > 0 || years > 0) && (
       <ul class="creds">
-        {years > 0 && <li><Icon name="badge-check" size={18} />{years} {yearsWord}</li>}
+        {years > 0 && <li><Icon name="badge-check" size={18} /><span>{years} {yearsWord}</span></li>}
         {/* The card in a list shows three; the profile page (link={false}) shows every one (SPEC2-5). */}
         {(link ? d.credentials.slice(0, 3) : d.credentials).map((c) => (
-          <li><Icon name="badge-check" size={18} />{pick(c.text)}{c.year && <span class="year"> · {c.year}</span>}</li>
+          <li><Icon name="badge-check" size={18} /><span>{pick(c.text)}{c.year && <span class="year"> ·&nbsp;{c.year}</span>}</span></li>
         ))}
       </ul>
     )}
@@ -96,6 +96,7 @@ const maths = d.subjects.some((s) => /maths|toán/i.test(s));
   .creds li { display: flex; gap: var(--space-2); align-items: flex-start; line-height: 1.45; }
   .creds :global(svg) { color: var(--blue); flex: none; margin-top: 0.1em; }
   .maths .creds :global(svg) { color: var(--teal); }
+  /* The text and its year are one flex item, so the year wraps with the words (D-039). */
   .year { color: var(--ink-soft); }
   .voice { margin-top: var(--space-4); font-style: normal; color: var(--ink); border-left: 3px solid var(--blue-tint); padding-left: var(--space-3); }
   .more { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); margin-top: var(--space-2); font-weight: var(--w-semibold); }

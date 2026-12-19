@@ -430,6 +430,12 @@ Each entry: date, decision, why, alternatives considered.
 - Why: once cô Hà's profile (`co-ha.md`) is published she would appear twice on /doi-ngu, once in "Ai đứng sau Linglot" and once as a card.
 - Alternatives: hiding the founder block whenever her profile is published (loses her own words at the top of the page); matching the founder to a teacher by name (names are written differently in the two places, "Cô Hà" and "Nguyễn Thu Hà").
 
+## D-039: Long values and credential years wrap on a 360 px screen
+- Date: 2026-12-19
+- Decision: The `dd` of the identity list on /thong-tin-phap-ly (and the company list on /ve-linglot) gets `min-width: 0; overflow-wrap: anywhere`, so an email of 30 or more characters wraps inside its column. On a teacher card, each credential's text and its year are one inline span next to the icon, with a no-break space inside "· 2020", so the year wraps with the words instead of becoming its own flex column. An e2e test builds the longest likely identity rows on /thong-tin-phap-ly at 360 px with the page's scoped styles and checks there is no sideways scroll.
+- Why: a readiness check of the live site found both at 360 px: the legal page scrolled sideways with a long email, and "· 2020" stood in a narrow column of its own when the credential text wrapped.
+- Alternatives: shortening what the centre may enter (the values are legal facts and must be written in full); stacking the legal list on phones (the two-column list reads well once a long value wraps).
+
 ## D-043: Groups of 3–5 for every subject, read from the programmes
 - Date: 2026-12-19
 - Decision: All four programmes state `groupSize: "3–5"`. The class-size FAQ says every class, Maths and English, has 3–5 students. /ve-linglot no longer hard-codes "lớp Tiếng Anh cũng nhỏ": its "Lớp nhỏ" paragraph uses the same sentence as the home page's "Sĩ số" fact (`classSizeFact`), which now says "Mỗi lớp Toán và Tiếng Anh có 3–5 học sinh." when every programme of both subjects has the same size, and its facts card shows "Sĩ số" when the size is common. A dist test checks that every "N–M học sinh / students / classes of N–M" on any page is the size of some published programme.
