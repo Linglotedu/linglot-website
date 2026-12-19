@@ -16,6 +16,11 @@ company:
   address: ""
   representative: ""
   founded: ""
+  # The education licence: shown on /thong-tin-phap-ly only once filled.
+  licence:
+    number: ""
+    date: ""
+    issuedBy: ""
 # The founder: fill only once she agrees to be named on the website. While the name is empty the
 # site shows no founder block and says "Linglot" where her name would go.
 founder:
@@ -26,8 +31,13 @@ founder:
   voice:
     vi: ""
   repliesOnZalo: false
+  # Her teacher profile's file name (e.g. co-ha): once that profile is published, the founder block
+  # shows its photo and links to it, and /doi-ngu does not list her twice.
+  teacher: ""
 # Full address of the in-person classes (street, ward). Empty: the site says "TP Vinh, Nghệ An".
 offlineAddress: ""
+# Opening hours of the in-person classes, shown on /lien-he next to the address. Empty: not shown.
+offlineHours: ""
 # How a lesson runs, for "Một buổi học cụ thể" on /hoc-online. Fill only what the centre confirms;
 # the block appears once one field is filled. Minutes and lessons per week are numbers only.
 lesson:

@@ -48,8 +48,12 @@ export const settingsSchema = z.object({
       representative: z.string().default(''),
       /** Year the centre was founded, e.g. "2019"; shown in the footer and on the legal page. */
       founded: z.string().regex(/^(\d{4})?$/, 'YYYY').default(''),
+      /** The education licence (D-044), shown as rows on /thong-tin-phap-ly once filled. */
+      licence: z
+        .object({ number: z.string().default(''), date: z.string().default(''), issuedBy: z.string().default('') })
+        .default({ number: '', date: '', issuedBy: '' }),
     })
-    .default({ name: '', taxCode: '', issuedBy: '', address: '', representative: '', founded: '' }),
+    .default({ name: '', taxCode: '', issuedBy: '', address: '', representative: '', founded: '', licence: { number: '', date: '', issuedBy: '' } }),
   /**
    * The founder, named only once she agrees (critique item 1). Empty: no founder block, no name in
    * the thank-you copy or beside the form. `name` is how parents address her ("Cô Hà" / "Ms Hà").
@@ -61,9 +65,17 @@ export const settingsSchema = z.object({
       voice: l10nLoose.default({ vi: '' }),
       /** She replies to parents' Zalo messages herself: her name goes in the thank-you and form copy. */
       repliesOnZalo: z.boolean().default(false),
+      /**
+       * Her teacher profile (a file name in src/content/teachers, e.g. "co-ha"), D-038. Once that
+       * profile is published, the founder block shows its photo and links to it, and /doi-ngu does
+       * not list her a second time. Empty or unpublished: nothing changes.
+       */
+      teacher: z.string().default(''),
     })
-    .default({ name: { vi: '' }, role: { vi: '' }, voice: { vi: '' }, repliesOnZalo: false }),
+    .default({ name: { vi: '' }, role: { vi: '' }, voice: { vi: '' }, repliesOnZalo: false, teacher: '' }),
   offlineAddress: z.union([l10nLoose, z.literal('')]).default(''),
+  /** Opening hours of the in-person classes (D-044), shown on /lien-he next to the address once filled. */
+  offlineHours: z.union([l10nLoose, z.literal('')]).default(''),
   /**
    * How a lesson runs (critique item 14), for "Một buổi học cụ thể" on /hoc-online: shown only
    * once filled. Numbers only in the first three; `notes` holds lines the centre confirms in its

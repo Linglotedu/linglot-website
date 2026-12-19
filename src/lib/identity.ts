@@ -4,14 +4,25 @@
  * fall back to wording that is already true ("Linglot", "TP Vinh, Nghệ An"). Never a placeholder.
  */
 import type { Lang } from '../i18n/routes';
+import { published } from '../content/query';
 
 type Text = { vi: string; en?: string };
 // Every field is optional here: the schema fills defaults for the site, but tests and scripts may
 // pass site.yaml as the CMS saved it, with empty optional fields left out (code-2-T1).
 interface IdentitySettings {
-  founder?: { name?: Partial<Text>; role?: Partial<Text>; voice?: Partial<Text>; repliesOnZalo?: boolean };
+  founder?: { name?: Partial<Text>; role?: Partial<Text>; voice?: Partial<Text>; repliesOnZalo?: boolean; teacher?: string };
   offlineAddress?: Partial<Text> | '';
-  company?: { name?: string; taxCode?: string; address?: string; founded?: string };
+  offlineHours?: Partial<Text> | '';
+  company?: {
+    name?: string;
+    taxCode?: string;
+    issuedBy?: string;
+    address?: string;
+    representative?: string;
+    founded?: string;
+    licence?: { number?: string; date?: string; issuedBy?: string };
+  };
+  email?: string;
 }
 
 const pick = (x: Partial<Text> | '' | undefined, lang: Lang) => (x ? ((lang === 'en' ? x.en || x.vi : x.vi) ?? '').trim() : '');
@@ -24,6 +35,20 @@ export function founderOf(s: IdentitySettings, lang: Lang) {
   const name = pick(s.founder?.name, lang);
   if (!name) return null;
   return { name, role: pick(s.founder?.role, lang), voice: pick(s.founder?.voice, lang) };
+}
+
+type TeacherRow = { id: string; data: { draft?: boolean } };
+
+/**
+ * The founder block and the teacher list of /doi-ngu together (D-038): `profile` is her published
+ * teacher profile when `founder.teacher` names one and the founder block is shown; `others` is the
+ * list to show as cards, without her when `profile` is set, so she does not appear twice.
+ */
+export function founderAndTeachers<T extends TeacherRow>(s: IdentitySettings, teachers: T[], lang: Lang) {
+  const founder = founderOf(s, lang);
+  const id = (s.founder?.teacher ?? '').trim();
+  const profile = founder && id ? (published(teachers).find((t) => t.id === id) ?? null) : null;
+  return { founder, profile, others: profile ? teachers.filter((t) => t.id !== profile.id) : teachers };
 }
 
 /**
@@ -64,4 +89,27 @@ export function companyParts(s: IdentitySettings, lang: Lang): string[] {
     c.address,
     c.founded && `${vi ? 'thành lập' : 'founded'} ${c.founded}`,
   ].filter((x): x is string => !!x);
+}
+
+/** Opening hours of the in-person classes, or '' while not filled in (D-044). */
+export const offlineHoursOf = (s: IdentitySettings, lang: Lang): string => pick(s.offlineHours, lang).replace(/[\s.,;]+$/, '');
+
+/** The identity rows of /thong-tin-phap-ly (Vietnamese only): only the filled ones (D-044). */
+export function legalRows(s: IdentitySettings): Array<{ k: string; v: string }> {
+  const c = s.company ?? {};
+  const l = c.licence ?? {};
+  return [
+    { k: 'Tên doanh nghiệp', v: c.name },
+    { k: 'Mã số thuế', v: c.taxCode },
+    { k: 'Nơi cấp đăng ký kinh doanh', v: c.issuedBy },
+    { k: 'Địa chỉ', v: c.address },
+    { k: 'Người đại diện', v: c.representative },
+    { k: 'Năm thành lập', v: c.founded },
+    { k: 'Giấy phép hoạt động giáo dục', v: l.number },
+    { k: 'Ngày cấp giấy phép', v: l.date },
+    { k: 'Cơ quan cấp giấy phép', v: l.issuedBy },
+    { k: 'Email', v: s.email },
+  ]
+    .map((x) => ({ k: x.k, v: (x.v ?? '').trim() }))
+    .filter((x) => x.v);
 }

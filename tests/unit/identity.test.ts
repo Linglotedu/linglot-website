@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { settingsSchema } from '../../src/content/schemas';
-import { CITY, companyParts, founderOf, inPersonPlace, mapsHref, replierOf } from '../../src/lib/identity';
+import { CITY, companyParts, founderAndTeachers, founderOf, inPersonPlace, legalRows, mapsHref, offlineHoursOf, replierOf } from '../../src/lib/identity';
 import { qrSvg } from '../../src/lib/qr';
 import { buildVcard } from '../../src/lib/vcard';
 import { zaloHref } from '../../src/lib/contact';
@@ -53,6 +53,64 @@ describe('identity from settings (critique items 1, 2, 4)', () => {
   it('the live settings file parses, whether the owner facts are filled or not', () => {
     expect(typeof site.founder.name.vi).toBe('string');
     expect(site.company.founded).toMatch(/^(\d{4})?$/);
+  });
+});
+
+describe('education licence and in-person opening hours (D-044)', () => {
+  it('shows neither while empty', () => {
+    expect(offlineHoursOf(empty, 'vi')).toBe('');
+    expect(offlineHoursOf(empty, 'en')).toBe('');
+    expect(legalRows(empty).map((r) => r.k)).toEqual([]);
+    expect(empty.company.licence).toEqual({ number: '', date: '', issuedBy: '' });
+  });
+
+  it('shows the filled ones: licence rows on the legal page, hours in each language', () => {
+    const s = settingsSchema.parse({
+      ...filled,
+      email: 'lienhe@example.com',
+      company: { ...filled.company, licence: { number: '123/QĐ-SGDĐT', issuedBy: 'Sở Giáo dục và Đào tạo tỉnh Nghệ An' } },
+      offlineHours: { vi: 'Thứ Hai đến thứ Bảy, 14h–21h.', en: 'Monday to Saturday, 2pm–9pm' },
+    });
+    const rows = legalRows(s);
+    expect(rows).toContainEqual({ k: 'Giấy phép hoạt động giáo dục', v: '123/QĐ-SGDĐT' });
+    expect(rows).toContainEqual({ k: 'Cơ quan cấp giấy phép', v: 'Sở Giáo dục và Đào tạo tỉnh Nghệ An' });
+    expect(rows.map((r) => r.k)).not.toContain('Ngày cấp giấy phép');
+    expect(rows.at(-1)).toEqual({ k: 'Email', v: 'lienhe@example.com' });
+    expect(offlineHoursOf(s, 'vi')).toBe('Thứ Hai đến thứ Bảy, 14h–21h');
+    expect(offlineHoursOf(s, 'en')).toBe('Monday to Saturday, 2pm–9pm');
+    expect(offlineHoursOf({ offlineHours: { vi: 'Thứ Bảy 8h–11h' } }, 'en')).toBe('Thứ Bảy 8h–11h');
+  });
+});
+
+describe('the founder and her teacher profile on /doi-ngu (D-038)', () => {
+  const teachers = [
+    { id: 'co-ha', data: { draft: false } },
+    { id: 'lam-nhi', data: { draft: false } },
+    { id: 'nhap', data: { draft: true } },
+  ];
+  const withTeacher = (teacher: string) => ({ ...filled, founder: { ...filled.founder, teacher } });
+
+  it('changes nothing while founder.teacher is empty', () => {
+    const r = founderAndTeachers(filled, teachers, 'vi');
+    expect(r.profile).toBeNull();
+    expect(r.others).toBe(teachers);
+    expect(r.founder?.name).toBe('Cô Hà');
+  });
+
+  it('pairs the founder block with her published profile and lists her only once', () => {
+    const r = founderAndTeachers(withTeacher('co-ha'), teachers, 'en');
+    expect(r.profile?.id).toBe('co-ha');
+    expect(r.others.map((t) => t.id)).toEqual(['lam-nhi', 'nhap']);
+  });
+
+  it('ignores a profile that is a draft or does not exist, and a profile without a named founder', () => {
+    expect(founderAndTeachers(withTeacher('nhap'), teachers, 'vi').profile).toBeNull();
+    expect(founderAndTeachers(withTeacher('khong-co'), teachers, 'vi').others).toHaveLength(3);
+    const unnamed = { ...empty, founder: { ...empty.founder, teacher: 'co-ha' } };
+    const r = founderAndTeachers(unnamed, teachers, 'vi');
+    expect(r.founder).toBeNull();
+    expect(r.profile).toBeNull();
+    expect(r.others).toHaveLength(3);
   });
 });
 

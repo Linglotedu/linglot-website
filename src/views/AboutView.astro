@@ -7,7 +7,8 @@ import Bubble from '../components/Bubble.astro';
 import FormSection from '../components/FormSection.astro';
 import { pagePath, type Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
-import { founderOf, inPersonPlace } from '../lib/identity';
+import FounderBlock from '../components/FounderBlock.astro';
+import { founderAndTeachers, inPersonPlace } from '../lib/identity';
 import { getTotals } from '../lib/totals';
 import { published } from '../content/query';
 import { isPostUrl } from '../lib/contact';
@@ -21,7 +22,7 @@ const { lang } = Astro.props;
 const vi = lang === 'vi';
 const s = await getSettings();
 const c = s.company;
-const founder = founderOf(s, lang);
+const { founder, profile } = founderAndTeachers(s, await getCollection('teachers'), lang);
 const inPerson = inPersonPlace(s, lang);
 const mathsSize = (await getEntry('programmes', 'toan'))?.data.groupSize;
 const totals = await getTotals();
@@ -77,12 +78,7 @@ const company = [
         : `Most classes are live on Zoom, so students can learn with Linglot teachers wherever they live. We also run in-person classes ${inPerson.street ? 'at' : 'in'} ${inPerson.text}.`}</p>
     </Fragment>
     {founder ? (
-      <Bubble slot="aside" tone="tint" tail="bl" class="founder">
-        <h2 class="h">{vi ? 'Ai đứng sau Linglot' : 'Who runs Linglot'}</h2>
-        <p class="f-name">{founder.name}</p>
-        {founder.role && <p class="f-role">{founder.role}</p>}
-        {founder.voice && <blockquote class="f-voice"><p>{founder.voice}</p></blockquote>}
-      </Bubble>
+      <FounderBlock slot="aside" lang={lang} founder={founder} profile={profile} />
     ) : (
       <div slot="aside" class="facts-card">
         <p class="facts-title">{vi ? 'Linglot trong vài dòng' : 'Linglot at a glance'}</p>
@@ -163,9 +159,6 @@ const company = [
   .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
   .two :global(.promise) p + p { margin-top: var(--space-3); }
   .links { display: grid; gap: var(--space-2); }
-  .f-name { font-size: var(--step-2); font-weight: var(--w-bold); }
-  .f-role { color: var(--ink-soft); }
-  .f-voice { margin: var(--space-4) 0 0; font-size: var(--step-1); line-height: 1.5; }
   .company { margin-top: var(--space-8); display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); }
   dd { margin: 0; }
   dt { color: var(--ink-soft); }

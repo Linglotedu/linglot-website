@@ -423,3 +423,15 @@ Each entry: date, decision, why, alternatives considered.
 - Decision: The Worker runs first on exactly `/admin` and `/admin/` (wrangler.jsonc `run_worker_first`) and answers 301 to `/admin/cms/`, with the Worker's security headers, `no-store` and `X-Robots-Tag: noindex, nofollow`. `/admin/cms/` and its files stay static assets under their own CSP. robots.txt keeps `Disallow: /admin/`.
 - Why: both addresses returned the site's 404 page, and `/admin` is what a person types to reach the CMS.
 - Alternatives: `public/_redirects` (it is not clear that `_headers` rules reach a static redirect, so the noindex header was not certain, and the Worker tests could not check it); `/admin/*` in `run_worker_first` (every CMS file would pass through the Worker and lose its own CSP).
+
+## D-038: The founder's own teacher profile goes with the founder block
+- Date: 2026-12-19
+- Decision: A new optional settings field `founder.teacher` holds the file name of her teacher profile (CMS: "Hồ sơ giáo viên của cô", a relation to the teachers collection). When it is set, the founder's name is filled and that profile is published, the founder block on /doi-ngu and /ve-linglot (one `FounderBlock` component) shows the profile's photo and a "Xem hồ sơ" link to it, and the /doi-ngu teacher grid leaves her card out. Unset, a draft or a missing profile, or an empty founder name: nothing changes. `founderAndTeachers()` in src/lib/identity.ts decides this; unit tests cover each case and a dist test checks the built pages whenever the settings and content make it apply.
+- Why: once cô Hà's profile (`co-ha.md`) is published she would appear twice on /doi-ngu, once in "Ai đứng sau Linglot" and once as a card.
+- Alternatives: hiding the founder block whenever her profile is published (loses her own words at the top of the page); matching the founder to a teacher by name (names are written differently in the two places, "Cô Hà" and "Nguyễn Thu Hà").
+
+## D-044: Two optional owner facts: the education licence and in-person opening hours
+- Date: 2026-12-19
+- Decision: `company.licence` (`number`, `date`, `issuedBy`, each optional) shows as rows "Giấy phép hoạt động giáo dục", "Ngày cấp giấy phép" and "Cơ quan cấp giấy phép" on /thong-tin-phap-ly, only the filled ones (`legalRows()`). `offlineHours` (vi/en) shows as "Giờ mở cửa: …" / "Opening hours: …" under the in-person address on /lien-he and /en/contact, only when filled (`offlineHoursOf()`). Both have CMS fields with Vietnamese labels and hints, empty keys in site.yaml, and filled values in tests/fixtures/site.filled.yaml; unit tests cover empty and filled, and a dist test checks the built pages against the settings.
+- Why: both are on the owner question list and had no field, so an answer could not be published without code.
+- Alternatives: putting the licence in `company.issuedBy` text (mixes the business registration with the education licence); writing the hours into the in-person note (an empty value would leave a half sentence).
