@@ -135,6 +135,9 @@ describe('where Linglot is (item 2)', () => {
   });
 
   it('shows the founder with her own profile once founder.teacher names a published one, and lists her once (D-038)', () => {
+    // `npm run verify:filled` publishes a founder profile with a photo (D-047), so this branch is built
+    // and checked before the real one goes live.
+    if (process.env.LINGLOT_FILLED === '1') expect(founderAndTeachers(site, loadTeachers(), 'vi').profile?.data.photo).toBeTruthy();
     for (const lang of ['vi', 'en'] as const) {
       const { founder, profile } = founderAndTeachers(site, loadTeachers(), lang);
       for (const p of [routes.teachers[lang]!, routes.about[lang]!]) {
@@ -145,6 +148,20 @@ describe('where Linglot is (item 2)', () => {
         }
         const block = part(h, /<div[^>]*class="[^"]*founder[\s\S]*?data-founder-profile[^>]*>/);
         expect(block, p).toContain(`href="${teacherPath(profile.id, lang)}"`);
+        expect(text(block), p).toContain(founder.name);
+        const img = part(block, /<img[^>]*class="f-photo[^>]*>/);
+        if (profile.data.photo) {
+          expect(img, p).toMatch(/src="\/_astro\/[^"]+\.(webp|jpe?g|png|avif)"/);
+          expect(img, p).toMatch(/srcset="[^"]*96w[^"]*192w/);
+          // Decorative: her name is written next to it. Astro writes an empty alt as a bare `alt`.
+          expect(img, p).toMatch(/\salt(=""|\s|>)/);
+          // In the /ve-linglot hero it loads first (the budget check requires it); on /doi-ngu it is below the hero.
+          if (p === routes.about[lang]) expect(img, p).toMatch(/fetchpriority="high"/);
+          else expect(img, p).not.toMatch(/fetchpriority/);
+          // The image file is in the build.
+          const src = img.match(/src="([^"]+)"/)![1];
+          expect(existsSync(join(DIST, src.slice(1))), p).toBe(true);
+        } else expect(img, p).toBe('');
       }
       // On /doi-ngu her profile link appears in the founder block only, never again as a card.
       if (founder && profile) expect(html(routes.teachers[lang]!).split(`href="${teacherPath(profile.id, lang)}"`)).toHaveLength(2);

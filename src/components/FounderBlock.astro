@@ -16,9 +16,14 @@ interface Props {
   founder: { name: string; role: string; voice: string };
   profile?: { id: string; data: { photo?: unknown } } | null;
   tail?: 'bl' | 'br';
+  /**
+   * The block sits in the page hero (/ve-linglot): the photo then loads at once with
+   * fetchpriority="high", as the budget check requires of a hero image (D-047).
+   */
+  inHero?: boolean;
 }
 
-const { lang, founder, profile, tail = 'bl' } = Astro.props;
+const { lang, founder, profile, tail = 'bl', inHero = false } = Astro.props;
 const vi = lang === 'vi';
 const photo =
   profile?.data.photo && typeof profile.data.photo === 'object' && 'src' in profile.data.photo ? (profile.data.photo as ImageMetadata) : undefined;
@@ -26,7 +31,17 @@ const photo =
 <Bubble tone="tint" tail={tail} class="founder">
   <h2 class="h">{vi ? 'Ai đứng sau Linglot' : 'Who runs Linglot'}</h2>
   <div class:list={['f-who', { 'has-photo': !!photo }]}>
-    {photo && <Image class="f-photo" src={photo} alt="" widths={[96, 192]} sizes="96px" />}
+    {photo && (
+      <Image
+        class="f-photo"
+        src={photo}
+        alt=""
+        widths={[96, 192]}
+        sizes="96px"
+        loading={inHero ? 'eager' : 'lazy'}
+        fetchpriority={inHero ? 'high' : undefined}
+      />
+    )}
     <div>
       <p class="f-name">{founder.name}</p>
       {founder.role && <p class="f-role">{founder.role}</p>}

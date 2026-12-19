@@ -87,7 +87,7 @@ const company = [
         : `Most classes are live on Zoom, so students can learn with Linglot teachers wherever they live. We also run in-person classes ${inPerson.street ? 'at' : 'in'} ${inPerson.text}.`}</p>
     </Fragment>
     {founder ? (
-      <FounderBlock slot="aside" lang={lang} founder={founder} profile={profile} />
+      <FounderBlock slot="aside" lang={lang} founder={founder} profile={profile} inHero />
     ) : (
       <div slot="aside" class="facts-card">
         <p class="facts-title">{vi ? 'Linglot trong vài dòng' : 'Linglot at a glance'}</p>
