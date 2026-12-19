@@ -13,10 +13,19 @@ only when something in the diff looks wrong. Environments: `production` and `pre
 required reviewer and self-review allowed; `production-content` with no reviewer.
 
 - [ ] Environments `production`, `production-content` and `preview` exist with the rules above.
-- [ ] `main` contains the cloud PR, and `local/launch-prep` is merged into it (docs only).
+- [ ] `main` contains the cloud PR (squash merge, no `Co-authored-by:` lines).
+- [ ] The launch-prep docs are copied onto `main`, not merged (after the squash the branches share no
+      history and a merge conflicts in 106 files):
+      `git checkout origin/local/launch-prep -- docs/app-subdomain-plan.md docs/cloudflare-setup.md docs/design-critique.md docs/launch-checklist.md docs/results-sources.md`,
+      then `git diff --cached --name-only` shows only `docs/`, so the push deploys as content.
 - [ ] The GitHub Actions deploy job is green: `verify`, D1 migrations applied remotely, then
       `wrangler deploy`.
-- [ ] Cloudflare → Workers: `linglot-website` has custom domains `linglot.vn` and `www.linglot.vn`.
+- [ ] Cloudflare → Workers: `linglot-website` has the custom domain `linglot.vn` only (D-015).
+- [ ] www: a proxied `AAAA www 100::` record and a Redirect Rule `www.linglot.vn/*` → 301
+      `https://linglot.vn/${1}` (runbook step 3).
+- [ ] Security → WAF → Rate limiting (the one rule the Free plan includes): path starts with `/api/`,
+      60 requests per 10 s per IP, block 10 s. High enough for parents on shared mobile IPs (D-016),
+      low enough that one script cannot use up the free daily Worker and D1 quotas.
 - [ ] The Worker secret `IP_SALT` is set (`wrangler secret put IP_SALT`, a long random string).
 - [ ] Web Analytics is on for linglot.vn (cookieless).
 
@@ -60,6 +69,9 @@ Test each row on a real phone, on mobile data, not Wi-Fi:
 - [ ] The Facebook link preview shows the blue share card with the Vietnamese title. Refresh it with the
       Sharing Debugger if an old preview is cached.
 - [ ] The Zalo link preview shows the share card.
+- [ ] On the thank-you page, "Lưu số Linglot" in the Facebook and Zalo browsers: does it add the
+      contact, save a file, or do nothing? If it does nothing, record it; the number is also printed
+      in the sentence above and on the call button.
 
 ## 5. Vietnamese networks
 
