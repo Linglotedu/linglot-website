@@ -14,7 +14,7 @@ const file = (date: string) =>
 
 describe('result dates as the CMS writes them', () => {
   it('Astro reads an unquoted full date as a Date: the case this guards', () => {
-    expect(parseYaml(file('2026-08-08')).date).toBeInstanceOf(Date);
+    expect((parseYaml(file('2026-08-08')) as { date: unknown }).date).toBeInstanceOf(Date);
   });
 
   it('accepts an unquoted full date and gives back the same YYYY-MM-DD text', () => {
