@@ -119,7 +119,7 @@ describe('where Linglot is (item 2)', () => {
       const h = html(p);
       const en = /<html[^>]*lang="en"/.test(h);
       if (!maps) expect(h, p).not.toContain('google.com/maps');
-      if (!founder) expect(text(h), p).not.toMatch(/Ai đứng sau Linglot|Who runs Linglot/);
+      if (!founder) expect(h, p).not.toMatch(/<h2 class="h">(Người\s+sáng\s+lập|Founder)<\/h2>/);
       const legal = company[en ? 'en' : 'vi'];
       const footer = text(part(h, /<footer[\s\S]*?<\/footer>/));
       if (legal.length) expect(footer, p).toContain(legal.join(' · '));
@@ -130,7 +130,7 @@ describe('where Linglot is (item 2)', () => {
     }
     for (const [p, lang] of [[routes.about.vi, 'vi'], [routes.about.en!, 'en']] as const) {
       const f = founderOf(site, lang);
-      if (f) expect(text(html(p)), p).toMatch(new RegExp(`(Ai đứng sau Linglot|Who runs Linglot) ${f.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+      if (f) expect(text(html(p)), p).toMatch(new RegExp(`(Người sáng lập|Founder) ${f.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     }
   });
 
