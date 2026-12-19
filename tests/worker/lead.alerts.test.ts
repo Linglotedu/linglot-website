@@ -2,6 +2,7 @@ import { createExecutionContext, env, waitOnExecutionContext } from 'cloudflare:
 import { describe, expect, it, vi } from 'vitest';
 import worker from '../../worker/index';
 import type { Env } from '../../worker/env';
+import { settings } from '../../worker/settings';
 import { fakeMail, leads, noJsForm, ORIGIN, postLead } from './helpers';
 
 const addr = { ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' };
@@ -65,7 +66,7 @@ describe('lead alerts', () => {
     const html = await res.text();
     expect(html).toContain('Chưa gửi được đăng ký');
     expect(html).toContain('value="Nguyễn Thị Lan"');
-    expect(html).toContain('https://zalo.me/0961704435');
+    expect(html).toContain(`https://zalo.me/${settings.zalo}`);
   });
   it('quotes the note line by line and keeps single-line fields on one line', async () => {
     const mail = fakeMail();
