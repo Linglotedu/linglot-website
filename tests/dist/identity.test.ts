@@ -92,7 +92,10 @@ describe('where Linglot is (item 2)', () => {
       const at = inPersonPlace(site, en ? 'en' : 'vi');
       expect(f, p).toContain(en ? `In-person classes ${at.street ? 'at' : 'in'} ${at.text}` : `Lớp trực tiếp tại ${at.text}`);
     }
-    expect(text(part(html(routes.contact.vi), /<li class="way-place[\s\S]*?<\/li>/))).toContain(`Lớp học trực tiếp ${inPersonPlace(site, 'vi').text} ${mapsHref(site) ? 'Xem trên Google Maps ' : ''}Phần lớn`);
+    const hours = offlineHoursOf(site, 'vi');
+    expect(text(part(html(routes.contact.vi), /<li class="way-place[\s\S]*?<\/li>/))).toContain(
+      `Lớp học trực tiếp ${inPersonPlace(site, 'vi').text} ${hours ? `Giờ mở cửa: ${hours} ` : ''}${mapsHref(site) ? 'Xem trên Google Maps ' : ''}Phần lớn`,
+    );
   });
 
   it('do not invite a second sign-up: the sticky bar offers the contact card instead (visual-2-V4)', () => {
