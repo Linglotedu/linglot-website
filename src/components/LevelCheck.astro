@@ -1,7 +1,7 @@
 ---
 /**
- * The offer (spec §8.1): the free level check, run by a named teacher on Zoom, with results on
- * Zalo; and the trial lesson, offered only when the right class has a free place.
+ * The offer (spec §8.1): the free 60-minute level check, online or in person, set, marked and
+ * commented on by a Linglot teacher; and the free trial lesson, when the right class has a place (D-053).
  */
 import Icon from './Icon.astro';
 import type { Lang } from '../i18n/routes';
@@ -21,20 +21,20 @@ const vi = lang === 'vi';
     <li>
       <Icon name="video" />
       <p>{vi
-        ? 'Con làm bài kiểm tra khoảng 30–45 phút qua Zoom, trực tiếp với một thầy cô Linglot. Bố mẹ biết tên người kiểm tra cho con.'
-        : 'Your child spends about 30–45 minutes on Zoom with a Linglot teacher; we tell you their name beforehand.'}</p>
+        ? 'Con làm bài kiểm tra 60 phút, online hoặc trực tiếp. Một thầy cô Linglot ra đề, chấm bài và nhận xét cho con; bố mẹ biết tên thầy cô đó.'
+        : 'Your child takes a 60-minute test, online or in person. A Linglot teacher sets it, marks it and comments on it, and we tell you who that teacher is.'}</p>
     </li>
     <li>
       <Icon name="message-circle" />
       <p>{vi
-        ? 'Sau buổi kiểm tra, Linglot nhắn bố mẹ qua Zalo: trình độ hiện tại của con, lớp nên học và các khung giờ lớp đó còn chỗ.'
-        : 'Afterwards we message you on Zalo with your child’s current level, the class we recommend and the times when that class still has places.'}</p>
+        ? 'Sau buổi kiểm tra, Linglot cho bố mẹ biết trình độ hiện tại của con, lớp nên học và các khung giờ lớp đó còn chỗ.'
+        : 'Afterwards we tell you your child’s current level, the class we recommend and the times when that class still has places.'}</p>
     </li>
     <li>
       <Icon name="users" />
       <p>{vi
-        ? 'Nếu lớp hợp với con còn chỗ, con được học thử một buổi cùng lớp trước khi bố mẹ quyết định.'
-        : 'If there’s room in the right class, your child can try one lesson before you decide.'}</p>
+        ? 'Nếu lớp hợp với con còn chỗ, con được học thử một buổi cùng lớp, không mất phí, trước khi bố mẹ quyết định.'
+        : 'If there’s room in the right class, your child can try one lesson for free before you decide.'}</p>
     </li>
   </ul>
 </div>

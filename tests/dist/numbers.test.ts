@@ -11,6 +11,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
+import { CLASS_FORMAT_SIZES } from '../../src/lib/classes';
 
 interface Result {
   exam: string;
@@ -180,7 +181,7 @@ describe('totals agree with the published results', () => {
     expect(wrong).toEqual([]);
   });
 
-  it('the Maths class size written on the Maths pages and in answers equals the programme\'s "Số học sinh mỗi lớp" (CONTENT-3-4)', () => {
+  it('the Maths class size written on the Maths pages and in answers equals the programme\'s "Số học sinh mỗi lớp", or is one of the class formats while it is empty (CONTENT-3-4, D-053)', () => {
     const maths = readdirSync('src/content/programmes')
       .map((f) => parse(/^---\n([\s\S]*?)\n---/.exec(readFileSync(join('src/content/programmes', f), 'utf8'))?.[1] ?? '{}'))
       .find((d) => d?.subject === 'maths');
@@ -191,23 +192,35 @@ describe('totals agree with the published results', () => {
       const re = onMaths
         ? /(\d+–\d+) (?:học sinh|bạn|students)|classes of (\d+–\d+)/g
         : /Lớp Toán(?::| có) (\d+–\d+)|Maths(?::| classes have| classes of) (\d+–\d+)/g;
-      for (const m of text.matchAll(re)) if ((m[1] ?? m[2]) !== size) wrong.push(`${page}: "${m[0]}" (Số học sinh mỗi lớp: "${size}")`);
+      for (const m of text.matchAll(re)) {
+        const n = m[1] ?? m[2];
+        if (size ? n !== size : !(CLASS_FORMAT_SIZES as readonly string[]).includes(n)) wrong.push(`${page}: "${m[0]}" (Số học sinh mỗi lớp: "${size}")`);
+      }
     }
     expect(wrong).toEqual([]);
   });
 
-  it('every class size a page states ("3–5 học sinh", "3–5 students") is a programme\'s "Số học sinh mỗi lớp" (D-043)', () => {
-    const sizes = new Set(
-      readdirSync('src/content/programmes')
+  it('every class size a page states ("3–5 học sinh", "3–5 students") is a programme\'s "Số học sinh mỗi lớp" or one of the class formats (D-043, D-053)', () => {
+    const sizes = new Set<string>([
+      ...CLASS_FORMAT_SIZES,
+      ...readdirSync('src/content/programmes')
         .map((f) => parse(/^---\n([\s\S]*?)\n---/.exec(readFileSync(join('src/content/programmes', f), 'utf8').replace(/\r\n/g, '\n'))?.[1] ?? '{}'))
         .filter((d) => d && d.draft !== true && d.groupSize)
         .map((d) => String(d.groupSize).trim()),
-    );
+    ]);
     const wrong: string[] = [];
     for (const { page, text } of pages) {
-      for (const m of text.matchAll(/(\d+–\d+) (?:học sinh|bạn|students)\b|classes of (\d+–\d+)/g)) {
+      for (const m of text.matchAll(/(\d+–\d+) (?:học sinh|bạn|students)\b|(?:classes|groups) of (\d+–\d+)/g)) {
         if (!sizes.has(m[1] ?? m[2])) wrong.push(`${page}: "${m[0]}" (Số học sinh mỗi lớp: ${[...sizes].join(', ') || 'none'})`);
       }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('no page says every class has the same size: Linglot runs one-to-one, small groups and larger classes (D-053)', () => {
+    const wrong: string[] = [];
+    for (const { page, text } of pages) {
+      for (const m of text.matchAll(/(?:Mỗi lớp(?: Toán và Tiếng Anh)? có|mỗi lớp|Lớp chỉ|Every class has|in classes of|classes have) \d+–\d+/g)) wrong.push(`${page}: "${m[0]}"`);
     }
     expect(wrong).toEqual([]);
   });

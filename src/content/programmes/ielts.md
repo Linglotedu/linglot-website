@@ -8,7 +8,6 @@ grades: ""
 goal:
   vi: Luyện bốn kỹ năng Nghe, Nói, Đọc, Viết cho kỳ thi IELTS.
   en: Practice in all four skills, Listening, Speaking, Reading and Writing, for the IELTS exam.
-groupSize: "3–5"
 classCodes: ["C1.1"]
 order: 3
 pageId: ielts

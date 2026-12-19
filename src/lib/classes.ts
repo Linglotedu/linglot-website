@@ -77,11 +77,25 @@ export function commonGroupSize(programmes: Array<{ groupSize?: string }>): stri
 }
 
 /**
- * The home page's "Sĩ số" fact (final review FE3-3), one sentence per subject, Maths first: the
+ * The class formats Linglot runs in every subject, English included (D-053): one-to-one
+ * tutoring, small groups of 3–5, groups of 10–15 and classes of 15–25, chosen by what each
+ * student needs. `CLASS_FORMATS` is the short sentence shown where a page talks about class size;
+ * `CLASS_FORMAT_SIZES` lists the group sizes a page may state (tests/dist/numbers.test.ts).
+ */
+export const CLASS_FORMAT_SIZES = ['3–5', '10–15', '15–25'] as const;
+export const CLASS_FORMATS = {
+  vi: 'Linglot chọn hình thức lớp hợp với con, từ kèm 1:1, nhóm nhỏ 3–5 bạn đến lớp đông hơn. Bài kiểm tra trình độ giúp chọn hình thức phù hợp.',
+  en: 'We choose the class format that suits your child, from one-to-one tutoring and small groups of 3–5 to larger classes. The level check helps decide which fits.',
+} as const;
+
+/**
+ * The home page's "Sĩ số" fact (final review FE3-3). Since D-053 no programme states a single
+ * size, and this is the class-formats sentence. Should a programme state its size again
+ * ("Số học sinh mỗi lớp"), that size is listed first, one sentence per subject, Maths first: the
  * subject's size when every programme of it has the same one, otherwise one sentence per sized
- * programme by name ("Lớp IELTS: 4–6 học sinh."). The "small too, we confirm on Zalo" sentence
- * appears only while no English programme states a size. When every programme of both subjects
- * has the same size, one sentence says so (D-043).
+ * programme by name ("Lớp IELTS: 4–6 học sinh."); the formats sentence follows while any
+ * programme states no size. When every programme of both subjects has the same size, one
+ * sentence says so (D-043).
  */
 export function classSizeFact(programmes: SizedProgramme[], lang: 'vi' | 'en'): string {
   const vi = lang === 'vi';
@@ -100,17 +114,6 @@ export function classSizeFact(programmes: SizedProgramme[], lang: 'vi' | 'en'): 
     if (sized.length === all.length && sizes.size === 1) out.push(line(subjectName(subject), [...sizes][0]));
     else for (const p of sized) out.push(line((vi ? p.title.vi : p.title.en || p.title.vi).trim(), p.groupSize!.trim()));
   }
-  const englishSized = programmes.some((p) => p.subject === 'english' && p.groupSize?.trim());
-  if (!englishSized && programmes.some((p) => p.subject === 'english')) {
-    out.push(
-      out.length
-        ? vi
-          ? 'Lớp Tiếng Anh cũng là lớp nhỏ; sĩ số từng lớp, Linglot báo khi bố mẹ nhắn Zalo.'
-          : 'English classes are small too; we confirm the size of each class on Zalo.'
-        : vi
-          ? 'Lớp nhỏ; sĩ số từng lớp, Linglot báo khi bố mẹ nhắn Zalo.'
-          : 'Classes are small; we confirm the size of each class on Zalo.',
-    );
-  }
+  if (programmes.some((p) => !p.groupSize?.trim())) out.push(CLASS_FORMATS[lang]);
   return out.join(' ');
 }

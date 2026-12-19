@@ -2,7 +2,7 @@ q:
   vi: "Con có phải tạo tài khoản Zoom không?"
   en: "Does my child need a Zoom account?"
 a:
-  vi: "Không. Linglot gửi đường link Zoom trước buổi học, con bấm vào là vào lớp. Con không phải tạo tài khoản hay khai thông tin cá nhân."
-  en: "No. We send the Zoom link before the lesson and your child clicks it to join. They never have to create an account or give personal details."
+  vi: "Không. Với lớp học qua Zoom, Linglot gửi đường link trước buổi học, con bấm vào là vào lớp, không phải tạo tài khoản hay khai thông tin cá nhân. Nếu lớp của con học qua Google Meet, bố mẹ nhắn Zalo để Linglot hướng dẫn cách vào lớp."
+  en: "No. For a class on Zoom, we send the link before the lesson and your child clicks it to join, without creating an account or giving personal details. If your child’s class uses Google Meet, message us on Zalo and we will explain how to join."
 order: 8
 pages: ["online"]

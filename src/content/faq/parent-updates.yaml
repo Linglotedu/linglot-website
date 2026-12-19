@@ -2,7 +2,7 @@ q:
   vi: "Làm sao bố mẹ biết con học ra sao?"
   en: "How will I know how my child is doing?"
 a:
-  vi: "Sau mỗi buổi học, thầy cô gửi nhận xét ngắn cho bố mẹ qua Zalo."
-  en: "After each lesson, the teacher sends parents a short note on Zalo."
+  vi: "Sau mỗi buổi học, thầy cô gửi nhận xét trong nhóm Zalo. Tình hình học tập của con được cập nhật cho bố mẹ hằng tuần. Khi cần trao đổi riêng, thầy cô nhắn riêng cho bố mẹ."
+  en: "After every lesson, the teacher posts a comment in the Zalo group. You get an update on your child’s progress every week, and when something needs a private word, the teacher messages you directly."
 order: 6
 pages: ["english", "english-exams", "ielts", "maths", "online"]

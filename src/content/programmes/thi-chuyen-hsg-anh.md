@@ -8,7 +8,6 @@ grades: ""
 goal:
   vi: Ôn thi vào lớp 10 chuyên và thi học sinh giỏi cấp tỉnh môn Tiếng Anh.
   en: Preparation for the grade 10 entrance exam to selective high schools and for provincial English HSG competitions.
-groupSize: "3–5"
 classCodes: ["B2.5", "B2.7", "B2.10", "C1.1"]
 order: 2
 pageId: english-exams

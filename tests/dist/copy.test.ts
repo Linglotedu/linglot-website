@@ -37,7 +37,7 @@ describe('headings (item 17)', () => {
 
   it('the binding is really applied: "trình độ" in a heading has a no-break space', () => {
     const h = pages.find((p) => p.page === 'hoc-online.html')!.html;
-    expect(h).toMatch(/<h3[^>]*>Kiểm\u00a0tra trình\u00a0độ qua Zoom<\/h3>/);
+    expect(h).toMatch(/<h3[^>]*>Kiểm\u00a0tra trình\u00a0độ miễn[ \u00a0]phí<\/h3>/);
   });
 
   it('heading-sized lines that are not headings bind their words too: FAQ questions, the results CTA (round 3)', () => {
@@ -107,7 +107,7 @@ describe('English copy (item 24, polish 12)', () => {
 
   it('the home and online-classes headlines read as natural English', () => {
     const t = (name: string) => pages.find((x) => x.page === name)!.text;
-    expect(t('en.html')).toContain('Small live online classes, with the same teacher all the way through.');
+    expect(t('en.html')).toContain('A class that fits your child, with the same teacher all the way through.');
     expect(t('en/online-classes.html')).toContain('Online, and the teacher still knows exactly where your child is up to');
   });
 

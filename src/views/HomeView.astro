@@ -56,15 +56,15 @@ const facts = [
     icon: 'calendar' as const,
     h: vi ? 'Lịch học' : 'Timetable',
     p: vi
-      ? 'Mỗi lớp học theo lịch cố định trong tuần. Sau buổi kiểm tra trình độ, Linglot gửi bố mẹ những khung giờ còn chỗ để chọn.'
-      : 'Each class meets at fixed times every week. After the level check we send you the times that still have a place.',
+      ? 'Giờ học xếp theo lịch của con. Sau buổi kiểm tra trình độ, Linglot gửi bố mẹ những khung giờ còn chỗ để chọn.'
+      : 'Lesson times fit your child’s timetable. After the level check we send you the times that still have a place.',
   },
   {
     icon: 'badge-check' as const,
     h: vi ? 'Kiểm tra trình độ' : 'Level check',
     p: vi
-      ? 'Miễn phí, khoảng 30–45 phút qua Zoom với một thầy cô Linglot. Trình độ của con và lớp đề xuất gửi bố mẹ qua Zalo.'
-      : 'Free, about 30–45 minutes on Zoom with a Linglot teacher. Your child’s level and the class we recommend come to you on Zalo.',
+      ? 'Miễn phí cho mọi học sinh đăng ký. Con làm bài 60 phút, online hoặc trực tiếp; một thầy cô Linglot ra đề, chấm bài và nhận xét.'
+      : 'Free for every student who registers. A 60-minute test, online or in person, set, marked and commented on by a Linglot teacher.',
   },
   {
     icon: 'square-pen' as const,
@@ -77,29 +77,29 @@ const facts = [
     icon: 'video' as const,
     h: vi ? 'Online hay tại lớp' : 'Online or in person',
     p: vi
-      ? `Linglot ưu tiên lớp online qua Zoom: con học ở nhà, ở tỉnh nào cũng học được. Linglot cũng có lớp học trực tiếp tại ${place}; bố mẹ nhắn Zalo để hỏi lịch.`
-      : `Online classes on Zoom come first: your child learns from home, wherever you live. We also run in-person classes ${inPerson.street ? 'at' : 'in'} ${place}; message us on Zalo for times.`,
+      ? `Linglot ưu tiên lớp online qua Zoom hoặc Google Meet: con học ở nhà, ở tỉnh nào cũng học được. Linglot cũng có lớp học trực tiếp tại ${place}; bố mẹ nhắn Zalo để hỏi lịch.`
+      : `Online classes on Zoom or Google Meet come first: your child learns from home, wherever you live. We also run in-person classes ${inPerson.street ? 'at' : 'in'} ${place}; message us on Zalo for times.`,
   },
 ];
 ---
 <Base
   lang={lang}
   pageId="home"
-  title={vi ? 'Linglot Academy · Tiếng Anh và Toán lớp 6–12, lớp online nhỏ' : 'Linglot Academy · English and Maths for grades 6–12, small online classes'}
+  title={vi ? 'Linglot Academy · Tiếng Anh và Toán lớp 6–12, online và trực tiếp' : 'Linglot Academy · English and Maths for grades 6–12, online and in person'}
   description={vi
-    ? 'Lớp online nhỏ qua Zoom, một thầy cô theo con suốt khóa, tin nhắn Zalo cho bố mẹ sau mỗi buổi. Tiếng Anh theo trình độ, IELTS, HSG, thi chuyên và Toán lớp 6–12.'
-    : 'Small live classes on Zoom, one teacher for the whole course, and a Zalo note to parents after every lesson. English by level, IELTS, HSG and selective-school exams, and Maths for grades 6–12.'}
+    ? 'Lớp học hợp với con, online hoặc trực tiếp, một thầy cô theo con suốt khóa, nhận xét sau mỗi buổi trong nhóm Zalo. Tiếng Anh theo trình độ, IELTS, HSG, thi chuyên và Toán lớp 6–12.'
+    : 'Classes that fit your child, online or in person, one teacher for the whole course, and a comment in the Zalo group after every lesson. English by level, IELTS, HSG and selective-school exams, and Maths for grades 6–12.'}
 >
   <PageHero lang={lang} size="large" eyebrow={vi ? 'Tiếng Anh & Toán · lớp 6–12' : 'English & Maths · grades 6–12'}>
     <Fragment slot="title">
       {vi
-        ? <>Lớp online nhỏ, một thầy cô theo con <Highlight>suốt khóa</Highlight></>
-        : <>Small live online classes, with <Highlight>the same teacher</Highlight> all the way through.</>}
+        ? <>Lớp học hợp với con, một thầy cô theo con <Highlight>suốt khóa</Highlight></>
+        : <>A class that fits your child, with <Highlight>the same teacher</Highlight> all the way through.</>}
     </Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Tiếng Anh, IELTS, thi HSG, thi chuyên và Toán lớp 6–12. Hết mỗi buổi, thầy cô nhắn bố mẹ qua Zalo.'
-        : 'English, IELTS, exam prep and Maths for grades 6–12. After every lesson, the teacher messages you on Zalo.'}</p>
+        ? 'Tiếng Anh, IELTS, thi HSG, thi chuyên và Toán lớp 6–12. Hết mỗi buổi, thầy cô gửi nhận xét trong nhóm Zalo.'
+        : 'English, IELTS, exam prep and Maths for grades 6–12. After every lesson, the teacher posts a comment in the Zalo group.'}</p>
     </Fragment>
     <ProofStrip slot="proof" lang={lang} inset />
     <div slot="aside">

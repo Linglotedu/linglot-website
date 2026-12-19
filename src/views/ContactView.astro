@@ -63,8 +63,8 @@ const ways: Way[] = [
     hours: hours ? (vi ? `Giờ mở cửa: ${hours}` : `Opening hours: ${hours}`) : undefined,
     links: maps ? [{ href: maps, text: vi ? 'Xem trên Google Maps' : 'Open in Google Maps' }] : [],
     note: vi
-      ? `Phần lớn các lớp học online qua Zoom; bố mẹ nhắn Zalo để hỏi lịch lớp trực tiếp.`
-      : `Most classes are online on Zoom; message us on Zalo to ask about in-person times.`,
+      ? `Phần lớn các lớp học online qua Zoom hoặc Google Meet; bố mẹ nhắn Zalo để hỏi lịch lớp trực tiếp.`
+      : `Most classes are online on Zoom or Google Meet; message us on Zalo to ask about in-person times.`,
   },
   ...(s.email ? [{ key: 'email', icon: 'mail' as const, h: 'Email', links: [{ href: `mailto:${s.email}`, text: s.email }] }] : []),
 ];

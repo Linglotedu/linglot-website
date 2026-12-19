@@ -17,9 +17,10 @@ export const FEE_INTRO = {
   en: 'The fee depends on the programme, the number of lessons a week and whether your child studies online or in person. Message us on Zalo and we will send you the exact fee the same day.',
 } as const;
 
+/** The level check and the one trial lesson are free (D-053). */
 export const FEE_FREE_CHECK = {
-  vi: 'Buổi kiểm tra trình độ không mất phí.',
-  en: 'The level check is free.',
+  vi: 'Kiểm tra trình độ và một buổi học thử không mất phí.',
+  en: 'The level check and one trial lesson are free.',
 } as const;
 
 export interface FeeTerm {

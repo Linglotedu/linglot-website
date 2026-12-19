@@ -145,7 +145,9 @@ describe('after-lesson note (item 9)', () => {
       const note = text(part(html(p), /<figure class="note[\s\S]*?<\/figure>/));
       expect(note, p).toMatch(/^Cô Cô giáo lớp B1\.7 21:05 · Thứ Ba Cô chào anh chị ạ\. Hôm nay lớp B1\.7 học/);
       expect(note, p).toContain('Dạ em cảm ơn cô ạ.');
-      expect(note, p).toMatch(/Ví dụ tin nhắn sau buổi học, đã ẩn tên học sinh$/);
+      // A comment to the class's Zalo group (D-053): no single child's score, so no name to hide.
+      expect(note, p).toMatch(/Ví dụ nhận xét thầy cô gửi trong nhóm Zalo sau buổi học$/);
+      expect(note, p).not.toMatch(/Con làm đúng/);
     }
   });
 });

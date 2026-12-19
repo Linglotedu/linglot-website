@@ -35,24 +35,34 @@ founder:
   # shows its photo and links to it, and /doi-ngu does not list her twice.
   teacher: ""
 # Full address of the in-person classes (street, ward). Empty: the site says "TP Vinh, Nghệ An".
-offlineAddress: ""
+offlineAddress:
+  vi: Số 137 Đại lộ Lê Nin (đối diện Lotte Mart), TP Vinh, Nghệ An
+  en: 137 Le Nin Avenue (opposite Lotte Mart), Vinh, Nghệ An
 # Opening hours of the in-person classes, shown on /lien-he next to the address. Empty: not shown.
 offlineHours: ""
 # How a lesson runs, for "Một buổi học cụ thể" on /hoc-online. Fill only what the centre confirms;
 # the block appears once one field is filled. Minutes and lessons per week are numbers only.
 lesson:
-  minutes: ""
+  minutes: "120"
   breakMinutes: ""
-  perWeek: ""
-  notes: []
+  perWeek: "1–2"
+  notes:
+    - vi: Giờ học xếp theo lịch của con, thường trong khoảng 14h–22h.
+      en: Lesson times fit your child’s timetable, usually between 2pm and 10pm.
+    - vi: Buổi học online được ghi hình để con xem lại.
+      en: Online lessons are recorded so your child can watch them again.
 # Fee terms for the "Học phí được tính thế nào" block (spec 8.6). Fill vi (and en) when the
 # centre confirms them; an empty field is not shown. Never put a price here.
 fees:
   paymentModel:
-    vi: ""
+    vi: Đóng theo khóa, mỗi khóa 20 buổi.
+    en: Per course; each course is 20 lessons.
   makeup:
-    vi: ""
+    vi: Con nghỉ buổi nào, Linglot bố trí buổi kèm riêng để con học lại phần đó.
+    en: If your child misses a lesson, we arrange a one-to-one session to catch up.
   refund:
-    vi: ""
+    vi: Học phí đã đóng không được hoàn lại.
+    en: Fees already paid are not refunded.
   neverCharged:
-    vi: ""
+    vi: Buổi kiểm tra trình độ và buổi học thử.
+    en: The level check and the trial lesson.

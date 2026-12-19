@@ -8,7 +8,7 @@ const t = await getTotals();
   pageId="english-exams"
   programme="thi-chuyen-hsg-anh"
   title="Ôn thi vào 10 chuyên Anh và thi HSG Tiếng Anh, học online"
-  description={`Ôn thi vào lớp 10 chuyên Anh và thi học sinh giỏi Tiếng Anh cấp tỉnh, lớp online nhỏ.${t.hsgAnh.count ? ` Năm ${t.hsgAnh.year}, ${t.hsgAnh.count} học sinh Linglot đạt giải HSG Tiếng Anh tỉnh Nghệ An.` : ''}`}
+  description={`Ôn thi vào lớp 10 chuyên Anh và thi học sinh giỏi Tiếng Anh cấp tỉnh, học online hoặc trực tiếp.${t.hsgAnh.count ? ` Năm ${t.hsgAnh.year}, ${t.hsgAnh.count} học sinh Linglot đạt giải HSG Tiếng Anh tỉnh Nghệ An.` : ''}`}
   eyebrow="Tiếng Anh · thi chuyên, HSG"
   exams={['hsg-anh', 'chuyen']}
   hero="prizes-rows"
@@ -21,6 +21,6 @@ const t = await getTotals();
   </Fragment>
   <Fragment slot="lesson">
     <p>Con luyện các dạng bài hay gặp trong đề thi chuyên và đề HSG, làm bài ngay trong giờ và được thầy cô chữa từng lỗi.</p>
-    <p>Thầy cô theo dõi những lỗi con hay mắc qua các buổi, giao bài luyện thêm đúng phần đó, và nhắn bố mẹ qua Zalo sau mỗi buổi học.</p>
+    <p>Thầy cô theo dõi những lỗi con hay mắc qua các buổi, giao bài luyện thêm đúng phần đó, và gửi nhận xét trong nhóm Zalo sau mỗi buổi học.</p>
   </Fragment>
 </ProgrammeView>

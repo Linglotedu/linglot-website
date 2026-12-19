@@ -12,7 +12,7 @@ const intro = ieltsIntro(published(await getCollection('results')).map((r) => r.
   pageId="ielts"
   programme="ielts"
   title="Luyện thi IELTS online cho học sinh THCS, THPT"
-  description={`Luyện đủ bốn kỹ năng IELTS trong lớp online nhỏ, dành cho học sinh THCS và THPT.${t.ielts.count ? ` Năm ${t.ielts.year}, ${t.ielts.count} học sinh Linglot đạt IELTS ${t.ielts.band}${t.ielts.topReading ? `, có bạn đạt ${t.ielts.topReading} kỹ năng Đọc` : ''}.` : ''}`}
+  description={`Luyện đủ bốn kỹ năng IELTS, học online hoặc trực tiếp, dành cho học sinh THCS và THPT.${t.ielts.count ? ` Năm ${t.ielts.year}, ${t.ielts.count} học sinh Linglot đạt IELTS ${t.ielts.band}${t.ielts.topReading ? `, có bạn đạt ${t.ielts.topReading} kỹ năng Đọc` : ''}.` : ''}`}
   eyebrow="Tiếng Anh · IELTS"
   exams={['ielts']}
   hero="ielts"
@@ -25,6 +25,6 @@ const intro = ieltsIntro(published(await getCollection('results')).map((r) => r.
   </Fragment>
   <Fragment slot="lesson">
     <p>Mỗi buổi luyện theo đúng dạng bài của đề IELTS. Phần Nói, con được nói trước lớp và nghe thầy cô góp ý ngay. Phần Viết, bài của con được chữa kỹ, chỉ rõ chỗ mất điểm.</p>
-    <p>Sau mỗi buổi, thầy cô nhắn bố mẹ qua Zalo con đang ở đâu so với mục tiêu và cần luyện thêm kỹ năng nào.</p>
+    <p>Sau mỗi buổi, thầy cô gửi nhận xét trong nhóm Zalo: con đang ở đâu so với mục tiêu và cần luyện thêm kỹ năng nào.</p>
   </Fragment>
 </ProgrammeView>

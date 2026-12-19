@@ -2,7 +2,7 @@ q:
   vi: "Con cần kiểm tra trình độ trước khi vào lớp không?"
   en: "Does my child need a level check before joining?"
 a:
-  vi: "Có. Buổi kiểm tra trình độ miễn phí, kéo dài khoảng 30–45 phút qua Zoom với một thầy cô Linglot. Kết quả được gửi cho bố mẹ qua Zalo."
-  en: "Yes. The level check is free and takes about 30–45 minutes on Zoom with a Linglot teacher. The result is sent to parents on Zalo."
+  vi: "Có. Mọi học sinh đăng ký đều được kiểm tra đầu vào miễn phí. Con làm bài 60 phút, online hoặc trực tiếp; một thầy cô Linglot ra đề, chấm bài và nhận xét cho con."
+  en: "Yes. Every student who registers takes a free level check. It lasts 60 minutes, online or in person, and a Linglot teacher sets the test, marks it and comments on your child’s work."
 order: 1
 pages: ["english", "english-exams", "ielts", "maths", "contact"]

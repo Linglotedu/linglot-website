@@ -22,7 +22,7 @@ import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
 import ProofStrip from '../components/ProofStrip.astro';
 import { groupResults, published, resultTeacherNames } from '../content/query';
-import { showMathsCodes, unplacedCodes } from '../lib/classes';
+import { CLASS_FORMATS, showMathsCodes, unplacedCodes } from '../lib/classes';
 import { t } from '../i18n/ui';
 import { pagePath, type Lang, type PageId } from '../i18n/routes';
 
@@ -122,7 +122,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
         {p.classCodes.length > 0 && <ClassCodes lang={lang} subject={p.subject} codes={hero === 'ladder' ? unplacedCodes(p.classCodes) : p.classCodes} />}
         <p class="body size">{p.groupSize
           ? (vi ? `Sĩ số: ${p.groupSize} học sinh mỗi lớp.` : `Class size: ${p.groupSize} students per class.`)
-          : (vi ? 'Lớp nhỏ. Sĩ số cụ thể của từng lớp, Linglot báo khi bố mẹ nhắn Zalo.' : 'Classes are small. We confirm the exact size of each class when you message us on Zalo.')}</p>
+          : CLASS_FORMATS[lang]}</p>
       </div>
     </section>
   )}

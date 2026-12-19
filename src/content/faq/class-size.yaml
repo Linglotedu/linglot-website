@@ -2,7 +2,7 @@ q:
   vi: "Mỗi lớp có bao nhiêu học sinh?"
   en: "How many students are in a class?"
 a:
-  vi: "Mỗi lớp có 3–5 học sinh, cả lớp Toán và lớp Tiếng Anh. Lớp ít người nên buổi nào thầy cô cũng nghe được con nói và xem được bài con làm."
-  en: "Every class has 3–5 students, in Maths and in English. With so few, the teacher hears your child speak and sees their work in every lesson."
+  vi: "Tùy nhu cầu của con. Linglot có kèm 1:1, nhóm nhỏ 3–5 bạn, nhóm 10–15 bạn và lớp 15–25 bạn, ở cả Toán và Tiếng Anh. Bài kiểm tra trình độ giúp chọn hình thức hợp với con."
+  en: "It depends on what your child needs. We run one-to-one tutoring, small groups of 3–5, groups of 10–15 and classes of 15–25, in Maths and in English. The level check helps decide which suits your child."
 order: 2
 pages: ["maths", "english", "english-exams", "ielts", "online"]
