@@ -22,7 +22,7 @@ import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
 import ProofStrip from '../components/ProofStrip.astro';
 import { groupResults, published, resultTeacherNames } from '../content/query';
-import { CLASS_FORMATS, showMathsCodes, unplacedCodes } from '../lib/classes';
+import { CLASS_FORMATS, unplacedCodes } from '../lib/classes';
 import { t } from '../i18n/ui';
 import { pagePath, type Lang, type PageId } from '../i18n/routes';
 
@@ -38,7 +38,6 @@ interface Props {
   eyebrow: string;
   /** Exams whose results appear on this page. */
   exams: Exam[];
-  resultsIntro?: string;
   /**
    * The page's own artefact in the hero's right column (critique item 6): the English class-code
    * ladder, a provincial prize block (with the winners listed: `prizes-rows`), or the top IELTS
@@ -47,7 +46,7 @@ interface Props {
   hero?: 'ladder' | 'prizes' | 'prizes-rows' | 'ielts';
 }
 
-const { lang, pageId, title, description, eyebrow, exams, resultsIntro, hero } = Astro.props;
+const { lang, pageId, title, description, eyebrow, exams, hero } = Astro.props;
 const vi = lang === 'vi';
 const entry = await getEntry('programmes', Astro.props.programme);
 if (!entry) throw new Error(`programme ${Astro.props.programme} is missing`);
@@ -70,13 +69,10 @@ const ieltsCount = groups.find((g) => g.exam === 'ielts')?.items.length ?? 0;
 const showStrip = !prizeGroup && !topIelts;
 // A roster already listed in the hero is not listed again below (visual-2-V5); the hero then links
 // to that group on the results page, and the section below shows only the other groups. When the
-// hero roster is the only group, the section stays as the page's intro sentence and the link to
-// every result (code-3-T2): the page passes an intro that points to the results page.
+// hero roster is the only group, the section is left out: the hero already links to the results.
 const heroRows = hero === 'prizes-rows' && !!prizeGroup;
 const listed = heroRows ? groups.filter((g) => g !== prizeGroup) : groups;
 const prizeHref = heroRows ? `${pagePath('results', lang)}#${prizeGroup!.id}` : '#results-title';
-// A lone Maths code is not shown (critique item 16), so the section then talks about classes, not codes.
-const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMathsCodes(p.classCodes));
 ---
 <Base lang={lang} pageId={pageId} title={title} description={description}>
   <PageHero lang={lang} eyebrow={eyebrow}>
@@ -96,10 +92,12 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
 
   <section class="section">
     <div class="container two">
-      <div>
-        <h2 class="h">{vi ? 'Dành cho ai' : 'Who it is for'}</h2>
-        <div class="prose body"><slot name="who" /></div>
-      </div>
+      {Astro.slots.has('who') && (
+        <div>
+          <h2 class="h">{vi ? 'Dành cho ai' : 'Who it is for'}</h2>
+          <div class="prose body"><slot name="who" /></div>
+        </div>
+      )}
       <div>
         <h2 class="h">{vi ? 'Buổi học' : 'Lessons'}</h2>
         <div class="prose body"><slot name="lesson" /></div>
@@ -112,7 +110,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
   {(p.classCodes.length > 0 || p.groupSize) && (
     <section class="section section--tint">
       <div class="container">
-        <h2 class="h" id="ma-lop">{codesShown ? (vi ? 'Mã lớp và hình thức lớp' : 'Classes and formats') : (vi ? 'Hình thức lớp' : 'Class formats')}</h2>
+        <h2 class="h" id="ma-lop">{vi ? 'Các lớp' : 'Classes'}</h2>
         {/* With the hero ladder, only the codes it cannot place are chips here (FE4-4). */}
         {p.classCodes.length > 0 && <ClassCodes lang={lang} subject={p.subject} codes={hero === 'ladder' ? unplacedCodes(p.classCodes) : p.classCodes} />}
         <p class="body size">{p.groupSize
@@ -129,12 +127,11 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
     </div>
   </section>
 
-  {groups.length > 0 && (
+  {listed.length > 0 && (
     <section class="section section--paper" aria-labelledby="results-title">
       <div class="container">
         <div class="section-head">
           <h2 id="results-title">{vi ? 'Thành tích' : 'Results'}</h2>
-          {resultsIntro && <p>{resultsIntro}</p>}
         </div>
         {listed.map((g) => <ResultGroup lang={lang} group={g} teachers={teacherNames} level={3} />)}
         <p class="more">

@@ -10,12 +10,12 @@ const exams = await getEntry('programmes', 'thi-chuyen-hsg-anh');
 const ielts = await getEntry('programmes', 'ielts');
 const tracks = [
   {
-    tag: 'Cambridge A2–C1',
+    tag: 'A2–C1',
     h: 'English by level',
     p: 'Listening, speaking, reading, writing, grammar and vocabulary, from A2 to C1.',
   },
   ...(exams && !exams.data.draft ? [{ tag: 'Selective entry and HSG', h: 'Selective-school and HSG English', p: exams.data.bodyEn ?? '' }] : []),
-  ...(ielts && !ielts.data.draft ? [{ tag: 'IELTS', h: 'IELTS for teens', p: ielts.data.bodyEn ?? '' }] : []),
+  ...(ielts && !ielts.data.draft ? [{ tag: 'IELTS', h: 'IELTS', p: ielts.data.bodyEn ?? '' }] : []),
 ];
 ---
 <ProgrammeView
@@ -23,20 +23,18 @@ const tracks = [
   pageId="english"
   programme="tieng-anh-cambridge"
   title="English by level, exams and IELTS"
-  description="English for grades 6–12 by Cambridge level, A2 to C1, plus selective-school, HSG and IELTS prep. Online or in Vinh. Free level check."
+  description="English for grades 6–12 by level, A2 to C1, plus selective-school, HSG and IELTS prep. Online or in Vinh. Free level check."
   eyebrow="Programme"
   exams={['cambridge', 'hsg-anh', 'chuyen', 'ielts']}
   hero="ladder"
-  resultsIntro="HSG prizes and IELTS scores, with the exam year."
 >
   <Fragment slot="h1">English by level, A2 to C1</Fragment>
   <Fragment slot="who">
-    <p>Students in grades 6–12.</p>
-    <p>It suits students with gaps to fill and strong students aiming for B2 or C1.</p>
+    <p>Students in grades 6–12 with gaps to fill, and strong students aiming for B2 or C1.</p>
   </Fragment>
   <Fragment slot="lesson">
     <p>The teacher asks each student to speak and corrects work in class.</p>
-    <p>At the end, the teacher sets homework.</p>
+    <p>Homework is set after every lesson.</p>
   </Fragment>
   <section class="section tracks-wrap" slot="extra">
     <div class="container">

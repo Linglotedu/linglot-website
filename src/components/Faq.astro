@@ -21,7 +21,8 @@ interface Props {
 
 const { lang, items } = Astro.props;
 const title = Astro.props.title ?? t(lang, 'faq.title');
-const terms = feeTerms(await getSettings(), lang);
+// A page that also asks the missed-lesson question does not repeat its answer under fees.
+const terms = feeTerms(await getSettings(), lang, items.some((i) => i.id === 'make-up-lessons') ? ['makeup'] : []);
 const qa = items
   .filter((i) => i.data.draft !== true)
   .sort((a, b) => a.data.order - b.data.order)

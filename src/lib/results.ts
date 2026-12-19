@@ -113,12 +113,12 @@ export function bindNames(text: string): string {
   return text.replace(/Nghệ An/g, 'Nghệ\u00a0An').replace(/Khuyến khích/g, 'Khuyến\u00a0khích');
 }
 
-/** The exam in two words, for the short rows on a phone: "HSG Toán", "HSG Anh", "IELTS". */
+/** The exam in a few words, for the short rows on a phone: "HSG Toán", "HSG Tiếng Anh", "IELTS". */
 export function examShort(exam: string, lang: Lang): string {
   const vi = lang === 'vi';
   const names: Record<string, [string, string]> = {
     'hsg-toan': ['HSG Toán', 'Maths HSG'],
-    'hsg-anh': ['HSG Anh', 'English HSG'],
+    'hsg-anh': ['HSG Tiếng Anh', 'English HSG'],
     ielts: ['IELTS', 'IELTS'],
     chuyen: ['Thi chuyên', 'Selective'],
     cambridge: ['Cambridge', 'Cambridge'],
@@ -127,29 +127,18 @@ export function examShort(exam: string, lang: Lang): string {
   return (names[exam] ?? names.other)[vi ? 0 : 1];
 }
 
-/** The prize breakdown as the stats strip words it: "6 Nhì · 4 Ba · 2 Khuyến khích" / "6 second prizes · 2 honourable mentions". */
+/** The prize breakdown as the stats strip words it: "6 giải Nhì · 4 giải Ba" / "6 second prizes · 2 honourable mentions". */
 export function prizeBreakdown(prizes: Array<[string, number]>, lang: Lang): string {
   return bindNames(
     prizes
       .map(([prize, n]) => {
         const p = prizeShort(prize, lang);
-        if (lang === 'vi') return `${n} ${p}`;
+        if (lang === 'vi') return `${n} giải ${p}`;
         const noun = /mention$/i.test(p) ? p.toLowerCase() : `${p.toLowerCase()} prize`;
         return `${n} ${noun}${n > 1 ? 's' : ''}`;
       })
       .join(' · '),
   );
-}
-
-/**
- * The results intro on /tieng-anh/ielts (final review CONTENT-3-7): it promises every skill score
- * only while every IELTS result has them, and the test month only while every date has a month.
- */
-export function ieltsIntro(results: Array<{ exam: string; date: string; scores?: unknown }>): string {
-  const ielts = results.filter((r) => r.exam === 'ielts');
-  const skills = ielts.length > 0 && ielts.every((r) => !!r.scores);
-  const months = ielts.length > 0 && ielts.every((r) => /^\d{4}-\d{2}/.test(r.date));
-  return `Điểm IELTS của học sinh Linglot, kèm ${skills ? 'điểm bốn kỹ năng và ' : ''}${months ? 'tháng' : 'năm'} thi.`;
 }
 
 /**

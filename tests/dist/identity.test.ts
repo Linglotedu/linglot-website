@@ -63,8 +63,8 @@ describe('thank-you pages (item 4)', () => {
     const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const cap = (x: string) => `${x[0].toUpperCase()}${x.slice(1)}`;
     for (const [p, re] of [
-      [routes.thanks.vi, new RegExp(`${esc(cap(who.vi))} thường nhắn Zalo trong 1–2 giờ \\(8h–22h\\), từ số (\\d{4} \\d{3} \\d{3})`)],
-      [routes.thanks.en!, new RegExp(`${esc(cap(who.en))} usually messages? you on Zalo from (\\d{4} \\d{3} \\d{3}) within 1–2 hours \\(8am–10pm\\)`)],
+      [routes.thanks.vi, new RegExp(`${esc(cap(who.vi))} nhắn Zalo từ số (\\d{4} \\d{3} \\d{3}), thường trong 1–2 giờ \\(8h–22h\\)`)],
+      [routes.thanks.en!, new RegExp(`${esc(cap(who.en))} usually messages? you on Zalo within 1–2 hours, 8am–10pm, from (\\d{4} \\d{3} \\d{3})`)],
     ] as const) {
       const h = html(p);
       expect(text(h).match(re)?.[1], p).toBe(formatPhone(site.zalo));
@@ -91,7 +91,7 @@ describe('where Linglot is (item 2)', () => {
       // The city until the street address is filled, then the address (inPersonPlace).
       const en = /<html[^>]*lang="en"/.test(html(p));
       const at = inPersonPlace(site, en ? 'en' : 'vi');
-      expect(f, p).toContain(en ? `In-person classes ${at.street ? 'at' : 'in'} ${at.text}` : `Lớp trực tiếp tại ${at.text}`);
+      expect(f, p).toContain(en ? `In-person classes ${at.street ? 'at' : 'in'} ${at.text}` : `Lớp trực tiếp: ${at.text}`);
     }
     const hours = offlineHoursOf(site, 'vi');
     expect(text(part(html(routes.contact.vi), /<li class="way-place[\s\S]*?<\/li>/))).toContain(

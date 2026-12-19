@@ -273,7 +273,7 @@ báo anh Trí, kèm câu trả lời của cô.
   chương trình, `src/i18n/ui.ts`). Cập nhật hằng tuần và nhắn riêng chỉ ghi trong `parent-updates.yaml`.
 - **Giờ học xếp theo lịch của con** (ô “Lịch học” ở trang chủ, trang Lịch học). Số phút, số buổi mỗi tuần,
   khung giờ và việc ghi hình buổi học chỉ nằm trong `lesson` của `site.yaml`.
-- **Hình thức lớp**: kèm 1:1, nhóm 3–5 bạn, nhóm 10–15 bạn, lớp 15–25 bạn (`CLASS_FORMATS` trong
+- **Hình thức lớp**: web ghi “Kèm 1:1, nhóm 3–5 bạn hoặc lớp 10–25 bạn.” (`CLASS_FORMATS` trong
   `src/lib/classes.ts`; câu hỏi `class-size.yaml`).
 - **Tiêu đề trang chủ** “Tiếng Anh và Toán lớp 6–12, online và tại Vinh” (`src/views/HomeView.astro`), cùng câu
   trên ảnh chia sẻ (`scripts/make-brand-assets.mjs`) và chữ mô tả ảnh (`src/components/Seo.astro`).
@@ -292,7 +292,7 @@ Khi thêm kết quả đầu tiên của một năm mới, báo người nhờ �
 chuyển số liệu sang năm mới. Chỗ viết tay sau thì phải sửa khi số thành tích thay đổi
 (lệnh `npm run verify` báo lỗi và chỉ ra trang nào còn ghi số cũ):
 
-- `src/content/stats/stats.yaml`: con số, diễn giải và dòng phụ `detail` (ví dụ “6 Nhì · 4 Ba · 2 Khuyến
+- `src/content/stats/stats.yaml`: con số, diễn giải và dòng phụ `detail` (ví dụ “6 giải Nhì · 4 giải Ba · 2 giải Khuyến
   khích”, “3 học sinh đạt IELTS 8.0”, “1 bạn đạt 9.0 kỹ năng Đọc”).
 
 Phần giới thiệu của các chương trình (`src/content/programmes/*.md`) không ghi con số tổng (D-054): khối
@@ -323,8 +323,9 @@ dồn nhiều năm mà không nói rõ.
    phí”). Không viết “đang cập nhật”: ô chưa có thông tin thì để trống, web tự ẩn khối đó.
 4. **Chỉ đăng khi gia đình đã đồng ý** (`consent: true`). Không đăng ngày sinh, số báo danh, ảnh giấy
    chứng nhận chưa che.
-5. **Tiếng Việt viết trước**, giọng phụ huynh miền Bắc – Trung: “phụ huynh” ở tiêu đề và form, “anh/chị”
-   khi nói với phụ huynh trong form, “bố mẹ” trong đoạn văn, “con” để chỉ học sinh. Không dùng “bé”,
+5. **Tiếng Việt viết trước**, giọng phụ huynh miền Bắc – Trung: gọi phụ huynh là “bố mẹ” ở mọi chỗ (trừ
+   trang Chính sách bảo mật, Thông tin pháp lý và hai câu đồng ý trong form), “con” để chỉ học sinh. Viết
+   “Tiếng Anh”, “Toán” có chữ hoa; “kiểm tra trình độ”, “học bù”; giờ dạng 14h–22h. Không dùng “bé”,
    “ba mẹ”, “học viên” (viết “học sinh”). Trung tâm tự xưng “Linglot” hoặc “thầy cô Linglot”.
 6. **Tiếng Anh** viết tự nhiên, không dịch từng chữ, không nói điều tiếng Việt không nói. Gọi học sinh
    là “students” hoặc “teens”, không dùng “kids”. Bản tiếng Anh cần anh Trí hoặc cô Hà duyệt.

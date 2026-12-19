@@ -10,18 +10,15 @@ const t = await getTotals();
   pageId="maths"
   programme="toan"
   title="Maths for grades 6–12, online and in Vinh"
-  description={`Maths for grades 6–12: foundations, grade 10 entrance, selective-school, graduation and HSG exams. Online or in Vinh.${t.hsgToan.count ? ` In ${t.hsgToan.year}, Linglot students won ${t.hsgToan.count} ${prizeNoun('hsg-toan', 'en', t.hsgToan.count)}.` : ''}`}
+  description={`Maths for grades 6–12, from foundations to HSG. Online or in Vinh.${t.hsgToan.count ? ` In ${t.hsgToan.year}, Linglot students won ${t.hsgToan.count} ${prizeNoun('hsg-toan', 'en', t.hsgToan.count)}.` : ''}`}
   eyebrow="Programme"
   exams={['hsg-toan']}
   hero="prizes"
 >
   <Fragment slot="h1">Maths for grades 6–12</Fragment>
-  <Fragment slot="who">
-    <p>Grades 6–12, from the basics to the provincial HSG.</p>
-  </Fragment>
   <Fragment slot="lesson">
-    <p>The teacher checks the working, finds the wrong step and corrects it in class.</p>
-    <p>Students are asked to explain each step.</p>
+    <p>The teacher finds the wrong step and corrects it in class.</p>
+    <p>Students explain each step.</p>
   </Fragment>
   <MathsTracks slot="extra" lang="en" />
 </ProgrammeView>

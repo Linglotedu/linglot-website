@@ -29,28 +29,28 @@ const lesson = lessonFacts(await getSettings(), lang);
 
 const needs: Array<{ icon: IconName; text: string }> = vi
   ? [
-      { icon: 'video', text: 'Máy tính hoặc máy tính bảng có camera. Điện thoại dùng được nhưng màn hình nhỏ.' },
+      { icon: 'video', text: 'Máy tính hoặc máy tính bảng có camera. Điện thoại cũng dùng được.' },
       { icon: 'message-circle', text: 'Tai nghe có mic.' },
-      { icon: 'check', text: 'Góc yên tĩnh, đủ sáng, wifi ổn định.' },
-      { icon: 'send', text: 'Link vào lớp, Linglot gửi trước buổi học. Lớp Zoom không cần tạo tài khoản.' },
+      { icon: 'check', text: 'Wifi ổn định.' },
+      { icon: 'send', text: 'Linglot gửi link vào lớp trước buổi học. Lớp Zoom không cần tài khoản.' },
     ]
   : [
-      { icon: 'video', text: 'A computer or tablet with a camera. A phone works, but the screen is small.' },
+      { icon: 'video', text: 'A computer or tablet with a camera. A phone also works.' },
       { icon: 'message-circle', text: 'A headset with a microphone.' },
-      { icon: 'check', text: 'A quiet, well-lit spot with steady wifi.' },
-      { icon: 'send', text: 'The class link, sent before each lesson. No Zoom account is needed.' },
+      { icon: 'check', text: 'Steady wifi.' },
+      { icon: 'send', text: 'We send the class link before each lesson. Zoom needs no account.' },
     ];
 ---
 <Base
   lang={lang}
   pageId="online"
-  title={vi ? 'Học online qua Zoom và Google Meet' : 'Online classes on Zoom and Google Meet'}
+  title={vi ? 'Học online qua Zoom hoặc Google Meet' : 'Online classes on Zoom or Google Meet'}
   description={vi
-    ? 'Lớp online của Linglot học qua Zoom hoặc Google Meet. Lịch học, con cần chuẩn bị gì, nghỉ học thì sao và an toàn khi học online.'
-    : 'Linglot’s online classes use Zoom or Google Meet. Timetable, what your child needs, missed lessons and safety in online classes.'}
+    ? 'Lớp online của Linglot học qua Zoom hoặc Google Meet. Lịch học, cần chuẩn bị gì, nghỉ học và an toàn trong lớp online.'
+    : 'Linglot’s online classes use Zoom or Google Meet. Timetable, what your child needs, missed lessons and safety.'}
 >
   <PageHero lang={lang} eyebrow={vi ? 'Học online' : 'Online classes'}>
-    <Fragment slot="title">{vi ? 'Lớp học qua Zoom và Google Meet' : 'Classes on Zoom and Google Meet'}</Fragment>
+    <Fragment slot="title">{vi ? 'Lớp online qua Zoom hoặc Google Meet' : 'Classes on Zoom or Google Meet'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
         ? 'Con học ở nhà, bật camera, với các bạn cùng trình độ.'
@@ -77,7 +77,7 @@ const needs: Array<{ icon: IconName; text: string }> = vi
   <section class="section section--paper">
     <div class="container two">
       <div>
-        <h2 class="h">{vi ? 'Con cần chuẩn bị' : 'What your child needs'}</h2>
+        <h2 class="h">{vi ? 'Chuẩn bị' : 'What your child needs'}</h2>
         <ul class="needs">
           {needs.map((n) => (
             <li><Icon name={n.icon} /><span>{n.text}</span></li>
@@ -88,8 +88,8 @@ const needs: Array<{ icon: IconName; text: string }> = vi
         <div>
           <h2 class="h">{vi ? 'Nghỉ học' : 'Missed lessons'}</h2>
           <p>{vi
-            ? 'Nhắn Zalo cho Linglot, báo trước nếu được. Linglot xếp một buổi kèm riêng để con học lại.'
-            : 'Let us know on Zalo, ideally in advance. We set up a one-to-one session to catch up.'}</p>
+            ? 'Bố mẹ nhắn Zalo báo Linglot, trước buổi học nếu có thể. Linglot xếp một buổi kèm riêng để con học bù.'
+            : 'Tell us on Zalo, in advance if you can. We arrange a one-to-one session to catch up.'}</p>
         </div>
         <Bubble tone="white" tail="br" class="safe">
           <h2 class="h">{vi ? 'An toàn' : 'Safety'}</h2>

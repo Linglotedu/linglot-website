@@ -40,12 +40,9 @@ const englishSize = programmes.find((p) => p.pageId === 'english')?.groupSize;
   {maths && (
     <div class="subj maths">
       <p class="name"><a href={pagePath('maths', lang)}>{vi ? 'Toán' : 'Maths'}</a>{maths.groupSize && <span class="size"> · {maths.groupSize} {vi ? 'học sinh mỗi lớp' : 'students per class'}</span>}</p>
-      <ClassCodes lang={lang} subject="maths" codes={maths.classCodes} />
+      <ClassCodes lang={lang} subject="maths" codes={maths.classCodes} note={false} />
     </div>
   )}
-  <p class="foot">{vi
-    ? 'Sau buổi kiểm tra, Linglot giới thiệu thầy cô dạy lớp.'
-    : 'After the level check, we tell you who teaches the class.'}</p>
 </div>
 
 <style>

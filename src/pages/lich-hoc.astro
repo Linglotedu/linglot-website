@@ -25,11 +25,11 @@ const steps = [
   lang="vi"
   pageId="schedule"
   title="Lịch học và đăng ký"
-  description="Đăng ký học ở Linglot: nhắn Zalo, kiểm tra trình độ miễn phí, nhận lớp đề xuất và học phí, vào lớp. Xem lịch học và mã lớp."
+  description="Đăng ký học ở Linglot: nhắn Zalo, kiểm tra trình độ miễn phí, nhận lớp và học phí, rồi vào lớp. Giờ học và các lớp đang mở."
 >
   <PageHero lang="vi" eyebrow="Linglot Academy">
     <Fragment slot="title">Lịch học và đăng ký</Fragment>
-    <Fragment slot="lead"><p>Lịch học gửi qua Zalo khi xếp lớp.</p></Fragment>
+    <Fragment slot="lead"><p>Linglot gửi lịch học qua Zalo khi xếp lớp.</p></Fragment>
   </PageHero>
 
   <section class="section section--paper">
@@ -46,13 +46,12 @@ const steps = [
   <section class="section">
     <div class="container two">
       <div>
-        <h2 class="h">Lịch học</h2>
-        <p>Giờ học theo lịch của con, thường từ 14h đến 22h. Lịch có thể đổi theo khóa.</p>
-        <p>Lớp online học qua Zoom hoặc Google Meet. Lớp trực tiếp tại Vinh.</p>
-        <p>Xem thêm: <a href={pagePath('online', 'vi')}>Học online</a>.</p>
+        <h2 class="h">Giờ học</h2>
+        <p>Linglot xếp giờ theo lịch của con, thường 14h–22h. Giờ học có thể đổi khi sang khóa mới.</p>
+        <p>Online qua Zoom hoặc Google Meet. Trực tiếp tại Vinh.</p>
       </div>
       <div>
-        <h2 class="h">Mã lớp</h2>
+        <h2 class="h">Các lớp</h2>
         <ul class="progs">
           {programmes.map((p) => (
             <li>

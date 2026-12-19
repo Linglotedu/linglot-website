@@ -14,17 +14,19 @@ interface Props {
   codes: string[];
   /** Leave the chips out (the page already shows them, e.g. in the hero ladder). */
   chips?: boolean;
+  /** The Maths sentence shown instead of a lone code; off where the page does not need it. */
+  note?: boolean;
 }
 
-const { lang, subject, codes, chips = true } = Astro.props;
+const { lang, subject, codes, chips = true, note = true } = Astro.props;
 const vi = lang === 'vi';
 const showChips = chips && codes.length > 0 && (subject === 'english' || showMathsCodes(codes));
 ---
 {showChips && <p class="chips">{codes.map((c) => <ClassChip code={c} subject={subject} />)}</p>}
-{subject === 'maths' && !showMathsCodes(codes) && (
+{note && subject === 'maths' && !showMathsCodes(codes) && (
   <p class="explain">{vi
-    ? 'Lớp Toán xếp theo khối. Sau buổi kiểm tra, Linglot báo lớp nào còn chỗ.'
-    : 'Maths classes go by school grade. After the level check, we tell you which have places.'}</p>
+    ? 'Toán xếp lớp theo khối.'
+    : 'Maths classes are by school grade.'}</p>
 )}
 
 <style>

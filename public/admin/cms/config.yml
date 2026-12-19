@@ -395,7 +395,7 @@ collections:
                 label: Dòng phụ (sau năm, chữ nhỏ)
                 widget: object
                 required: false
-                hint: 'Ví dụ: 6 Nhì · 4 Ba · 2 Khuyến khích. Số giải phải khớp với bảng vàng.'
+                hint: 'Ví dụ: 6 giải Nhì · 4 giải Ba · 2 giải Khuyến khích. Số giải phải khớp với bảng vàng.'
                 fields:
                   - { name: vi, label: Tiếng Việt, widget: string, required: false }
                   - { name: en, label: Tiếng Anh, widget: string, required: false }

@@ -17,12 +17,8 @@ const title = Astro.props.title ?? (vi ? 'Cách thầy cô làm việc' : 'How t
 const points: Array<{ h: string; p: string }> = vi
   ? [
       {
-        h: 'Theo dõi hằng tuần',
-        p: 'Thầy cô và đội ngũ Linglot cập nhật tiến độ của con.',
-      },
-      {
         h: 'Nhận xét sau mỗi buổi',
-        p: 'Thầy cô gửi nhận xét vào nhóm Zalo: học gì, làm tốt phần nào, cần ôn gì.',
+        p: 'Thầy cô gửi vào nhóm Zalo: học gì, làm tốt phần nào, cần ôn gì.',
       },
       {
         h: 'Kiểm tra trình độ',
@@ -31,16 +27,12 @@ const points: Array<{ h: string; p: string }> = vi
     ]
   : [
       {
-        h: 'Weekly updates',
-        p: 'Teachers and the Linglot team update you on your child’s progress.',
-      },
-      {
         h: 'Feedback after every lesson',
-        p: 'The teacher posts feedback in the Zalo group: what was covered, what went well, what to practise.',
+        p: 'The teacher posts in the Zalo group: what was covered, what went well, what to practise.',
       },
       {
         h: 'Level check',
-        p: 'A teacher sets, marks and comments on it.',
+        p: 'A teacher sets and marks it.',
       },
     ];
 ---

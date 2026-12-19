@@ -2,15 +2,14 @@
 /**
  * How fees work (spec §8.6, critique item 10). Fees are not published, so this opens with the
  * shared fee sentence (src/lib/fees.ts: what a fee depends on, how to get it the same day), then
- * what parents know up front: the free level check, the fee terms the centre has filled in under
- * `settings.fees` (each shown only once filled) and the class details sent before the first
- * lesson. No figures, ever.
+ * the fee terms the centre has filled in under `settings.fees` (each shown only once filled),
+ * except what is free, which the page says beside it. No figures, ever.
  */
 import Icon from './Icon.astro';
 import type { Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { zaloHref } from '../lib/contact';
-import { FEE_FREE_CHECK, FEE_INTRO, feeTerms } from '../lib/fees';
+import { FEE_INTRO, feeTerms } from '../lib/fees';
 
 interface Props {
   lang: Lang;
@@ -21,18 +20,20 @@ interface Props {
 const { lang, as: H = 'h2', id } = Astro.props;
 const vi = lang === 'vi';
 const s = await getSettings();
-const terms = feeTerms(s, lang);
-// The "never charged" term already names what is free once the centre fills it (D-053).
-const neverCharged = !!(lang === 'vi' ? s.fees.neverCharged?.vi : s.fees.neverCharged?.en)?.trim();
+// What is free is said beside it: the level check block (programme pages) or the steps (/lich-hoc).
+const terms = feeTerms(s, lang, ['free']);
 ---
 <div class="fees" id={id}>
   <H class="title">{vi ? 'Học phí' : 'Fees'}</H>
   <p class="intro" data-fee-intro>{FEE_INTRO[lang]}</p>
-  <p class="sub">{vi ? 'Quy định' : 'Terms'}</p>
-  <ul>
-    {!neverCharged && <li>{FEE_FREE_CHECK[lang]}</li>}
-    {terms.map((x) => <li data-fee-term><strong>{x.label}:</strong> {x.text}</li>)}
-  </ul>
+  {terms.length > 0 && (
+    <>
+      <p class="sub">{vi ? 'Quy định' : 'Terms'}</p>
+      <ul>
+        {terms.map((x) => <li data-fee-term><strong>{x.label}:</strong> {x.text}</li>)}
+      </ul>
+    </>
+  )}
   <p class="act">
     <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
       <Icon name="message-circle" />{vi ? 'Hỏi học phí' : 'Ask about fees'}

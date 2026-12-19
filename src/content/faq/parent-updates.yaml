@@ -2,7 +2,7 @@ q:
   vi: "Làm sao biết con học thế nào?"
   en: "How will I know how my child is doing?"
 a:
-  vi: "Sau mỗi buổi, thầy cô gửi nhận xét vào nhóm Zalo. Tiến độ của con được cập nhật mỗi tuần. Khi cần, thầy cô nhắn riêng bố mẹ."
-  en: "After each lesson, the teacher posts feedback in the Zalo group. You get a progress update every week, and a direct message when needed."
+  vi: "Sau mỗi buổi, thầy cô gửi nhận xét vào nhóm Zalo. Mỗi tuần, Linglot báo bố mẹ tiến độ của con. Khi cần, thầy cô nhắn riêng bố mẹ."
+  en: "After every lesson, the teacher posts feedback in the Zalo group. You get a progress update each week, and a direct message when needed."
 order: 6
 pages: ["english", "english-exams", "ielts", "maths"]

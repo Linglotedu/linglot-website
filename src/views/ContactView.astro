@@ -39,20 +39,19 @@ const ways: Way[] = [
     icon: 'phone',
     h: vi ? 'Điện thoại' : 'Phone',
     links: s.phones.map((p) => ({ href: telHref(p), text: formatPhone(p), cta: 'call' })),
-    note: vi ? 'Gọi từ 8h đến 22h.' : 'Call 8am–10pm (Vietnam time).',
+    note: vi ? 'Gọi 8h–22h.' : 'Call 8am–10pm (Vietnam time).',
   },
   {
     key: 'messenger',
     icon: 'messages-square',
     h: 'Messenger',
-    links: [{ href: s.messenger, text: vi ? 'Nhắn Messenger' : 'Message on Messenger', cta: 'messenger' }],
+    links: [{ href: s.messenger, text: vi ? 'Nhắn Messenger' : 'Message us on Messenger', cta: 'messenger' }],
   },
   {
     key: 'facebook',
     icon: 'external-link',
     h: 'Facebook',
     links: [{ href: s.facebook, text: 'Linglot Academy' }],
-    note: vi ? 'Lịch khai giảng, kết quả mới, ảnh lớp học.' : 'Start dates, new results, class photos.',
   },
   {
     key: 'place',
@@ -73,14 +72,14 @@ const ways: Way[] = [
   pageId="contact"
   title={vi ? 'Liên hệ Linglot' : 'Contact Linglot'}
   description={vi
-    ? 'Liên hệ Linglot Academy qua Zalo, điện thoại hoặc Messenger. Thường trả lời trong 1–2 giờ, từ 8h đến 22h. Lớp trực tiếp tại Vinh.'
+    ? 'Liên hệ Linglot Academy qua Zalo, điện thoại hoặc Messenger. Thường trả lời trong 1–2 giờ, 8h–22h. Lớp trực tiếp tại Vinh.'
     : 'Contact Linglot Academy on Zalo, by phone or on Messenger. We usually reply within 1–2 hours, 8am–10pm. In-person classes in Vinh.'}
 >
   <PageHero lang={lang} eyebrow="Linglot Academy" note={false} asideDesktopOnly>
     <Fragment slot="title">{vi ? 'Liên hệ Linglot' : 'Contact Linglot'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Tin nhắn gửi sau 22h được trả lời sáng hôm sau.'
+        ? 'Tin nhắn sau 22h, Linglot trả lời sáng hôm sau.'
         : 'Messages sent after 10pm (Vietnam time) are answered the next morning.'}</p>
     </Fragment>
     {/* On a computer the hero's right column is the Zalo QR (critique items 6, 19); a phone has the Zalo button. */}

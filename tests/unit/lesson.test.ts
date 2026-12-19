@@ -18,7 +18,7 @@ describe('"Một buổi học cụ thể" from settings (critique item 14)', () 
     });
     expect(lessonFacts(s, 'vi')).toEqual(['Mỗi buổi 90 phút, nghỉ 5 phút giữa giờ, 2 buổi mỗi tuần.', 'Cuối mỗi tháng có bài kiểm tra ngắn.', 'Chỉ có tiếng Việt.']);
     // English never shows a Vietnamese line.
-    expect(lessonFacts(s, 'en')).toEqual(['Each lesson is 90 minutes with a 5-minute break, 2 lessons a week.', 'A short test at the end of each month.']);
+    expect(lessonFacts(s, 'en')).toEqual(['Lessons last 90 minutes with a 5-minute break, 2 a week.', 'A short test at the end of each month.']);
   });
 
   it('shows only the parts that are filled', () => {

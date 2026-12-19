@@ -20,7 +20,7 @@ import FormSection from '../components/FormSection.astro';
 import { published } from '../content/query';
 import { pagePath, type Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
-import { isPostUrl, zaloHref } from '../lib/contact';
+import { zaloHref } from '../lib/contact';
 import { founderOf } from '../lib/identity';
 import { classSizeFact } from '../lib/classes';
 
@@ -32,8 +32,6 @@ const { lang } = Astro.props;
 const vi = lang === 'vi';
 const s = await getSettings();
 const results = await getCollection('results');
-// Every published result links to its own Facebook post: the intro can say so.
-const allLinked = published(results).every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
 const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
 const programmes = published(await getCollection('programmes'));
 const founder = founderOf(s, lang);
@@ -53,8 +51,8 @@ const facts = [
     icon: 'calendar' as const,
     h: vi ? 'Lịch học' : 'Timetable',
     p: vi
-      ? 'Giờ học theo lịch của con. Sau buổi kiểm tra, Linglot gửi các khung giờ còn chỗ.'
-      : 'Lessons fit around your child’s timetable. After the level check, we send the times that still have places.',
+      ? 'Linglot xếp giờ theo lịch của con. Sau khi kiểm tra trình độ, Linglot gửi các giờ còn chỗ.'
+      : 'Times fit your child’s timetable. After the level check, we send the times with places.',
   },
   {
     icon: 'badge-check' as const,
@@ -72,8 +70,8 @@ const facts = [
     icon: 'video' as const,
     h: vi ? 'Online và trực tiếp' : 'Online and in person',
     p: vi
-      ? 'Lớp online học qua Zoom hoặc Google Meet. Lớp trực tiếp tại Vinh.'
-      : 'Online classes use Zoom or Google Meet. In-person classes are in Vinh.',
+      ? 'Online qua Zoom hoặc Google Meet. Trực tiếp tại Vinh.'
+      : 'Online on Zoom or Google Meet. In person in Vinh.',
   },
 ];
 ---
@@ -82,7 +80,7 @@ const facts = [
   pageId="home"
   title={vi ? 'Linglot Academy · Tiếng Anh và Toán lớp 6–12' : 'Linglot Academy · English and Maths, grades 6–12'}
   description={vi
-    ? 'Linglot Academy dạy Tiếng Anh, IELTS, thi chuyên, thi HSG và Toán lớp 6–12, online và tại Vinh. Kiểm tra trình độ miễn phí.'
+    ? 'Linglot Academy dạy Tiếng Anh và Toán lớp 6–12, luyện thi IELTS, thi chuyên, thi HSG. Online và tại Vinh. Kiểm tra trình độ miễn phí.'
     : 'Linglot Academy teaches English, IELTS, selective-school and HSG prep, and Maths for grades 6–12, online and in Vinh. Free level check.'}
 >
   <PageHero lang={lang} size="large" eyebrow="Linglot Academy">
@@ -90,11 +88,6 @@ const facts = [
       {vi
         ? 'Tiếng Anh và Toán lớp 6–12, online và tại Vinh'
         : 'English and Maths for grades 6–12, online and in Vinh'}
-    </Fragment>
-    <Fragment slot="lead">
-      <p>{vi
-        ? 'Tiếng Anh theo trình độ, IELTS, thi chuyên, thi HSG và Toán.'
-        : 'English by level, IELTS, selective-school and HSG prep, and Maths.'}</p>
     </Fragment>
     <ProofStrip slot="proof" lang={lang} inset />
     <div slot="aside">
@@ -116,13 +109,6 @@ const facts = [
     lang={lang}
     results={results}
     limit={6}
-    intro={allLinked
-      ? (vi
-        ? 'Tên, năm thi, giải hoặc điểm, kèm link bài đăng gốc trên Facebook.'
-        : 'Name, exam year, prize or score, with a link to the original Facebook post.')
-      : (vi
-        ? 'Tên, năm thi, giải hoặc điểm. Nhiều kết quả có bài đăng trên Facebook.'
-        : 'Name, exam year, prize or score. Many results were also posted on Facebook.')}
   />
 
   {teachers.length > 0 && (
@@ -169,7 +155,7 @@ const facts = [
           <dt><Icon name="messages-square" />{vi ? 'Câu hỏi khác' : 'Other questions'}</dt>
           <dd>
             <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
-              <Icon name="message-circle" />{vi ? 'Nhắn Zalo' : 'Message on Zalo'}
+              <Icon name="message-circle" />{vi ? 'Nhắn Zalo' : 'Message us on Zalo'}
             </a>
           </dd>
         </div>

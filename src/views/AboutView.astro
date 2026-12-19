@@ -4,13 +4,11 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import FormSection from '../components/FormSection.astro';
-import { pagePath, type Lang } from '../i18n/routes';
+import type { Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import FounderBlock from '../components/FounderBlock.astro';
 import { founderAndTeachers } from '../lib/identity';
-import { getTotals } from '../lib/totals';
 import { published } from '../content/query';
-import { bindNames, prizeNoun } from '../lib/results';
 import { classSizeFact, commonGroupSize } from '../lib/classes';
 
 interface Props {
@@ -28,13 +26,8 @@ const programmes = published(await getCollection('programmes')).map((p) => p.dat
 const commonSize = commonGroupSize(programmes);
 const mathsSize = programmes.find((p) => p.subject === 'maths')?.groupSize?.trim();
 const sizeFact = classSizeFact(programmes, lang);
-const totals = await getTotals();
 // The hero's right column (critique item 6): the founder once she agrees to be named, otherwise
-// Linglot in a few lines, every one already true and stated elsewhere on the site.
-const prizeLines = [
-  totals.hsgToan.count && { n: totals.hsgToan.count, exam: 'hsg-toan', year: totals.hsgToan.year },
-  totals.hsgAnh.count && { n: totals.hsgAnh.count, exam: 'hsg-anh', year: totals.hsgAnh.year },
-].filter(Boolean) as Array<{ n: number; exam: string; year: string }>;
+// the facts below once one is known; results are on the results page, not repeated here.
 const facts = [
   ...(commonSize
     ? [{ k: vi ? 'Sĩ số' : 'Class size', v: vi ? `${commonSize} học sinh mỗi lớp` : `${commonSize} students per class` }]
@@ -46,16 +39,16 @@ const facts = [
 
 const ways = vi
   ? [
-      { h: 'Xếp lớp', p: 'Con làm bài kiểm tra trình độ trước khi vào lớp. Tiếng Anh xếp theo trình độ, Toán theo khối.' },
-      { h: 'Hình thức lớp', p: sizeFact },
-      { h: 'Theo dõi hằng tuần', p: 'Thầy cô và đội ngũ Linglot cập nhật tiến độ của con.' },
-      { h: 'Nhận xét sau mỗi buổi', p: 'Thầy cô gửi nhận xét vào nhóm Zalo.' },
+      { h: 'Xếp lớp', p: 'Con kiểm tra trình độ trước khi vào lớp. Tiếng Anh xếp theo trình độ, Toán theo khối.' },
+      { h: 'Sĩ số', p: sizeFact },
+      { h: 'Theo dõi hằng tuần', p: 'Linglot báo bố mẹ tiến độ của con.' },
+      { h: 'Nhận xét sau mỗi buổi', p: 'Thầy cô gửi vào nhóm Zalo.' },
     ]
   : [
-      { h: 'Placement', p: 'Your child takes a level check before joining. English goes by level, Maths by school grade.' },
-      { h: 'Class formats', p: sizeFact },
-      { h: 'Weekly updates', p: 'Teachers and the Linglot team update you on your child’s progress.' },
-      { h: 'Feedback after each lesson', p: 'The teacher posts feedback in the Zalo group.' },
+      { h: 'Level check', p: 'Your child takes one before joining. English classes go by level, Maths by school grade.' },
+      { h: 'Class size', p: sizeFact },
+      { h: 'Weekly updates', p: 'We send you your child’s progress.' },
+      { h: 'Feedback after every lesson', p: 'The teacher posts it in the Zalo group.' },
     ];
 ---
 <Base
@@ -63,34 +56,22 @@ const ways = vi
   pageId="about"
   title={vi ? 'Về Linglot Academy' : 'About Linglot Academy'}
   description={vi
-    ? 'Linglot Academy dạy Tiếng Anh và Toán lớp 6–12, online qua Zoom hoặc Google Meet và tại Vinh. Cách xếp lớp, hình thức lớp, thành tích.'
-    : 'Linglot Academy teaches English and Maths for grades 6–12, online on Zoom or Google Meet and in Vinh. Placement, class formats and results.'}
+    ? 'Linglot Academy dạy Tiếng Anh và Toán lớp 6–12, online qua Zoom hoặc Google Meet và tại Vinh. Cách xếp lớp, sĩ số và nhận xét sau buổi học.'
+    : 'Linglot Academy teaches English and Maths for grades 6–12, online on Zoom or Google Meet and in Vinh. Level check, class sizes and feedback.'}
 >
   <PageHero lang={lang} eyebrow="Linglot Academy" note={false}>
     <Fragment slot="title">{vi ? 'Về Linglot' : 'About Linglot'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
         ? 'Linglot dạy Tiếng Anh và Toán lớp 6–12, online qua Zoom hoặc Google Meet và trực tiếp tại Vinh.'
-        : 'Linglot teaches English and Maths to students in grades 6–12, online on Zoom or Google Meet and in person in Vinh.'}</p>
+        : 'Linglot teaches English and Maths for grades 6–12, online and in person in Vinh.'}</p>
     </Fragment>
     {founder ? (
       <FounderBlock slot="aside" lang={lang} founder={founder} profile={profile} inHero />
-    ) : (
+    ) : facts.length > 0 && (
       <div slot="aside" class="facts-card">
-        <p class="facts-title">{vi ? 'Tóm tắt' : 'At a glance'}</p>
         <dl class="facts">
           {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
-          {prizeLines.length > 0 && (
-            <div>
-              <dt>{vi ? 'Kết quả' : 'Results'}</dt>
-              <dd>
-                <ul class="prize-lines">
-                  {prizeLines.map((x) => <li data-year={x.year}>{vi ? `Năm ${x.year}: ${x.n} ${bindNames(prizeNoun(x.exam, 'vi', x.n))}` : `In ${x.year}: ${x.n} ${bindNames(prizeNoun(x.exam, 'en', x.n))}`}</li>)}
-                </ul>
-                <a href={pagePath('results', lang)}>{vi ? 'Xem thành tích' : 'See results'}</a>
-              </dd>
-            </div>
-          )}
         </dl>
       </div>
     )}
@@ -114,15 +95,12 @@ const ways = vi
   .ways li { padding-left: var(--space-4); border-left: 3px solid var(--blue-tint); }
   .ways strong { font-weight: var(--w-bold); }
   .facts-card { padding: var(--space-6); border-radius: var(--radius-card); background: var(--paper); }
-  .facts-title { font-weight: var(--w-semibold); color: var(--ink-soft); font-size: var(--step-n1); margin-bottom: var(--space-3); }
   .facts { display: grid; gap: var(--space-3); margin: 0; }
   .facts > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
   /* On a phone the label sits above its value, so the value keeps the card's full width. */
   @media (max-width: 29.99rem) { .facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); } }
   .facts dt { color: var(--ink-soft); }
   .facts dd { margin: 0; font-weight: var(--w-semibold); }
-  .prize-lines { display: grid; gap: var(--space-1); }
-  .facts dd a { display: inline-flex; align-items: center; min-height: var(--tap); }
   dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
   dt { color: var(--ink-soft); }
 </style>

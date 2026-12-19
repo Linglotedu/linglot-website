@@ -2,7 +2,7 @@ q:
   vi: "Một lớp có bao nhiêu học sinh?"
   en: "How many students are in a class?"
 a:
-  vi: "Tùy nhu cầu của con: kèm 1:1, nhóm 3–5 bạn, nhóm 10–15 bạn hoặc lớp 15–25 bạn. Toán và Tiếng Anh đều có các hình thức này."
-  en: "Anything from one-to-one to a class of 25: one-to-one, groups of 3–5 or 10–15, or classes of 15–25. Maths and English offer all four."
+  vi: "Kèm 1:1, nhóm 3–5 bạn hoặc lớp 10–25 bạn."
+  en: "One-to-one, small groups of 3–5, or classes of 10–25."
 order: 2
 pages: ["online"]

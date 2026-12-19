@@ -370,8 +370,8 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
   });
 
   it('states consent and the way to remove a result in the hero, with no separate policy section (D-054)', () => {
-    expect(visible(read(routes.results.vi))).toContain('Chỉ đăng khi gia đình đồng ý; muốn gỡ, nhắn Zalo cho Linglot.');
-    expect(visible(read(routes.results.en!))).toContain('to remove one, message us on Zalo');
+    expect(visible(read(routes.results.vi))).toContain('Chỉ đăng khi gia đình đồng ý. Muốn gỡ, bố mẹ nhắn Zalo cho Linglot.');
+    expect(visible(read(routes.results.en!))).toContain('To remove a result, message us on Zalo');
     expect(visible(read(routes.results.vi))).not.toContain('Cách đăng kết quả');
   });
 
@@ -387,11 +387,9 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
     }
   });
 
-  it('says every result links to its post only while every result has a post link (CONTENT-4-1)', () => {
-    const results = loadResults();
-    const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
-    expect(visible(read(routes.results.vi)).includes('Mỗi kết quả có link bài đăng gốc trên Facebook.')).toBe(allLinked);
-    expect(visible(read(routes.results.en!)).includes('Each result links to the original Facebook post.')).toBe(allLinked);
+  it('does not describe the results above the list: each card shows its own post link (CONTENT-4-1)', () => {
+    expect(visible(read(routes.results.vi))).not.toContain('Mỗi kết quả có link bài đăng gốc');
+    expect(visible(read(routes.results.en!))).not.toContain('Each result links to the original');
   });
 
   it('the home preview shows six results in turn by exam, with their skill scores, and strokes one figure', () => {

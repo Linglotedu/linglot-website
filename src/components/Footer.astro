@@ -42,7 +42,7 @@ const inPerson = inPersonPlace(s, lang);
     <div class="about">
       <Logo lang={lang} tone="white" class="footer-logo" />
       <p>{t(lang, 'footer.about')}</p>
-      <p class="place">{lang === 'vi' ? `Lớp trực tiếp tại ${inPerson.text}` : `In-person classes ${inPerson.street ? 'at' : 'in'} ${inPerson.text}`}</p>
+      <p class="place">{lang === 'vi' ? `Lớp trực tiếp: ${inPerson.text}` : `In-person classes ${inPerson.street ? 'at' : 'in'} ${inPerson.text}`}</p>
     </div>
 
     <nav aria-label={t(lang, 'footer.pages')}>

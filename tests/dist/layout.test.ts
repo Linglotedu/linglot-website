@@ -37,7 +37,7 @@ describe('main navigation (item 11)', () => {
       const en = /<html[^>]*lang="en"/.test(h);
       const labels = en
         ? ['Programmes', 'English', 'Maths', 'Online classes', 'Teachers', 'Results', 'Timetable & sign-up', 'Contact']
-        : ['Chương trình', 'Tiếng Anh', 'Toán', 'Học online', 'Giáo viên', 'Thành tích', 'Lịch học & đăng ký', 'Liên hệ'];
+        : ['Chương trình', 'Tiếng Anh', 'Toán', 'Học online', 'Giáo viên', 'Thành tích', 'Lịch học và đăng ký', 'Liên hệ'];
       let at = 0;
       const t = text(nav);
       for (const l of labels) {
@@ -49,7 +49,7 @@ describe('main navigation (item 11)', () => {
       for (const id of ['english', 'maths', 'online'] as PageId[]) expect(sub, p).toContain(`href="${(en ? routes[id].en : routes[id].vi)}"`);
       // The phone menu lists the same links.
       const menu = part(h, /<nav class="menu-panel[\s\S]*?<\/nav>/);
-      expect(text(menu), p).toContain(en ? 'Timetable & sign-up' : 'Lịch học & đăng ký');
+      expect(text(menu), p).toContain(en ? 'Timetable & sign-up' : 'Lịch học và đăng ký');
     }
   });
 
@@ -65,7 +65,9 @@ describe('subpage heroes (item 6)', () => {
   const aside = (p: string) => part(part(html(p), /<section class="hero[\s\S]*?<\/section>\s*(?=<section|<div|<main|$)/), /<div[^>]*data-hero-aside[\s\S]*$/);
 
   it('every subpage hero has its own artefact in the right column', () => {
-    for (const id of pages) for (const p of [routes[id].vi, routes[id].en].filter(Boolean) as string[]) expect(html(p), p).toContain('data-hero-aside');
+    // About has one only once the founder is named or a fact (founding year, one class size) is
+    // filled: its results line was cut, since the results page lists every result.
+    for (const id of pages.filter((x) => x !== 'about')) for (const p of [routes[id].vi, routes[id].en].filter(Boolean) as string[]) expect(html(p), p).toContain('data-hero-aside');
   });
 
   it('puts each page’s own proof there', () => {
@@ -87,7 +89,7 @@ describe('subpage heroes (item 6)', () => {
       for (const v of Object.values(top.scores ?? {})) expect(aside(routes.ielts.vi)).toMatch(new RegExp(`<dd[^>]*>${v.toFixed(1).replace('.', '\\.')}</dd>`));
     }
     expect(aside(routes.contact.vi)).toContain('data-qr=');
-    expect(text(aside(routes.online.vi))).toContain('Cô chào anh chị ạ. Hôm nay lớp B1.7 học');
+    expect(text(aside(routes.online.vi))).toContain('Hôm nay lớp học bài nghe');
   });
 
   it('the results hero tiles say what the group headings say, with the year on its own line (visual-2-V6)', () => {
@@ -120,17 +122,22 @@ describe('subpage heroes (item 6)', () => {
     expect(hero).toMatch(/<a class="more" href="\/thanh-tich#hsg-anh-\d{4}"/);
   });
 
-  it('the page with the roster in its hero still has its results section and the link to every result (code-3-T2)', () => {
+  it('the page with the roster in its hero has a results section only for the groups the hero does not list (code-3-T2)', () => {
     const h = html(routes['english-exams'].vi);
     const below = h.slice(h.indexOf('</section>', h.indexOf('data-hero-aside')));
-    // Up to the section's own end: result groups inside it are <section>s too, so the first
-    // </section> is not its end once the page lists a group (final review CONTENT-4-2 sample edits).
+    const groups = groupResults(loadResults().filter((r) => ['hsg-anh', 'chuyen'].includes(r.data.exam)));
+    const others = groups.filter((g) => !g.provincial);
+    if (groups.some((g) => g.provincial) && others.length === 0) {
+      // The hero links to the group on the results page; a section with only that link would repeat it.
+      expect(below).not.toMatch(/aria-labelledby="results-title"/);
+      expect(aside(routes['english-exams'].vi)).toMatch(/href="\/thanh-tich#/);
+      return;
+    }
     const start = below.search(/<section[^>]*aria-labelledby="results-title"/);
     const section = start < 0 ? '' : below.slice(start, below.indexOf('</section>', below.indexOf('<p class="more"', start)));
     expect(section).toMatch(/<h2 id="results-title"/);
     expect(section).toMatch(/<a class="btn btn--secondary" href="\/thanh-tich"[ >]/);
     expect(text(section)).toContain('Xem tất cả thành tích');
-    expect(text(section)).toContain('trang Thành tích');
   });
 
   it('a hero that shows its own result drops the stats strip that would repeat it', () => {
@@ -140,11 +147,11 @@ describe('subpage heroes (item 6)', () => {
 });
 
 describe('after-lesson note (item 9)', () => {
-  it('is an example chat thread: sender, time, the note, a parent reply and an example caption', () => {
+  it('is an example chat message: sender, time, the note and an example caption, with no parent reply', () => {
     for (const p of [routes.home.vi, routes.online.vi]) {
       const note = text(part(html(p), /<figure class="note[\s\S]*?<\/figure>/));
-      expect(note, p).toMatch(/^Cô Cô giáo lớp B1\.7 21:05 · Thứ Ba Cô chào anh chị ạ\. Hôm nay lớp B1\.7 học/);
-      expect(note, p).toContain('Dạ em cảm ơn cô ạ.');
+      expect(note, p).toMatch(/^Cô Cô giáo lớp B1\.7 21h05 · Thứ Ba Hôm nay lớp học bài nghe/);
+      expect(note, p).not.toMatch(/cảm ơn cô|anh chị/);
       // A comment to the class's Zalo group (D-053): no single child's score, so no name to hide.
       expect(note, p).toMatch(/Ví dụ nhận xét sau buổi học$/);
       expect(note, p).not.toMatch(/Con làm đúng/);
@@ -170,8 +177,10 @@ describe('class codes (items 16, 23)', () => {
   it('/toan shows no lone Maths chip, and says how Maths classes are grouped', () => {
     // Branches on the content (CONTENT-2-2): a second Maths code makes the chips appear (AGENTS.md §3).
     const codes = loadProgrammes().find((x) => x.data.subject === 'maths')?.data.classCodes ?? [];
-    for (const p of [routes.maths.vi, routes.schedule.vi, routes.teachers.vi]) {
-      const sentence = 'Lớp Toán xếp theo khối. Sau buổi kiểm tra, Linglot báo lớp nào còn chỗ.';
+    const sentence = 'Toán xếp lớp theo khối.';
+    // The teachers page lists the classes without it: that page is about teachers.
+    expect(text(html(routes.teachers.vi))).not.toContain(sentence);
+    for (const p of [routes.maths.vi, routes.schedule.vi]) {
       if (showMathsCodes(codes)) {
         expect(text(html(p)), p).not.toContain(sentence);
         continue;

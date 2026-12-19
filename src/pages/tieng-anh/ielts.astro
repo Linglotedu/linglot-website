@@ -1,11 +1,7 @@
 ---
-import { getCollection } from 'astro:content';
 import { getTotals } from '../../lib/totals';
-import { ieltsIntro } from '../../lib/results';
-import { published } from '../../content/query';
 import ProgrammeView from '../../views/ProgrammeView.astro';
 const t = await getTotals();
-const intro = ieltsIntro(published(await getCollection('results')).map((r) => r.data));
 ---
 <ProgrammeView
   lang="vi"
@@ -16,15 +12,13 @@ const intro = ieltsIntro(published(await getCollection('results')).map((r) => r.
   eyebrow="Chương trình"
   exams={['ielts']}
   hero="ielts"
-  resultsIntro={intro}
 >
   <Fragment slot="h1">Luyện thi IELTS</Fragment>
   <Fragment slot="who">
-    <p>Học sinh THCS, THPT cần IELTS để xét tuyển đại học hoặc miễn thi môn ngoại ngữ tốt nghiệp THPT.</p>
-    <p>Nếu con chưa đủ nền, bài kiểm tra trình độ cho biết nên học lớp nào trước.</p>
+    <p>Học sinh cần IELTS để xét tuyển đại học hoặc miễn thi ngoại ngữ tốt nghiệp THPT.</p>
   </Fragment>
   <Fragment slot="lesson">
-    <p>Phần Nói, con nói trước lớp và được góp ý.</p>
-    <p>Phần Viết, thầy cô chữa bài và chỉ ra chỗ mất điểm.</p>
+    <p>Phần Nói: con nói trước lớp, thầy cô góp ý.</p>
+    <p>Phần Viết: thầy cô chữa bài, chỉ ra chỗ mất điểm.</p>
   </Fragment>
 </ProgrammeView>

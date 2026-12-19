@@ -37,7 +37,7 @@ founder:
 # Full address of the in-person classes (street, ward). Empty: the site says "Vinh, Nghệ An".
 offlineAddress:
   vi: Số 137 Đại lộ Lê Nin (đối diện Lotte Mart), Vinh, Nghệ An
-  en: 137 Le Nin Avenue (opposite Lotte Mart), Vinh, Nghệ An
+  en: 137 Lê Nin Avenue (opposite Lotte Mart), Vinh, Nghệ An
 # Opening hours of the in-person classes, shown on /lien-he next to the address. Empty: not shown.
 offlineHours: ""
 # How a lesson runs, for "Một buổi học cụ thể" on /hoc-online. Fill only what the centre confirms;
@@ -47,22 +47,22 @@ lesson:
   breakMinutes: ""
   perWeek: "1–2"
   notes:
-    - vi: Giờ học theo lịch của con, thường từ 14h đến 22h.
-      en: Times fit your child’s schedule, usually 2pm–10pm.
-    - vi: Buổi học online được ghi hình để con xem lại.
-      en: Online lessons are recorded so your child can watch them again.
+    - vi: Linglot xếp giờ theo lịch của con, thường 14h–22h.
+      en: Times fit your child’s timetable, usually 2pm–10pm.
+    - vi: Linglot ghi hình buổi học online để con xem lại.
+      en: Online lessons are recorded for rewatching.
 # Fee terms for the "Học phí được tính thế nào" block (spec 8.6). Fill vi (and en) when the
 # centre confirms them; an empty field is not shown. Never put a price here.
 fees:
   paymentModel:
-    vi: Theo khóa, mỗi khóa 20 buổi.
-    en: Per course of 20 lessons.
+    vi: theo khóa, mỗi khóa 20 buổi.
+    en: per course of 20 lessons.
   makeup:
-    vi: Nghỉ buổi nào, Linglot xếp buổi kèm riêng để con học lại.
-    en: A one-to-one session replaces each missed lesson.
+    vi: Linglot xếp buổi kèm riêng để con học bù.
+    en: a one-to-one session replaces each one.
   refund:
-    vi: Học phí đã đóng không được hoàn lại.
-    en: Fees are not refunded.
+    vi: không hoàn lại học phí đã đóng.
+    en: fees paid are not refunded.
   neverCharged:
-    vi: Kiểm tra trình độ, và một buổi học thử nếu lớp còn chỗ.
-    en: The level check, and one trial lesson if the class has a place.
+    vi: kiểm tra trình độ và một buổi học thử nếu lớp còn chỗ.
+    en: the level check, and one trial lesson if the class has a place.

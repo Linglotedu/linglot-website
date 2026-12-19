@@ -7,7 +7,7 @@ const label = (x: ReturnType<typeof mainNav>[number]) => x.label;
 describe('main navigation (spec §6, critique item 11)', () => {
   it('has the five §6 items, with Chương trình holding Tiếng Anh, Toán and Học online', () => {
     const nav = mainNav('vi', 'home');
-    expect(nav.map(label)).toEqual(['Chương trình', 'Giáo viên', 'Thành tích', 'Lịch học & đăng ký', 'Liên hệ']);
+    expect(nav.map(label)).toEqual(['Chương trình', 'Giáo viên', 'Thành tích', 'Lịch học và đăng ký', 'Liên hệ']);
     const group = nav[0];
     expect('items' in group && group.items.map((i) => i.label)).toEqual(['Tiếng Anh', 'Toán', 'Học online']);
   });

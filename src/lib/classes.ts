@@ -78,14 +78,14 @@ export function commonGroupSize(programmes: Array<{ groupSize?: string }>): stri
 
 /**
  * The class formats Linglot runs in every subject, English included (D-053): one-to-one
- * tutoring, small groups of 3–5, groups of 10–15 and classes of 15–25, chosen by what each
- * student needs. `CLASS_FORMATS` is the short sentence shown where a page talks about class size;
+ * tutoring, small groups of 3–5, and classes of 10–25 (the centre's 10–15 and 15–25 sizes,
+ * stated as one range), chosen by what each student needs. `CLASS_FORMATS` is the short sentence shown where a page talks about class size;
  * `CLASS_FORMAT_SIZES` lists the group sizes a page may state (tests/dist/numbers.test.ts).
  */
-export const CLASS_FORMAT_SIZES = ['3–5', '10–15', '15–25'] as const;
+export const CLASS_FORMAT_SIZES = ['3–5', '10–25'] as const;
 export const CLASS_FORMATS = {
-  vi: 'Kèm 1:1, nhóm 3–5 bạn, nhóm 10–15 bạn hoặc lớp 15–25 bạn, tùy nhu cầu của con.',
-  en: 'One-to-one, groups of 3–5 or 10–15, or classes of 15–25, depending on your child’s needs.',
+  vi: 'Kèm 1:1, nhóm 3–5 bạn hoặc lớp 10–25 bạn.',
+  en: 'One-to-one, small groups of 3–5, or classes of 10–25.',
 } as const;
 
 /**

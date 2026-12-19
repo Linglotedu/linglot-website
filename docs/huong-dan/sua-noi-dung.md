@@ -69,7 +69,7 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 4. Nếu con số tổng thay đổi (chỉ tính giải **cấp tỉnh**, hoặc điểm IELTS đúng mức trong số liệu nổi
    bật của năm đó): thành tích mới **chưa** lên website cho tới khi sửa xong các chỗ dưới đây, vì
    website kiểm tra mọi con số trước khi cập nhật. Vào **Thông tin chung** → **Số liệu nổi
-   bật**, sửa con số, diễn giải và **Dòng phụ** (phần chia giải, ví dụ “6 Nhì · 4 Ba · 2 Khuyến
+   bật**, sửa con số, diễn giải và **Dòng phụ** (phần chia giải, ví dụ “6 giải Nhì · 4 giải Ba · 2 giải Khuyến
    khích”, hoặc “1 bạn đạt 9.0 kỹ năng Đọc”); vào **Chương trình học**, sửa câu “Năm …, học sinh
    Linglot đạt …” (ví dụ “… đạt giải HSG Tiếng Anh tỉnh Nghệ An”), kể cả phần chia giải, ở cả hai ô
    tiếng Việt và tiếng Anh. Các câu khác trên website tự đếm lại, không cần sửa. Báo anh Trí vẽ lại

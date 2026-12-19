@@ -130,7 +130,6 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
         {t(lang, 'form.submit')}
       </button>
       <p class="reply"><Icon name="clock" size={18} />{s.replyPromise[lang] || s.replyPromise.vi}</p>
-      <p class="privacy-note">{t(lang, 'form.privacyNote')}</p>
     </form>
     <script is:inline set:html={formScript} />
   </div>
@@ -230,7 +229,6 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
   .submit { width: 100%; min-height: 56px; font-size: var(--step-1); }
   .reply { display: flex; gap: var(--space-2); align-items: center; justify-content: center; color: var(--ink-soft); font-size: var(--step-n1); margin-top: calc(-1 * var(--space-3)); }
   .reply :global(svg) { flex: none; }
-  .privacy-note { font-size: var(--step-n1); color: var(--ink-soft); text-align: center; margin-top: calc(-1 * var(--space-4)); }
 
   .lead-side {
     align-self: start;
@@ -245,7 +243,7 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
   @media (min-width: 48rem) {
     .lead-main { padding: var(--space-10); }
     .submit { width: auto; justify-self: start; padding-inline: var(--space-10); }
-    .reply, .privacy-note { justify-content: flex-start; text-align: left; }
+    .reply { justify-content: flex-start; text-align: left; }
   }
   @media (min-width: 64rem) {
     .lead-form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-10); align-items: start; }

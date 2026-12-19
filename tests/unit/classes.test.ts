@@ -52,7 +52,7 @@ describe('classSizeFact (home "Sĩ số", final review FE3-3)', () => {
     expect(classSizeFact(list, 'en')).toBe(CLASS_FORMATS.en);
     expect(CLASS_FORMATS.vi).toContain('Kèm 1:1');
     expect(CLASS_FORMATS.vi).toContain('3–5');
-    for (const n of ['3–5', '10–15', '15–25']) expect(CLASS_FORMATS.vi).toContain(n);
+    for (const n of ['3–5', '10–25']) expect(CLASS_FORMATS.vi).toContain(n);
     expect(CLASS_FORMATS.en).toContain('One-to-one');
     expect(CLASS_FORMATS.vi).not.toMatch(/lớp nhỏ|Mỗi lớp/);
   });

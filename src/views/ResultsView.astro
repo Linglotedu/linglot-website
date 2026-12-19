@@ -11,7 +11,6 @@ import PageHero from '../components/PageHero.astro';
 import ResultGroup from '../components/ResultGroup.astro';
 import FormSection from '../components/FormSection.astro';
 import { groupResults, published, resultTeacherNames } from '../content/query';
-import { isPostUrl } from '../lib/contact';
 import { bindNames, examShort, groupTitle, prizeNoun, soleBand } from '../lib/results';
 import type { Lang } from '../i18n/routes';
 
@@ -24,7 +23,6 @@ const vi = lang === 'vi';
 const results = published(await getCollection('results'));
 const groups = groupResults(results);
 const teachers = resultTeacherNames(await getCollection('teachers'));
-const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
 // "IELTS scores show all four skills" only while every IELTS result carries them (final review C11).
 const examsWithManyYears = new Set(groups.map((g) => g.exam).filter((e, i, a) => a.indexOf(e) !== i));
 
@@ -42,15 +40,15 @@ const view = groups.map((g) => ({ ...g, subject: g.exam === 'hsg-toan' ? 'maths'
   pageId="results"
   title={vi ? 'Thành tích học sinh Linglot' : 'Linglot student results'}
   description={vi
-    ? 'Điểm IELTS và giải HSG Tiếng Anh, Toán tỉnh Nghệ An của học sinh Linglot, kèm tên và năm thi. Chỉ đăng khi gia đình đồng ý.'
-    : 'IELTS scores and Nghệ An provincial HSG prizes in English and Maths by Linglot students, with names and years. Published with consent.'}
+    ? 'Điểm IELTS, giải HSG Toán và HSG Tiếng Anh tỉnh Nghệ An của học sinh Linglot, kèm tên và năm thi. Chỉ đăng khi gia đình đồng ý.'
+    : 'IELTS scores and Nghệ An provincial HSG prizes won by Linglot students, with names and years. Published with consent.'}
 >
   <PageHero lang={lang} eyebrow="Linglot Academy" actions={false} tight asideDesktopOnly>
     <Fragment slot="title">{vi ? 'Thành tích học sinh' : 'Student results'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Tên, năm thi, giải hoặc điểm. Chỉ đăng khi gia đình đồng ý; muốn gỡ, nhắn Zalo cho Linglot.'
-        : 'Name, exam year, prize or score. Published only with the family’s consent; to remove one, message us on Zalo.'}</p>
+        ? 'Chỉ đăng khi gia đình đồng ý. Muốn gỡ, bố mẹ nhắn Zalo cho Linglot.'
+        : 'Published only with the family’s consent. To remove a result, message us on Zalo.'}</p>
     </Fragment>
     {/* Desktop only (critique items 6, 20): the groups with their counts, as links. On a phone the
         sticky chips below do this, and the first result stays near the top. */}
@@ -79,11 +77,6 @@ const view = groups.map((g) => ({ ...g, subject: g.exam === 'hsg-toan' ? 'maths'
   {groups.length > 0 && (
     <section class="section list" aria-label={vi ? 'Danh sách kết quả' : 'All results'}>
       <div class="container">
-        {allLinked && (
-          <p class="intro">{vi
-            ? 'Mỗi kết quả có link bài đăng gốc trên Facebook.'
-            : 'Each result links to the original Facebook post.'}</p>
-        )}
         {view.length > 1 && (
           <nav class="jump" aria-label={vi ? 'Nhóm kết quả' : 'Result groups'}>
             <ul class="jump-list">
@@ -107,7 +100,6 @@ const view = groups.map((g) => ({ ...g, subject: g.exam === 'hsg-toan' ? 'maths'
 <style>
   .h { font-size: var(--step-2); }
   .list { padding-top: 0; }
-  .intro { color: var(--ink-soft); max-width: var(--measure); }
 
   .jump { position: sticky; top: 0; z-index: 5; margin: var(--space-4) calc(-1 * var(--gutter)) 0; padding: var(--space-2) var(--gutter); background: var(--white); border-bottom: 1px solid var(--line); }
   .jump-list { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
