@@ -1,8 +1,8 @@
 q:
-  vi: "Học phí thế nào?"
-  en: "How do fees work?"
+  vi: "Học phí tính thế nào?"
+  en: "How are fees worked out?"
 a:
   vi: "Học phí tùy chương trình, số buổi mỗi tuần và học online hay trực tiếp. Nhắn Zalo, Linglot gửi học phí trong ngày."
-  en: "Fees depend on the programme, lessons per week, and online or in person. Message us on Zalo for the fee the same day."
+  en: "Fees depend on the programme, lessons a week, and online or in person. Message us on Zalo and we will tell you the fee the same day."
 order: 5
 pages: ["contact"]

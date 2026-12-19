@@ -61,9 +61,10 @@ describe('thank-you pages (item 4)', () => {
     // The name of the person who replies once the settings give it, else "Linglot" / "we" (item 4).
     const who = { vi: replierOf(site, 'vi') ?? 'Linglot', en: replierOf(site, 'en') ?? 'we' };
     const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const cap = (x: string) => `${x[0].toUpperCase()}${x.slice(1)}`;
     for (const [p, re] of [
-      [routes.thanks.vi, new RegExp(`Trong 1–2 giờ \\(8h–22h\\), ${esc(who.vi)} nhắn Zalo từ số (\\d{4} \\d{3} \\d{3}) để hẹn giờ kiểm tra`)],
-      [routes.thanks.en!, new RegExp(`Within 1–2 hours \\(8am–10pm\\), ${esc(who.en)} will message you on Zalo from (\\d{4} \\d{3} \\d{3}) to book the level check`)],
+      [routes.thanks.vi, new RegExp(`${esc(cap(who.vi))} thường nhắn Zalo trong 1–2 giờ \\(8h–22h\\), từ số (\\d{4} \\d{3} \\d{3})`)],
+      [routes.thanks.en!, new RegExp(`${esc(cap(who.en))} usually messages? you on Zalo from (\\d{4} \\d{3} \\d{3}) within 1–2 hours \\(8am–10pm\\)`)],
     ] as const) {
       const h = html(p);
       expect(text(h).match(re)?.[1], p).toBe(formatPhone(site.zalo));
@@ -216,7 +217,7 @@ describe('level-check note and reply time (items 7, 21)', () => {
       const h = html(p);
       if (!hasForm(h)) continue;
       const form = part(h, /<form[^>]*action="\/api\/lead"[\s\S]*?<\/form>/);
-      expect(text(form), p).toMatch(/Thường trả lời trong 1–2 giờ, 8h–22h|Usually replies within 1–2 hours, 8am–10pm/);
+      expect(text(form), p).toMatch(/Thường trả lời trong 1–2 giờ, 8h–22h|We usually reply within 1–2 hours, 8am–10pm/);
     }
   });
 });

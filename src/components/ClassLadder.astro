@@ -1,53 +1,34 @@
 ---
 /**
  * The English class codes as a ladder, A2 → B1 → B2 → C1 (critique items 6, 16): each rung is the
- * CEFR level with its MOET bậc and a plain name, the real class codes of that level as chips, and
- * the exam programmes whose classes sit on it (from the programmes' own class-code lists). Built
- * from the programme files, so a new class code appears here when it is added in the CMS.
+ * CEFR level and the real class codes of that level as chips, with no glossary (D-054). Built from
+ * the programme files, so a new class code appears here when it is added in the CMS.
  */
 import { getCollection } from 'astro:content';
 import ClassChip from './ClassChip.astro';
 import { published } from '../content/query';
-import { classLadder, type CefrLevel } from '../lib/classes';
+import { classLadder } from '../lib/classes';
 import type { Lang } from '../i18n/routes';
 
 interface Props {
   lang: Lang;
-  /** Link to the section that explains the codes. */
-  explainHref?: string;
 }
 
-const { lang, explainHref } = Astro.props;
+const { lang } = Astro.props;
 const vi = lang === 'vi';
 const ladder = classLadder(published(await getCollection('programmes')).map((p) => p.data));
-const NAME: Record<CefrLevel, [string, string]> = {
-  A1: ['mới bắt đầu', 'beginner'],
-  A2: ['sơ cấp', 'elementary'],
-  B1: ['trung cấp', 'intermediate'],
-  B2: ['trên trung cấp', 'upper intermediate'],
-  C1: ['cao cấp', 'advanced'],
-  C2: ['thành thạo', 'proficient'],
-};
-const USE: Record<string, [string, string]> = {
-  'english-exams': ['thi chuyên, HSG', 'selective-school and HSG'],
-  ielts: ['IELTS', 'IELTS'],
-};
-const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
-const uses = (ids: string[]) => ids.map((id) => USE[id]?.[vi ? 0 : 1]).filter(Boolean).join(vi ? ', ' : ', ');
 ---
 {ladder.length > 0 && (
   <figure class="ladder">
-    <figcaption class="cap">{vi ? 'Các lớp Tiếng Anh, từ thấp lên cao' : 'English classes, lowest level first'}</figcaption>
+    <figcaption class="cap">{vi ? 'Các lớp Tiếng Anh' : 'English classes'}</figcaption>
     <ol class="rungs">
       {ladder.map((s) => (
         <li class="rung">
-          <p class="lvl"><span class="code">{s.level}</span> <span class="name">{vi ? `bậc ${s.bac} · ${NAME[s.level][0]}` : `${NAME[s.level][1]} · bậc ${s.bac}`}</span></p>
+          <p class="lvl"><span class="code">{s.level}</span></p>
           <p class="chips">{s.codes.map((c) => <ClassChip code={c} subject="english" />)}</p>
-          {s.uses.length > 0 && <p class="use">{vi ? `Có lớp ôn ${uses(s.uses)}` : `${cap(uses(s.uses))} classes at this level`}</p>}
         </li>
       ))}
     </ol>
-    {explainHref && <a class="explain" href={explainHref}>{vi ? 'Mã lớp nghĩa là gì?' : 'What do the codes mean?'}</a>}
   </figure>
 )}
 
@@ -62,8 +43,5 @@ const uses = (ids: string[]) => ids.map((id) => USE[id]?.[vi ? 0 : 1]).filter(Bo
   .rung:last-child { padding-bottom: 0; }
   .lvl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
   .code { font-weight: var(--w-bold); font-size: var(--step-1); color: var(--blue); }
-  .name { color: var(--ink-soft); font-size: var(--step-n1); }
   .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
-  .use { margin-top: var(--space-2); font-size: var(--step-n1); color: var(--ink); }
-  .explain { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: var(--space-3); font-weight: var(--w-semibold); font-size: var(--step-n1); }
 </style>

@@ -127,13 +127,15 @@ export function examShort(exam: string, lang: Lang): string {
   return (names[exam] ?? names.other)[vi ? 0 : 1];
 }
 
-/** The prize breakdown as the stats strip words it: "6 Nhì · 4 Ba · 2 Khuyến khích" / "6 second · 2 honourable mentions". */
+/** The prize breakdown as the stats strip words it: "6 Nhì · 4 Ba · 2 Khuyến khích" / "6 second prizes · 2 honourable mentions". */
 export function prizeBreakdown(prizes: Array<[string, number]>, lang: Lang): string {
   return bindNames(
     prizes
       .map(([prize, n]) => {
         const p = prizeShort(prize, lang);
-        return lang === 'vi' ? `${n} ${p}` : `${n} ${p.toLowerCase()}${n > 1 && /mention$/i.test(p) ? 's' : ''}`;
+        if (lang === 'vi') return `${n} ${p}`;
+        const noun = /mention$/i.test(p) ? p.toLowerCase() : `${p.toLowerCase()} prize`;
+        return `${n} ${noun}${n > 1 ? 's' : ''}`;
       })
       .join(' · '),
   );
@@ -147,7 +149,7 @@ export function ieltsIntro(results: Array<{ exam: string; date: string; scores?:
   const ielts = results.filter((r) => r.exam === 'ielts');
   const skills = ielts.length > 0 && ielts.every((r) => !!r.scores);
   const months = ielts.length > 0 && ielts.every((r) => /^\d{4}-\d{2}/.test(r.date));
-  return `Điểm IELTS của học sinh Linglot${skills ? ', đủ từng kỹ năng Nghe, Đọc, Viết, Nói' : ''}, kèm ${months ? 'tháng' : 'năm'} thi.`;
+  return `Điểm IELTS của học sinh Linglot, kèm ${skills ? 'điểm bốn kỹ năng và ' : ''}${months ? 'tháng' : 'năm'} thi.`;
 }
 
 /**

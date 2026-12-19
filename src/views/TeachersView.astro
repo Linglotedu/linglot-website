@@ -36,15 +36,15 @@ const { founder, profile, others: teachers } = founderAndTeachers(
   pageId="teachers"
   title={vi ? 'Đội ngũ giáo viên Linglot' : 'Linglot teachers'}
   description={vi
-    ? 'Giáo viên Tiếng Anh và Toán lớp 6–12 của Linglot. Thầy cô ra đề kiểm tra đầu vào và gửi nhận xét sau mỗi buổi qua Zalo.'
-    : 'Linglot’s English and Maths teachers for grades 6–12. They set the level check and post a comment on Zalo after each lesson.'}
+    ? 'Giáo viên Tiếng Anh và Toán lớp 6–12 của Linglot. Thầy cô ra đề kiểm tra trình độ và gửi nhận xét qua Zalo sau mỗi buổi học.'
+    : 'Linglot’s English and Maths teachers for grades 6–12. They set the level check and post feedback on Zalo after each lesson.'}
 >
   <PageHero lang={lang} eyebrow="Linglot Academy">
     <Fragment slot="title">{vi ? 'Đội ngũ giáo viên' : 'Teachers'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
         ? 'Bố mẹ biết tên thầy cô kiểm tra và dạy lớp của con.'
-        : 'You know the names of the teachers who check and teach your child.'}</p>
+        : 'You will know who assesses your child and who teaches the class.'}</p>
     </Fragment>
     <ClassesBySubject slot="aside" lang={lang} />
   </PageHero>

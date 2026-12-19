@@ -12,7 +12,7 @@ const tracks = [
   {
     tag: 'Cambridge A2–C1',
     h: 'English by level',
-    p: 'Listening, speaking, reading, writing, grammar and vocabulary at your child’s level, up the CEFR levels.',
+    p: 'Listening, speaking, reading, writing, grammar and vocabulary, from A2 to C1.',
   },
   ...(exams && !exams.data.draft ? [{ tag: 'Selective entry and HSG', h: 'Selective-school and HSG English', p: exams.data.bodyEn ?? '' }] : []),
   ...(ielts && !ielts.data.draft ? [{ tag: 'IELTS', h: 'IELTS for teens', p: ielts.data.bodyEn ?? '' }] : []),
@@ -31,11 +31,11 @@ const tracks = [
 >
   <Fragment slot="h1">English by level, A2 to C1</Fragment>
   <Fragment slot="who">
-    <p>Students in grades 6–12 learning listening, speaking, reading, writing, grammar and vocabulary at their level.</p>
-    <p>For students with gaps, and for strong students aiming at B2 or C1.</p>
+    <p>Students in grades 6–12.</p>
+    <p>It suits students with gaps to fill and strong students aiming for B2 or C1.</p>
   </Fragment>
   <Fragment slot="lesson">
-    <p>Students at the same level, cameras on. The teacher gets everyone speaking and corrects work in class.</p>
+    <p>The teacher asks each student to speak and corrects work in class.</p>
     <p>At the end, the teacher sets homework.</p>
   </Fragment>
   <section class="section tracks-wrap" slot="extra">

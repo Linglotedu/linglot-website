@@ -82,7 +82,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
   <PageHero lang={lang} eyebrow={eyebrow}>
     <Fragment slot="title"><slot name="h1" /></Fragment>
     <Fragment slot="lead">{vi ? <Content /> : p.bodyEn?.trim() && <p>{p.bodyEn}</p>}</Fragment>
-    {hero === 'ladder' && <ClassLadder slot="aside" lang={lang} explainHref="#ma-lop" />}
+    {hero === 'ladder' && <ClassLadder slot="aside" lang={lang} />}
     {prizeGroup && <HeroPrizes slot="aside" lang={lang} group={prizeGroup} rows={heroRows} href={prizeHref} />}
     {topIelts && (
       <div slot="aside" class="hero-card">
@@ -101,7 +101,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
         <div class="prose body"><slot name="who" /></div>
       </div>
       <div>
-        <h2 class="h">{vi ? 'Trong giờ học' : 'In class'}</h2>
+        <h2 class="h">{vi ? 'Buổi học' : 'Lessons'}</h2>
         <div class="prose body"><slot name="lesson" /></div>
       </div>
     </div>
@@ -112,12 +112,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
   {(p.classCodes.length > 0 || p.groupSize) && (
     <section class="section section--tint">
       <div class="container">
-        <h2 class="h" id="ma-lop">{codesShown ? (vi ? 'Mã lớp và hình thức lớp' : 'Class codes and formats') : (vi ? 'Hình thức lớp' : 'Class formats')}</h2>
-        {codesShown && (
-          <p class="body">{vi
-              ? 'Mỗi lớp có một mã. Ghi mã lớp khi nhắn Linglot.'
-              : 'Each class has a code. Quote it when you message us.'}</p>
-        )}
+        <h2 class="h" id="ma-lop">{codesShown ? (vi ? 'Mã lớp và hình thức lớp' : 'Classes and formats') : (vi ? 'Hình thức lớp' : 'Class formats')}</h2>
         {/* With the hero ladder, only the codes it cannot place are chips here (FE4-4). */}
         {p.classCodes.length > 0 && <ClassCodes lang={lang} subject={p.subject} codes={hero === 'ladder' ? unplacedCodes(p.classCodes) : p.classCodes} />}
         <p class="body size">{p.groupSize

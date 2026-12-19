@@ -7,7 +7,7 @@ facebook: https://www.facebook.com/linglotacademy
 email: "lienhe@example.com"
 replyPromise:
   vi: Thường trả lời trong 1–2 giờ, 8h–22h
-  en: Usually replies within 1–2 hours, 8am–10pm
+  en: We usually reply within 1–2 hours, 8am–10pm
 company:
   name: "Công ty TNHH Giáo dục Ví dụ"
   taxCode: "2901234567"
@@ -33,7 +33,7 @@ founder:
     en: I started Linglot so every class is small enough for the teacher to hear each student and know where they are stuck.
   repliesOnZalo: true
   teacher: co-ha
-# Full address of the in-person classes (street, ward). Empty: the site says "TP Vinh, Nghệ An".
+# Full address of the in-person classes (street, ward). Empty: the site says "Vinh, Nghệ An".
 offlineAddress:
   vi: Số 1 Đường Ví Dụ, phường Thành Vinh
   en: 1 Vi Du Street, Thanh Vinh ward

@@ -5,7 +5,7 @@ items:
       en: Nghệ An provincial Maths HSG prizes
     detail:
       vi: 6 Nhì · 4 Ba · 2 Khuyến khích
-      en: 6 second · 4 third · 2 honourable mentions
+      en: 6 second prizes · 4 third prizes · 2 honourable mentions
     period: "2026"
     subject: maths
     key: hsg-toan
@@ -15,7 +15,7 @@ items:
       en: Nghệ An provincial English HSG prizes
     detail:
       vi: 2 Nhì · 2 Ba
-      en: 2 second · 2 third
+      en: 2 second prizes · 2 third prizes
     period: "2026"
     subject: english
     key: hsg-anh

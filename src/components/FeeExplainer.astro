@@ -28,13 +28,10 @@ const neverCharged = !!(lang === 'vi' ? s.fees.neverCharged?.vi : s.fees.neverCh
 <div class="fees" id={id}>
   <H class="title">{vi ? 'Học phí' : 'Fees'}</H>
   <p class="intro" data-fee-intro>{FEE_INTRO[lang]}</p>
-  <p class="sub">{vi ? 'Điều kiện' : 'Terms'}</p>
+  <p class="sub">{vi ? 'Quy định' : 'Terms'}</p>
   <ul>
     {!neverCharged && <li>{FEE_FREE_CHECK[lang]}</li>}
     {terms.map((x) => <li data-fee-term><strong>{x.label}:</strong> {x.text}</li>)}
-    <li>{vi
-      ? 'Trước buổi đầu, Linglot gửi thông tin lớp qua Zalo: lịch, giáo viên, số buổi, học phí, cách đóng.'
-      : 'Before the first lesson, we send the class details on Zalo: timetable, teacher, lessons, fee, how to pay.'}</li>
   </ul>
   <p class="act">
     <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">

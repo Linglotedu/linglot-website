@@ -38,7 +38,7 @@ const needs: Array<{ icon: IconName; text: string }> = vi
       { icon: 'video', text: 'A computer or tablet with a camera. A phone works, but the screen is small.' },
       { icon: 'message-circle', text: 'A headset with a microphone.' },
       { icon: 'check', text: 'A quiet, well-lit spot with steady wifi.' },
-      { icon: 'send', text: 'The class link, which we send before the lesson. Zoom classes need no account.' },
+      { icon: 'send', text: 'The class link, sent before each lesson. No Zoom account is needed.' },
     ];
 ---
 <Base
@@ -53,7 +53,7 @@ const needs: Array<{ icon: IconName; text: string }> = vi
     <Fragment slot="title">{vi ? 'Lớp học qua Zoom và Google Meet' : 'Classes on Zoom and Google Meet'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Con học ở nhà, bật camera, cùng các bạn cùng trình độ.'
+        ? 'Con học ở nhà, bật camera, với các bạn cùng trình độ.'
         : 'Your child learns from home, camera on, with students at the same level.'}</p>
     </Fragment>
     <ParentNote slot="aside" lang={lang} />
@@ -61,7 +61,7 @@ const needs: Array<{ icon: IconName; text: string }> = vi
 
   <section class="section section--tint">
     <div class="container">
-      <OnlineSteps lang={lang} note={false} title={vi ? 'Từ đăng ký đến buổi học' : 'From sign-up to class'} />
+      <OnlineSteps lang={lang} note={false} />
     </div>
   </section>
 
@@ -89,16 +89,16 @@ const needs: Array<{ icon: IconName; text: string }> = vi
           <h2 class="h">{vi ? 'Nghỉ học' : 'Missed lessons'}</h2>
           <p>{vi
             ? 'Nhắn Zalo cho Linglot, báo trước nếu được. Linglot xếp một buổi kèm riêng để con học lại.'
-            : 'Message us on Zalo, ahead if you can. We arrange a one-to-one session to catch up.'}</p>
+            : 'Let us know on Zalo, ideally in advance. We set up a one-to-one session to catch up.'}</p>
         </div>
         <Bubble tone="white" tail="br" class="safe">
           <h2 class="h">{vi ? 'An toàn' : 'Safety'}</h2>
           <p>{vi
             ? 'Lớp chỉ có thầy cô, nhân viên Linglot và học sinh của lớp.'
-            : 'A class has only the teacher, Linglot staff and its students.'}</p>
+            : 'Only the teacher, Linglot staff and the class’s own students can join.'}</p>
           <p>{vi
             ? 'Bố mẹ muốn ngồi dự, nhắn Linglot trước.'
-            : 'To sit in on a lesson, let us know first.'}</p>
+            : 'Parents can sit in on a lesson if they tell us first.'}</p>
         </Bubble>
       </div>
     </div>

@@ -16,7 +16,7 @@ const { lang, as: H = 'h2' } = Astro.props;
 const vi = lang === 'vi';
 ---
 <div class="level">
-  <H class="title">{vi ? 'Kiểm tra đầu vào' : 'Level check'}</H>
+  <H class="title">{vi ? 'Kiểm tra trình độ' : 'Level check'}</H>
   <ul class="points">
     <li>
       <Icon name="video" />
@@ -28,13 +28,13 @@ const vi = lang === 'vi';
       <Icon name="message-circle" />
       <p>{vi
         ? 'Sau đó, Linglot báo trình độ của con, lớp nên học và các giờ còn chỗ.'
-        : 'Then we tell you your child’s level, the class to join and the times with places.'}</p>
+        : 'Then we tell you your child’s level, which class to join and which times still have places.'}</p>
     </li>
     <li>
       <Icon name="users" />
       <p>{vi
         ? 'Nếu lớp còn chỗ, con học thử một buổi miễn phí.'
-        : 'If the class has a place, your child can try one lesson free.'}</p>
+        : 'If there is a place, your child can try one lesson for free.'}</p>
     </li>
   </ul>
 </div>

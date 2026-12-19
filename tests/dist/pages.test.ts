@@ -369,11 +369,10 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
     }
   });
 
-  it('says IELTS scores show all four skills only while every IELTS result has them (C11)', () => {
-    const ielts = consented.map((id) => readFileSync(join('src/content/results', `${id}.yaml`), 'utf8')).filter((y) => /^exam: ielts$/m.test(y));
-    const full = ielts.every((y) => /^scores:/m.test(y));
-    expect(visible(read(routes.results.vi)).includes('điểm IELTS ghi đủ bốn kỹ năng')).toBe(full);
-    expect(visible(read(routes.results.en!)).includes('IELTS scores show all four skills')).toBe(full);
+  it('states consent and the way to remove a result in the hero, with no separate policy section (D-054)', () => {
+    expect(visible(read(routes.results.vi))).toContain('Chỉ đăng khi gia đình đồng ý; muốn gỡ, nhắn Zalo cho Linglot.');
+    expect(visible(read(routes.results.en!))).toContain('to remove one, message us on Zalo');
+    expect(visible(read(routes.results.vi))).not.toContain('Cách đăng kết quả');
   });
 
   it('HSG prize groups are a roster table, not cards, while every result in them has a prize (CONTENT-4-2)', () => {

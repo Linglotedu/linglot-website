@@ -37,10 +37,10 @@ describe('headings (item 17)', () => {
 
   it('the binding is really applied: "trình độ" in a heading has a no-break space', () => {
     const h = pages.find((p) => p.page === 'hoc-online.html')!.html;
-    expect(h).toMatch(/<h3[^>]*>Kiểm\u00a0tra trình\u00a0độ miễn[ \u00a0]phí<\/h3>/);
+    expect(h).toMatch(/<h3[^>]*>Kiểm\u00a0tra trình\u00a0độ<\/h3>/);
   });
 
-  it('heading-sized lines that are not headings bind their words too: FAQ questions, the results CTA (round 3)', () => {
+  it('heading-sized lines that are not headings bind their words too: FAQ questions (round 3)', () => {
     let questions = 0;
     for (const p of pages) {
       for (const m of p.html.matchAll(/<summary[^>]*>\s*<span[^>]*>([^<]*)<\/span>/g)) {
@@ -57,7 +57,6 @@ describe('headings (item 17)', () => {
       .map((f) => f.data.q.vi)
       .find((q) => bindCompounds(q) !== q && !/[&<>"']/.test(q));
     if (bound) expect(pages.find((p) => p.page === 'hoi-dap.html')!.html).toContain(`>${bindCompounds(bound)}</span>`);
-    expect(pages.find((p) => p.page === 'thanh-tich.html')!.html).toMatch(/<p class="cta-text"[^>]*>[^<]*trình\u00a0độ/);
   });
 });
 

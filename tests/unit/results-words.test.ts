@@ -45,7 +45,7 @@ describe('ieltsIntro (CONTENT-3-7)', () => {
   const s = { L: 8, R: 9, W: 7, S: 7 };
   it('promises skills and the month only while every IELTS result has them', () => {
     expect(ieltsIntro([{ exam: 'ielts', date: '2026-08-08', scores: s }, { exam: 'hsg-toan', date: '2026' }])).toBe(
-      'Điểm IELTS của học sinh Linglot, đủ từng kỹ năng Nghe, Đọc, Viết, Nói, kèm tháng thi.',
+      'Điểm IELTS của học sinh Linglot, kèm điểm bốn kỹ năng và tháng thi.',
     );
     expect(ieltsIntro([{ exam: 'ielts', date: '2026-08', scores: s }, { exam: 'ielts', date: '2027' }])).toBe('Điểm IELTS của học sinh Linglot, kèm năm thi.');
   });

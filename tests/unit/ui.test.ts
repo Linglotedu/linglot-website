@@ -17,7 +17,7 @@ describe('ui strings', () => {
   });
   it('uses the exact reply promise and language links', () => {
     expect(t('vi', 'reply.promise')).toBe('Thường trả lời trong 1–2 giờ, 8h–22h');
-    expect(t('en', 'reply.promise')).toBe('Usually replies within 1–2 hours, 8am–10pm');
+    expect(t('en', 'reply.promise')).toBe('We usually reply within 1–2 hours, 8am–10pm');
     expect(t('vi', 'lang.switch')).toBe('English');
     expect(t('en', 'lang.switch')).toBe('Tiếng Việt');
   });

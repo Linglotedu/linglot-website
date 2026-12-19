@@ -109,7 +109,7 @@ describe('CMS config', () => {
     const typo = structuredClone(config);
     typo.collections[0].folderr = typo.collections[0].folder;
     expect(validate(typo)).toBe(false);
-  });
+  }, 30_000); // Compiling the CMS schema is slow when the suite runs in parallel.
 
   it('saves to main of the Linglot repository, with the Additions sign-in prepared', () => {
     expect(config.backend).toMatchObject({ name: 'github', repo: 'Linglotedu/linglot-website', branch: 'main' });

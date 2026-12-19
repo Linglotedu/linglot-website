@@ -12,14 +12,8 @@ import FeeExplainer from '../components/FeeExplainer.astro';
 import FormSection from '../components/FormSection.astro';
 import { published } from '../content/query';
 import { pagePath } from '../i18n/routes';
-import { getSettings } from '../lib/settings';
-import { inPersonPlace } from '../lib/identity';
 
-const s = await getSettings();
 const programmes = published(await getCollection('programmes')).sort((a, b) => a.data.order - b.data.order);
-const place = inPersonPlace(s, 'vi').text;
-// What an English class code means is explained once, under the first English programme.
-const firstEnglish = programmes.find((p) => p.data.subject === 'english' && p.data.classCodes.length > 0)?.id;
 const steps = [
   { h: 'Nhắn Zalo hoặc để lại số', p: 'Cho Linglot biết con học lớp mấy và muốn học gì.' },
   { h: 'Kiểm tra trình độ', p: 'Miễn phí, 60 phút, online hoặc trực tiếp. Thầy cô ra đề, chấm và nhận xét.' },
@@ -31,7 +25,7 @@ const steps = [
   lang="vi"
   pageId="schedule"
   title="Lịch học và đăng ký"
-  description="Đăng ký học ở Linglot: nhắn Zalo, kiểm tra trình độ miễn phí, nhận lớp đề xuất và học phí, vào lớp. Lịch học, mã lớp và học phí."
+  description="Đăng ký học ở Linglot: nhắn Zalo, kiểm tra trình độ miễn phí, nhận lớp đề xuất và học phí, vào lớp. Xem lịch học và mã lớp."
 >
   <PageHero lang="vi" eyebrow="Linglot Academy">
     <Fragment slot="title">Lịch học và đăng ký</Fragment>
@@ -53,19 +47,18 @@ const steps = [
     <div class="container two">
       <div>
         <h2 class="h">Lịch học</h2>
-        <p>Giờ học theo lịch của con. Lịch thay đổi theo từng khóa.</p>
-        <p>Lớp online học qua Zoom hoặc Google Meet. Lớp trực tiếp ở {place}.</p>
+        <p>Giờ học theo lịch của con, thường từ 14h đến 22h. Lịch có thể đổi theo khóa.</p>
+        <p>Lớp online học qua Zoom hoặc Google Meet. Lớp trực tiếp tại Vinh.</p>
         <p>Xem thêm: <a href={pagePath('online', 'vi')}>Học online</a>.</p>
       </div>
       <div>
         <h2 class="h">Mã lớp</h2>
-        <p class="hint">Mã lớp cho biết chương trình và trình độ. Lớp còn nhận học sinh, Linglot báo khi xếp lớp.</p>
         <ul class="progs">
           {programmes.map((p) => (
             <li>
               <h3><a href={pagePath(p.data.pageId, 'vi')}>{p.data.title.vi}</a></h3>
               {p.data.groupSize && <p class="size">{p.data.groupSize} học sinh mỗi lớp</p>}
-              <ClassCodes lang="vi" subject={p.data.subject} codes={p.data.classCodes} explain={p.id === firstEnglish} />
+              <ClassCodes lang="vi" subject={p.data.subject} codes={p.data.classCodes} />
             </li>
           ))}
         </ul>

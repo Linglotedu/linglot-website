@@ -20,7 +20,7 @@ describe('identity from settings (critique items 1, 2, 4)', () => {
   it('names nobody and gives the city while the fields are empty', () => {
     expect(founderOf(empty, 'vi')).toBeNull();
     expect(replierOf(empty, 'vi')).toBeNull();
-    expect(inPersonPlace(empty, 'vi')).toEqual({ text: 'TP Vinh, Nghệ An', street: false });
+    expect(inPersonPlace(empty, 'vi')).toEqual({ text: 'Vinh, Nghệ An', street: false });
     expect(inPersonPlace(empty, 'en').text).toBe('Vinh, Nghệ An');
     expect(mapsHref(empty)).toBeNull();
     expect(companyParts(empty, 'vi')).toEqual([]);

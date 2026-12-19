@@ -3,15 +3,13 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import Bubble from '../components/Bubble.astro';
 import FormSection from '../components/FormSection.astro';
 import { pagePath, type Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import FounderBlock from '../components/FounderBlock.astro';
-import { founderAndTeachers, inPersonPlace } from '../lib/identity';
+import { founderAndTeachers } from '../lib/identity';
 import { getTotals } from '../lib/totals';
 import { published } from '../content/query';
-import { isPostUrl } from '../lib/contact';
 import { bindNames, prizeNoun } from '../lib/results';
 import { classSizeFact, commonGroupSize } from '../lib/classes';
 
@@ -24,7 +22,6 @@ const vi = lang === 'vi';
 const s = await getSettings();
 const c = s.company;
 const { founder, profile } = founderAndTeachers(s, await getCollection('teachers'), lang);
-const inPerson = inPersonPlace(s, lang);
 // Class sizes come from the programmes' "Số học sinh mỗi lớp" or, while none states one, from the
 // class formats in src/lib/classes.ts; never written here (D-043, D-053).
 const programmes = published(await getCollection('programmes')).map((p) => p.data);
@@ -32,8 +29,6 @@ const commonSize = commonGroupSize(programmes);
 const mathsSize = programmes.find((p) => p.subject === 'maths')?.groupSize?.trim();
 const sizeFact = classSizeFact(programmes, lang);
 const totals = await getTotals();
-const results = published(await getCollection('results'));
-const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
 // The hero's right column (critique item 6): the founder once she agrees to be named, otherwise
 // Linglot in a few lines, every one already true and stated elsewhere on the site.
 const prizeLines = [
@@ -51,24 +46,17 @@ const facts = [
 
 const ways = vi
   ? [
-      { h: 'Xếp lớp', p: 'Con làm bài kiểm tra trước khi vào lớp. Tiếng Anh xếp theo trình độ, Toán xếp theo khối.' },
+      { h: 'Xếp lớp', p: 'Con làm bài kiểm tra trình độ trước khi vào lớp. Tiếng Anh xếp theo trình độ, Toán theo khối.' },
       { h: 'Hình thức lớp', p: sizeFact },
-      { h: 'Theo dõi hằng tuần', p: 'Thầy cô và đội ngũ Linglot theo dõi tiến độ của con mỗi tuần.' },
+      { h: 'Theo dõi hằng tuần', p: 'Thầy cô và đội ngũ Linglot cập nhật tiến độ của con.' },
       { h: 'Nhận xét sau mỗi buổi', p: 'Thầy cô gửi nhận xét vào nhóm Zalo.' },
-      { h: 'Thành tích', p: `Mỗi kết quả ghi tên học sinh, năm thi, điểm hoặc giải. ${allLinked ? 'Kèm link bài đăng gốc trên Facebook.' : 'Nhiều kết quả có bài đăng trên Facebook.'}` },
     ]
   : [
       { h: 'Placement', p: 'Your child takes a level check before joining. English goes by level, Maths by school grade.' },
       { h: 'Class formats', p: sizeFact },
-      { h: 'Weekly tracking', p: 'Teachers and the Linglot team track your child’s progress every week.' },
-      { h: 'A comment after each lesson', p: 'The teacher posts a comment in the Zalo group.' },
-      { h: 'Results', p: `Each result shows the student’s name, exam year, score or prize. ${allLinked ? 'Each links to the original Facebook post.' : 'Many were also posted on Facebook.'}` },
+      { h: 'Weekly updates', p: 'Teachers and the Linglot team update you on your child’s progress.' },
+      { h: 'Feedback after each lesson', p: 'The teacher posts feedback in the Zalo group.' },
     ];
-const company = [
-  c.name && { k: vi ? 'Tên doanh nghiệp' : 'Company', v: c.name },
-  c.taxCode && { k: vi ? 'Mã số thuế' : 'Tax code', v: c.taxCode },
-  c.address && { k: vi ? 'Địa chỉ' : 'Address', v: c.address },
-].filter(Boolean) as Array<{ k: string; v: string }>;
 ---
 <Base
   lang={lang}
@@ -78,12 +66,12 @@ const company = [
     ? 'Linglot Academy dạy Tiếng Anh và Toán lớp 6–12, online qua Zoom hoặc Google Meet và tại Vinh. Cách xếp lớp, hình thức lớp, thành tích.'
     : 'Linglot Academy teaches English and Maths for grades 6–12, online on Zoom or Google Meet and in Vinh. Placement, class formats and results.'}
 >
-  <PageHero lang={lang} eyebrow={vi ? 'Về Linglot' : 'About us'} note={false}>
-    <Fragment slot="title">{vi ? 'Linglot dạy Tiếng Anh và Toán lớp 6–12' : 'Linglot teaches English and Maths, grades 6–12'}</Fragment>
+  <PageHero lang={lang} eyebrow="Linglot Academy" note={false}>
+    <Fragment slot="title">{vi ? 'Về Linglot' : 'About Linglot'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? `Lớp online học qua Zoom hoặc Google Meet. Lớp trực tiếp ở ${inPerson.text}.`
-        : `Online classes use Zoom or Google Meet. In-person classes are ${inPerson.street ? 'at' : 'in'} ${inPerson.text}.`}</p>
+        ? 'Linglot dạy Tiếng Anh và Toán lớp 6–12, online qua Zoom hoặc Google Meet và trực tiếp tại Vinh.'
+        : 'Linglot teaches English and Maths to students in grades 6–12, online on Zoom or Google Meet and in person in Vinh.'}</p>
     </Fragment>
     {founder ? (
       <FounderBlock slot="aside" lang={lang} founder={founder} profile={profile} inHero />
@@ -110,35 +98,10 @@ const company = [
 
   <section class="section section--paper">
     <div class="container">
-      <div class="section-head"><h2>{vi ? 'Cách dạy' : 'How we teach'}</h2></div>
+      <div class="section-head"><h2>{vi ? 'Cách Linglot làm việc' : 'How we work'}</h2></div>
       <ul class="ways">
         {ways.map((w) => <li><strong>{w.h}.</strong> {w.p}</li>)}
       </ul>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container two">
-      <Bubble tone="tint" tail="br" class="promise">
-        <h2 class="h">{vi ? 'Về điểm số' : 'About scores'}</h2>
-        <p>{vi
-          ? 'Linglot không hứa trước điểm số hay giải. Kết quả thi tùy vào học sinh và đề thi năm đó.'
-          : 'We do not promise scores or prizes. Exam results depend on the student and that year’s paper.'}</p>
-      </Bubble>
-      <div>
-        <h2 class="h">{vi ? 'Xem thêm' : 'More'}</h2>
-        <ul class="links">
-          <li><a href={pagePath('online', lang)}>{vi ? 'Học online' : 'Online classes'}</a></li>
-          <li><a href={pagePath('results', lang)}>{vi ? 'Thành tích' : 'Results'}</a></li>
-          <li><a href={pagePath('teachers', lang)}>{vi ? 'Đội ngũ giáo viên' : 'Teachers'}</a></li>
-          <li><a href={s.facebook} rel="noopener">{vi ? 'Facebook' : 'Facebook'}</a></li>
-        </ul>
-        {company.length > 0 && (
-          <dl class="company">
-            {company.map((x) => (<><dt>{x.k}</dt><dd>{x.v}</dd></>))}
-          </dl>
-        )}
-      </div>
     </div>
   </section>
 
@@ -160,14 +123,6 @@ const company = [
   .facts dd { margin: 0; font-weight: var(--w-semibold); }
   .prize-lines { display: grid; gap: var(--space-1); }
   .facts dd a { display: inline-flex; align-items: center; min-height: var(--tap); }
-  .two { display: grid; gap: var(--space-12); }
-  .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
-  .two :global(.promise) p + p { margin-top: var(--space-3); }
-  .links { display: grid; gap: var(--space-2); }
-  .company { margin-top: var(--space-8); display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); }
   dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
   dt { color: var(--ink-soft); }
-  @media (min-width: 64rem) {
-    .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
-  }
 </style>

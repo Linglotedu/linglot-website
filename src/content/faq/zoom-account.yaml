@@ -2,7 +2,7 @@ q:
   vi: "Con có cần tài khoản Zoom không?"
   en: "Does my child need a Zoom account?"
 a:
-  vi: "Không. Linglot gửi link trước buổi học, con bấm vào là vào lớp. Lớp học qua Google Meet thì nhắn Zalo để Linglot hướng dẫn."
-  en: "No. We send the link before the lesson and your child clicks it. For Google Meet classes, message us on Zalo for help."
+  vi: "Không. Linglot gửi link trước buổi học, con bấm link để vào lớp. Lớp học qua Google Meet, bố mẹ nhắn Zalo để Linglot hướng dẫn."
+  en: "No. We send a link before each lesson and your child clicks it to join. For Google Meet classes, message us on Zalo and we will help."
 order: 8
 pages: ["faq"]

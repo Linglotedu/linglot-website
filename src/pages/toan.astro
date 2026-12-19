@@ -9,18 +9,18 @@ const t = await getTotals();
   pageId="maths"
   programme="toan"
   title="Toán lớp 6–12, online và tại Vinh"
-  description={`Toán lớp 6–12: nền tảng, thi vào 10, thi chuyên, tốt nghiệp, HSG. Online hoặc tại Vinh.${t.hsgToan.count ? ` Năm ${t.hsgToan.year}, học sinh Linglot đạt ${t.hsgToan.count} giải HSG Toán tỉnh Nghệ An.` : ''}`}
+  description={`Toán lớp 6–12: nền tảng, thi vào 10, thi chuyên, tốt nghiệp THPT, HSG. Online hoặc tại Vinh.${t.hsgToan.count ? ` Năm ${t.hsgToan.year}, học sinh Linglot đạt ${t.hsgToan.count} giải HSG Toán tỉnh Nghệ An.` : ''}`}
   eyebrow="Chương trình"
   exams={['hsg-toan']}
   hero="prizes"
 >
   <Fragment slot="h1">Toán lớp 6–12</Fragment>
   <Fragment slot="who">
-    <p>Học sinh lớp 6 đến lớp 12, từ củng cố nền tảng đến thi HSG.</p>
+    <p>Từ củng cố nền tảng đến thi HSG.</p>
   </Fragment>
   <Fragment slot="lesson">
     <p>Thầy cô xem bài làm, tìm bước sai và chữa trong giờ.</p>
-    <p>Con được hỏi vì sao làm từng bước.</p>
+    <p>Con phải giải thích vì sao làm từng bước.</p>
   </Fragment>
   <MathsTracks slot="extra" lang="vi" />
 </ProgrammeView>

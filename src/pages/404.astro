@@ -3,12 +3,12 @@
 import Base from '../layouts/Base.astro';
 import { pagePath } from '../i18n/routes';
 ---
-<Base lang="vi" pageId="home" title="Không tìm thấy trang" description="Trang này không có hoặc đã được chuyển đi." noindex>
+<Base lang="vi" pageId="home" title="Không tìm thấy trang" description="Không tìm thấy trang trên website Linglot Academy. Xem các trang Tiếng Anh, Toán, Học online hoặc nhắn Zalo cho Linglot." noindex>
   <section class="section">
     <div class="container prose box">
       <p class="eyebrow">404</p>
       <h1>Không tìm thấy trang này</h1>
-      <p>Đường dẫn sai hoặc trang đã chuyển đi. Thử các trang sau:</p>
+      <p>Đường dẫn sai hoặc trang đã chuyển đi. Các trang khác:</p>
       <ul>
         <li><a href={pagePath('home', 'vi')}>Trang chủ</a></li>
         <li><a href={pagePath('english', 'vi')}>Tiếng Anh</a> · <a href={pagePath('maths', 'vi')}>Toán</a> · <a href={pagePath('online', 'vi')}>Học online</a></li>

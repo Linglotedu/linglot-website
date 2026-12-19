@@ -14,7 +14,7 @@ export interface FeeSettings {
 
 export const FEE_INTRO = {
   vi: 'Học phí tùy chương trình, số buổi mỗi tuần và học online hay trực tiếp. Nhắn Zalo, Linglot gửi học phí trong ngày.',
-  en: 'Fees depend on the programme, lessons per week, and online or in person. Message us on Zalo for the fee the same day.',
+  en: 'Fees depend on the programme, lessons a week, and online or in person. Message us on Zalo and we will tell you the fee the same day.',
 } as const;
 
 /** The level check and the one trial lesson are free (D-053). */
@@ -35,7 +35,7 @@ export function feeTerms(s: FeeSettings, lang: Lang): FeeTerm[] {
   const lines: FeeTerm[] = [
     { label: vi ? 'Cách đóng' : 'Payment', text: pick(s.fees.paymentModel) },
     {
-      label: vi ? 'Nghỉ học, hoàn phí' : 'Missed lessons, refunds',
+      label: vi ? 'Nghỉ học, hoàn phí' : 'Missed lessons and refunds',
       text: [pick(s.fees.makeup), pick(s.fees.refund)].filter(Boolean).map((x, i, a) => (i < a.length - 1 && !/[.!?…]$/.test(x) ? `${x}.` : x)).join(' '),
     },
     { label: vi ? 'Miễn phí' : 'Free', text: pick(s.fees.neverCharged) },

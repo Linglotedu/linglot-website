@@ -153,26 +153,25 @@ describe('after-lesson note (item 9)', () => {
 });
 
 describe('class codes (items 16, 23)', () => {
-  it('/tieng-anh shows the ladder of the levels that have classes in the hero and explains the codes', () => {
+  it('/tieng-anh shows the ladder of the levels that have classes in the hero, with no glossary (D-054)', () => {
     // Expected values follow the programme files (final review CONTENT-5-1): adding or closing a
     // class in the CMS changes the ladder and must not stop the deploy.
     const ladder = classLadder(published(loadProgrammes()).map((x) => x.data));
-    const sentence = 'Số sau dấu chấm phân biệt các lớp cùng trình độ';
-    for (const p of [routes.english.vi, routes.english.en!]) {
-      const fig = part(html(p), /<figure class="ladder[\s\S]*?<\/figure>/);
-      const levels = [...fig.matchAll(/<span class="code"[^>]*>([A-C]\d)<\/span>/g)].map((m) => m[1]);
-      expect(levels, p).toEqual(ladder.map((s) => s.level));
-      if (ladder.length > 0) expect(text(html(p)), p).toContain(ladder.map((s) => `${s.level} ≈ bậc ${s.bac}`).join(', '));
+    for (const p of [routes.english.vi, routes.english.en!, routes.schedule.vi]) {
+      if (p !== routes.schedule.vi) {
+        const fig = part(html(p), /<figure class="ladder[\s\S]*?<\/figure>/);
+        const levels = [...fig.matchAll(/<span class="code"[^>]*>([A-C]\d)<\/span>/g)].map((m) => m[1]);
+        expect(levels, p).toEqual(ladder.map((s) => s.level));
+      }
+      expect(text(html(p)), p).not.toMatch(/≈\s*bậc|CEFR|Số sau dấu chấm|number after the dot|Mã lớp nghĩa là gì|What do the codes mean/);
     }
-    if (ladder.some((s) => s.codes.length > 1)) expect(text(html(routes.english.vi))).toContain(sentence);
-    else expect(text(html(routes.english.vi))).not.toContain(sentence);
   });
 
   it('/toan shows no lone Maths chip, and says how Maths classes are grouped', () => {
     // Branches on the content (CONTENT-2-2): a second Maths code makes the chips appear (AGENTS.md §3).
     const codes = loadProgrammes().find((x) => x.data.subject === 'maths')?.data.classCodes ?? [];
     for (const p of [routes.maths.vi, routes.schedule.vi, routes.teachers.vi]) {
-      const sentence = 'Lớp Toán xếp theo khối. Sau buổi kiểm tra, Linglot báo lớp còn chỗ.';
+      const sentence = 'Lớp Toán xếp theo khối. Sau buổi kiểm tra, Linglot báo lớp nào còn chỗ.';
       if (showMathsCodes(codes)) {
         expect(text(html(p)), p).not.toContain(sentence);
         continue;

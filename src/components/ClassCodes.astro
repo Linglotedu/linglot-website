@@ -1,14 +1,11 @@
 ---
 /**
- * A programme's class codes in a section (critique items 16, 23). English: the chips, then what a
- * code means (CEFR level ≈ MOET bậc; the number after the dot tells classes of one level apart,
- * and no more, since the centre has not said what it counts). Maths: the chips only when there is
- * more than one code, otherwise one honest sentence instead of a lone chip.
+ * A programme's class codes in a section (critique items 16, 23). English: the chips, with no
+ * explanation of the codes (D-054). Maths: the chips only when there is more than one code,
+ * otherwise one sentence instead of a lone chip.
  */
-import { getCollection } from 'astro:content';
 import ClassChip from './ClassChip.astro';
-import { published } from '../content/query';
-import { classLadder, showMathsCodes } from '../lib/classes';
+import { showMathsCodes } from '../lib/classes';
 import type { Lang } from '../i18n/routes';
 
 interface Props {
@@ -17,30 +14,17 @@ interface Props {
   codes: string[];
   /** Leave the chips out (the page already shows them, e.g. in the hero ladder). */
   chips?: boolean;
-  /** Explain what an English code means (once per page). */
-  explain?: boolean;
 }
 
-const { lang, subject, codes, chips = true, explain = true } = Astro.props;
+const { lang, subject, codes, chips = true } = Astro.props;
 const vi = lang === 'vi';
-const ladder = classLadder(published(await getCollection('programmes')).map((p) => p.data));
-const pairs = ladder.map((s) => `${s.level} ≈ bậc ${s.bac}`).join(', ');
-const example = ladder.find((s) => s.codes.length > 1)?.codes.slice(0, 2);
 const showChips = chips && codes.length > 0 && (subject === 'english' || showMathsCodes(codes));
 ---
 {showChips && <p class="chips">{codes.map((c) => <ClassChip code={c} subject={subject} />)}</p>}
-{subject === 'english' ? (
-  explain && ladder.length > 0 && (
-    <p class="explain">{vi
-      ? <>Mã lớp bắt đầu bằng trình độ CEFR ({pairs} trong khung 6 bậc của Bộ GD&ĐT).{example && <> Số sau dấu chấm phân biệt các lớp cùng trình độ, như {example[0]} và {example[1]}.</>}</>
-      : <>A class code starts with the CEFR level ({pairs} on Vietnam’s six-level framework).{example && <> The number after the dot separates classes at one level, such as {example[0]} and {example[1]}.</>}</>}</p>
-  )
-) : (
-  !showMathsCodes(codes) && (
-    <p class="explain">{vi
-      ? 'Lớp Toán xếp theo khối. Sau buổi kiểm tra, Linglot báo lớp còn chỗ.'
-      : 'Maths classes go by school grade. After the level check, we tell you which have places.'}</p>
-  )
+{subject === 'maths' && !showMathsCodes(codes) && (
+  <p class="explain">{vi
+    ? 'Lớp Toán xếp theo khối. Sau buổi kiểm tra, Linglot báo lớp nào còn chỗ.'
+    : 'Maths classes go by school grade. After the level check, we tell you which have places.'}</p>
 )}
 
 <style>

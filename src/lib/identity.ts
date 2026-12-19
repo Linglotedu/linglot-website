@@ -1,7 +1,7 @@
 /**
  * Who runs Linglot and where, from the settings (critique items 1, 2, 4, 19). Every value here is
  * empty until the centre fills it in the CMS; callers render a block only when it is filled and
- * fall back to wording that is already true ("Linglot", "TP Vinh, Nghệ An"). Never a placeholder.
+ * fall back to wording that is already true ("Linglot", "Vinh, Nghệ An"). Never a placeholder.
  */
 import type { Lang } from '../i18n/routes';
 import { published } from '../content/query';
@@ -28,7 +28,7 @@ interface IdentitySettings {
 const pick = (x: Partial<Text> | '' | undefined, lang: Lang) => (x ? ((lang === 'en' ? x.en || x.vi : x.vi) ?? '').trim() : '');
 
 /** The city of the in-person classes: true today, shown until the street address is filled. */
-export const CITY: Record<Lang, string> = { vi: 'TP Vinh, Nghệ An', en: 'Vinh, Nghệ An' };
+export const CITY: Record<Lang, string> = { vi: 'Vinh, Nghệ An', en: 'Vinh, Nghệ An' };
 
 /** The founder's name, role and own words, or null while her name is not filled in. */
 export function founderOf(s: IdentitySettings, lang: Lang) {

@@ -13,6 +13,6 @@ order: 1
 pageId: english
 draft: false
 bodyEn: >-
-  Students are placed by level after the level check, not by school grade. A2 classes are at KET level, B1 classes at PET level.
+  Students are placed by level, not by school grade.
 ---
-Con được xếp lớp theo trình độ sau buổi kiểm tra, không theo lớp ở trường. Lớp A2 ở trình độ KET, lớp B1 ở trình độ PET.
+Con được xếp lớp theo trình độ, không theo lớp ở trường.

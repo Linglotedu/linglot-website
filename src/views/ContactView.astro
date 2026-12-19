@@ -80,8 +80,8 @@ const ways: Way[] = [
     <Fragment slot="title">{vi ? 'Liên hệ Linglot' : 'Contact Linglot'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Thường trả lời trong 1–2 giờ, từ 8h đến 22h. Tin nhắn gửi đêm được trả lời sáng hôm sau.'
-        : 'We usually reply within 1–2 hours, 8am–10pm (Vietnam time). Late-night messages are answered the next morning.'}</p>
+        ? 'Tin nhắn gửi sau 22h được trả lời sáng hôm sau.'
+        : 'Messages sent after 10pm (Vietnam time) are answered the next morning.'}</p>
     </Fragment>
     {/* On a computer the hero's right column is the Zalo QR (critique items 6, 19); a phone has the Zalo button. */}
     <div slot="aside" class="qr-card"><ZaloQr lang={lang} note={`Zalo ${formatPhone(s.zalo)}`} /></div>

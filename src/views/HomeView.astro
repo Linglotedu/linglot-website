@@ -21,7 +21,7 @@ import { published } from '../content/query';
 import { pagePath, type Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { isPostUrl, zaloHref } from '../lib/contact';
-import { founderOf, inPersonPlace } from '../lib/identity';
+import { founderOf } from '../lib/identity';
 import { classSizeFact } from '../lib/classes';
 
 interface Props {
@@ -36,8 +36,6 @@ const results = await getCollection('results');
 const allLinked = published(results).every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
 const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
 const programmes = published(await getCollection('programmes'));
-const inPerson = inPersonPlace(s, lang);
-const place = inPerson.text;
 const founder = founderOf(s, lang);
 // One line under the hero note naming the founder, only once she has agreed (critique item 1).
 const founderLine = founder
@@ -56,7 +54,7 @@ const facts = [
     h: vi ? 'Lịch học' : 'Timetable',
     p: vi
       ? 'Giờ học theo lịch của con. Sau buổi kiểm tra, Linglot gửi các khung giờ còn chỗ.'
-      : 'Lesson times follow your child’s timetable. After the level check, we send the times with places.',
+      : 'Lessons fit around your child’s timetable. After the level check, we send the times that still have places.',
   },
   {
     icon: 'badge-check' as const,
@@ -74,8 +72,8 @@ const facts = [
     icon: 'video' as const,
     h: vi ? 'Online và trực tiếp' : 'Online and in person',
     p: vi
-      ? `Lớp online học qua Zoom hoặc Google Meet. Lớp trực tiếp ở ${place}.`
-      : `Online classes use Zoom or Google Meet. In-person classes are ${inPerson.street ? 'at' : 'in'} ${place}.`,
+      ? 'Lớp online học qua Zoom hoặc Google Meet. Lớp trực tiếp tại Vinh.'
+      : 'Online classes use Zoom or Google Meet. In-person classes are in Vinh.',
   },
 ];
 ---
@@ -141,7 +139,7 @@ const facts = [
 
   <section class="section section--tint">
     <div class="container">
-      <OnlineSteps lang={lang} note={false} title={vi ? 'Học online' : 'Online classes'} />
+      <OnlineSteps lang={lang} note={false} />
       <p class="more">
         <a href={pagePath('online', lang)}>
           {vi ? 'Chuẩn bị và an toàn' : 'Setup and safety'}

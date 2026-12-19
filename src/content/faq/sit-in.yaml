@@ -2,7 +2,7 @@ q:
   vi: "Bố mẹ ngồi dự buổi học được không?"
   en: "Can I sit in on a lesson?"
 a:
-  vi: "Được. Nhắn Linglot trước. Lớp online chỉ có thầy cô, nhân viên Linglot và học sinh của lớp."
-  en: "Yes. Let us know first. An online class has only the teacher, Linglot staff and its students."
+  vi: "Được. Bố mẹ nhắn Linglot trước buổi học."
+  en: "Yes. Let us know before the lesson."
 order: 9
 pages: ["faq"]

@@ -13,6 +13,6 @@ order: 3
 pageId: ielts
 draft: false
 bodyEn: >-
-  All four skills, in the task types of the IELTS test.
+  All four skills, using IELTS task types.
 ---
 Luyện bốn kỹ năng theo dạng bài của đề IELTS.

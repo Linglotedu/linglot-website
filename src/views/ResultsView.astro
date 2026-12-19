@@ -1,24 +1,19 @@
 ---
 /**
- * The results page, "Bảng vàng Linglot" (spec §8.4, critique items 5 and 20): every published
+ * The results page (spec §8.4, critique items 5 and 20): every published
  * result with consent, grouped by exam with Maths first (ResultGroup), with plain anchor chips to
  * each group (no script). Every result has an anchor (#ket-qua-<file name>) for links from
- * Facebook posts. The level-check buttons come after the first group, so the first result is near
- * the top; the hero lead is one sentence.
+ * Facebook posts. The form at the end is the only call to action (D-054).
  */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ResultGroup from '../components/ResultGroup.astro';
-import Icon from '../components/Icon.astro';
 import FormSection from '../components/FormSection.astro';
 import { groupResults, published, resultTeacherNames } from '../content/query';
-import { isPostUrl, zaloHref } from '../lib/contact';
+import { isPostUrl } from '../lib/contact';
 import { bindNames, examShort, groupTitle, prizeNoun, soleBand } from '../lib/results';
-import { getSettings } from '../lib/settings';
-import { bindCompounds } from '../lib/nbsp';
 import type { Lang } from '../i18n/routes';
-import { t } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -26,13 +21,11 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
-const s = await getSettings();
 const results = published(await getCollection('results'));
 const groups = groupResults(results);
 const teachers = resultTeacherNames(await getCollection('teachers'));
 const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
 // "IELTS scores show all four skills" only while every IELTS result carries them (final review C11).
-const ieltsFull = results.filter((r) => r.data.exam === 'ielts').every((r) => !!r.data.scores);
 const examsWithManyYears = new Set(groups.map((g) => g.exam).filter((e, i, a) => a.indexOf(e) !== i));
 
 // Chip labels short enough that three chips fit a 360 px screen: "HSG Toán", and in English just
@@ -43,7 +36,6 @@ const shortTitle = (exam: string, provincial: boolean) => {
 };
 
 const view = groups.map((g) => ({ ...g, subject: g.exam === 'hsg-toan' ? 'maths' : 'english' }));
-const ctaAfter = 0;
 ---
 <Base
   lang={lang}
@@ -57,8 +49,8 @@ const ctaAfter = 0;
     <Fragment slot="title">{vi ? 'Thành tích học sinh' : 'Student results'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Tên, năm thi, giải hoặc điểm. Chỉ đăng khi gia đình đồng ý.'
-        : 'Name, exam year, prize or score. Published only with the family’s consent.'}</p>
+        ? 'Tên, năm thi, giải hoặc điểm. Chỉ đăng khi gia đình đồng ý; muốn gỡ, nhắn Zalo cho Linglot.'
+        : 'Name, exam year, prize or score. Published only with the family’s consent; to remove one, message us on Zalo.'}</p>
     </Fragment>
     {/* Desktop only (critique items 6, 20): the groups with their counts, as links. On a phone the
         sticky chips below do this, and the first result stays near the top. */}
@@ -85,7 +77,7 @@ const ctaAfter = 0;
   </PageHero>
 
   {groups.length > 0 && (
-    <section class="section list" aria-label={vi ? 'Từng kết quả' : 'Every result'}>
+    <section class="section list" aria-label={vi ? 'Danh sách kết quả' : 'All results'}>
       <div class="container">
         {allLinked && (
           <p class="intro">{vi
@@ -104,35 +96,10 @@ const ctaAfter = 0;
           </nav>
         )}
 
-        {view.map((g, gi) => (
-          <>
-            <ResultGroup lang={lang} group={g} teachers={teachers} />
-            {gi === ctaAfter && (
-              <div class="cta">
-                <p class="cta-text">{vi ? bindCompounds('Kiểm tra trình độ của con') : 'Check your child’s level'}</p>
-                <div class="cta-actions">
-                  <a class="btn btn--primary" href="#dang-ky" data-cta="form" data-loc="results">{t(lang, 'cta.levelCheck')}</a>
-                  <a class="zalo" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="results"><Icon name="message-circle" size={20} />{t(lang, 'contact.zalo')}</a>
-                </div>
-              </div>
-            )}
-          </>
-        ))}
+        {view.map((g) => <ResultGroup lang={lang} group={g} teachers={teachers} />)}
       </div>
     </section>
   )}
-
-  <section class="section section--tint">
-    <div class="container prose">
-      <h2 class="h">{vi ? 'Cách đăng kết quả' : 'How results are published'}</h2>
-      <p>{vi
-        ? `Mỗi con số ghi năm thi và phạm vi (cấp tỉnh, cấp trường)${ieltsFull ? '; điểm IELTS ghi đủ bốn kỹ năng' : ''}. Linglot giữ bảng điểm và giấy chứng nhận gốc. Ảnh đăng lên đã che ngày sinh và số báo danh.`
-        : `Each number shows its year and scope (provincial or school)${ieltsFull ? '; IELTS scores show all four skills' : ''}. We keep the original score reports and certificates. Posted photos hide the date of birth and candidate number.`}</p>
-      <p>{vi
-        ? 'Gia đình muốn gỡ kết quả, nhắn Zalo cho Linglot.'
-        : 'To take a result down, a family can message us on Zalo.'}</p>
-    </div>
-  </section>
 
   <FormSection lang={lang} source="results" />
 </Base>
@@ -160,9 +127,6 @@ const ctaAfter = 0;
   }
   .jump-chip.maths { background: var(--teal-tint); color: var(--teal); }
 
-  .cta { margin-top: var(--space-10); padding: var(--space-6); border-radius: var(--radius-card); background: var(--blue-tint); display: grid; gap: var(--space-4); }
-  .cta-text { font-weight: var(--w-semibold); font-size: var(--step-1); text-wrap: balance; }
-  .cta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
   .zalo { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: var(--w-semibold); }
 
   .groups-list { display: grid; gap: var(--space-2); }
@@ -188,6 +152,5 @@ const ctaAfter = 0;
   @media (min-width: 64rem) {
     /* The hero's group links do this on desktop. */
     .jump { display: none; }
-    .cta { grid-template-columns: 1fr auto; align-items: center; }
   }
 </style>
