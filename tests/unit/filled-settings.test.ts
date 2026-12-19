@@ -3,10 +3,11 @@
  * `npm run verify:filled` runs the whole gate on it (D-035), so it must stay complete: a field the
  * CMS offers in "Liên hệ, công ty, học phí" with no value here would not be rehearsed.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { settingsSchema } from '../../src/content/schemas';
+import { settingsSchema, teacherSchema } from '../../src/content/schemas';
 
 interface Field {
   name: string;
@@ -49,5 +50,28 @@ describe('the filled settings fixture (D-035)', () => {
 
   it('uses an invented email address (the fixture is public on GitHub)', () => {
     expect(raw.email).toMatch(/@example\.com$/);
+  });
+});
+
+describe('the published founder profile fixture (D-047)', () => {
+  // verify:filled copies it over src/content/teachers/co-ha.md, so the founder block with a photo and
+  // a profile link, and /doi-ngu without a second card for her, are built before she publishes hers.
+  const file = 'tests/fixtures/teachers/co-ha.md';
+  const front = parse(readFileSync(file, 'utf8').replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---/)![1]);
+
+  it('is the profile founder.teacher names, published, and replaces a real teacher file', () => {
+    expect(raw.founder.teacher).toBe(basename(file, '.md'));
+    expect(existsSync(`src/content/teachers/${basename(file)}`)).toBe(true);
+    const t = teacherSchema.parse(front);
+    expect(t.draft).toBe(false);
+  });
+
+  it('has a photo that the rehearsal copies into the uploads folder', () => {
+    expect(front.photo).toMatch(/^\.\.\/\.\.\/assets\/uploads\/[^/]+\.jpg$/);
+    const name = basename(front.photo as string);
+    expect(existsSync(`tests/fixtures/uploads/${name}`)).toBe(true);
+    // Only there while the rehearsal runs (it deletes the copy afterwards), so it never shadows a real upload.
+    expect(existsSync(`src/assets/uploads/${name}`)).toBe(process.env.LINGLOT_FILLED === '1');
+    expect(readFileSync('scripts/rehearse-filled.mjs', 'utf8')).toContain(`tests/fixtures/uploads/${name}`);
   });
 });
