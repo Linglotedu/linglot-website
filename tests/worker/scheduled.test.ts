@@ -1,5 +1,5 @@
 import { createExecutionContext, createScheduledController, env, waitOnExecutionContext } from 'cloudflare:test';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import worker from '../../worker/index';
 import type { Env } from '../../worker/env';
 import { fakeMail } from './helpers';
@@ -169,7 +169,10 @@ describe('the Monday heartbeat (D-041)', async () => {
     const w = weeklyOf(mail);
     expect(w).toHaveLength(1);
     expect(w[0].to).toBe('staff@example.com');
-    expect(w[0].subject).toBe('Tuần qua: 3 đăng ký mới (1 nghi spam), 2 chưa liên hệ');
+    expect(w[0].subject).toBe('Tuần qua: 3 đăng ký mới (1 nghi spam), tổng cộng 2 chưa liên hệ');
+    // The total is not only this week's: the body says so (D-049).
+    expect(w[0].text).toContain('kể cả đăng ký từ trước tuần này và đăng ký nghi spam): 2');
+    expect(w[0].text).toContain('Tuần nào không thấy, báo anh Trí.');
     expect(w[0].text).toContain('https://linglot.vn/staff/leads');
     for (const personal of ['Nguyễn Thị Lan', '0912', '912 345']) expect(w[0].subject + w[0].text).not.toContain(personal);
   });
@@ -177,7 +180,7 @@ describe('the Monday heartbeat (D-041)', async () => {
   it('is sent even when every count is zero', async () => {
     const { mail, env: e } = mailEnv();
     await runDaily(e, MON);
-    expect(weeklyOf(mail).map((m) => m.subject)).toEqual(['Tuần qua: 0 đăng ký mới (0 nghi spam), 0 chưa liên hệ']);
+    expect(weeklyOf(mail).map((m) => m.subject)).toEqual(['Tuần qua: 0 đăng ký mới (0 nghi spam), tổng cộng 0 chưa liên hệ']);
   });
 
   it('goes by the Vietnam day, and is not sent on other days', async () => {
@@ -186,6 +189,41 @@ describe('the Monday heartbeat (D-041)', async () => {
     expect(weeklyOf(mail)).toEqual([]);
     await runDaily(e, SUN_UTC_MON_VN);
     expect(weeklyOf(mail)).toHaveLength(1);
+  });
+
+  // A D1 that fails every query whose SQL matches `bad` (D-048).
+  const failingDb = (bad: RegExp): D1Database =>
+    new Proxy(env.DB, {
+      get(target, prop) {
+        if (prop === 'prepare')
+          return (sql: string) => {
+            if (bad.test(sql)) throw new Error('D1_ERROR: transient');
+            return target.prepare(sql);
+          };
+        if (prop === 'batch')
+          return (stmts: D1PreparedStatement[]) => (bad.test('batch') ? Promise.reject(new Error('D1_ERROR: transient')) : target.batch(stmts));
+        const v = Reflect.get(target, prop);
+        return typeof v === 'function' ? v.bind(target) : v;
+      },
+    });
+
+  it('is still sent when the quiet-alert query fails on an in-season Monday, and the run then reports the failure (D-048)', async () => {
+    await lead('real', MON - 100 * H);
+    const { mail, env: e } = mailEnv();
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(runDaily({ ...e, DB: failingDb(/MAX\(created_at\)/) }, MON)).rejects.toThrow('D1_ERROR');
+    expect(weeklyOf(mail).map((m) => m.subject)).toEqual(['Tuần qua: 1 đăng ký mới (0 nghi spam), tổng cộng 0 chưa liên hệ']);
+    expect(err.mock.calls.map((c) => String(c[0]))).toContain('quiet alert failed:');
+    err.mockRestore();
+  });
+
+  it('is still sent when the clean-up and the digest query fail (D-048)', async () => {
+    const { mail, env: e } = mailEnv();
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(runDaily({ ...e, DB: failingDb(/^batch$|status = 'new' AND created_at/) }, MON)).rejects.toThrow('D1_ERROR');
+    expect(weeklyOf(mail)).toHaveLength(1);
+    expect(err.mock.calls.map((c) => String(c[0]))).toEqual(expect.arrayContaining(['retention failed:', 'digest failed:']));
+    err.mockRestore();
   });
 
   it('a failing send is logged, never thrown', async () => {

@@ -14,14 +14,41 @@ import { digest, sendMail, vnTime, weekly, type DigestRow } from './mail';
 
 const DAY = 86_400_000;
 
+/**
+ * Runs every step even when an earlier one fails (D-048): a D1 error in the clean-up, the digest or
+ * the quiet alert must not stop the Monday heartbeat, whose absence the staff report as "alert
+ * emails have stopped". Each failure is logged under its step's name; the run then rejects with the
+ * first one, so the cron shows as failed in the Cloudflare dashboard.
+ */
 export async function runDaily(env: Env, now = Date.now()): Promise<void> {
+  const steps: [string, () => Promise<void>][] = [
+    ['retention', () => retention(env, now)],
+    ['digest', () => digestStep(env, now)],
+    ['quiet alert', () => quietAlert(env, now)],
+    ['weekly heartbeat', () => heartbeat(env, now)],
+  ];
+  const failed: unknown[] = [];
+  for (const [name, step] of steps) {
+    try {
+      await step();
+    } catch (e) {
+      console.error(`${name} failed:`, String(e));
+      failed.push(e);
+    }
+  }
+  if (failed.length) throw failed[0];
+}
+
+async function retention(env: Env, now: number): Promise<void> {
   const [leads, events, rate] = await env.DB.batch([
     env.DB.prepare(`DELETE FROM leads WHERE status != 'enrolled' AND created_at < ?`).bind(now - 365 * DAY),
     env.DB.prepare('DELETE FROM events WHERE created_at < ?').bind(now - 400 * DAY),
     env.DB.prepare('DELETE FROM rate WHERE created_at < ?').bind(now - DAY),
   ]);
   console.log(`retention: deleted ${leads.meta.changes} leads, ${events.meta.changes} events, ${rate.meta.changes} rate rows`);
+}
 
+async function digestStep(env: Env, now: number): Promise<void> {
   const { results } = await env.DB.prepare(
     `SELECT created_at, parent_name, phone, grade, subjects, suspect FROM leads
      WHERE status = 'new' AND created_at < ? ORDER BY created_at`,
@@ -35,8 +62,6 @@ export async function runDaily(env: Env, now = Date.now()): Promise<void> {
       console.error('digest email failed:', String(e));
     }
   }
-  await quietAlert(env, now);
-  await heartbeat(env, now);
 }
 
 /** Monday in Vietnam time (the cron runs at 07:00 there). */
