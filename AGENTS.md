@@ -1,6 +1,6 @@
 # Hướng dẫn cho trợ lý AI: sửa nội dung website linglot.vn
 
-Tệp này dành cho trợ lý AI (Claude, Codex, Cursor…) mà cô Hà hoặc anh Trí nhờ sửa nội dung website
+Tệp này dành cho trợ lý AI mà cô Hà hoặc anh Trí nhờ sửa nội dung website
 Linglot Academy. Người nhờ thường viết bằng tiếng Việt, ngắn gọn, ví dụ: “thêm thành tích IELTS 7.5
 của em Nguyễn Minh Anh”, “đổi số điện thoại thứ hai”, “thêm câu hỏi về học thử”.
 
@@ -24,7 +24,9 @@ tệp trừ khi họ hỏi.
 - `public/_headers`, `public/admin/cms/config.yml`.
 
 Nếu yêu cầu cần sửa những chỗ này (ví dụ “thêm một trang mới”, “đổi màu nút”), nói với người nhờ rằng
-việc này cần anh Trí, và ghi lại yêu cầu.
+việc này cần anh Trí, và ghi lại yêu cầu. Khi anh Trí đã đồng ý sửa mã, đọc trước
+`docs/superpowers/specs/2026-12-18-linglot-website-design.md`, `docs/decisions.md` và `README.md`, và
+chạy `npm run verify && npm run e2e` trước khi commit.
 
 **Không bao giờ** đưa vào kho mã: mật khẩu, mã bí mật, số điện thoại hay tên phụ huynh để lại qua form
 đăng ký, tên hay ảnh của học sinh khi gia đình chưa đồng ý, ảnh giấy chứng nhận (thành tích chưa có ô
@@ -40,7 +42,9 @@ trên web, tệp vẫn công khai trên GitHub).
    con số.
 2. **Sửa hoặc thêm tệp** theo mẫu ở mục 4. Mỗi thành tích, giáo viên, câu hỏi là **một tệp riêng**.
 3. **Cập nhật mọi con số tổng** liên quan (mục 5). Website phải nói cùng một con số ở mọi trang.
-4. **Kiểm tra:**
+4. **Kiểm tra.** Cần Node.js 24 (xem `.nvmrc`). Trên Windows, mở PowerShell ở thư mục kho mã và chạy
+   `. .\scripts\env.ps1` trước; nếu thư mục `.tools` chưa có Node 24, cài Node.js 24 từ nodejs.org.
+   `node -v` phải ra `v24…`; nếu Astro báo "Node.js vXX is not supported" thì đang dùng sai bản Node.
    ```bash
    npm ci                 # lần đầu, hoặc khi package-lock.json thay đổi
    npm run lint:claims    # kiểm tra từ ngữ bị cấm (nhanh)

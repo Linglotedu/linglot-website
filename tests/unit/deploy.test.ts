@@ -26,6 +26,10 @@ const wrangler = JSON.parse(
 type Step = { run?: string; uses?: string; env?: Record<string, string>; if?: string; name?: string };
 const runs = (job: { steps: Step[] }) => job.steps.map((s) => s.run ?? '').join('\n');
 
+// These tests run the workflows' bash steps, which GitHub runs on Linux. CI checks them there; on a
+// Windows laptop Git Bash behaves differently, so they are skipped and `npm run verify` still works.
+const posix = process.platform === 'win32' ? it.skip : it;
+
 describe('deploy workflow', () => {
   it('runs on pushes to main and by hand only, with read-only repository access', () => {
     expect(deploy.on.push.branches).toEqual(['main']);
@@ -114,7 +118,7 @@ describe('deploy workflow', () => {
       return git('rev-parse', 'HEAD');
     };
 
-    it('deploys a content-only change since the last deployed commit at once', () => {
+    posix('deploys a content-only change since the last deployed commit at once', () => {
       expect(
         classify((git) => {
           const base = commit(git, { 'worker/lead.ts': 'x' }, 'code');
@@ -124,7 +128,7 @@ describe('deploy workflow', () => {
       ).toBe('true');
     });
 
-    it('a rejected code commit followed by a content edit still needs approval', () => {
+    posix('a rejected code commit followed by a content edit still needs approval', () => {
       expect(
         classify((git) => {
           const base = commit(git, { 'worker/lead.ts': 'x' }, 'deployed');
@@ -135,7 +139,7 @@ describe('deploy workflow', () => {
       ).toBe('false');
     });
 
-    it('says on the run page which code an approval ships, including a rejected commit still on main (DEPLOY2-2)', () => {
+    posix('says on the run page which code an approval ships, including a rejected commit still on main (DEPLOY2-2)', () => {
       expect(
         classify((git) => {
           const base = commit(git, { 'worker/lead.ts': 'x' }, 'deployed');
@@ -155,7 +159,7 @@ describe('deploy workflow', () => {
       expect(lastSummary).toBe('');
     });
 
-    it('reverting a rejected code commit leaves the live tree, so it deploys at once with no approval list (DEPLOY3-2)', () => {
+    posix('reverting a rejected code commit leaves the live tree, so it deploys at once with no approval list (DEPLOY3-2)', () => {
       expect(
         classify((git) => {
           const base = commit(git, { 'worker/lead.ts': 'x' }, 'deployed');
@@ -167,7 +171,7 @@ describe('deploy workflow', () => {
       expect(lastSummary).toBe('');
     });
 
-    it('says "the whole main branch" only when there is no live commit to compare with or the run is manual', () => {
+    posix('says "the whole main branch" only when there is no live commit to compare with or the run is manual', () => {
       classify((git) => {
         const base = commit(git, { 'worker/lead.ts': 'x' }, 'deployed');
         commit(git, { 'src/content/faq/q.yaml': 'q' }, 'content');
@@ -178,7 +182,7 @@ describe('deploy workflow', () => {
       expect(lastSummary).toContain('toàn bộ nhánh main');
     });
 
-    it('a code file moved into src/content counts as code (renames are split)', () => {
+    posix('a code file moved into src/content counts as code (renames are split)', () => {
       expect(
         classify((git) => {
           const base = commit(git, { 'public/_headers': 'h', 'src/content/faq/keep.yaml': 'k' }, 'deployed');
@@ -189,7 +193,7 @@ describe('deploy workflow', () => {
       ).toBe('false');
     });
 
-    it('no deployment yet, a manual run, or a deployed commit that is not an ancestor: approval needed', () => {
+    posix('no deployment yet, a manual run, or a deployed commit that is not an ancestor: approval needed', () => {
       expect(classify((git) => (commit(git, { 'src/content/faq/q.yaml': 'q' }, 'c'), { deployed: null }))).toBe('false');
       expect(
         classify((git) => {
@@ -235,7 +239,7 @@ describe('deploy workflow', () => {
       git('commit', '-q', '-m', msg);
       return git('rev-parse', 'HEAD');
     };
-    it('fails a re-run of an old run once a newer commit is live', () => {
+    posix('fails a re-run of an old run once a newer commit is live', () => {
       expect(
         runGuard((git) => {
           const old = c(git, 'a.md', 'old');
@@ -245,7 +249,7 @@ describe('deploy workflow', () => {
         }),
       ).not.toBe(0);
     });
-    it('passes for a newer commit, the first deploy, and a manual run', () => {
+    posix('passes for a newer commit, the first deploy, and a manual run', () => {
       expect(runGuard((git) => ({ deployed: (c(git, 'a.md', 'live'), c(git, 'a.md', 'new'), git('rev-parse', 'HEAD~1')) }))).toBe(0);
       expect(runGuard((git) => (c(git, 'a.md', 'first'), { deployed: null }))).toBe(0);
       expect(
@@ -278,7 +282,7 @@ describe('deploy workflow', () => {
     return spawnSync('bash', ['-e', '-c', `${stub}\n${run}`], { encoding: 'utf8' });
   };
 
-  it('retries the live check after a connection error instead of ending on the first one (DEPLOY4-1)', () => {
+  posix('retries the live check after a connection error instead of ending on the first one (DEPLOY4-1)', () => {
     const step = deploy.jobs.production.steps.find((s: Step) => s.name === 'Check the live site') as Step;
     const ok = runWithCurl(step.run!, ['fail', 'fail', 'fail', '000', '200', '303']);
     expect(ok.stdout).toContain('try 1: home 000, /api/lead 000');
@@ -289,7 +293,7 @@ describe('deploy workflow', () => {
     expect(never.status).toBe(1);
   });
 
-  it('the uptime check runs every check and its error line even when one cannot connect (DEPLOY4-1)', () => {
+  posix('the uptime check runs every check and its error line even when one cannot connect (DEPLOY4-1)', () => {
     const r = runWithCurl(uptime.jobs.check.steps[0].run, ['fail', '200', '200', '303', '403']);
     expect(r.stdout).toContain('https://linglot.vn/staff/leads -> 403');
     expect(r.stdout).toContain('::error::');
@@ -317,7 +321,7 @@ describe('deploy workflow', () => {
     }
   });
 
-  it('fails, not skips, on main when the secrets are missing: a green job would record a deployment that never happened', () => {
+  posix('fails, not skips, on main when the secrets are missing: a green job would record a deployment that never happened', () => {
     const ready = deploy.jobs.production.steps[0] as Step;
     expect(ready.run).toContain('::error');
     expect(ready.run).toMatch(/exit 1/);
@@ -355,7 +359,7 @@ describe('deploy workflow', () => {
       expect(deploy.jobs.classify.permissions.actions).toBe('read');
       expect(deploy.jobs.preview.permissions).toEqual({ contents: 'read', actions: 'read' });
     });
-    it('passes only when the environment requires a reviewer; an unreadable or unprotected one stops the run', () => {
+    posix('passes only when the environment requires a reviewer; an unreadable or unprotected one stops the run', () => {
       expect(guard('production', 'gh(){ echo "required_reviewers,branch_policy"; }')).toBe(0);
       expect(guard('production', 'gh(){ echo "branch_policy"; }')).toBe(1);
       expect(guard('production', 'gh(){ echo ""; }')).toBe(1);
@@ -382,14 +386,16 @@ describe('deploy workflow', () => {
     const alert = (step: Step, existing: string, assignee: string) => {
       const dir = mkdtempSync(join(tmpdir(), 'alert-'));
       const log = join(dir, 'log');
-      const gh = `gh(){ echo "$*" >> ${log}; case "$2" in *state=open*) echo "${existing}";; esac; }`;
+      // The log path goes in as an environment variable: a Windows path pasted into the script
+      // would lose its backslashes and write a stray file into the current folder.
+      const gh = `gh(){ echo "$*" >> "$GH_LOG"; case "$2" in *state=open*) echo "${existing}";; esac; }`;
       execFileSync('bash', ['-c', `${gh}\n${step.run}`], {
-        env: { ...process.env, ...step.env, ASSIGNEE: assignee, GITHUB_REPOSITORY: 'o/r', GITHUB_SERVER_URL: 'https://github.com', GITHUB_RUN_ID: '9', GITHUB_SHA: 'a'.repeat(40), GITHUB_ACTOR: 'cms' },
+        env: { ...process.env, ...step.env, GH_LOG: log, ASSIGNEE: assignee, GITHUB_REPOSITORY: 'o/r', GITHUB_SERVER_URL: 'https://github.com', GITHUB_RUN_ID: '9', GITHUB_SHA: 'a'.repeat(40), GITHUB_ACTOR: 'cms' },
         stdio: 'ignore',
       });
       return readFileSync(log, 'utf8');
     };
-    it.each(jobs)('%s: opens an issue assigned to ALERT_ASSIGNEE, or comments on the open one', (_, job) => {
+    posix.each(jobs)('%s: opens an issue assigned to ALERT_ASSIGNEE, or comments on the open one', (_, job) => {
       const step = job.steps[0];
       expect(step.env!.ASSIGNEE).toBe('${{ vars.ALERT_ASSIGNEE }}');
       const first = alert(step, '', 'tri');

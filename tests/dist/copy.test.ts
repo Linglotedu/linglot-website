@@ -26,7 +26,7 @@ const pages = htmlFiles('dist').map((f) => {
   const body = html.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ');
   const attrs = [...html.matchAll(/\s(?:content|alt|aria-label|title|placeholder)="([^"]*)"/g)].map((m) => m[1]).join(' . ');
   const text = decode(`${body.replace(/<[^>]+>/g, ' ')} . ${attrs}`).replace(/\s+/g, ' ');
-  return { page: relative('dist', f), html, text, en: /<html[^>]*lang="en"/.test(html) };
+  return { page: relative('dist', f).replace(/\\/g, '/'), html, text, en: /<html[^>]*lang="en"/.test(html) };
 });
 const site = loadSettings();
 

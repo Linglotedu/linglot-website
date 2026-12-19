@@ -50,7 +50,7 @@ const pages = htmlFiles('dist').map((f) => {
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ')
     .replace(/<[^>]*\sdata-year="(\d{4})"[^>]*>/g, ' ⟦year $1⟧ ')
     .replace(/<[^>]+>/g, ' ');
-  return { page: relative('dist', f), html, text: `${text} . ${attrs}`.replace(/&nbsp;|\s+/g, ' ') };
+  return { page: relative('dist', f).replace(/\\/g, '/'), html, text: `${text} . ${attrs}`.replace(/&nbsp;|\s+/g, ' ') };
 });
 
 /** The year written just before a match, if any. */

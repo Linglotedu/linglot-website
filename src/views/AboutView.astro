@@ -42,14 +42,14 @@ const facts = [
 
 const ways = vi
   ? [
-      { h: 'Xếp lớp theo trình độ thật', p: 'Con bắt đầu bằng một buổi kiểm tra với thầy cô, rồi mới vào lớp hợp với mình, không xếp theo lớp đang học ở trường.' },
+      { h: 'Kiểm tra trước, xếp lớp sau', p: 'Con bắt đầu bằng một buổi kiểm tra với thầy cô, rồi mới vào lớp. Lớp Tiếng Anh xếp theo trình độ thật, không theo lớp đang học ở trường; lớp Toán xếp theo khối, và thầy cô nắm được sức học của con ngay từ buổi đầu.' },
       { h: 'Lớp nhỏ', p: `${mathsSize ? `Lớp Toán ${mathsSize} học sinh, lớp Tiếng Anh cũng nhỏ.` : 'Lớp Toán và Tiếng Anh đều nhỏ.'} Đủ ít để buổi nào thầy cô cũng nghe con nói, xem con làm bài.` },
       { h: 'Một thầy cô cả khóa', p: 'Lớp không đổi người dạy giữa chừng. Thầy cô theo con từ buổi đầu, nên biết con cần gì.' },
       { h: 'Bố mẹ biết con học gì', p: 'Sau mỗi buổi, thầy cô nhắn bố mẹ qua Zalo: con học gì, làm tốt phần nào, cần ôn gì.' },
       { h: 'Kết quả ghi rõ ràng', p: `Mỗi kết quả Linglot đăng có tên học sinh, năm thi và điểm hoặc giải cụ thể. ${allLinked ? 'Kết quả nào cũng có link tới bài đăng gốc trên trang Facebook của Linglot.' : 'Nhiều kết quả có bài đăng trên trang Facebook của Linglot.'}` },
     ]
   : [
-      { h: 'Placed by real level', p: 'Every student starts with a level check with a teacher and joins the class that fits them, not the one that matches their school year.' },
+      { h: 'Level check first', p: 'Every student starts with a level check with a teacher before joining a class. English classes go by real level, not by school year; Maths classes go by school grade, and the teacher knows where your child stands from the first lesson.' },
       { h: 'Small classes', p: `${mathsSize ? `Maths classes have ${mathsSize} students, and English classes are small too:` : 'Maths and English classes are both small:'} few enough that the teacher hears every student speak and sees their work in every lesson.` },
       { h: 'The same teacher from start to finish', p: 'The teacher does not change halfway. They get to know your child from the first lesson and build on what they see.' },
       { h: 'Parents know what was learnt', p: 'After every lesson the teacher messages you on Zalo: what was covered, what went well, what to practise.' },
