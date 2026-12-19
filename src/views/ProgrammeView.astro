@@ -1,0 +1,192 @@
+---
+/**
+ * One programme page (Task 5 brief): who it is for, what a lesson looks like, class codes and
+ * group size, the level check and trial, how fees work, results of its exams grouped as on the
+ * results page, teachers of
+ * the subject, the FAQ for this page, and the form. Blocks without data are left out.
+ * The hero lead is the programme's own Markdown body, so staff edit it in the CMS.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ClassCodes from '../components/ClassCodes.astro';
+import ClassLadder from '../components/ClassLadder.astro';
+import HeroPrizes from '../components/HeroPrizes.astro';
+import ResultCard from '../components/ResultCard.astro';
+import LevelCheck from '../components/LevelCheck.astro';
+import FeeExplainer from '../components/FeeExplainer.astro';
+import ResultGroup from '../components/ResultGroup.astro';
+import Icon from '../components/Icon.astro';
+import TeacherCard from '../components/TeacherCard.astro';
+import Faq from '../components/Faq.astro';
+import FormSection from '../components/FormSection.astro';
+import ProofStrip from '../components/ProofStrip.astro';
+import { groupResults, published, resultTeacherNames } from '../content/query';
+import { showMathsCodes, unplacedCodes } from '../lib/classes';
+import { t } from '../i18n/ui';
+import { pagePath, type Lang, type PageId } from '../i18n/routes';
+
+type Exam = 'ielts' | 'hsg-anh' | 'hsg-toan' | 'chuyen' | 'cambridge' | 'other';
+
+interface Props {
+  lang: Lang;
+  pageId: PageId;
+  /** Programme entry id in src/content/programmes. */
+  programme: string;
+  title: string;
+  description: string;
+  eyebrow: string;
+  /** Exams whose results appear on this page. */
+  exams: Exam[];
+  resultsIntro?: string;
+  /**
+   * The page's own artefact in the hero's right column (critique item 6): the English class-code
+   * ladder, a provincial prize block (with the winners listed: `prizes-rows`), or the top IELTS
+   * card. A page whose hero shows its own result drops the stats strip, which would repeat it.
+   */
+  hero?: 'ladder' | 'prizes' | 'prizes-rows' | 'ielts';
+}
+
+const { lang, pageId, title, description, eyebrow, exams, resultsIntro, hero } = Astro.props;
+const vi = lang === 'vi';
+const entry = await getEntry('programmes', Astro.props.programme);
+if (!entry) throw new Error(`programme ${Astro.props.programme} is missing`);
+const p = entry.data;
+const { Content } = await render(entry);
+
+// The programme's results, grouped as on the results page: a prize roster for HSG, cards for IELTS.
+const groups = groupResults(published((await getCollection('results')).filter((r) => exams.includes(r.data.exam))));
+const teacherNames = resultTeacherNames(await getCollection('teachers'));
+const teachers = published(await getCollection('teachers'))
+  .filter((x) => x.data.subjects.some((s) => (p.subject === 'maths' ? /maths|toán/i : /english|anh|ielts/i).test(s)))
+  .sort((a, b) => a.data.order - b.data.order);
+const faq = (await getCollection('faq')).filter((f) => (f.data.pages as string[]).includes(pageId));
+const stats = ((await getEntry('stats', 'stats'))?.data.items ?? []).filter((s) => s.subject === p.subject || s.subject === 'both');
+const source = Astro.props.programme;
+const prizeGroup = hero === 'prizes' || hero === 'prizes-rows' ? groups.find((g) => g.provincial) : undefined;
+// The IELTS group lists the highest overall first, then the best single skill (the 8.0 with Reading 9.0).
+const topIelts = hero === 'ielts' ? groups.find((g) => g.exam === 'ielts')?.items[0] : undefined;
+const ieltsCount = groups.find((g) => g.exam === 'ielts')?.items.length ?? 0;
+const showStrip = !prizeGroup && !topIelts;
+// A roster already listed in the hero is not listed again below (visual-2-V5); the hero then links
+// to that group on the results page, and the section below shows only the other groups. When the
+// hero roster is the only group, the section stays as the page's intro sentence and the link to
+// every result (code-3-T2): the page passes an intro that points to the results page.
+const heroRows = hero === 'prizes-rows' && !!prizeGroup;
+const listed = heroRows ? groups.filter((g) => g !== prizeGroup) : groups;
+const prizeHref = heroRows ? `${pagePath('results', lang)}#${prizeGroup!.id}` : '#results-title';
+// A lone Maths code is not shown (critique item 16), so the section then talks about classes, not codes.
+const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMathsCodes(p.classCodes));
+---
+<Base lang={lang} pageId={pageId} title={title} description={description}>
+  <PageHero lang={lang} eyebrow={eyebrow}>
+    <Fragment slot="title"><slot name="h1" /></Fragment>
+    <Fragment slot="lead">{vi ? <Content /> : p.bodyEn?.trim() && <p>{p.bodyEn}</p>}</Fragment>
+    {hero === 'ladder' && <ClassLadder slot="aside" lang={lang} explainHref="#ma-lop" />}
+    {prizeGroup && <HeroPrizes slot="aside" lang={lang} group={prizeGroup} rows={heroRows} href={prizeHref} />}
+    {topIelts && (
+      <div slot="aside" class="hero-card">
+        <ResultCard lang={lang} result={topIelts.data} />
+        {ieltsCount > 1 && <a class="hero-more" href="#results-title">{vi ? `Xem cả ${ieltsCount} kết quả IELTS` : `See all ${ieltsCount} IELTS results`}</a>}
+      </div>
+    )}
+  </PageHero>
+
+  {showStrip && <ProofStrip lang={lang} items={stats} />}
+
+  <section class="section">
+    <div class="container two">
+      <div>
+        <h2 class="h">{vi ? 'Dành cho ai' : 'Who it is for'}</h2>
+        <div class="prose body"><slot name="who" /></div>
+      </div>
+      <div>
+        <h2 class="h">{vi ? 'Một buổi học diễn ra thế nào' : 'What a lesson looks like'}</h2>
+        <div class="prose body"><slot name="lesson" /></div>
+      </div>
+    </div>
+  </section>
+
+  <slot name="extra" />
+
+  {(p.classCodes.length > 0 || p.groupSize) && (
+    <section class="section section--tint">
+      <div class="container">
+        <h2 class="h" id="ma-lop">{codesShown ? (vi ? 'Mã lớp và sĩ số' : 'Class codes and class size') : (vi ? 'Xếp lớp và sĩ số' : 'Classes and class size')}</h2>
+        {codesShown && (
+          <p class="body">{vi
+              ? 'Mỗi lớp có một mã riêng. Bố mẹ dùng mã lớp khi nhắn Linglot để hỏi lịch hay hỏi về việc học của con.'
+              : 'Each class has its own code. Quote it when you message us about the timetable or your child’s progress.'}</p>
+        )}
+        {/* With the hero ladder, only the codes it cannot place are chips here (FE4-4). */}
+        {p.classCodes.length > 0 && <ClassCodes lang={lang} subject={p.subject} codes={hero === 'ladder' ? unplacedCodes(p.classCodes) : p.classCodes} />}
+        <p class="body size">{p.groupSize
+          ? (vi ? `Sĩ số: ${p.groupSize} học sinh mỗi lớp.` : `Class size: ${p.groupSize} students per class.`)
+          : (vi ? 'Lớp nhỏ. Sĩ số cụ thể của từng lớp, Linglot báo khi bố mẹ nhắn Zalo.' : 'Classes are small. We confirm the exact size of each class when you message us on Zalo.')}</p>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container two">
+      <LevelCheck lang={lang} />
+      <FeeExplainer lang={lang} id={vi ? 'hoc-phi' : 'fees'} />
+    </div>
+  </section>
+
+  {groups.length > 0 && (
+    <section class="section section--paper" aria-labelledby="results-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="results-title">{vi ? 'Kết quả của học sinh Linglot' : 'Our students’ results'}</h2>
+          {resultsIntro && <p>{resultsIntro}</p>}
+        </div>
+        {listed.map((g) => <ResultGroup lang={lang} group={g} teachers={teacherNames} level={3} />)}
+        <p class="more">
+          <a class="btn btn--secondary" href={pagePath('results', lang)}>
+            {t(lang, 'results.more')}
+            <Icon name="arrow-right" size={18} />
+          </a>
+        </p>
+      </div>
+    </section>
+  )}
+
+  {teachers.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <h2 class="h">{vi ? 'Thầy cô dạy chương trình này' : 'Teachers on this programme'}</h2>
+        <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {faq.length > 0 && (
+    <section class="section">
+      <div class="container"><div class="narrow"><Faq lang={lang} items={faq} /></div></div>
+    </section>
+  )}
+
+  <FormSection lang={lang} source={source} />
+</Base>
+
+<style>
+  .h { font-size: var(--step-2); margin-bottom: var(--space-4); max-width: calc(28 * var(--ch-bold)); }
+  .two { display: grid; gap: var(--space-12); }
+  .body { max-width: calc(60 * var(--ch)); }
+  .body :global(ul) { padding-left: 1.2em; display: grid; gap: var(--space-2); }
+  #ma-lop, #results-title { scroll-margin-top: var(--space-24); }
+  /* From 64rem the page's scroll-padding clears the sticky header (base.css). */
+  @media (min-width: 64rem) { #ma-lop, #results-title { scroll-margin-top: 0; } }
+  .hero-card { display: grid; gap: var(--space-2); }
+  .hero-more { justify-self: start; display: inline-flex; align-items: center; min-height: var(--tap); font-weight: var(--w-semibold); }
+  .size { margin-top: var(--space-6); font-weight: var(--w-semibold); }
+  .cards { display: grid; gap: var(--space-4); }
+  .narrow { max-width: 48rem; }
+  .more { margin-top: var(--space-10); }
+  .section-head + .more { margin-top: 0; }
+  @media (min-width: 64rem) {
+    .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
+    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

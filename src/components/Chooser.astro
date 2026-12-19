@@ -1,0 +1,157 @@
+---
+/**
+ * "Con đang học lớp mấy, mục tiêu gì?" (spec §7.3): grade chips × goal chips.
+ * Goals are plain links, so the chooser works with no JavaScript at all. Picking a grade is a
+ * CSS-only radio: goals that fit the grade are marked and the rest go quieter (never hidden,
+ * so a wrong guess in the grade ranges below never hides a programme). Browsers without :has()
+ * simply show every goal.
+ */
+import Icon from './Icon.astro';
+import { routes, type Lang, type PageId } from '../i18n/routes';
+import { t, type UiKey } from '../i18n/ui';
+
+interface Goal {
+  key: UiKey;
+  /** A page id, or 'form' for the consultation form. */
+  to: PageId | 'form';
+  subject: 'english' | 'maths' | 'any';
+  /** Grades this goal usually suits (inclusive). Editable here. */
+  grades: [number, number];
+}
+
+interface Props {
+  lang: Lang;
+  goals?: Goal[];
+  /** Where "not sure" leads: the form on this page, or the contact page. */
+  formHref?: string;
+}
+
+const defaults: Goal[] = [
+  { key: 'chooser.goal.english', to: 'english', subject: 'english', grades: [6, 12] },
+  { key: 'chooser.goal.exams', to: 'english-exams', subject: 'english', grades: [8, 12] },
+  { key: 'chooser.goal.ielts', to: 'ielts', subject: 'english', grades: [8, 12] },
+  { key: 'chooser.goal.maths', to: 'maths', subject: 'maths', grades: [6, 12] },
+  { key: 'chooser.goal.unsure', to: 'form', subject: 'any', grades: [6, 12] },
+];
+
+const { lang, goals = defaults } = Astro.props;
+const contact = (lang === 'en' ? routes.contact.en : undefined) ?? routes.contact.vi;
+const formHref = Astro.props.formHref ?? `${contact}#dang-ky`;
+const href = (to: Goal['to']) => (to === 'form' ? formHref : (lang === 'en' ? routes[to].en : undefined) ?? routes[to].vi);
+const grades = [6, 7, 8, 9, 10, 11, 12];
+const fits = (g: Goal) => grades.filter((n) => n >= g.grades[0] && n <= g.grades[1]).map((n) => `g${n}`).join(' ');
+const uid = `ch-${Math.random().toString(36).slice(2, 7)}`;
+---
+{goals.length > 0 && (
+  <div class="chooser">
+    <fieldset class="grades">
+      <legend class="step-label">{t(lang, 'chooser.grade')}</legend>
+      <div class="chips">
+        {grades.map((n) => (
+          <label class="grade">
+            <input type="radio" name={uid} value={String(n)} />
+            <span><span class="visually-hidden">{t(lang, 'grade.prefix')} </span>{n}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="goals-wrap">
+      <p class="step-label" id={`${uid}-goal`}>{t(lang, 'chooser.goal')}</p>
+      <ul class="goals" aria-labelledby={`${uid}-goal`}>
+        {goals.map((g) => (
+          <li class:list={['goal', g.subject, fits(g)]}>
+            <a href={href(g.to)}>
+              <span>{t(lang, g.key)}</span>
+              <Icon name="arrow-right" size={18} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="hint">{t(lang, 'chooser.hint')}</p>
+    </div>
+  </div>
+)}
+
+<style>
+  /* One centred column: the grade row above the goals (critique polish 3). No numbered discs:
+     numbers are kept for the real three-step process (item 18). */
+  .chooser { display: grid; gap: var(--space-8); max-width: 45rem; margin-inline: auto; }
+  .grades { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .step-label {
+    display: block;
+    font-weight: var(--w-semibold);
+    margin-bottom: var(--space-4);
+    padding: 0;
+  }
+  /* Seven 48 px circles in one row where they fit; below 400 px, 6–9 (THCS) over 10–12 (THPT). */
+  .chips { display: grid; grid-template-columns: repeat(4, 48px); gap: var(--space-3) var(--space-3); }
+  @media (min-width: 25rem) {
+    .chips { grid-template-columns: repeat(7, 48px); gap: var(--space-2); }
+  }
+  @media (min-width: 30rem) {
+    .chips { gap: var(--space-3); }
+  }
+  .grade { position: relative; width: 48px; height: 48px; }
+  .grade input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .grade > span {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    background: var(--white);
+    font-weight: var(--w-semibold);
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .grade:hover > span { border-color: var(--blue); }
+  .grade input:checked + span { background: var(--blue); border-color: var(--blue); color: var(--white); }
+  .grade input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+  .goals { display: grid; gap: var(--space-2); }
+  .goal a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 56px;
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: var(--w-semibold);
+    text-decoration: none;
+    transition: opacity var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+  .goal a :global(svg) { color: var(--blue); flex: none; }
+  .goal.maths a :global(svg) { color: var(--teal); }
+  .goal a:hover { border-color: var(--blue); }
+  .goal.maths a:hover { border-color: var(--teal); }
+  .goal.english a { box-shadow: inset 4px 0 0 var(--blue); }
+  .goal.maths a { box-shadow: inset 4px 0 0 var(--teal); }
+  .hint { margin-top: var(--space-4); color: var(--ink-soft); font-size: var(--step-n1); }
+
+  /* Mark the goals that fit the chosen grade; the others stay readable (AA) but quieter.
+     One rule per grade, CSS only. */
+  .chooser:has(input:checked) .goal a { color: var(--ink-soft); font-weight: var(--w-regular); }
+  .chooser:has(input[value='6']:checked) .goal.g6 a,
+  .chooser:has(input[value='7']:checked) .goal.g7 a,
+  .chooser:has(input[value='8']:checked) .goal.g8 a,
+  .chooser:has(input[value='9']:checked) .goal.g9 a,
+  .chooser:has(input[value='10']:checked) .goal.g10 a,
+  .chooser:has(input[value='11']:checked) .goal.g11 a,
+  .chooser:has(input[value='12']:checked) .goal.g12 a {
+    color: var(--ink);
+    font-weight: var(--w-semibold);
+    background: var(--blue-tint);
+    border-color: var(--blue);
+  }
+  .chooser:has(input:checked) .hint { visibility: hidden; }
+
+  @media (min-width: 64rem) {
+    .goal a:hover { transform: translateX(2px); }
+  }
+</style>

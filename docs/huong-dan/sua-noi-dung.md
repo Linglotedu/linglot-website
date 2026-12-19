@@ -1,0 +1,151 @@
+# Sửa nội dung website linglot.vn
+
+Dành cho cô Hà và nhân viên Linglot. Có hai cách sửa, chọn cách nào tiện:
+
+1. **Tự sửa trong trang quản trị (CMS)** tại `https://linglot.vn/admin/cms/`, trên máy tính hoặc điện
+   thoại.
+2. **Nhờ trợ lý AI** bằng tiếng Việt, ví dụ “thêm thành tích IELTS 7.5 của em Nguyễn Minh Anh, trường
+   Phan Bội Châu, thi ngày 15/1/2027, gia đình đã đồng ý”. Trợ lý đọc tệp `AGENTS.md` trong kho mã và
+   làm theo; cô chỉ cần đọc lại bản tóm tắt nó gửi và trả lời “đồng ý”.
+
+Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
+
+## Ba quy tắc luôn nhớ
+
+- **Chỉ tạo thành tích khi gia đình đã đồng ý**, rồi bật ô “Đã có sự đồng ý của gia đình”. Chưa có
+  đồng ý thì **chưa tạo**, kể cả để giữ chỗ: kho mã là công khai, tắt ô đồng ý vẫn để lộ tên và
+  trường trên GitHub (và website không cập nhật cho tới khi gỡ tệp đó). Gia đình xin gỡ: **xóa hẳn**
+  thành tích đó (mở thành tích → nút **Xóa**), rồi báo anh Trí.
+- **Mỗi con số có năm**, và cùng một con số ở mọi chỗ (ví dụ “12 giải HSG Toán cấp tỉnh năm 2026”).
+  Khi thêm hoặc gỡ một giải làm đổi con số tổng, sửa cả “Số liệu nổi bật” và câu giới thiệu chương
+  trình có con số đó. Nếu quên, website sẽ **không cập nhật** cho đến khi sửa xong (xem “Khi website
+  không cập nhật”).
+- **Không dùng từ tuyệt đối, không ghi giá tiền.** Không “nhất”, “số 1”, “hàng đầu”, “cam kết”, “100%”
+  (được ghi “Giải Nhất” vì đó là tên giải). Không ghi học phí bằng tiền. Website cũng không cập nhật
+  khi có ba cách viết sau: “học viên” (viết “học sinh”), “báo phí”/“báo giá” (viết “nhắn Zalo để biết
+  học phí”), và “đang cập nhật” (để trống ô đó: website tự ẩn).
+
+## Đăng nhập CMS
+
+![Màn hình đăng nhập CMS](anh/cms-dang-nhap.png)
+
+1. Mở `https://linglot.vn/admin/cms/` bằng Chrome hoặc Edge.
+2. Khi anh Trí đã cài “Sveltia CMS Additions” (xem `trien-khai.md`), bấm **Đăng nhập**, nhập tên đăng
+   nhập và mật khẩu anh Trí cấp. Lần đầu, CMS yêu cầu đặt mật khẩu mới, ít nhất 12 ký tự.
+   Trước khi có Additions: bấm **Đăng nhập bằng mã truy cập** và dán mã truy cập GitHub cô tự tạo
+   (cách tạo: `trien-khai.md`, bước 7) (loại “Fine-grained”, chỉ cho kho `Linglotedu/linglot-website`, quyền **Contents: Read and
+   write**). Nút “Đăng nhập bằng GitHub” chưa dùng được.
+3. Giao diện tự hiện tiếng Việt nếu trình duyệt dùng tiếng Việt. Nếu đang là tiếng Anh: bấm ảnh đại
+   diện góc trên bên phải → **Settings** → **Language** → **Tiếng Việt**.
+
+Đừng dùng nút “Làm việc với kho mã nguồn cục bộ”: nút đó dành cho người lập trình.
+
+## Thêm một thành tích
+
+1. Bên trái chọn **Thành tích** → **Tạo mới**.
+2. Điền:
+   - **Tên học sinh** (họ tên đầy đủ, hoặc tên và chữ cái đầu nếu gia đình muốn);
+   - **Trường** (ví dụ “THCS Đặng Thai Mai”);
+   - **Kỳ thi** (IELTS, HSG Tiếng Anh, HSG Toán…);
+   - **Tên kết quả hiển thị**, tiếng Việt và tiếng Anh, ví dụ “HSG Toán cấp tỉnh, Giải Ba” /
+     “Provincial Maths HSG, third prize”. Giải học sinh giỏi cấp tỉnh **phải có đúng chữ “cấp tỉnh”**
+     trong tên tiếng Việt (không viết “tỉnh Nghệ An”: website tự đổi thành như vậy khi hiện); thiếu
+     chữ này thì giải không được đếm vào tổng và nằm ở nhóm riêng. Website coi mọi giải cấp tỉnh là của
+     **tỉnh Nghệ An**: giải cấp tỉnh của tỉnh khác (ví dụ Hà Tĩnh) thì **chưa đăng**, báo anh Trí trước;
+   - với IELTS: **Điểm IELTS tổng**, luôn có số sau dấu chấm (7.5, 8.0, không viết 8), và bấm thêm
+     **Điểm từng kỹ năng** (khi một kết quả IELTS thiếu điểm từng kỹ năng hoặc thiếu tháng thi, trang
+     IELTS tự bỏ lời giới thiệu “đủ từng kỹ năng”, “kèm tháng thi”);
+   - với HSG: **Giải**;
+   - **Thời gian**: `2027`, `2027-03` hoặc `2027-03-15`;
+   - **Link bài đăng gốc**: mở bài đăng trên Facebook, bấm vào dòng thời gian đăng bài, chép đường
+     link trên thanh địa chỉ (có chữ `/posts/`);
+   - **Đầu vào** (không bắt buộc): trình độ khi con bắt đầu học ở Linglot, ví dụ “B1 (9/2025)”. Chỉ
+     điền khi biết chắc; dưới tên học sinh hiện “Đầu vào: …” (trên thẻ IELTS và trong bảng giải HSG);
+   - bật **Đã có sự đồng ý của gia đình**.
+3. Bấm **Lưu**.
+4. Nếu con số tổng thay đổi (chỉ tính giải **cấp tỉnh**, hoặc điểm IELTS đúng mức trong số liệu nổi
+   bật của năm đó): thành tích mới **chưa** lên website cho tới khi sửa xong các chỗ dưới đây, vì
+   website kiểm tra mọi con số trước khi cập nhật. Vào **Thông tin chung** → **Số liệu nổi
+   bật**, sửa con số, diễn giải và **Dòng phụ** (phần chia giải, ví dụ “6 Nhì · 4 Ba · 2 Khuyến
+   khích”, hoặc “1 bạn đạt 9.0 kỹ năng Đọc”); vào **Chương trình học**, sửa câu “Năm …, học sinh
+   Linglot đạt …” (ví dụ “… đạt giải HSG Tiếng Anh tỉnh Nghệ An”), kể cả phần chia giải, ở cả hai ô
+   tiếng Việt và tiếng Anh. Các câu khác trên website tự đếm lại, không cần sửa. Báo anh Trí vẽ lại
+   ảnh chia sẻ của trang Thành tích để ảnh hiện số mới.
+5. Sau lần lưu cuối khoảng 5 phút, mở `https://linglot.vn/thanh-tich` để xem. Mỗi kết quả có link
+   riêng để dán vào bài Facebook:
+   `https://linglot.vn/thanh-tich?utm_source=facebook&utm_medium=post#ket-qua-<tên tệp>`; tên tệp là
+   phần cuối địa chỉ khi mở thành tích đó trong CMS (ví dụ `ielts-nguyen-chuong`).
+
+“Nổi bật” chỉ đổi thứ tự trên **trang chủ**: trang chủ lấy lần lượt Toán, IELTS, HSG Tiếng Anh, và kết
+quả nổi bật được chọn trước trong nhóm kỳ thi của nó. Trang Thành tích không đổi thứ tự theo ô này
+(xếp theo giải, điểm và ngày thi). Chỉ để 2–3 kết quả nổi bật, hỏi anh Trí trước khi đổi.
+
+## Sửa giáo viên
+
+**Bản nháp không hiện trên web nhưng nằm trong kho mã công khai trên GitHub**, cùng ảnh đã tải lên.
+Nên chỉ nhập bằng cấp, điểm, lời giáo viên và ảnh vào CMS **sau khi** chính giáo viên đã đọc và đồng ý
+bằng văn bản (gửi bản chữ cho thầy cô đọc qua Zalo hay giấy trước, không qua CMS). Thầy cô **đang dạy ở
+trường công lập**: chưa nhập gì vào CMS (kể cả bản nháp) cho tới khi anh Trí đồng ý.
+
+**Giáo viên** → chọn tên. Hồ sơ chỉ hiện trên web khi tắt **Bản nháp**. Chỉ tắt khi chính giáo viên đã
+đọc và đồng ý bằng văn bản. Thầy cô **đang dạy ở trường công lập** (sau khi anh Trí đồng ý): bật ô
+**Đang dạy ở trường công lập**; khi đó trang hồ sơ không hiện thành tích của học sinh (để thầy
+cô không bao giờ đứng cạnh kết quả của học sinh trường mình). Ảnh chân dung: cùng một buổi chụp, cùng
+nền cho mọi người, tệp .jpg, .png hoặc .webp (không dùng .svg: website không nhận tệp đó mà chưa có anh
+Trí duyệt). **Giới thiệu thêm** (không bắt buộc) hiện trên trang hồ sơ tiếng Việt, dưới thẻ giáo viên;
+thẻ trong danh sách hiện 3 bằng cấp đầu, trang hồ sơ hiện đủ.
+
+## Câu hỏi thường gặp, liên hệ, học phí
+
+- **Câu hỏi thường gặp** → **Tạo mới**: viết câu hỏi và trả lời, chọn thêm trang hiện câu hỏi nếu muốn
+  (Học online, bốn trang chương trình, Liên hệ). Trang Hỏi đáp luôn hiện mọi câu hỏi; trang chủ không có
+  khối câu hỏi.
+- **Lời hẹn trả lời** (“Thường trả lời trong 1–2 giờ, 8h–22h”) chỉ xem, không sửa ở CMS: câu này còn
+  nằm trong nhiều chỗ trên website. Muốn đổi giờ trả lời, báo anh Trí.
+- **Thông tin chung** → **Liên hệ, công ty, học phí**: số Zalo (chỉ chữ số), số điện thoại (số đầu
+  tiên hiện ở nút “Gọi”), tên công ty, mã số thuế, nơi cấp đăng ký kinh doanh, địa chỉ, **năm thành lập**, và cách tính học phí
+  (đóng theo tháng hay khóa, học bù, hoàn phí, những khoản không thu thêm). Ô nào để trống thì
+  website không hiện. Chỉ điền điều trung tâm đã chốt; không điền thử hay điền tạm.
+  - **Người sáng lập**: chỉ điền khi cô đồng ý được nêu tên trên website (anh Trí ghi lại sự đồng ý
+    đó). Ô tên là cách phụ huynh gọi cô, ví dụ “Cô Hà” / “Ms Hà”. Khi có tên, trang Về Linglot hiện
+    khối “Ai đứng sau Linglot” và trang chủ có một dòng giới thiệu cô. Bật **Cô trực tiếp trả lời tin
+    nhắn Zalo** chỉ khi đúng là cô trả lời; khi bật, trang cảm ơn và cạnh form ghi tên cô thay cho
+    “Linglot”. Để trống tên thì website không nêu tên ai, trừ trang Chính sách bảo mật: trang đó
+    luôn ghi cô Hà là người phụ trách các yêu cầu về dữ liệu cá nhân.
+  - **Địa chỉ học trực tiếp**: số nhà, đường, phường (theo tên mới). Khi có địa chỉ, chân trang và
+    trang Liên hệ ghi địa chỉ thay cho “TP Vinh, Nghệ An”, kèm link Google Maps.
+  - **Một buổi học** (trang Học online): số phút mỗi buổi, số phút nghỉ, số buổi mỗi tuần (chỉ chữ
+    số, ví dụ `90`, `5`, `2` hoặc `2-3`), và các dòng ghi chú do trung tâm viết (ví dụ cách thầy cô
+    xem bài Toán con làm qua Zoom). Khối “Một buổi học cụ thể” hiện khi có ít nhất một ô.
+
+## Ảnh
+
+Ảnh tự được thu nhỏ còn tối đa 1600 px và đổi sang WebP khi tải lên; tệp gốc nên dưới 4 MB. Không
+dùng ảnh mạng, ảnh người nước ngoài hay ảnh do AI vẽ. Thành tích chưa có ô ảnh: website chưa hiện ảnh
+giấy chứng nhận, nên đừng tải ảnh chứng nhận lên (mọi tệp tải lên đều nằm trong kho mã công khai).
+Khi có phần hiện ảnh, ảnh giấy chứng nhận phải **che ngày sinh và số báo danh** trước khi tải lên.
+
+## Khi website không cập nhật sau 10 phút
+
+Website chỉ cập nhật khi mọi kiểm tra đều đạt. Nguyên nhân thường gặp: con số tổng chưa sửa đủ chỗ,
+có từ bị cấm, hoặc thiếu một ô bắt buộc. Cách xử lý: nhờ trợ lý AI “kiểm tra vì sao website chưa cập
+nhật và sửa giúp”, hoặc báo anh Trí. Bản cũ vẫn chạy bình thường trong lúc chờ, phụ huynh không thấy
+lỗi.
+
+## Sau khi đổi ảnh hoặc tiêu đề: làm mới bản xem trước trên Facebook và Zalo
+
+Facebook và Zalo nhớ ảnh xem trước của mỗi đường link. Sau khi đổi ảnh chia sẻ hoặc tiêu đề trang:
+
+- Facebook: mở `https://developers.facebook.com/tools/debug/`, dán link trang, bấm **Gỡ lỗi**, rồi
+  **Cào lại**.
+- Zalo: gửi lại link kèm `?v=2` ở cuối (ví dụ `https://linglot.vn/thanh-tich?v=2`); Zalo coi đó là
+  link mới.
+
+## Kiểm tra nội dung mỗi quý (ghi vào lịch)
+
+- Các con số và năm trên trang chủ còn đúng không.
+- Số Zalo, số điện thoại, link Messenger còn hoạt động không (bấm thử từ điện thoại).
+- Giáo viên đã nghỉ thì bật lại **Bản nháp**.
+- Học sinh đã nghỉ học hẳn ở Linglot: chuyển đăng ký của gia đình đó từ **Đã đăng ký học** sang **Đã
+  đóng** trên trang xem đăng ký (xem `xem-dang-ky.md`).
+- Câu hỏi thường gặp có câu nào lỗi thời không.

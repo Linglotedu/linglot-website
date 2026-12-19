@@ -1,0 +1,81 @@
+/**
+ * The linglot-website Worker. Static Assets serve dist/ directly; only /api/*, /staff and /staff/* run
+ * this code first (wrangler.jsonc run_worker_first), and everything else that reaches it goes to
+ * ASSETS. Every response it returns carries the security headers and no cookie; static files get
+ * the same headers from public/_headers.
+ */
+import type { Env } from './env';
+import { handleEvent } from './event';
+import { handleLead } from './lead';
+import { SECURITY_HEADERS, WORKER_CSP } from './headers';
+import { runDaily } from './scheduled';
+import { handleStaff } from './staff';
+
+function secure(res: Response, privatePath: boolean): Response {
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
+  out.headers.delete('Set-Cookie');
+  if (privatePath) {
+    // Worker-made pages and answers run no script (static files keep the site CSP).
+    out.headers.set('Content-Security-Policy', WORKER_CSP);
+    out.headers.set('Cache-Control', 'no-store');
+    out.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  return out;
+}
+
+const text = (body: string, status: number, headers: Record<string, string> = {}) =>
+  new Response(body, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...headers } });
+
+function refererIsEnglish(request: Request, origin: string): boolean {
+  try {
+    const ref = new URL(request.headers.get('Referer') ?? '');
+    return ref.origin === origin && (ref.pathname === '/en' || ref.pathname.startsWith('/en/'));
+  } catch {
+    return false;
+  }
+}
+
+async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const url = new URL(request.url);
+  const { pathname } = url;
+  const m = request.method;
+
+  if (pathname === '/api/lead') {
+    if (m === 'POST') return handleLead(request, env, ctx);
+    // A refresh or a shared link of the form's target: send the parent to the form, in English
+    // when they came from an English page (or ?lang=en).
+    if (m === 'GET' || m === 'HEAD') {
+      const en = url.searchParams.get('lang') === 'en' || refererIsEnglish(request, url.origin);
+      return new Response(null, { status: 303, headers: { Location: en ? '/en/contact#dang-ky' : '/lien-he#dang-ky' } });
+    }
+    return text('Method not allowed', 405, { Allow: 'POST' });
+  }
+  if (pathname === '/api/event') {
+    if (m === 'POST') return handleEvent(request, env);
+    return text('Method not allowed', 405, { Allow: 'POST' });
+  }
+  if (pathname.startsWith('/api/')) return text('Not found', 404);
+  // The staff lead list, behind Cloudflare Access; worker/staff.ts checks the Access token itself.
+  if (pathname === '/staff' || pathname.startsWith('/staff/')) return handleStaff(request, env);
+  return env.ASSETS.fetch(request);
+}
+
+export default {
+  async fetch(request, env, ctx): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    const privatePath = pathname.startsWith('/api/') || pathname === '/staff' || pathname.startsWith('/staff/');
+    let res: Response;
+    try {
+      res = await route(request, env, ctx);
+    } catch (e) {
+      console.error(`${request.method} ${pathname} failed:`, String(e));
+      res = text('Server error', 500);
+    }
+    return secure(res, privatePath);
+  },
+
+  async scheduled(_controller, env, _ctx): Promise<void> {
+    await runDaily(env);
+  },
+} satisfies ExportedHandler<Env>;

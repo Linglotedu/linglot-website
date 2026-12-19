@@ -1,0 +1,75 @@
+---
+/** Title, description, canonical, hreflang, Open Graph and robots for one page. */
+import { hreflangs, pairHreflangs, routes, SITE_ORIGIN, type Lang, type PageId } from '../i18n/routes';
+import { getStats } from '../lib/totals';
+import { prizeNoun } from '../lib/results';
+
+/**
+ * Open Graph cards: 1200×630 PNGs in public/og/, drawn by scripts/make-brand-assets.mjs (D-009).
+ * Served as they are, at stable URLs, so Facebook and Zalo can cache them.
+ */
+// The results card shows the stats strip (scripts/make-brand-assets.mjs draws it from stats.yaml),
+// so its alt text is written from the same items.
+const statItems = await getStats();
+const stat = (key: string) => statItems.find((x) => x.key === key);
+const [toan, anh, ielts] = [stat('hsg-toan'), stat('hsg-anh'), stat('ielts')];
+const period = toan?.period ?? anh?.period ?? ielts?.period ?? '';
+const altVi = [ielts && `IELTS ${ielts.value}`, toan && `${toan.value} giải HSG Toán tỉnh Nghệ An`, anh && `${anh.value} giải HSG Tiếng Anh tỉnh Nghệ An`].filter(Boolean).join(', ');
+const altEn = [ielts && `IELTS ${ielts.value}`, toan && `${toan.value} ${prizeNoun('hsg-toan', 'en', Number(toan.value))}`, anh && `${anh.value} ${prizeNoun('hsg-anh', 'en', Number(anh.value))}`].filter(Boolean).join(', ');
+const OG = {
+  home: {
+    vi: { src: '/og/linglot-vi.png', alt: 'Linglot Academy: Lớp online nhỏ, một thầy cô theo con suốt khóa. Tiếng Anh và Toán, lớp 6–12.' },
+    en: { src: '/og/linglot-en.png', alt: 'Linglot Academy: small live online classes, with the same teacher all the way through. English and Maths, grades 6–12.' },
+  },
+  results: {
+    vi: { src: '/og/results-vi.png', alt: `Bảng vàng Linglot ${period}: ${altVi}.` },
+    en: { src: '/og/results-en.png', alt: `Linglot results ${period}: ${altEn}.` },
+  },
+} as const;
+export type OgImage = { src: string; alt: string };
+
+interface Props {
+  lang: Lang;
+  pageId: PageId;
+  title: string;
+  description: string;
+  /** A page's own card, a path under public/ (1200×630 PNG). */
+  ogImage?: OgImage;
+  noindex?: boolean;
+  translation?: { vi: string; en: string };
+}
+
+const { lang, pageId, title, description, ogImage, noindex = false, translation } = Astro.props;
+
+// Canonical is the path being built, without ".html" (build.format 'file', trailingSlash 'never').
+let path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '');
+if (path.length > 1) path = path.replace(/\/+$/, '');
+if (path === '') path = '/';
+const canonical = SITE_ORIGIN + path;
+
+// Alternates only on the page the route map names, or on a sub-page that names its own translation
+// (a teacher profile); never on a noindex page (the thank-you pages, final review FE-6).
+const isRoutePage = routes[pageId][lang] === path;
+const alternates = noindex ? [] : translation?.[lang] === path ? pairHreflangs(translation) : isRoutePage ? hreflangs(pageId) : [];
+
+const fullTitle = /linglot/i.test(title) ? title : `${title} · Linglot Academy`;
+const og: OgImage = ogImage ?? OG[pageId === 'results' ? 'results' : 'home'][lang];
+const ogUrl = new URL(og.src, SITE_ORIGIN).href;
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{!noindex && <link rel="canonical" href={canonical} />}
+{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Linglot Academy" />
+<meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_GB'} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+{!noindex && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={ogUrl} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={og.alt} />
+<meta name="twitter:card" content="summary_large_image" />

@@ -12,7 +12,9 @@ Cô trả lời ngắn gọn, gạch đầu dòng là được. Câu nào chưa 
 3. **Thời lượng và lịch.** Mỗi buổi bao nhiêu phút, mỗi tuần mấy buổi? Thường mở lớp vào những khung
    giờ nào?
 4. **Học online.** Dùng Zoom hay Google Meet? Có ghi hình buổi học không? Học sinh nghỉ thì học bù
-   thế nào?
+   thế nào? Với lớp Toán online: thầy cô xem bài con làm trên giấy bằng cách nào (con giơ vở lên
+   camera, chụp ảnh gửi nhóm lớp, viết trên bảng chung…) và chữa bài cho con ra sao? Nếu con mất
+   tập trung, hoặc nhút nhát, ngại bật mic trong giờ online, thầy cô làm gì?
 5. ★ **Kiểm tra trình độ.** Có miễn phí không? Làm online hay trực tiếp, mất bao lâu, ai kiểm tra?
    Xong rồi phụ huynh nhận được gì?
 6. **Học thử.** Có cho học thử không? Mấy buổi, có mất phí không?
@@ -35,7 +37,8 @@ Web không đăng số tiền, chỉ ghi cách tính phí.
 11. Số Zalo và số điện thoại sẽ đăng trên web. Có phải là 2 số 096 170 44 35 và 0869 026 403 không?
     Số nào là số Zalo?
 12. Email nhận thông báo khi có phụ huynh để lại số trên web.
-13. Tên công ty đầy đủ, mã số thuế, địa chỉ đăng ký kinh doanh, để ghi ở cuối trang web.
+13. Tên công ty đầy đủ, mã số thuế, nơi cấp đăng ký kinh doanh (ghi như trên giấy chứng nhận), địa chỉ
+    đăng ký kinh doanh, để ghi ở cuối trang web và trang Thông tin pháp lý.
 
 ## 4. Giáo viên
 
@@ -55,7 +58,9 @@ Web không đăng số tiền, chỉ ghi cách tính phí.
     - kỳ thi và kết quả (IELTS ghi đủ 4 kỹ năng);
     - ngày thi hoặc năm;
     - thầy cô dạy;
-    - link bài Facebook nếu có.
+    - link bài Facebook nếu có;
+    - (sau này, khi website có phần hiện ảnh nhỏ cạnh kết quả: ảnh bảng điểm hoặc giấy chứng nhận đã
+      che ngày sinh và số báo danh. Hiện chưa cần gửi.)
 
     Ví dụ: *Nguyễn Chương – THPT ... – IELTS 8.0 (L 8.5, R 9.0, W 7.0, S 7.0) – 08/08/2026 – link FB.*
 16. Tổng số giải theo từng năm học. Ví dụ: "Năm học 2025–2026: 12 giải HSG Toán cấp tỉnh (… Nhất,
@@ -70,3 +75,12 @@ Web không đăng số tiền, chỉ ghi cách tính phí.
 18. 3–5 ảnh chụp màn hình buổi học online thật, và một đoạn video ngắn khoảng 1 phút nếu có.
 19. Ảnh lớp học trực tiếp, ảnh trung tâm, và file logo gốc (file vector hoặc ảnh chất lượng cao nhất
     đang có).
+
+## 8. Người sáng lập
+
+20. Cô có đồng ý để website nêu tên cô là người sáng lập không? Nếu đồng ý: phụ huynh thường gọi cô
+    thế nào (ví dụ “Cô Hà”), vai trò của cô (ví dụ người sáng lập, dạy Tiếng Anh), và một câu cô tự
+    viết về cách Linglot dạy.
+21. Tin nhắn Zalo của phụ huynh có phải chính cô trả lời không? (Nếu đúng, trang cảm ơn sẽ ghi “cô Hà
+    sẽ nhắn Zalo” thay cho “Linglot sẽ nhắn Zalo”.)
+22. Linglot thành lập năm nào?

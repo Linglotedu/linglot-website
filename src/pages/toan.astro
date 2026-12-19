@@ -1,0 +1,26 @@
+---
+import { getTotals } from '../lib/totals';
+import ProgrammeView from '../views/ProgrammeView.astro';
+import MathsTracks from '../views/MathsTracks.astro';
+const t = await getTotals();
+---
+<ProgrammeView
+  lang="vi"
+  pageId="maths"
+  programme="toan"
+  title="Toán lớp 6–12 online, lớp 3–5 học sinh"
+  description={`Lớp Toán online 3–5 học sinh: chắc nền tảng lớp 6–9, ôn thi vào 10 và thi chuyên, ôn thi tốt nghiệp THPT, luyện đề HSG.${t.hsgToan.count ? ` Năm ${t.hsgToan.year}, học sinh Linglot đạt ${t.hsgToan.count} giải HSG Toán tỉnh Nghệ An.` : ''}`}
+  eyebrow="Toán · lớp 6–12"
+  exams={['hsg-toan']}
+  hero="prizes"
+>
+  <Fragment slot="h1">Toán lớp 6–12, mỗi lớp 3–5 học sinh</Fragment>
+  <Fragment slot="who">
+    <p>Học sinh lớp 6 đến lớp 12: con cần chắc lại nền tảng, con chuẩn bị thi vào 10 hay thi chuyên Toán, con ôn thi tốt nghiệp THPT, hoặc con đang luyện thi học sinh giỏi.</p>
+  </Fragment>
+  <Fragment slot="lesson">
+    <p>Lớp chỉ 3–5 bạn, nên thầy cô xem được bài làm của từng con ngay trên màn hình, thấy con sai từ bước nào và chữa luôn trong giờ.</p>
+    <p>Con được hỏi vì sao làm như vậy, chứ không chỉ chép lời giải. Sau mỗi buổi, thầy cô nhắn bố mẹ qua Zalo phần con đã vững và phần cần làm thêm.</p>
+  </Fragment>
+  <MathsTracks slot="extra" lang="vi" />
+</ProgrammeView>

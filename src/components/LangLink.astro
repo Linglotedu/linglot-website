@@ -1,0 +1,48 @@
+---
+/**
+ * The language switch: a plain text link to the same page in the other language (or its home).
+ * `compact` shows "EN" / "VI" under 400 px (critique polish 6); the full word stays in the link
+ * text for screen readers, so the accessible name still contains what is on screen.
+ */
+import { alternate, type Lang, type PageId } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  pageId: PageId;
+  class?: string;
+  compact?: boolean;
+  /** The same sub-page in both languages (a teacher profile), when there is one. */
+  translation?: { vi: string; en: string };
+}
+
+const { lang, pageId, class: cls, compact = false, translation } = Astro.props;
+const other: Lang = lang === 'vi' ? 'en' : 'vi';
+---
+<a
+  class:list={['lang-link', cls, { compact }]}
+  href={translation ? translation[lang === 'vi' ? 'en' : 'vi'] : alternate(pageId, lang)}
+  hreflang={other}
+  lang={other}
+  data-lang-switch
+>{compact ? <><span class="short">{t(lang, 'lang.short')}</span><span class="long">{t(lang, 'lang.switch')}</span></> : t(lang, 'lang.switch')}</a>
+
+<style>
+  .lang-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tap);
+    min-width: var(--tap);
+    padding-inline: var(--space-1);
+    font-weight: var(--w-semibold);
+    font-size: var(--step-n1);
+    color: var(--blue);
+    white-space: nowrap;
+  }
+  .short { display: none; }
+  @media (max-width: 399px) {
+    .compact .short { display: inline; }
+    .compact .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+</style>

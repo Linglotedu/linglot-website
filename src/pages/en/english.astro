@@ -1,0 +1,66 @@
+---
+/**
+ * The one English page on the English site: it covers English by level, selective-school and
+ * HSG preparation, and IELTS, which have three separate pages in Vietnamese.
+ */
+import { getEntry } from 'astro:content';
+import ProgrammeView from '../../views/ProgrammeView.astro';
+
+const exams = await getEntry('programmes', 'thi-chuyen-hsg-anh');
+const ielts = await getEntry('programmes', 'ielts');
+const tracks = [
+  {
+    tag: 'Cambridge A2–C1',
+    h: 'English by level',
+    p: 'The core programme: listening, speaking, reading and writing, with grammar and vocabulary pitched at your child’s actual level, step by step up the CEFR levels that Cambridge exams use.',
+  },
+  ...(exams && !exams.data.draft ? [{ tag: 'Selective entry and HSG', h: 'Selective-school and HSG English', p: exams.data.bodyEn ?? '' }] : []),
+  ...(ielts && !ielts.data.draft ? [{ tag: 'IELTS', h: 'IELTS for teens', p: ielts.data.bodyEn ?? '' }] : []),
+];
+---
+<ProgrammeView
+  lang="en"
+  pageId="english"
+  programme="tieng-anh-cambridge"
+  title="English for grades 6–12: by level, exam preparation and IELTS"
+  description="Small live English classes on Zoom for secondary and high-school students: Cambridge levels A2 to C1, selective-school and HSG preparation, and IELTS. The same teacher for the whole course, and a note to parents after every lesson."
+  eyebrow="English · grades 6–12"
+  exams={['cambridge', 'hsg-anh', 'chuyen', 'ielts']}
+  hero="ladder"
+  resultsIntro="Results from Linglot’s English students: HSG prizes and IELTS scores, each with the exam year."
+>
+  <Fragment slot="h1">English by Cambridge level, from A2 to C1</Fragment>
+  <Fragment slot="who">
+    <p>Secondary and high-school students, grades 6–12, who want to build their English properly, one level at a time: listening, speaking, reading and writing, with the grammar and vocabulary that belong to their level.</p>
+    <p>It suits a student who does well at school but freezes when speaking, one with gaps from earlier years, and a strong student aiming for B2 or C1 before IELTS, selective high-school entry or HSG (the provincial competitions for gifted students).</p>
+  </Fragment>
+  <Fragment slot="lesson">
+    <p>Your child learns live with the teacher on Zoom, cameras on, alongside classmates at the same level. Classes are small, so everyone speaks in every lesson and gets their work corrected there and then.</p>
+    <p>At the end the teacher sets homework and sends you a few lines on Zalo: what the class covered, what your child did well and what to practise.</p>
+  </Fragment>
+  <section class="section tracks-wrap" slot="extra">
+    <div class="container">
+      <h2>Three ways in</h2>
+      <ul class="tracks">
+        {tracks.map((x) => (
+          <li>
+            <p class="tag">{x.tag}</p>
+            <h3>{x.h}</h3>
+            {x.p.trim() && <p>{x.p}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</ProgrammeView>
+
+<style>
+  .tracks-wrap { padding-top: 0; }
+  .tracks-wrap h2 { font-size: var(--step-2); margin-bottom: var(--space-6); }
+  .tracks { display: grid; gap: var(--space-4); }
+  .tracks li { padding: var(--space-6); border-radius: var(--radius-card); border: 1px solid var(--line); border-top: 4px solid var(--blue); }
+  .tag { font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--blue); }
+  .tracks h3 { margin-top: var(--space-1); }
+  .tracks li p:last-child { margin-top: var(--space-2); color: var(--ink-soft); }
+  @media (min-width: 64rem) { .tracks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

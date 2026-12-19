@@ -1,0 +1,36 @@
+---
+/**
+ * The speech-bubble frame taken from the logo: three round corners and one sharp "tail"
+ * corner. A pure CSS shape for teacher portraits, quotes and notes (signature 2).
+ * Never wrap third-party logos (Zalo, Messenger, Facebook) in it.
+ */
+interface Props {
+  as?: 'div' | 'figure' | 'blockquote' | 'aside';
+  /** Which corner is the tail: bottom-left like the blue bubble, bottom-right like the amber one. */
+  tail?: 'bl' | 'br';
+  tone?: 'white' | 'paper' | 'tint' | 'blue' | 'amber';
+  /** Image mode: no padding, clips a portrait to the bubble shape. */
+  media?: boolean;
+  class?: string;
+}
+
+const { as: Tag = 'div', tail = 'bl', tone = 'white', media = false, class: cls } = Astro.props;
+---
+<Tag class:list={['bubble', `tail-${tail}`, `tone-${tone}`, { media }, cls]}><slot /></Tag>
+
+<style>
+  .bubble {
+    --r: var(--radius-bubble);
+    border-radius: var(--r) var(--r) var(--r) var(--radius-tail);
+    padding: var(--space-6);
+    margin: 0;
+  }
+  .tail-br { border-radius: var(--r) var(--r) var(--radius-tail) var(--r); }
+  .tone-white { background: var(--white); box-shadow: var(--shadow-1); border: 1px solid var(--line); }
+  .tone-paper { background: var(--paper); }
+  .tone-tint { background: var(--blue-tint); }
+  .tone-blue { background: var(--blue); color: var(--white); }
+  .tone-amber { background: var(--amber); color: var(--ink); }
+  .media { padding: 0; overflow: hidden; border: 0; box-shadow: none; }
+  .media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+</style>

@@ -1,0 +1,48 @@
+# Zalo number is provisional (first phone) until the centre confirms (question 11).
+zalo: "0961704435"
+phones:
+  - "096 170 44 35"
+  - "0869 026 403"
+messenger: https://m.me/linglotacademy
+facebook: https://www.facebook.com/linglotacademy
+email: ""
+replyPromise:
+  vi: Thường trả lời trong 1–2 giờ, 8h–22h
+  en: Usually replies within 1–2 hours, 8am–10pm
+company:
+  name: ""
+  taxCode: ""
+  issuedBy: ""
+  address: ""
+  representative: ""
+  founded: ""
+# The founder: fill only once she agrees to be named on the website. While the name is empty the
+# site shows no founder block and says "Linglot" where her name would go.
+founder:
+  name:
+    vi: ""
+  role:
+    vi: ""
+  voice:
+    vi: ""
+  repliesOnZalo: false
+# Full address of the in-person classes (street, ward). Empty: the site says "TP Vinh, Nghệ An".
+offlineAddress: ""
+# How a lesson runs, for "Một buổi học cụ thể" on /hoc-online. Fill only what the centre confirms;
+# the block appears once one field is filled. Minutes and lessons per week are numbers only.
+lesson:
+  minutes: ""
+  breakMinutes: ""
+  perWeek: ""
+  notes: []
+# Fee terms for the "Học phí được tính thế nào" block (spec 8.6). Fill vi (and en) when the
+# centre confirms them; an empty field is not shown. Never put a price here.
+fees:
+  paymentModel:
+    vi: ""
+  makeup:
+    vi: ""
+  refund:
+    vi: ""
+  neverCharged:
+    vi: ""

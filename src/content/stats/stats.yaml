@@ -1,0 +1,31 @@
+items:
+  - value: "12"
+    label:
+      vi: giải HSG Toán tỉnh Nghệ An
+      en: Nghệ An provincial Maths HSG prizes
+    detail:
+      vi: 6 Nhì · 4 Ba · 2 Khuyến khích
+      en: 6 second · 4 third · 2 honourable mentions
+    period: "2026"
+    subject: maths
+    key: hsg-toan
+  - value: "4"
+    label:
+      vi: giải HSG Tiếng Anh tỉnh Nghệ An
+      en: Nghệ An provincial English HSG prizes
+    detail:
+      vi: 2 Nhì · 2 Ba
+      en: 2 second · 2 third
+    period: "2026"
+    subject: english
+    key: hsg-anh
+  - value: "8.0"
+    label:
+      vi: 3 học sinh đạt IELTS 8.0
+      en: 3 students at IELTS 8.0
+    detail:
+      vi: 1 bạn đạt 9.0 kỹ năng Đọc
+      en: one with 9.0 in Reading
+    period: "2026"
+    subject: english
+    key: ielts

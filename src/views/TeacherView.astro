@@ -1,0 +1,54 @@
+---
+/**
+ * One teacher's profile (spec §8.3): the card in full (every credential), the teacher's own
+ * Markdown introduction on the Vietnamese page, results from their classes (none for a teacher who
+ * also teaches at a public school, final review SPEC2-3), the form.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TeacherCard from '../components/TeacherCard.astro';
+import ResultsWall from '../components/ResultsWall.astro';
+import FormSection from '../components/FormSection.astro';
+import { pagePath, teacherPath, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  teacher: Parameters<typeof TeacherCard>[0]['teacher'] & { body?: string; data: { publicSchool?: boolean } };
+}
+
+const { lang, teacher } = Astro.props;
+const vi = lang === 'vi';
+const d = teacher.data;
+const role = (d.role[lang] ?? '').trim();
+const results = d.publicSchool
+  ? []
+  : (await getCollection('results')).filter((r) => r.data.teacher === teacher.id || (r.data.classCode && d.classes.includes(r.data.classCode)));
+// The introduction is written in Vietnamese only (the CMS field "Giới thiệu thêm", final review FE2-2).
+const Intro = vi && teacher.body?.trim() ? (await render(teacher as Parameters<typeof render>[0])).Content : undefined;
+---
+<Base
+  lang={lang}
+  pageId="teachers"
+  title={[d.name, role].filter(Boolean).join(', ')}
+  translation={{ vi: teacherPath(teacher.id, 'vi'), en: teacherPath(teacher.id, 'en') }}
+  description={vi
+    ? `Hồ sơ của ${d.name} tại Linglot Academy: lớp đang dạy${d.publicSchool ? ' và bằng cấp' : ', bằng cấp và kết quả của học sinh'}.`
+    : `${d.name} at Linglot Academy: classes taught${d.publicSchool ? ' and qualifications' : ', qualifications and students’ results'}.`}
+>
+  <section class="section">
+    <div class="container narrow">
+      <p class="eyebrow"><a href={pagePath('teachers', lang)}>{vi ? 'Đội ngũ Linglot' : 'Linglot teachers'}</a></p>
+      <h1>{d.name}</h1>
+      <div class="card"><TeacherCard lang={lang} teacher={teacher} link={false} /></div>
+      {Intro && <div class="prose intro"><Intro /></div>}
+    </div>
+  </section>
+  <ResultsWall lang={lang} results={results} limit={6} title={vi ? 'Kết quả của học sinh lớp mình' : 'Results from their classes'} />
+  <FormSection lang={lang} source={`teacher-${teacher.id}`} />
+</Base>
+
+<style>
+  .narrow { max-width: calc(44rem + 2 * var(--gutter)); }
+  .card { margin-top: var(--space-6); }
+  .intro { margin-top: var(--space-6); }
+</style>

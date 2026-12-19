@@ -1,0 +1,8 @@
+import { applyD1Migrations, env } from 'cloudflare:test';
+import { beforeEach } from 'vitest';
+
+await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
+
+beforeEach(async () => {
+  await env.DB.batch([env.DB.prepare('DELETE FROM leads'), env.DB.prepare('DELETE FROM events'), env.DB.prepare('DELETE FROM rate')]);
+});

@@ -1,0 +1,87 @@
+---
+/**
+ * 3–4 dated facts under the hero (spec §7.2, critique item 8). Each fact is the figure at step 5,
+ * then two lines that read the same on every page: the label (600) and the scope line (year, then
+ * the breakdown, step −1). Every fact shows its year; no animated counters, no highlighter (the
+ * figures are already coloured by subject). `inset` draws the strip inside the hero's container
+ * (the home page puts it there so it starts inside the first phone screen, critique item 12).
+ * Renders nothing when there are no facts in this language.
+ */
+import { getEntry } from 'astro:content';
+import type { Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+import { bindNames } from '../lib/results';
+
+type Text = { vi: string; en?: string };
+type Fact = { value: string; label: Text; detail?: Text; period: string; subject: 'english' | 'maths' | 'both'; key?: string };
+
+interface Props {
+  lang: Lang;
+  items?: Fact[];
+  inset?: boolean;
+}
+
+const { lang, inset = false } = Astro.props;
+const items: Fact[] = Astro.props.items ?? (await getEntry('stats', 'stats'))?.data.items ?? [];
+const bind = (x?: string) => (x === undefined ? x : bindNames(x));
+const facts = items
+  .map((f) => ({
+    ...f,
+    text: bind(f.label[lang]),
+    // English shows only an English detail: the scope line never mixes languages.
+    detail: bind((lang === 'en' ? f.detail?.en : f.detail?.vi)?.trim()) ?? '',
+    year: /^\d{4}/.test(f.period) ? f.period.slice(0, 4) : undefined,
+  }))
+  .filter((f): f is typeof f & { text: string } => !!f.text)
+  .slice(0, 4);
+---
+{facts.length > 0 && (
+  <section class:list={['proof', { inset }]} aria-label={t(lang, 'proof.label')}>
+    <div class:list={{ container: !inset }}><ul class="facts" style={`--n: ${facts.length}`}>
+      {facts.map((f) => (
+        <li class:list={['fact', f.subject]} data-year={f.year}>
+          <span class="value">{f.value}</span>
+          <span class="text">
+            <span class="label">{f.text}</span>
+            <span class="scope" data-breakdown={f.key} data-year={f.key ? f.year : undefined}>{f.period}{f.detail && ` · ${f.detail}`}</span>
+          </span>
+        </li>
+      ))}
+    </ul></div>
+  </section>
+)}
+
+<style>
+  .proof { background: var(--white); border-block: 1px solid var(--line); }
+  .proof.inset { background: none; }
+  .facts { display: grid; }
+  .fact {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+  }
+  .fact + .fact { border-top: 1px solid var(--line); }
+  .value {
+    flex: none;
+    min-width: calc(2.6 * var(--ch-bold));
+    font-size: var(--step-5);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-tight);
+    color: var(--blue);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .maths .value { color: var(--teal); }
+  .text { display: flex; flex-direction: column; line-height: 1.4; min-width: 0; }
+  .label { font-weight: var(--w-semibold); }
+  .scope { color: var(--ink-soft); font-size: var(--step-n1); }
+
+  @media (min-width: 48rem) {
+    /* Equal columns (the tracks are 1fr each); a rule and the same gap before every fact after the first. */
+    .facts { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+    .fact { flex-direction: column; align-items: flex-start; gap: var(--space-2); padding-block: var(--space-8); padding-right: var(--space-6); }
+    .fact + .fact { border-top: 0; border-left: 1px solid var(--line); padding-left: var(--space-8); }
+    .inset .fact { padding-block: var(--space-6); }
+  }
+</style>

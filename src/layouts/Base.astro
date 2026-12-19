@@ -1,0 +1,64 @@
+---
+/**
+ * The HTML shell of every page: head (SEO, fonts), skip link, header, main, footer, the mobile
+ * sticky bar and the click beacon. Pages pass their own content as the default slot.
+ */
+import type { OgImage } from '../components/Seo.astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StickyBar from '../components/StickyBar.astro';
+import { t } from '../i18n/ui';
+import type { Lang, PageId } from '../i18n/routes';
+// Preload the two weights a first screen needs: 400 (body) and 800 (headings, figures). Each file
+// holds the latin and Vietnamese letters together (D-024). 600 loads on demand.
+import font400 from '../assets/fonts/be-vietnam-pro-latin-vietnamese-400-normal.woff2?url';
+import font800 from '../assets/fonts/be-vietnam-pro-latin-vietnamese-800-normal.woff2?url';
+
+interface Props {
+  lang: Lang;
+  pageId: PageId;
+  title: string;
+  description: string;
+  ogImage?: OgImage;
+  noindex?: boolean;
+  /** A sub-page's own path in both languages (a teacher profile): the language link and hreflang use it. */
+  translation?: { vi: string; en: string };
+}
+
+const { lang, pageId, title, description, ogImage, noindex, translation } = Astro.props;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font800} as="font" type="font/woff2" crossorigin />
+    <Seo lang={lang} pageId={pageId} title={title} description={description} ogImage={ogImage} noindex={noindex} translation={translation} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#034090" />
+    <meta name="format-detection" content="telephone=no" />
+  </head>
+  <body class="has-sticky-bar">
+    <a class="skip-link" href="#main">{t(lang, 'nav.skip')}</a>
+    <Header lang={lang} pageId={pageId} translation={translation} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} pageId={pageId} translation={translation} />
+    <StickyBar lang={lang} pageId={pageId} />
+    <script>
+      import '../scripts/beacon';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus { outline: none; }
+</style>

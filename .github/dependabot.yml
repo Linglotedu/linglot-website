@@ -1,0 +1,19 @@
+# Weekly update PRs, merged by hand after CI (spec §11.2: Astro and Sveltia release often).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns: ['astro', '@astrojs/*']
+      cloudflare:
+        patterns: ['wrangler', '@cloudflare/*']
+      test:
+        patterns: ['vitest', '@playwright/test', '@axe-core/*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

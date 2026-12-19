@@ -1,0 +1,54 @@
+// One Worker serves the built site (dist/) and handles /api/* and /staff/*.
+// No secret values live in this file. Set secrets once per environment with:
+//   npx wrangler secret put IP_SALT          (a long random string; salts the hashed IP)
+//   npx wrangler secret put TELEGRAM_TOKEN   (optional: Telegram lead alerts)
+//   npx wrangler secret put TELEGRAM_CHAT    (optional: Telegram chat id)
+// For `npm run dev:worker`, put the same names in a local .dev.vars file (git-ignored).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "linglot-website",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  // linglot.vn is the Worker's custom domain: the deploy creates its DNS record and certificate.
+  // www.linglot.vn is not attached: static files are served before the Worker runs, so the Worker
+  // could not redirect it. A zone Redirect Rule sends www to the apex instead (D-015,
+  // docs/huong-dan/trien-khai.md step 3).
+  "routes": [{ "pattern": "linglot.vn", "custom_domain": true }],
+  // Preview versions of a branch, uploaded only by a manual, approved run (.github/workflows/deploy.yml).
+  "preview_urls": true,
+  // Writes worker/generated/settings.json (Zalo and phone numbers) from src/content/settings/site.yaml.
+  "build": { "command": "node scripts/worker-settings.mjs" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/staff", "/staff/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "linglot-leads",
+      // Created in the Linglot Cloudflare account (Asia-Pacific); not a secret.
+      "database_id": "10b15f48-97ae-4a13-a379-3625feeeeb80",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Lead alerts by email through Cloudflare Email Routing. The sender (ALERT_FROM) is on linglot.vn,
+  // where Email Routing is on; ALERT_TO is a verified destination, and the binding is locked to it.
+  "send_email": [{ "name": "MAIL", "destination_address": "thaihuutri.linglot@gmail.com" }],
+  // 00:00 UTC = 07:00 Vietnam time: retention clean-up and the morning digest of unanswered leads.
+  "triggers": { "crons": ["0 0 * * *"] },
+  "vars": {
+    // Who receives lead alerts and the morning digest, and the sender address. Empty = no email.
+    "ALERT_TO": "thaihuutri.linglot@gmail.com",
+    "ALERT_FROM": "website@linglot.vn",
+    // Cloudflare Access for /staff/*: the Zero Trust team domain and the AUD tag of the Access app
+    // "Linglot staff leads" (linglot.vn/staff and below). Not secrets. Empty = /staff/* stays closed.
+    "ACCESS_TEAM_DOMAIN": "https://linglot.cloudflareaccess.com",
+    "ACCESS_AUD": "8edefde6ed001f84403849bb10417f151a4dc620e3ea406e1d98ced9722b827a"
+  },
+  // Invocation logs would record each request URL, and a staff phone search is /staff/leads?q=<phone>
+  // (final review SEC5-3). Only the Worker's own console lines are kept: ids and error text, no numbers.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}

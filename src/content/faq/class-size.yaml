@@ -1,0 +1,8 @@
+q:
+  vi: "Mỗi lớp có bao nhiêu học sinh?"
+  en: "How many students are in a class?"
+a:
+  vi: "Lớp Toán có 3–5 học sinh. Lớp Tiếng Anh cũng là lớp nhỏ; sĩ số cụ thể của từng lớp, Linglot báo khi bố mẹ nhắn Zalo."
+  en: "Maths classes have 3–5 students. English classes are small too; we confirm the exact size of each class when you message us on Zalo."
+order: 2
+pages: ["maths", "english", "english-exams", "ielts", "online"]

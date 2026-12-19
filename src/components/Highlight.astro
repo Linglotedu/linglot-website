@@ -1,0 +1,29 @@
+---
+/**
+ * The amber hand-drawn highlighter stroke behind a key phrase (signature 4).
+ * At most one per section. The stroke repeats on every line if the phrase wraps.
+ */
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+<mark class:list={['hl', cls]}><slot /></mark>
+
+<style>
+  .hl {
+    color: inherit;
+    background-color: transparent;
+    background-image: var(--hl-stroke);
+    background-repeat: no-repeat;
+    background-size: 100% 0.55em;
+    background-position: 0 88%;
+    padding-inline: 0.12em;
+    margin-inline: -0.06em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  @media (forced-colors: active) {
+    .hl { background-image: none; text-decoration: underline; }
+  }
+</style>

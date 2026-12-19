@@ -1,0 +1,115 @@
+---
+/**
+ * Mobile sticky bar: Zalo | Gọi | Đăng ký (spec §8.1).
+ * Without JavaScript it is always visible. With it, a tiny inline script:
+ *   - hides the bar while the hero's buttons ([data-hero-cta]) are on screen (spec §8.1; the rest
+ *     of the hero, its proof strip and artefact, may still be on screen: final review SPEC2-1);
+ *   - swaps the third slot to Messenger for visitors from Facebook (referrer or FBAN/FBAV);
+ *   - points "Đăng ký" at the form on this page when there is one (#dang-ky);
+ *   - hides the bar while a text field has focus, so it never floats over the keyboard.
+ * On the thank-you page the parent has just signed up, so the third slot saves Linglot's number
+ * (the contact card) instead of inviting a second sign-up (D-017, D-028).
+ */
+import Icon from './Icon.astro';
+import { routes, type Lang, type PageId } from '../i18n/routes';
+import { t } from '../i18n/ui';
+import { getSettings } from '../lib/settings';
+import { telHref, zaloHref } from '../lib/contact';
+
+interface Props {
+  lang: Lang;
+  pageId?: PageId;
+}
+
+const { lang, pageId } = Astro.props;
+const thanks = pageId === 'thanks';
+const s = await getSettings();
+const phone = s.phones[0] ?? s.zalo;
+const contact = (lang === 'en' ? routes.contact.en : undefined) ?? routes.contact.vi;
+---
+<nav class="sticky-bar" aria-label={t(lang, 'bar.label')}>
+  <a class="slot slot--primary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="sticky">
+    <Icon name="message-circle" />
+    <span>{t(lang, 'bar.zalo')}</span>
+  </a>
+  <a class="slot" href={telHref(phone)} data-cta="call" data-loc="sticky">
+    <Icon name="phone" />
+    <span>{t(lang, 'bar.call')}</span>
+  </a>
+  {thanks ? (
+    <a class="slot slot--save" href="/linglot.vcf" download="Linglot.vcf" data-save-contact>
+      <Icon name="users" />
+      <span>{t(lang, 'bar.save')}</span>
+    </a>
+  ) : (
+    <a class="slot slot--third" href={`${contact}#dang-ky`} data-cta="form" data-loc="sticky" data-m={s.messenger} data-ml={t(lang, 'bar.messenger')}>
+      <Icon name="square-pen" class="i-form" />
+      <Icon name="messages-square" class="i-msgr" />
+      <span>{t(lang, 'bar.signup')}</span>
+    </a>
+  )}
+</nav>
+<script is:inline>
+(function(){var d=document,b=d.currentScript.previousElementSibling,a=b.querySelector('.slot--third');
+if(!a);else if(/facebook\.com/i.test(d.referrer)||/FBAN|FBAV/.test(navigator.userAgent)){a.href=a.dataset.m;a.dataset.cta='messenger';a.lastElementChild.textContent=a.dataset.ml;a.classList.add('is-msgr')}
+else if(d.getElementById('dang-ky'))a.href='#dang-ky';
+var h=d.querySelector('[data-hero-cta]');
+if(h&&'IntersectionObserver'in window){b.classList.add('is-off');new IntersectionObserver(function(e){b.classList.toggle('is-off',e[0].isIntersecting)}).observe(h)}
+var tx=function(e){return e.target.matches&&e.target.matches('input:not([type=radio]):not([type=checkbox]),textarea,select')};
+d.addEventListener('focusin',function(e){if(tx(e))b.classList.add('is-kb')});
+d.addEventListener('focusout',function(e){if(tx(e))b.classList.remove('is-kb')})})();
+</script>
+
+<style>
+  .sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px #14213D14;
+    transition: transform var(--dur) var(--ease), visibility var(--dur);
+  }
+  .sticky-bar:global(.is-off),
+  .sticky-bar:global(.is-kb) {
+    transform: translateY(110%);
+    visibility: hidden;
+  }
+  .slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 52px;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--blue);
+    color: var(--blue);
+    background: var(--white);
+    font-weight: var(--w-semibold);
+    font-size: var(--step-0);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease);
+  }
+  .slot:active { background: var(--blue-tint); }
+  .slot--primary { background: var(--blue); color: var(--white); }
+  .slot--primary:active { background: var(--blue-hover); }
+  .slot :global(.i-msgr) { display: none; }
+  .slot:global(.is-msgr) :global(.i-msgr) { display: block; }
+  .slot:global(.is-msgr) :global(.i-form) { display: none; }
+
+  /* Up to 389px (360px phones included) the third pill ("Đăng ký" with its icon) would touch its
+     border at the full gap and size, so the compact one applies (visual-2-V3). */
+  @media (max-width: 389px) {
+    .slot { gap: var(--space-1); font-size: var(--step-n1); }
+  }
+  @media (min-width: 64rem) {
+    .sticky-bar { display: none; }
+  }
+</style>

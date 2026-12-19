@@ -1,0 +1,107 @@
+---
+/**
+ * A teacher card (spec §8.3): portrait in the speech-bubble frame, name, role, the classes
+ * they actually teach, dated credentials and a line in their own voice.
+ * Pass only published teachers; a list with none renders nothing at the call site.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Bubble from './Bubble.astro';
+import ClassChip from './ClassChip.astro';
+import Icon from './Icon.astro';
+import { teacherPath, type Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+type L10n = { vi: string; en?: string };
+interface Props {
+  lang: Lang;
+  teacher: {
+    id: string;
+    data: {
+      name: string;
+      role: L10n;
+      subjects: string[];
+      classes: string[];
+      credentials: Array<{ text: L10n; year?: number }>;
+      yearsTeaching?: number;
+      voice: L10n;
+      /** Astro image metadata; typed loosely by the shared schema (see content/schemas.ts). */
+      photo?: unknown;
+    };
+  };
+  /** Link to the full profile page. */
+  link?: boolean;
+}
+
+const { lang, teacher, link = true } = Astro.props;
+const d = teacher.data;
+// Credentials are mostly scores and certificate names ("IELTS 8.5 (Reading 9.0)") that read the same
+// in both languages, so English falls back to the Vietnamese text. The role and the voice are
+// sentences: on English pages they show only when written in English (AGENTS.md §3, FE3-5).
+const pick = (x: { vi: string; en?: string }) => x[lang] || x.vi;
+const role = (d.role[lang] ?? '').trim();
+const voice = d.voice[lang];
+const years = typeof d.yearsTeaching === 'number' && d.yearsTeaching > 0 ? d.yearsTeaching : 0;
+const yearsWord = lang === 'en' && years === 1 ? 'year teaching' : t(lang, 'teacher.years');
+const initials = d.name.split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
+const photo = d.photo && typeof d.photo === 'object' && 'src' in d.photo ? (d.photo as ImageMetadata) : undefined;
+const maths = d.subjects.some((s) => /maths|toán/i.test(s));
+---
+<article class:list={['teacher', { maths }]}>
+  <Bubble media tone="tint" class="portrait">
+    {photo ? (
+      <Image src={photo} alt="" widths={[240, 360, 480]} sizes="(min-width: 64rem) 240px, 45vw" />
+    ) : (
+      <span class="initials" aria-hidden="true">{initials}</span>
+    )}
+  </Bubble>
+  <div class="body">
+    {/* On the profile page the name is already the h1 (final review FE-4). */}
+    {link && <h3 class="name">{d.name}</h3>}
+    {role && <p class="role">{role}</p>}
+    {d.classes.length > 0 && (
+      <p class="classes">
+        <span class="visually-hidden">{t(lang, 'teacher.classes')}: </span>
+        {d.classes.map((c) => <ClassChip code={c} small />)}
+      </p>
+    )}
+    {(d.credentials.length > 0 || years > 0) && (
+      <ul class="creds">
+        {years > 0 && <li><Icon name="badge-check" size={18} />{years} {yearsWord}</li>}
+        {/* The card in a list shows three; the profile page (link={false}) shows every one (SPEC2-5). */}
+        {(link ? d.credentials.slice(0, 3) : d.credentials).map((c) => (
+          <li><Icon name="badge-check" size={18} />{pick(c.text)}{c.year && <span class="year"> · {c.year}</span>}</li>
+        ))}
+      </ul>
+    )}
+    {voice && <p class="voice">“{voice}”</p>}
+    {link && (
+      <a class="more" href={teacherPath(teacher.id, lang)}>
+        {t(lang, 'teacher.profile')}<span class="visually-hidden">: {d.name}</span>
+        <Icon name="arrow-right" size={18} />
+      </a>
+    )}
+  </div>
+</article>
+
+<style>
+  .teacher { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+  .teacher :global(.portrait) { aspect-ratio: 4 / 5; display: grid; place-items: center; }
+  .initials { font-size: var(--step-3); font-weight: var(--w-bold); color: var(--blue); }
+  .maths .initials { color: var(--teal); }
+  .name { font-size: var(--step-1); font-weight: var(--w-bold); }
+  .role { color: var(--ink-soft); margin-top: var(--space-1); }
+  .classes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+  .creds { list-style: none; padding: 0; margin-top: var(--space-4); display: grid; gap: var(--space-2); font-size: var(--step-n1); }
+  .creds li { display: flex; gap: var(--space-2); align-items: flex-start; line-height: 1.45; }
+  .creds :global(svg) { color: var(--blue); flex: none; margin-top: 0.1em; }
+  .maths .creds :global(svg) { color: var(--teal); }
+  .year { color: var(--ink-soft); }
+  .voice { margin-top: var(--space-4); font-style: normal; color: var(--ink); border-left: 3px solid var(--blue-tint); padding-left: var(--space-3); }
+  .more { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); margin-top: var(--space-2); font-weight: var(--w-semibold); }
+
+  @media (min-width: 48rem) {
+    .teacher { grid-template-columns: 1fr; }
+    .teacher :global(.portrait) { max-width: 240px; }
+  }
+</style>

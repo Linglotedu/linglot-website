@@ -1,0 +1,75 @@
+---
+/**
+ * Questions and answers as native <details>: they open without JavaScript and keep the answer
+ * in the page for search and screen readers. Items without text in this language are skipped;
+ * an empty list renders nothing. The fee question (entry `fees`) also lists the fee terms the
+ * centre has filled in, the same lines as the fee explainer (src/lib/fees.ts, critique item 10).
+ */
+import Icon from './Icon.astro';
+import type { Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+import { getSettings } from '../lib/settings';
+import { feeTerms, type FeeTerm } from '../lib/fees';
+import { bindCompounds } from '../lib/nbsp';
+
+type L10n = { vi: string; en?: string };
+interface Props {
+  lang: Lang;
+  items: Array<{ id?: string; data: { q: L10n; a: L10n; order: number; draft?: boolean } }>;
+  title?: string | false;
+}
+
+const { lang, items } = Astro.props;
+const title = Astro.props.title ?? t(lang, 'faq.title');
+const terms = feeTerms(await getSettings(), lang);
+const qa = items
+  .filter((i) => i.data.draft !== true)
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((i) => ({ q: i.data.q[lang], a: i.data.a[lang], terms: i.id === 'fees' ? terms : ([] as FeeTerm[]) }))
+  .filter((x): x is { q: string; a: string; terms: FeeTerm[] } => !!x.q && !!x.a);
+---
+{qa.length > 0 && (
+  <div class="faq">
+    {title && <h2 class="faq-title">{title}</h2>}
+    {qa.map((x) => (
+      <details class="item">
+        <summary>
+          <span>{bindCompounds(x.q)}</span>
+          <Icon name="chevron-down" size={22} class="chev" />
+        </summary>
+        <div class="answer">
+          <p>{x.a}</p>
+          {x.terms.length > 0 && <ul class="terms">{x.terms.map((f) => <li><strong>{f.label}:</strong> {f.text}</li>)}</ul>}
+        </div>
+      </details>
+    ))}
+  </div>
+)}
+
+<style>
+  .faq { max-width: var(--measure); }
+  .faq-title { margin-bottom: var(--space-6); }
+  .item { border-bottom: 1px solid var(--line); }
+  .item:first-of-type { border-top: 1px solid var(--line); }
+  summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 60px;
+    padding-block: var(--space-4);
+    font-weight: var(--w-semibold);
+    font-size: var(--step-1);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  /* Heading-sized, so balanced and with its words bound like a heading (round 3, item 17). */
+  summary > span { text-wrap: balance; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--blue); }
+  summary :global(.chev) { flex: none; color: var(--blue); transition: transform var(--dur) var(--ease); }
+  .item[open] summary :global(.chev) { transform: rotate(180deg); }
+  .answer { padding-bottom: var(--space-6); color: var(--ink-soft); max-width: calc(60 * var(--ch)); }
+  .terms { margin: var(--space-3) 0 0; padding-left: 1.2em; display: grid; gap: var(--space-2); }
+</style>

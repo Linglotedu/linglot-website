@@ -1,0 +1,204 @@
+---
+/**
+ * One results group (critique item 5): a heading that is the count with its scope and year
+ * ("12 giải HSG Toán tỉnh Nghệ An · 2026"), the prize breakdown, one link to the original post when
+ * the whole group was announced in one post, then the results. HSG prizes are a roster table
+ * (Giải | Học sinh | Trường, school under the name on a phone); IELTS and other scored results are
+ * cards, because their skill scores carry information. Every result has an anchor
+ * (#ket-qua-<file name>), marked when it is the link target. The amber stroke marks one figure per
+ * group: the prize count, or the highest IELTS score (item 22).
+ */
+import ResultCard, { type ResultData } from './ResultCard.astro';
+import ClassChip from './ClassChip.astro';
+import Icon from './Icon.astro';
+import type { ResultGroup as Group } from '../content/query';
+import { isPostUrl } from '../lib/contact';
+import { bindNames, groupTitle, prizeBreakdown, prizeNoun, prizeShort, soleBand } from '../lib/results';
+import type { Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  group: Group<{ id: string; data: ResultData }>;
+  /** Teacher names by id, for published profiles only. */
+  teachers: Map<string, string>;
+  /** h2 on the results page, h3 under a section heading elsewhere. */
+  level?: 2 | 3;
+}
+
+const { lang, group, teachers, level = 2 } = Astro.props;
+const vi = lang === 'vi';
+const H = level === 2 ? 'h2' : 'h3';
+const anchor = (id: string) => `ket-qua-${id}`;
+/** "Đầu vào" in the roster too, as on a card (final review C3): the language's own text only. */
+const startOf = (d: ResultData) => (vi ? d.start?.vi : d.start?.en)?.trim();
+
+const urls = [...new Set(group.items.map((e) => e.data.sourceUrl).filter(Boolean))] as string[];
+// One link in the header when the whole group was announced in a single post; otherwise a link per result.
+const shared = urls.length === 1 && group.items.every((e) => e.data.sourceUrl === urls[0]) ? urls[0] : undefined;
+const roster = group.exam.startsWith('hsg') && group.items.every((e) => e.data.prize && !e.data.scores);
+const bandOnly = soleBand(group);
+const topScore = (d: ResultData) => (d.overall ? Number(d.overall) * 100 + (d.scores ? Math.max(d.scores.L, d.scores.R, d.scores.W, d.scores.S) : 0) : -1);
+const top = group.items.reduce((best, e) => (topScore(e.data) > topScore(best.data) ? e : best), group.items[0]);
+const subject = group.exam === 'hsg-toan' ? 'maths' : 'english';
+const g = { ...group, shared, roster, bandOnly, top, subject };
+---
+            <section class:list={['group', g.subject]} id={g.id} aria-labelledby={`${g.id}-h`}>
+              <header class="g-head" data-year={g.year}>
+                {/* The heading is the count with its scope and year: "12 giải HSG Toán tỉnh Nghệ An · 2026". */}
+                <H id={`${g.id}-h`}>
+                  {g.provincial ? (
+                    <><span class="n"><mark class="stroke">{g.items.length}</mark></span> <span class="noun">{bindNames(prizeNoun(g.exam, lang, g.items.length))} · {g.year}</span></>
+                  ) : g.bandOnly ? (
+                    <><span class="n">{g.items.length}</span> <span class="noun">{vi ? `học sinh đạt IELTS ${g.bandOnly}` : `${g.items.length === 1 ? 'student' : 'students'} at IELTS ${g.bandOnly}`} · {g.year}</span></>
+                  ) : (
+                    <span class="noun">{groupTitle(g.exam, g.provincial, lang)} · {g.year}</span>
+                  )}
+                </H>
+                <div class="g-figures">
+                  {/* No breakdown line when no result of the group names its prize (CONTENT-4-2). */}
+                  {g.provincial && g.prizes.length > 0 && (
+                    <p class="breakdown" data-breakdown={g.exam} data-year={g.year}>
+                      {prizeBreakdown(g.prizes, lang)}
+                    </p>
+                  )}
+                  {g.shared && (
+                    <a class="source" href={g.shared} rel="noopener">
+                      {t(lang, isPostUrl(g.shared) ? 'results.source' : 'results.onFacebook')}
+                      {g.items.length > 1 && (vi ? ` (cả ${g.items.length} ${g.roster ? 'giải' : 'kết quả'})` : ` (all ${g.items.length})`)}
+                      <Icon name="external-link" size={16} />
+                    </a>
+                  )}
+                </div>
+              </header>
+
+              {g.roster ? (
+                <div class="table-wrap">
+                  <table class="roster">
+                    <thead>
+                      <tr>
+                        <th scope="col" class="prize-h">{vi ? 'Giải' : 'Prize'}</th>
+                        <th scope="col">{vi ? 'Học sinh' : 'Student'}</th>
+                        <th scope="col" class="school">{vi ? 'Trường' : 'School'}</th>
+                        {!g.shared && <th scope="col"><span class="visually-hidden">{vi ? 'Bài đăng' : 'Post'}</span></th>}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {g.items.map((e) => (
+                        <tr id={anchor(e.id)}>
+                          <td class="prize">{prizeShort(e.data.prize!, lang)}</td>
+                          <th scope="row" class="name">
+                            {e.data.student}
+                            {e.data.classCode && <> <ClassChip code={e.data.classCode} subject={g.subject as 'english' | 'maths'} small /></>}
+                            {e.data.school && <span class="sub school-sm">{e.data.school}</span>}
+                            {e.data.teacher && teachers.get(e.data.teacher) && <span class="sub">{t(lang, 'results.teacher')}: {teachers.get(e.data.teacher)}</span>}
+                            {startOf(e.data) && <span class="sub">{t(lang, 'results.start')}: {startOf(e.data)}</span>}
+                          </th>
+                          <td class="school">{e.data.school}</td>
+                          {!g.shared && (
+                            <td class="link">{e.data.sourceUrl && (
+                              <a class="source" href={e.data.sourceUrl} rel="noopener">
+                                <span class="visually-hidden">{t(lang, isPostUrl(e.data.sourceUrl) ? 'results.source' : 'results.onFacebook')}: {e.data.student}</span>
+                                <Icon name="external-link" size={18} />
+                              </a>
+                            )}</td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <ul class="cards result-grid">
+                  {g.items.map((e) => (
+                    <ResultCard
+                      as="li"
+                      lang={lang}
+                      id={anchor(e.id)}
+                      result={e.data}
+                      stroke={e === g.top && !g.provincial}
+                      teacherName={e.data.teacher ? teachers.get(e.data.teacher) : undefined}
+                    />
+                  ))}
+                </ul>
+              )}
+            </section>
+
+<style>
+  .group { margin-top: var(--space-12); scroll-margin-top: calc(var(--tap) + var(--space-8)); }
+  .g-head { display: grid; gap: var(--space-2); padding-bottom: var(--space-4); margin-bottom: var(--space-2); }
+  .g-head :is(h2, h3) { color: var(--blue); display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-3); font-size: var(--step-2); }
+  .g-head .n { font-size: var(--step-5); font-weight: var(--w-bold); line-height: var(--lh-tight); letter-spacing: -0.02em; color: var(--blue); font-variant-numeric: tabular-nums; }
+  .maths .g-head .n { color: var(--teal); }
+  .g-head .noun { flex: 1 1 12rem; }
+  .g-figures { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); }
+  .breakdown { color: var(--ink-soft); }
+  .stroke {
+    color: inherit;
+    background-color: transparent;
+    background-image: var(--hl-stroke);
+    background-repeat: no-repeat;
+    background-size: 100% 0.42em;
+    background-position: 0 86%;
+    padding-inline: 0.1em;
+    margin-inline: -0.1em;
+  }
+  @media (forced-colors: active) {
+    .stroke { background-image: none; text-decoration: underline; }
+  }
+  .source { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); font-weight: var(--w-semibold); }
+
+  .table-wrap { overflow-x: auto; max-width: 52rem; }
+  .roster { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .roster th, .roster td { text-align: left; vertical-align: middle; padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--line); line-height: 1.45; }
+  .roster thead th { font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--ink-soft); padding-block: var(--space-2); }
+  .roster tbody tr { height: 48px; scroll-margin-top: calc(var(--tap) + var(--space-8)); }
+  .roster tbody tr:target { background: var(--amber-tint); outline: 2px solid var(--amber-dark); outline-offset: -2px; }
+  .roster .prize { font-weight: var(--w-bold); width: 1%; }
+  /* The prize column header has the same inset as its cells, so "Giải" sits above "Nhì". */
+  .roster :is(.prize, .prize-h) { padding-left: var(--space-2); }
+  /* "Khuyến khích" stays on one line; English "Honourable mention" may wrap on a phone. */
+  .roster .prize:lang(vi) { white-space: nowrap; }
+  .roster tbody th { font-weight: var(--w-semibold); }
+  .roster .name :global(.chip) { margin-left: var(--space-1); vertical-align: 0.1em; }
+  .roster .sub { display: block; font-size: var(--step-n1); font-weight: var(--w-regular); color: var(--ink-soft); }
+  .roster td.school { color: var(--ink-soft); }
+  .roster .school { display: none; }
+  .roster .prize { min-width: 4.5rem; }
+  .roster .link { width: 1%; padding-right: 0; }
+  .roster .link .source { justify-content: center; min-width: var(--tap); }
+
+  .cards { display: grid; gap: var(--space-4); }
+  /* A link to the first result of a group (from a Facebook post) also shows the group heading
+     under the sticky chips on a phone: room for the heading block above a first card, and for the
+     heading, figures and table header above a first roster row. */
+  .cards > :global(.result:first-child) { scroll-margin-top: calc(var(--tap) + var(--space-8) + 8rem); }
+  .roster tbody tr:first-child { scroll-margin-top: calc(var(--tap) + var(--space-8) + 15rem); }
+  /* On the results pages below 64rem the page's scroll-padding already clears the sticky chips
+     (base.css), so the targets keep only the room for the group heading; the two used to add up
+     (final review FE3-4). */
+  @media (max-width: 63.99rem) {
+    :global(html:has(.jump)) .group,
+    :global(html:has(.jump)) .roster tbody tr,
+    :global(html:has(.jump)) .cards > :global(.result) { scroll-margin-top: 0; }
+    :global(html:has(.jump)) .cards > :global(.result:first-child) { scroll-margin-top: 8rem; }
+    :global(html:has(.jump)) .roster tbody tr:first-child { scroll-margin-top: 17rem; }
+  }
+
+
+  @media (min-width: 40rem) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .roster :is(.prize, .prize-h) { padding-left: var(--space-4); }
+    /* The prize column is as wide as "Khuyến khích"; a wider gutter keeps that cell from running
+       into the name beside it (visual-3-V3). */
+    .roster :is(.prize, .prize-h) { padding-right: var(--space-8); }
+    .roster .prize { white-space: nowrap; }
+    .roster .school { display: table-cell; }
+    .roster .school-sm { display: none; }
+  }
+  @media (min-width: 64rem) {
+    /* The page's scroll-padding already clears the sticky header (base.css). */
+    .group, .roster tbody tr, .roster tbody tr:first-child, .cards > :global(.result), .cards > :global(.result:first-child) { scroll-margin-top: 0; }
+    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+  }
+</style>

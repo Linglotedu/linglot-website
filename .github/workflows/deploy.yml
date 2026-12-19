@@ -1,0 +1,296 @@
+name: Deploy
+# main: check everything, migrate D1, deploy linglot.vn. Previews: run by hand (Actions → Deploy →
+# Run workflow, pick a branch).
+#
+# Who may deploy what (D-016): a push that changes only content (texts, images, docs) deploys at
+# once through the `production-content` environment. Any other change (code, dependencies, the
+# build) waits for Tri's approval in the `production` environment. The classification runs here, in
+# the workflow file, which a CMS or content token cannot change (it has no Workflows permission).
+# The approval gate exists only if the environments were set up by hand (docs/huong-dan/trien-khai.md,
+# step 1), so `classify` stops the run unless `production` requires a reviewer, and `preview` checks
+# its own environment the same way (final review DEPLOY-1). CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID must be set in the chosen environment: on main a missing secret fails the run
+# (a green run would record a deployment that never happened, DEPLOY-2). A failed run on main opens
+# or updates an issue assigned to ALERT_ASSIGNEE (runbook step 8), whoever pushed (DEPLOY-3).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time. While a code change waits for approval, later pushes wait behind it (and,
+# compared with the last commit that went live, they include that code, so they need approval too).
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  classify:
+    # A manual run, a first deploy or any doubt counts as a code change and needs approval.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+      # Reading an environment's protection rules.
+      actions: read
+    outputs:
+      content_only: ${{ steps.diff.outputs.content_only }}
+    steps:
+      - name: Check that production requires a reviewer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENV_NAME: production
+        run: |
+          # An environment named in a job is created on first use with no protection, and the deploy
+          # would then run unreviewed. Stop unless it requires a reviewer (runbook step 1).
+          if ! rules=$(gh api "repos/$GITHUB_REPOSITORY/environments/$ENV_NAME" --jq '[.protection_rules[]?.type] | join(",")'); then
+            echo "::error title=Deploy stopped::Could not read the $ENV_NAME environment. Create it with a required reviewer (docs/huong-dan/trien-khai.md, step 1), then re-run."
+            exit 1
+          fi
+          case ",$rules," in
+            *,required_reviewers,*) echo "$ENV_NAME requires a reviewer." ;;
+            *) echo "::error title=Deploy stopped::The $ENV_NAME environment has no required reviewer, so code would go live unreviewed. Do docs/huong-dan/trien-khai.md, step 1, then re-run."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          # Files a content editor may change without review: entries of the six content
+          # collections (not the .ts files in src/content), uploaded raster images (an SVG can carry
+          # script, SEC2-1) and documentation. tests/unit/deploy.test.ts checks it.
+          CONTENT_PATHS: '^(src/content/(results|teachers|programmes|faq|stats|settings)/[^/]+\.(md|ya?ml)|src/assets/uploads/[^/]+\.(jpe?g|png|webp|avif)|docs/.+\.(md|png|jpe?g|webp)|AGENTS\.md|README\.md)$'
+        run: |
+          content_only=false
+          # Compare with the last commit that actually went live, not with the previous push: a code
+          # commit that was rejected, cancelled or failed must not ride along with the next content edit.
+          base=""
+          for envname in production production-content; do
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=$envname&per_page=30" --jq '.[].id' 2>/dev/null); do
+              state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[0].state' 2>/dev/null)
+              if [ "$state" = success ]; then
+                sha=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id" --jq '.sha' 2>/dev/null)
+                if [ -n "$sha" ] && git merge-base --is-ancestor "$sha" "$GITHUB_SHA" 2>/dev/null; then
+                  if [ -z "$base" ] || git merge-base --is-ancestor "$base" "$sha" 2>/dev/null; then base="$sha"; fi
+                fi
+                break
+              fi
+            done
+          done
+          echo "Last deployed commit: ${base:-none}"
+          if [ "$EVENT" = push ] && [ -n "$base" ]; then
+            # --no-renames: a file moved into src/content must also show where it came from.
+            changed=$(git diff --no-renames --name-only "$base" "$GITHUB_SHA")
+            # No difference at all (for example a revert of a rejected code commit) is the tree that is
+            # already live, so it needs no approval (final review DEPLOY3-2).
+            if [ -z "$changed" ] || ! echo "$changed" | grep -vqE "$CONTENT_PATHS"; then content_only=true; fi
+            echo "Changed since then:"; echo "$changed"
+          fi
+          # The approval prompt shows only the newest commit, so say on the run page what an approval
+          # ships: every non-content file changed since the last live commit, including a code commit
+          # that was rejected earlier and is still on main (final review DEPLOY2-2).
+          if [ "$content_only" != true ]; then
+            code=$(echo "${changed:-}" | grep -vE "$CONTENT_PATHS" | grep . || true)
+            {
+              echo "### Duyệt lần triển khai này cũng đưa lên các tệp mã sau"
+              echo "So với commit đang chạy trên linglot.vn: \`${base:-chưa có}\` (sự kiện: $EVENT)."
+              echo
+              if [ -n "$code" ]; then echo "$code" | sed 's/^/- /'; else echo "- toàn bộ nhánh main (chưa có lần triển khai nào để so sánh, hoặc chạy bằng tay)"; fi
+              echo
+              echo "Nếu trong đó có thay đổi đã từ chối, đừng duyệt: hoàn tác (revert) commit đó trên main trước (docs/huong-dan/trien-khai.md, mục 1)."
+            } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+            echo "::notice title=Approval also deploys::$(echo "${code:-everything on main}" | tr '\n' ' ')(since ${base:-no deployment})"
+          fi
+          echo "content_only=$content_only" >> "$GITHUB_OUTPUT"
+          echo "Content only: $content_only"
+
+  production:
+    needs: classify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # For the alert text: whether `wrangler deploy` ran, failed or succeeded (DEPLOY4-2).
+    outputs:
+      deploy: ${{ steps.deploy.outcome }}
+    # Content-only pushes deploy at once; anything else waits for a reviewer of `production`.
+    environment:
+      name: ${{ needs.classify.outputs.content_only == 'true' && 'production-content' || 'production' }}
+      url: https://linglot.vn
+    permissions:
+      contents: read
+      # Reading the last successful deployment for the check below.
+      deployments: read
+    steps:
+      - id: ready
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            # Failed, not skipped: a green job would be recorded as a deployment of this commit.
+            echo "::error title=Deploy failed::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set in the ${{ needs.classify.outputs.content_only == 'true' && 'production-content' || 'production' }} environment, so nothing was deployed. See docs/huong-dan/trien-khai.md, step 1."
+            exit 1
+          fi
+      - if: steps.ready.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # "Re-run failed jobs" on an old run reuses that run's classification and would put its older
+      # commit back live without approval (final review DEPLOY3-3). Stop unless every commit that went
+      # live is part of this one. A manual run (Run workflow on main) is Tri's own choice and skips this.
+      - name: Check that this commit is not older than the live one
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then echo "Manual run: not checked."; exit 0; fi
+          for envname in production production-content; do
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=$envname&per_page=30" --jq '.[].id' 2>/dev/null); do
+              state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[0].state' 2>/dev/null)
+              if [ "$state" = success ]; then
+                sha=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id" --jq '.sha' 2>/dev/null)
+                if [ -n "$sha" ] && git cat-file -e "$sha^{commit}" 2>/dev/null && ! git merge-base --is-ancestor "$sha" "$GITHUB_SHA"; then
+                  echo "::error title=Deploy stopped::$sha is already live and is newer than this run's commit $GITHUB_SHA, so deploying would undo it. Use Re-run all jobs on the newest run, or push again (docs/huong-dan/trien-khai.md)."
+                  exit 1
+                fi
+                break
+              fi
+            done
+          done
+          echo "This commit contains every commit that is live."
+      - if: steps.ready.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.ready.outputs.ready == 'true'
+        run: npm ci
+      # Content edited in the CMS or by an agent lands here: nothing broken goes live.
+      - if: steps.ready.outputs.ready == 'true'
+        run: npm run verify
+      - name: Apply D1 migrations
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx wrangler d1 migrations apply linglot-leads --remote
+      - name: Deploy
+        id: deploy
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx wrangler deploy
+      # The first deploy also issues the certificate for linglot.vn, so give it up to five minutes.
+      # `|| true`: the step runs under bash -e, and a connection error (DNS, TLS, timeout) must be
+      # retried like a wrong status, not end the step on the first try (final review DEPLOY4-1).
+      - name: Check the live site
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' https://linglot.vn/) || true
+            lead=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' https://linglot.vn/api/lead) || true
+            echo "try $i: home $code, /api/lead $lead"
+            if [ "$code" = 200 ] && [ "$lead" = 303 ]; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::The live site did not answer as expected after the deploy."
+          exit 1
+
+  # A failed deploy on main emails nobody reliably (GitHub mails the pusher, who may be the CMS),
+  # so it opens or updates one issue assigned to ALERT_ASSIGNEE. No token, no checkout.
+  alert:
+    needs: [classify, production]
+    if: failure() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          ASSIGNEE: ${{ vars.ALERT_ASSIGNEE }}
+          TITLE: 'Deploy lỗi trên linglot.vn'
+          # Which case it is (final review DEPLOY4-2): after a successful `wrangler deploy` the new
+          # version is live, and it may be why the live check failed.
+          WHAT: "${{ needs.production.outputs.deploy == 'success' && 'Bản mới ĐÃ lên website nhưng kiểm tra website sau đó lỗi. Mở https://linglot.vn ngay; nếu website hỏng, làm theo mục \"Website hỏng sau một lần triển khai\" trong docs/huong-dan/trien-khai.md.' || (needs.production.outputs.deploy == 'failure' && 'Bước đưa bản mới lên lỗi giữa chừng: website có thể đang chạy bản cũ hoặc bản mới. Mở https://linglot.vn để kiểm tra.' || 'Lần triển khai này lỗi trước khi đưa gì lên, website vẫn chạy bản cũ.') }}"
+        run: |
+          body="$WHAT Xem: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (commit ${GITHUB_SHA::7}, $GITHUB_ACTOR)."
+          # Only the workflow's own issues: on a public repository anyone can open one with this title
+          # (final review DEPLOY2-3). Commenting re-adds the assignee, so the email still goes out.
+          num=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --jq "[.[] | select(.title == \"$TITLE\" and .user.login == \"github-actions[bot]\") | .number][0] // empty")
+          if [ -n "$num" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$num/comments" -f body="$body" > /dev/null
+            if [ -n "$ASSIGNEE" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$num/assignees" -f "assignees[]=$ASSIGNEE" > /dev/null; fi
+          else
+            args=(-f title="$TITLE" -f body="$body")
+            if [ -n "$ASSIGNEE" ]; then args+=(-f "assignees[]=$ASSIGNEE"); fi
+            gh api "repos/$GITHUB_REPOSITORY/issues" "${args[@]}" > /dev/null
+          fi
+          if [ -z "$ASSIGNEE" ]; then echo "::warning::ALERT_ASSIGNEE is not set, so the issue is assigned to nobody (runbook step 8)."; fi
+
+  preview:
+    # Run by hand only, and approved by a reviewer of `preview`: a preview runs the branch's code
+    # with the Cloudflare token and shares the production D1 database (a form sent there is a real
+    # lead; delete test leads in /staff/leads). Migrations are applied only from main.
+    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: preview
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      # Before any branch code runs with the token: `preview` must require a reviewer.
+      - name: Check that preview requires a reviewer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENV_NAME: preview
+        run: |
+          # An environment named in a job is created on first use with no protection, and the deploy
+          # would then run unreviewed. Stop unless it requires a reviewer (runbook step 1).
+          if ! rules=$(gh api "repos/$GITHUB_REPOSITORY/environments/$ENV_NAME" --jq '[.protection_rules[]?.type] | join(",")'); then
+            echo "::error title=Deploy stopped::Could not read the $ENV_NAME environment. Create it with a required reviewer (docs/huong-dan/trien-khai.md, step 1), then re-run."
+            exit 1
+          fi
+          case ",$rules," in
+            *,required_reviewers,*) echo "$ENV_NAME requires a reviewer." ;;
+            *) echo "::error title=Deploy stopped::The $ENV_NAME environment has no required reviewer, so code would go live unreviewed. Do docs/huong-dan/trien-khai.md, step 1, then re-run."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Upload a preview version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -o pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::notice title=Preview skipped::No Cloudflare token for the preview environment."; exit 0; fi
+          alias=$(echo "${GITHUB_REF_NAME}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40)
+          if ! npx wrangler versions upload --preview-alias "$alias" --message "Preview of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}" 2>&1 | tee upload.log; then
+            # Before the first production deploy the Worker does not exist, so there is nothing to preview yet.
+            if grep -q 'does not yet exist' upload.log; then
+              echo "::notice title=Preview skipped::The Worker has not been deployed to production yet. Previews start after the first deploy from main."
+              exit 0
+            fi
+            exit 1
+          fi
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' upload.log | tail -1)
+          echo "Preview: ${url:-see the log above}" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Preview URL::${url:-see the upload log}"

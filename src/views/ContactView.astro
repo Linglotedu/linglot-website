@@ -1,0 +1,137 @@
+---
+/** Contact (spec §6): every way in, with the reply promise, then the FAQ and the form. */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import FormSection from '../components/FormSection.astro';
+import type { Lang } from '../i18n/routes';
+import { getSettings } from '../lib/settings';
+import { formatPhone, telHref, zaloHref } from '../lib/contact';
+import { inPersonPlace, mapsHref } from '../lib/identity';
+import ZaloQr from '../components/ZaloQr.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const s = await getSettings();
+const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('contact'));
+const inPerson = inPersonPlace(s, lang);
+const maps = mapsHref(s);
+
+type Way = { key: string; icon: IconName; h: string; links: Array<{ href: string; text: string; cta?: string }>; place?: string; note?: string };
+const ways: Way[] = [
+  {
+    key: 'zalo',
+    icon: 'message-circle',
+    h: 'Zalo',
+    links: [{ href: zaloHref(s.zalo), text: formatPhone(s.zalo), cta: 'zalo' }],
+    note: vi ? 'Cách nhanh để hỏi lịch, học phí hay hẹn giờ kiểm tra trình độ.' : 'The quickest way to ask about times and fees or book a level check.',
+  },
+  {
+    key: 'phone',
+    icon: 'phone',
+    h: vi ? 'Điện thoại' : 'Phone',
+    links: s.phones.map((p) => ({ href: telHref(p), text: formatPhone(p), cta: 'call' })),
+    note: vi ? 'Gọi trong khoảng 8h–22h.' : 'Call between 8am and 10pm (Vietnam time).',
+  },
+  {
+    key: 'messenger',
+    icon: 'messages-square',
+    h: 'Messenger',
+    links: [{ href: s.messenger, text: vi ? 'Nhắn Linglot qua Messenger' : 'Message Linglot on Messenger', cta: 'messenger' }],
+    note: vi ? 'Nếu bố mẹ đang dùng Facebook.' : 'If you are already on Facebook.',
+  },
+  {
+    key: 'facebook',
+    icon: 'external-link',
+    h: 'Facebook',
+    links: [{ href: s.facebook, text: vi ? 'Trang Facebook Linglot Academy' : 'Linglot Academy on Facebook' }],
+    note: vi ? 'Lịch khai giảng, kết quả mới và hình ảnh lớp học.' : 'Start dates, new results and photos from class.',
+  },
+  {
+    key: 'place',
+    icon: 'map-pin',
+    h: vi ? 'Lớp học trực tiếp' : 'In-person classes',
+    place: inPerson.text,
+    links: maps ? [{ href: maps, text: vi ? 'Xem trên Google Maps' : 'Open in Google Maps' }] : [],
+    note: vi
+      ? `Phần lớn các lớp học online qua Zoom; bố mẹ nhắn Zalo để hỏi lịch lớp trực tiếp.`
+      : `Most classes are online on Zoom; message us on Zalo to ask about in-person times.`,
+  },
+  ...(s.email ? [{ key: 'email', icon: 'mail' as const, h: 'Email', links: [{ href: `mailto:${s.email}`, text: s.email }] }] : []),
+];
+---
+<Base
+  lang={lang}
+  pageId="contact"
+  title={vi ? 'Liên hệ Linglot: Zalo, điện thoại, Messenger' : 'Contact Linglot: Zalo, phone, Messenger'}
+  description={vi
+    ? 'Nhắn Zalo, gọi điện hoặc nhắn Messenger cho Linglot Academy. Thường trả lời trong 1–2 giờ, 8h–22h.'
+    : 'Message Linglot Academy on Zalo or Messenger, or call us. We usually reply within 1–2 hours, 8am–10pm (Vietnam time).'}
+>
+  <PageHero lang={lang} eyebrow={vi ? 'Liên hệ' : 'Contact'} note={false} asideDesktopOnly>
+    <Fragment slot="title">{vi ? 'Nói chuyện với Linglot' : 'Talk to Linglot'}</Fragment>
+    <Fragment slot="lead">
+      <p>{vi
+        ? 'Bố mẹ nhắn Zalo, gọi điện hay để lại số đều được. Thường trong 1–2 giờ (8h–22h) sẽ có trả lời; tin nhắn gửi đêm muộn được trả lời sáng hôm sau.'
+        : 'Message us on Zalo, call, or leave your number. We usually reply within 1–2 hours, 8am–10pm (Vietnam time); messages sent late at night are answered the next morning.'}</p>
+    </Fragment>
+    {/* On a computer the hero's right column is the Zalo QR (critique items 6, 19); a phone has the Zalo button. */}
+    <div slot="aside" class="qr-card"><ZaloQr lang={lang} note={`Zalo ${formatPhone(s.zalo)}`} /></div>
+  </PageHero>
+
+  <section class="section section--paper">
+    <div class="container">
+      <h2 class="visually-hidden">{vi ? 'Các cách liên hệ' : 'Ways to reach us'}</h2>
+      <ul class="ways">
+        {ways.map((w) => (
+          <li class={`way-${w.key}`}>
+            <div class="way-text">
+              <h3><Icon name={w.icon} />{w.h}</h3>
+              {w.place && <p class="link place">{w.place}</p>}
+              {w.links.map((l) => (
+                <p class="link"><a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined} data-cta={l.cta} data-loc={l.cta ? 'section' : undefined}>{l.text}</a></p>
+              ))}
+              {w.note && <p class="note">{w.note}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {faq.length > 0 && (
+    <section class="section">
+      <div class="container"><div class="narrow"><Faq lang={lang} items={faq} /></div></div>
+    </section>
+  )}
+
+  <FormSection lang={lang} source="contact" aside={false} title={vi ? 'Hoặc để lại số, Linglot nhắn lại' : 'Or leave your number and we’ll message you'} />
+</Base>
+
+<style>
+  .ways { display: grid; gap: var(--space-4); }
+  .ways li { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-6); }
+  h3 { display: flex; align-items: center; gap: var(--space-2); }
+  h3 :global(svg) { color: var(--blue); }
+  .link { margin-top: var(--space-2); font-size: var(--step-1); font-weight: var(--w-semibold); overflow-wrap: anywhere; }
+  .link a { display: inline-block; min-height: var(--tap); padding-block: 0.4em; }
+  .place { padding-block: 0.4em; }
+  .note { margin-top: var(--space-1); color: var(--ink-soft); }
+  .narrow { max-width: 48rem; }
+  .qr-card { justify-self: start; padding: var(--space-6); border-radius: var(--radius-card); background: var(--blue-tint); }
+  /* The QR shows only where the device can hover (ZaloQr); without it the tinted card would be empty
+     on a wide touch screen (final review FE5-2). */
+  @media (hover: none) { .qr-card { display: none; } }
+  @media (min-width: 48rem) {
+    .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Zalo, the main way in, spans the row; an odd last card does too. */
+    .ways .way-zalo, .ways li:last-child:nth-child(even) { grid-column: 1 / -1; }
+  }
+</style>

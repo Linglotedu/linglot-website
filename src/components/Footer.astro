@@ -1,0 +1,127 @@
+---
+/** Site footer: who we are and where, pages, every contact route, legal identity and links. */
+import Logo from './Logo.astro';
+import LangLink from './LangLink.astro';
+import { routes, type Lang, type PageId } from '../i18n/routes';
+import { t, type UiKey } from '../i18n/ui';
+import { getSettings } from '../lib/settings';
+import { formatPhone, telHref, zaloHref } from '../lib/contact';
+import { companyParts, inPersonPlace } from '../lib/identity';
+
+interface Props {
+  lang: Lang;
+  pageId: PageId;
+  translation?: { vi: string; en: string };
+}
+
+const { lang, pageId, translation } = Astro.props;
+const s = await getSettings();
+const path = (id: PageId) => (lang === 'en' ? routes[id].en : undefined) ?? routes[id].vi;
+
+const pages: Array<[PageId, UiKey]> = [
+  ['online', 'nav.online'],
+  ['english', 'nav.english'],
+  ['maths', 'nav.maths'],
+  ['teachers', 'nav.teachers'],
+  ['results', 'nav.results'],
+  ['about', 'nav.about'],
+  ['contact', 'nav.contact'],
+];
+// Vietnamese-only pages are listed on the Vietnamese site only.
+const more: Array<[PageId, UiKey]> = [
+  ...(lang === 'vi' ? ([['schedule', 'footer.schedule'], ['faq', 'footer.faq']] as Array<[PageId, UiKey]>) : []),
+  ['privacy', 'footer.privacy'],
+  ...(lang === 'vi' ? ([['legal', 'footer.legal']] as Array<[PageId, UiKey]>) : []),
+];
+const year = new Date().getFullYear();
+const company = companyParts(s, lang);
+const inPerson = inPersonPlace(s, lang);
+---
+<footer class="site-footer" data-surface="blue">
+  <div class="container grid">
+    <div class="about">
+      <Logo lang={lang} tone="white" class="footer-logo" />
+      <p>{t(lang, 'footer.about')}</p>
+      <p class="place">{lang === 'vi' ? `Lớp trực tiếp tại ${inPerson.text}` : `In-person classes ${inPerson.street ? 'at' : 'in'} ${inPerson.text}`}</p>
+    </div>
+
+    <nav aria-label={t(lang, 'footer.pages')}>
+      <h2 class="col-title">{t(lang, 'footer.pages')}</h2>
+      <ul class="links">
+        {pages.map(([id, key]) => <li><a href={path(id)}>{t(lang, key)}</a></li>)}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="col-title">{t(lang, 'footer.contact')}</h2>
+      <ul class="links">
+        <li><a href={zaloHref(s.zalo)} data-cta="zalo" data-loc="footer">Zalo {formatPhone(s.zalo)}</a></li>
+        {s.phones.map((p) => (
+          <li><a href={telHref(p)} data-cta="call" data-loc="footer">{t(lang, 'bar.call')} {formatPhone(p)}</a></li>
+        ))}
+        <li><a href={s.messenger} data-cta="messenger" data-loc="footer">Messenger</a></li>
+        <li><a href={s.facebook}>{t(lang, 'footer.follow')}</a></li>
+        {s.email && <li><a href={`mailto:${s.email}`}>{s.email}</a></li>}
+      </ul>
+    </div>
+  </div>
+
+  <div class="container legal">
+    <ul class="legal-links">
+      {more.map(([id, key]) => <li><a href={path(id)}>{t(lang, key)}</a></li>)}
+      <li><LangLink lang={lang} pageId={pageId} translation={translation} /></li>
+    </ul>
+    {company.length > 0 && <p class="company">{company.join(' · ')}</p>}
+    <p class="company">© {year} {t(lang, 'footer.rights')}</p>
+  </div>
+</footer>
+
+<style>
+  /* Linglot Blue band (data-surface="blue" in base.css) with the reversed logo. */
+  .site-footer {
+    padding-block: var(--space-16) var(--space-8);
+    font-size: var(--step-n1);
+  }
+  .grid { display: grid; gap: var(--space-10); }
+  .about p { margin-top: var(--space-4); max-width: calc(38 * var(--ch)); }
+  .about .place { margin-top: var(--space-2); }
+  .site-footer :global(.footer-logo) { --logo-h: 48px; }
+  .col-title {
+    font-size: var(--step-n1);
+    font-weight: var(--w-semibold);
+    color: var(--on-blue-soft);
+    margin-bottom: var(--space-3);
+    letter-spacing: 0;
+  }
+  .links li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    min-width: var(--tap);
+    text-decoration: none;
+  }
+  .links li a:hover { text-decoration: underline; }
+  .legal {
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+  }
+  /* The rule lines up with the text, not with the container's padding. */
+  .legal::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    inset-inline: var(--gutter);
+    border-top: 1px solid var(--on-blue-line);
+  }
+  .legal-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); align-items: center; }
+  .legal-links a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); }
+  .legal-links :global(.lang-link) { color: var(--on-blue); }
+  .company { color: var(--on-blue-soft); }
+
+  @media (min-width: 48rem) {
+    .grid { grid-template-columns: 2fr 1fr 1fr; }
+  }
+</style>

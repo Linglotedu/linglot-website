@@ -1,0 +1,83 @@
+---
+/**
+ * The example Zalo note parents receive after a lesson (spec §4, §7.6), drawn as a short chat
+ * thread (critique item 9) without copying Zalo's own look or logo: the teacher's avatar and
+ * name, a blue-tint bubble with one sharp tail corner from the logo's L-bubble, the time, and a
+ * short reply from the parent. Always captioned as an example. The sender stays "Cô giáo lớp B1.7"
+ * until a teacher agrees to be named.
+ */
+import type { Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  label?: string;
+  from?: string;
+  body?: string;
+}
+
+const { lang } = Astro.props;
+const label = Astro.props.label ?? t(lang, 'online.noteLabel');
+const from = Astro.props.from ?? t(lang, 'online.noteFrom');
+const body = Astro.props.body ?? t(lang, 'online.noteBody');
+---
+<figure class="note">
+  <div class="thread">
+    <div class="msg in">
+      <span class="avatar" aria-hidden="true">{t(lang, 'online.noteAvatar')}</span>
+      <div class="msg-main">
+        <p class="msg-head"><span class="msg-from">{from}</span> <span class="msg-time">{t(lang, 'online.noteTime')}</span></p>
+        <p class="bubble">{body}</p>
+      </div>
+    </div>
+    <div class="msg out">
+      <p class="bubble"><span class="visually-hidden">{t(lang, 'online.noteReplyFrom')}: </span>{t(lang, 'online.noteReply')}</p>
+    </div>
+  </div>
+  <figcaption class="note-label">{label}</figcaption>
+</figure>
+
+<style>
+  .note { margin: 0; max-width: 30rem; }
+  .thread {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-1);
+  }
+  .msg.in { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-2); align-items: start; }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: var(--white);
+    font-size: 0.8125rem;
+    font-weight: var(--w-semibold);
+  }
+  .msg-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); line-height: 1.4; }
+  .msg-from { font-weight: var(--w-semibold); font-size: var(--step-n1); }
+  .msg-time { font-size: var(--step-n1); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .bubble {
+    margin-top: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    background: var(--blue-tint);
+    color: var(--ink);
+    line-height: 1.55;
+    /* 16 px corners with one 4 px tail corner, as in the logo's L-bubble. */
+    border-radius: var(--radius-tail) var(--radius-bubble) var(--radius-bubble) var(--radius-bubble);
+  }
+  .msg.out { justify-self: end; max-width: 80%; }
+  .msg.out .bubble {
+    margin-top: 0;
+    background: var(--white);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-bubble) var(--radius-tail) var(--radius-bubble) var(--radius-bubble);
+  }
+  .note-label { margin-top: var(--space-3); font-size: var(--step-n1); color: var(--ink-soft); }
+</style>

@@ -1,6 +1,6 @@
 # Linglot website: design and architecture
 
-Date: 18 Dec 2026 · Status: owner answers folded in, awaiting approval · Branch: `docs/website-design`
+Date: 18 Dec 2026 · Status: owner answers folded in; v1 built from it on `build/site-v1`, changes since recorded in `docs/decisions.md`
 
 This document says what the linglot.vn website is for, what goes on it, how it looks, how it is built
 and hosted, and how it leaves room for the internal control panel. Every decision carries its reason.

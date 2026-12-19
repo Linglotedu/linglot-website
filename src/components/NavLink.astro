@@ -1,0 +1,28 @@
+---
+/** One main-nav link. On the English site a Vietnamese-only page says so ("VI", read as "in Vietnamese"). */
+import type { NavLink } from '../lib/nav';
+import { t } from '../i18n/ui';
+
+interface Props {
+  link: NavLink;
+}
+
+const { link } = Astro.props;
+---
+<a href={link.href} aria-current={link.current ? 'page' : undefined} hreflang={link.viOnly ? 'vi' : undefined}>
+  {link.label}{link.viOnly && <span class="vi-tag" aria-hidden="true">VI</span>}{link.viOnly && <span class="visually-hidden"> ({t('en', 'nav.viOnly')})</span>}
+</a>
+
+<style>
+  .vi-tag {
+    display: inline-block;
+    margin-left: var(--space-1);
+    padding: 0 0.4em;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    font-weight: var(--w-semibold);
+    line-height: 1.5;
+  }
+</style>

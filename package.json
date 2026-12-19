@@ -1,0 +1,45 @@
+{
+  "name": "linglot-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "scripts": {
+    "predev": "node scripts/copy-cms.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/copy-cms.mjs",
+    "build": "astro check && astro build && npm run typecheck:worker",
+    "test": "vitest run --project unit --project worker",
+    "test:dist": "vitest run --project dist",
+    "e2e": "playwright test",
+    "lint:claims": "tsx scripts/check-claims.ts",
+    "check:budget": "tsx scripts/check-budget.ts",
+    "verify": "npm run build && npm test && npm run test:dist && npm run lint:claims && npm run check:budget",
+    "test:worker": "vitest run --project worker",
+    "typecheck:worker": "node scripts/worker-settings.mjs && tsc -p worker/tsconfig.json",
+    "dev:worker": "npm run build && wrangler d1 migrations apply linglot-leads --local && wrangler dev"
+  },
+  "dependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.2",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@cloudflare/vitest-plugin": "1.13.0",
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@fontsource/be-vietnam-pro": "5.3.1",
+    "@playwright/test": "1.66.1",
+    "@sveltia/cms": "5.11.0",
+    "ajv": "8.20.0",
+    "lucide-static": "1.94.0",
+    "qrcode-generator": "2.0.4",
+    "wrangler": "4.176.0",
+    "yaml": "2.9.1"
+  }
+}

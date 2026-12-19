@@ -1,0 +1,95 @@
+---
+/**
+ * The teachers page (spec §8.3, ruling R3, critique item 11). Without approved profiles it shows
+ * no empty portrait frames: the hero's right column lists the classes by subject (real class
+ * codes), the founder block appears once she agrees to be named, published profiles appear as
+ * cards, and the page explains how Linglot teachers work, then the form.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import TeacherCard from '../components/TeacherCard.astro';
+import TeacherWay from '../components/TeacherWay.astro';
+import FormSection from '../components/FormSection.astro';
+import ClassesBySubject from '../components/ClassesBySubject.astro';
+import Bubble from '../components/Bubble.astro';
+import { getSettings } from '../lib/settings';
+import { founderOf } from '../lib/identity';
+import { published } from '../content/query';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order);
+const founder = founderOf(await getSettings(), lang);
+---
+<Base
+  lang={lang}
+  pageId="teachers"
+  title={vi ? 'Đội ngũ thầy cô Linglot' : 'Linglot teachers'}
+  description={vi
+    ? 'Thầy cô Linglot dạy Tiếng Anh và Toán lớp 6–12: một thầy cô theo lớp suốt khóa, nhắn bố mẹ qua Zalo sau mỗi buổi, trực tiếp kiểm tra trình độ cho con qua Zoom.'
+    : 'Linglot teachers teach English and Maths for grades 6–12: one teacher stays with a class for the whole course, messages parents after every lesson and runs the level check live on Zoom.'}
+>
+  <PageHero lang={lang} eyebrow={vi ? 'Giáo viên' : 'Teachers'}>
+    <Fragment slot="title">{vi ? 'Người dạy con là người bố mẹ biết tên' : 'You know who is teaching your child'}</Fragment>
+    <Fragment slot="lead">
+      <p>{vi
+        ? 'Ở Linglot, bố mẹ biết ai kiểm tra trình độ cho con, ai dạy lớp của con, và nhắn được cho thầy cô đó qua Zalo.'
+        : 'At Linglot you know who runs your child’s level check and who teaches their class, and you can message that teacher on Zalo.'}</p>
+    </Fragment>
+    <ClassesBySubject slot="aside" lang={lang} />
+  </PageHero>
+
+  {founder && (
+    <section class="section founder-sec">
+      <div class="container">
+        <Bubble tone="tint" tail="bl" class="founder">
+          <h2 class="h">{vi ? 'Ai đứng sau Linglot' : 'Who runs Linglot'}</h2>
+          <p class="f-name">{founder.name}</p>
+          {founder.role && <p class="f-role">{founder.role}</p>}
+          {founder.voice && <blockquote class="f-voice"><p>{founder.voice}</p></blockquote>}
+        </Bubble>
+      </div>
+    </section>
+  )}
+
+  {teachers.length > 0 && (
+    <section class="section section--paper" aria-labelledby="teachers-list">
+      <div class="container">
+        {/* The cards' names are h3: the list has its own h2 (final review FE2-4). */}
+        <h2 class="h" id="teachers-list">{vi ? 'Thầy cô Linglot' : 'Our teachers'}</h2>
+        <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container"><TeacherWay lang={lang} /></div>
+  </section>
+
+  <FormSection
+    lang={lang}
+    source="teachers"
+    title={vi ? 'Muốn biết ai sẽ dạy con?' : 'Want to know who would teach your child?'}
+    intro={vi
+      ? 'Anh/chị để lại số điện thoại. Sau buổi kiểm tra trình độ miễn phí, Linglot giới thiệu thầy cô của lớp hợp với con.'
+      : 'Leave your number. After the free level check, we will introduce you to the teacher of the class that suits your child.'}
+  />
+</Base>
+
+<style>
+  .cards { display: grid; gap: var(--space-4); }
+  .founder-sec { padding-bottom: 0; }
+  .founder-sec :global(.founder) { max-width: 44rem; }
+  .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
+  .f-name { font-size: var(--step-2); font-weight: var(--w-bold); }
+  .f-role { color: var(--ink-soft); }
+  .f-voice { margin: var(--space-4) 0 0; font-size: var(--step-1); line-height: 1.5; }
+  @media (min-width: 48rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); } }
+</style>
