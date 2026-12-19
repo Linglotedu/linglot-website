@@ -477,3 +477,28 @@ Each entry: date, decision, why, alternatives considered.
 - Decision: Runbook step 7 and the CMS guide say to invite cô Hà as a member of the Linglotedu organisation with Write access to linglot-website (step 9 makes her an Owner), not as an outside collaborator of the repository; then her fine-grained token (owner Linglotedu, only linglot-website, Contents read and write) works. Runbook step 8 (the `main` ruleset) is marked done on 19/12/2026, and the runbook mentions the Monday heartbeat (D-041).
 - Why: outside collaborators cannot use fine-grained tokens on an organisation's repositories, so the documented route would have failed at her first sign-in.
 - Alternatives: a classic personal access token (broader scope than one repository).
+
+## D-047: The filled rehearsal also publishes a founder profile with a photo
+- Date: 2026-12-19
+- Decision: `npm run verify:filled` (scripts/rehearse-filled.mjs) copies, besides the filled settings, `tests/fixtures/teachers/co-ha.md` (published, with a photo) over the draft `src/content/teachers/co-ha.md` and `tests/fixtures/uploads/fixture-co-ha.jpg` into `src/assets/uploads/`, runs the checks with `LINGLOT_FILLED=1`, then restores the teacher file and deletes the copied photo. In that run the identity dist test requires the founder's profile and photo, and checks the founder block's profile link, its `<img>` (built file, 96w and 192w sources, empty alt) and that /doi-ngu links her profile exactly once. A unit test checks that the fixture is published, is the profile `founder.teacher` names and has its photo in the fixtures.
+- Decision (found by it): on /ve-linglot the founder block sits in the page hero, so the budget check refused the photo as a hero image without `fetchpriority="high"` and the deploy of her profile would have failed. FounderBlock now takes `inHero`, which AboutView sets: the photo then loads eagerly with `fetchpriority="high"`; on /doi-ngu it stays lazy. The dist test checks both.
+- Why: every real teacher file is a draft, so the founder block with a photo and a profile link (D-038) had never been built by any check; the first build of that markup would have been the live deploy after cô Hà publishes her profile.
+- Alternatives: an Astro container render of FounderBlock (does not run the image pipeline or the /doi-ngu list); a fixture teacher in the real content folder (would be published on the live site).
+
+## D-048: Each step of the daily cron runs even when an earlier one fails
+- Date: 2026-12-19
+- Decision: `runDaily` runs the retention clean-up, the digest, the quiet alert and the Monday heartbeat as separate steps, each in its own try/catch. A failure is logged with the step's name, the later steps still run, and the run then rejects with the first error so the cron shows as failed in Cloudflare. Worker tests make D1 fail the quiet-alert query on an in-season Monday, and the clean-up and digest queries, and check that the heartbeat is still sent.
+- Why: the heartbeat ran last, after D1 queries with no try/catch; a transient D1 error elsewhere stopped it, and staff would then report broken alert mail when mail was fine.
+- Alternatives: sending the heartbeat first (a later failure would still skip the quiet alert); swallowing every error (the failed run would not show in the dashboard).
+
+## D-049: The Monday email says its last number is a total
+- Date: 2026-12-19
+- Decision: The heartbeat subject reads "Tuần qua: N đăng ký mới (K nghi spam), tổng cộng M chưa liên hệ" and the body says M includes leads from earlier weeks and suspect ones. The closing line is now one sentence: the email comes every Monday, even with no leads, and "Tuần nào không thấy, báo anh Trí." The staff guide explains M the same way. M still counts every lead with status "Mới", so it matches the list at /staff/leads.
+- Why: "Tuần qua: …, M chưa liên hệ" read as this week's uncontacted leads, while M also counts old and suspect leads nobody cleared.
+- Alternatives: leaving suspect leads out of M (the number would no longer match the staff list, and uncleared spam would stay hidden).
+
+## D-050: Owner-answer mapping and access steps, completed
+- Date: 2026-12-19
+- Decision: AGENTS.md's "Câu trả lời của cô Hà → sửa ở đâu" names `fees.yaml` with the fee row, adds a row for what parents receive after lessons (`parent-updates.yaml`), lists `fees.yaml`, `parent-updates.yaml` and `zoom-account.yaml` among the FAQ files to match, and says the email shows in the footer of every page as well as on Liên hệ and Thông tin pháp lý. Runbook step 7 adds the missing step that gives cô Hà Write on linglot-website after she joins the organisation (repository Settings → Collaborators and teams → Add people → Write), or making her Owner at once, and warns only against inviting her before she is a member; the CMS guide says she needs both. The cron and ALERT_TO comments in wrangler.jsonc name the quiet alert and the Monday heartbeat, and say that moving the schedule changes the "7 giờ sáng thứ Hai" in the staff guide.
+- Why: three FAQ files repeat owner facts with no row; an organisation invite gives only the base permission, so her token could not push; the comments still described the cron as clean-up and digest only.
+- Alternatives: none considered.
