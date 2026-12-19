@@ -17,7 +17,12 @@ const pageId = z.enum(PAGE_IDS);
 const subject = z.enum(['english', 'maths']);
 // Month 01-12 and day 01-31: "2026-13" would print "undefined 2026" on an English card (FE5-4).
 // The CMS date field uses the same pattern (public/admin/cms/config.yml).
-const date = z.string().regex(/^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/, "YYYY, YYYY-MM or YYYY-MM-DD");
+// The CMS writes `date: 2026-08-08` unquoted, and Astro's YAML parser reads that as a Date (and an
+// unquoted `2026` as a number), so both are turned back into the text the file means (D-036).
+const date = z.preprocess(
+  (v) => (v instanceof Date && !Number.isNaN(v.getTime()) ? v.toISOString().slice(0, 10) : typeof v === 'number' ? String(v) : v),
+  z.string().regex(/^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/, "YYYY, YYYY-MM or YYYY-MM-DD"),
+);
 /**
  * A link written into an href: https only (final review SEC-1, D-030). z.string().url() alone also
  * accepted javascript: and data: URLs, which would run script on linglot.vn from a content-only edit.
