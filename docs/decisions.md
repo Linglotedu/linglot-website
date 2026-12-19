@@ -417,3 +417,9 @@ Each entry: date, decision, why, alternatives considered.
 - Decision: The result `date` field accepts a YAML Date (and an unquoted year, which YAML reads as a number) and turns it back into the same `YYYY-MM-DD` (or `YYYY`) text before the old pattern check. A unit test parses a result file with an unquoted full date through Astro's own YAML parser (`@astrojs/internal-helpers/yaml`) and validates it with the schema.
 - Why: Sveltia writes `date: 2026-08-08` without quotes, Astro's parser reads it as a Date, and the schema expected a string, so the first CMS save of a result with a full exam date stopped the build.
 - Alternatives: a `z.date()` field (every page compares and slices the text form); a custom loader parser for results (one more piece that differs from Astro's default); asking editors to type quotes (the CMS decides the quoting, not the editor).
+
+## D-037: /admin and /admin/ redirect to the CMS
+- Date: 2026-12-19
+- Decision: The Worker runs first on exactly `/admin` and `/admin/` (wrangler.jsonc `run_worker_first`) and answers 301 to `/admin/cms/`, with the Worker's security headers, `no-store` and `X-Robots-Tag: noindex, nofollow`. `/admin/cms/` and its files stay static assets under their own CSP. robots.txt keeps `Disallow: /admin/`.
+- Why: both addresses returned the site's 404 page, and `/admin` is what a person types to reach the CMS.
+- Alternatives: `public/_redirects` (it is not clear that `_headers` rules reach a static redirect, so the noindex header was not certain, and the Worker tests could not check it); `/admin/*` in `run_worker_first` (every CMS file would pass through the Worker and lose its own CSP).
