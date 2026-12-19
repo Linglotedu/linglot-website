@@ -7,12 +7,15 @@ backend:
   name: github
   repo: Linglotedu/linglot-website
   branch: main
-  # Sign-in with a username and password through Sveltia CMS Additions (no GitHub account needed).
-  # Once the Additions Worker is deployed (docs/huong-dan/trien-khai.md, "Sveltia CMS Additions"),
-  # remove the "# " in front of the next two lines and put the Worker's address in base_url.
-  # Until then the CMS signs in with a GitHub account that can write to the repository.
+  # "Sign in with GitHub" goes through this site's own Worker (worker/cms-auth.ts, D-055): the popup
+  # opens base_url/auth_endpoint, and GitHub sends it back to /api/cms-auth/callback. It needs a
+  # GitHub account with Write access to the repository.
+  base_url: https://linglot.vn/api/cms-auth
+  auth_endpoint: auth
+  # Later, sign-in with a username and password through Sveltia CMS Additions (no GitHub account
+  # needed): once the Additions Worker is deployed, remove the "# " in front of auth_type, put the
+  # Additions Worker's address in base_url and delete auth_endpoint.
   # auth_type: additions
-  # base_url: https://<the Additions Worker address>
   commit_messages:
     create: 'Thêm {{collection}}: {{slug}}'
     update: 'Sửa {{collection}}: {{slug}}'

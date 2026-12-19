@@ -26,7 +26,8 @@ export const WORKER_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-sr
  * script needs no inline code and no eval. The script itself is the pinned copy served from this
  * site, but it loads its Vietnamese strings, its fonts and the library that turns Vietnamese names
  * into file names from unpkg.com and cdn.jsdelivr.net, as Sveltia's own recommended policy allows
- * (ruling R12). public/_headers detaches the site CSP for /admin/* and
+ * (ruling R12). The "Sign in with GitHub" popup opens this site's own /api/cms-auth (D-055):
+ * a window opened by script is not limited by this CSP, so it needs no entry here. public/_headers detaches the site CSP for /admin/* and
  * sets this one instead; tests/dist/headers.test.ts keeps them identical.
  */
 export const CMS_HEADERS: Record<string, string> = {

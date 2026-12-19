@@ -30,14 +30,11 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 ![Màn hình đăng nhập CMS](anh/cms-dang-nhap.png)
 
 1. Mở `https://linglot.vn/admin/cms/` bằng Chrome hoặc Edge.
-2. Khi anh Trí đã cài “Sveltia CMS Additions” (xem `trien-khai.md`), bấm **Đăng nhập**, nhập tên đăng
-   nhập và mật khẩu anh Trí cấp. Lần đầu, CMS yêu cầu đặt mật khẩu mới, ít nhất 12 ký tự.
-   Trước khi có Additions: bấm **Đăng nhập bằng mã truy cập** và dán mã truy cập GitHub cô tự tạo
-   (loại “Fine-grained”, chủ sở hữu `Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read
-   and write**; cách tạo: `trien-khai.md`, bước 7). Mã này chỉ dùng được khi tài khoản GitHub của cô
-   đã là **thành viên của tổ chức Linglotedu** (anh Trí mời, cô bấm nhận lời mời trong email) **và** anh
-   Trí đã cho cô quyền **Write** vào kho `linglot-website`; mời làm cộng tác viên ngoài của kho thì không
-   đủ. Nút “Đăng nhập bằng GitHub” chưa dùng được.
+2. Bấm **Đăng nhập bằng GitHub**. Một cửa sổ nhỏ mở trang GitHub: đăng nhập tài khoản GitHub của cô,
+   bấm **Authorize** cho “Linglot website editor”; cửa sổ tự đóng. Tài khoản của cô phải là **thành viên
+   của tổ chức Linglotedu** (anh Trí mời, cô bấm nhận lời mời trong email) **và** có quyền **Write** vào
+   kho `linglot-website` (anh Trí cấp). Nếu nút này lỗi: bấm **Đăng nhập bằng mã truy cập** và dán mã
+   truy cập GitHub cô tự tạo (cách tạo: `trien-khai.md`, bước 7).
 3. Giao diện tự hiện tiếng Việt nếu trình duyệt dùng tiếng Việt. Nếu đang là tiếng Anh: bấm ảnh đại
    diện góc trên bên phải → **Settings** → **Language** → **Tiếng Việt**.
 

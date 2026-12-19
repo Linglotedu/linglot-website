@@ -13,4 +13,8 @@ export interface Env {
   IP_SALT?: string;
   TELEGRAM_TOKEN?: string;
   TELEGRAM_CHAT?: string;
+  /** Client ID of the Linglotedu OAuth App "Linglot website editor" (CMS sign-in); empty = off. */
+  GITHUB_CLIENT_ID: string;
+  /** Its client secret, a Worker secret. Without it /api/cms-auth/* answers 503. */
+  GITHUB_CLIENT_SECRET?: string;
 }

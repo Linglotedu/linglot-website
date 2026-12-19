@@ -111,10 +111,13 @@ describe('CMS config', () => {
     expect(validate(typo)).toBe(false);
   }, 30_000); // Compiling the CMS schema is slow when the suite runs in parallel.
 
-  it('saves to main of the Linglot repository, with the Additions sign-in prepared', () => {
+  it('saves to main of the Linglot repository, signs in with GitHub through this site, Additions prepared', () => {
     expect(config.backend).toMatchObject({ name: 'github', repo: 'Linglotedu/linglot-website', branch: 'main' });
+    // The GitHub button opens worker/cms-auth.ts (D-055), not api.netlify.com.
+    expect(config.backend).toMatchObject({ base_url: 'https://linglot.vn/api/cms-auth', auth_endpoint: 'auth' });
+    expect(config.backend.auth_type).toBeUndefined();
     const raw = readFileSync('public/admin/cms/config.yml', 'utf8');
-    expect(raw).toMatch(/auth_type: additions/);
+    expect(raw).toMatch(/# auth_type: additions/);
     expect(config.media_folder).toBe('src/assets/uploads');
   });
 

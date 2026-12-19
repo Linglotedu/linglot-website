@@ -3,6 +3,7 @@
 //   npx wrangler secret put IP_SALT          (a long random string; salts the hashed IP)
 //   npx wrangler secret put TELEGRAM_TOKEN   (optional: Telegram lead alerts)
 //   npx wrangler secret put TELEGRAM_CHAT    (optional: Telegram chat id)
+//   GITHUB_CLIENT_SECRET                     (CMS GitHub sign-in; set in the Cloudflare dashboard, see vars)
 // For `npm run dev:worker`, put the same names in a local .dev.vars file (git-ignored).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -51,7 +52,12 @@
     // Cloudflare Access for /staff/*: the Zero Trust team domain and the AUD tag of the Access app
     // "Linglot staff leads" (linglot.vn/staff and below). Not secrets. Empty = /staff/* stays closed.
     "ACCESS_TEAM_DOMAIN": "https://linglot.cloudflareaccess.com",
-    "ACCESS_AUD": "8edefde6ed001f84403849bb10417f151a4dc620e3ea406e1d98ced9722b827a"
+    "ACCESS_AUD": "8edefde6ed001f84403849bb10417f151a4dc620e3ea406e1d98ced9722b827a",
+    // CMS sign-in with GitHub (/api/cms-auth/*, D-055): the Client ID of the Linglotedu OAuth App
+    // "Linglot website editor". Not a secret. Its client secret is the Worker secret
+    // GITHUB_CLIENT_SECRET, set in the Cloudflare dashboard (Workers → linglot-website → Settings →
+    // Variables and secrets). No secret (or an empty ID) = /api/cms-auth/* answers 503.
+    "GITHUB_CLIENT_ID": "Ov23liCSF7gMYrHso28c"
   },
   // Invocation logs would record each request URL, and a staff phone search is /staff/leads?q=<phone>
   // (final review SEC5-3). Only the Worker's own console lines are kept: ids and error text, no numbers.

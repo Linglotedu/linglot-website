@@ -46,13 +46,14 @@ describe('dist/_headers', () => {
   it('narrows the CMS CSP to the Additions address as soon as config.yml names it', () => {
     // Parsed, so a commented line never counts and a quoted value does.
     const url: string | undefined = parse(readFileSync('public/admin/cms/config.yml', 'utf8')).backend?.base_url;
-    const m = url ? [url, url] : null;
     const csp = CMS_HEADERS['Content-Security-Policy'];
-    if (!m) {
+    // No base_url, or this site's own GitHub sign-in (D-055): the popup is same-origin and needs no
+    // CSP entry, so the Additions wildcard stays until an Additions address replaces it.
+    if (!url || new URL(url).origin === 'https://linglot.vn') {
       expect(csp).toContain('https://*.workers.dev');
       return;
     }
-    const host = new URL(m[1]).host;
+    const host = new URL(url).host;
     expect(csp).toContain(`https://${host}`);
     expect(csp).toContain(`wss://${host}`);
     expect(csp).not.toContain('*.workers.dev');

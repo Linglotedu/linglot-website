@@ -195,9 +195,45 @@ npx wrangler d1 execute linglot-leads --remote --command "SELECT strftime('%Y-%m
 `in_app` = 1 khi mở trong ứng dụng Facebook, `utm_source` là nguồn của link (ví dụ `facebook`). Đây là
 số liệu cho lần xem lại sau 3 tháng (spec §15): ô Messenger và chữ trên nút.
 
-## 7. Đăng nhập CMS bằng tên và mật khẩu: Sveltia CMS Additions (anh Trí)
+## 7. Đăng nhập CMS bằng GitHub (anh Trí)
 
-Cho cô Hà sửa nội dung mà không cần tài khoản GitHub.
+Cách đăng nhập hiện nay: nút **Đăng nhập bằng GitHub** ở `https://linglot.vn/admin/cms/`. Nút này mở
+một cửa sổ nhỏ qua máy chủ của chính website (`/api/cms-auth`, D-055), không qua Netlify.
+
+1. **OAuth App** (đã tạo trong tổ chức `Linglotedu`): tổ chức → **Settings** → **Developer settings** →
+   **OAuth Apps**, với các ô:
+   - **Application name**: `Linglot website editor`
+   - **Homepage URL**: `https://linglot.vn`
+   - **Authorization callback URL**: `https://linglot.vn/api/cms-auth/callback`
+   - **Enable Device Flow**: để tắt.
+
+   Client ID (`Ov23liCSF7gMYrHso28c`, không phải bí mật) đã nằm trong `wrangler.jsonc`, ô
+   `GITHUB_CLIENT_ID`. Nếu tạo lại app, sửa ô này.
+2. **Client secret**: trong trang OAuth App, bấm **Generate a new client secret**. Anh Trí tự dán mã
+   này vào Cloudflare → **Workers & Pages** → `linglot-website` → **Settings** → **Variables and
+   secrets** → **Add** → loại **Secret**, tên `GITHUB_CLIENT_SECRET`. Không ghi mã vào tệp nào, không gửi
+   qua chat. Thiếu mã này thì `https://linglot.vn/api/cms-auth/auth?provider=github` trả lỗi 503.
+3. **Quyền của cô Hà**: anh Trí mời tài khoản GitHub của cô làm **thành viên (member) của tổ chức
+   `Linglotedu`** (tổ chức → **People** → **Invite member**). Lời mời này chưa cho cô quyền ghi vào kho.
+   Sau khi cô nhận lời mời, anh Trí cấp quyền: kho `linglot-website` → **Settings** → **Collaborators and
+   teams** → **Add people** → chọn tài khoản của cô (lúc này đã là thành viên) → vai trò **Write**.
+   Cách khác: mời cô làm **Owner** ngay từ đầu (bước 9 cũng làm vậy).
+4. **Thử**: mở `https://linglot.vn/admin/cms/` → **Đăng nhập bằng GitHub** → GitHub hỏi cấp quyền cho
+   “Linglot website editor” → **Authorize**. Cửa sổ nhỏ tự đóng và CMS hiện danh sách nội dung.
+
+CMS chỉ xin quyền `public_repo` (ghi vào kho công khai mà tài khoản có quyền) và `read:user`, không xin
+`repo` (mọi kho riêng tư), vì kho website là công khai. Mỗi lần lưu ghi đúng tên tài khoản của cô.
+
+**Cách dự phòng** nếu nút GitHub lỗi: cô tự tạo mã truy cập: ảnh đại diện → **Settings** → **Developer
+settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**: chủ sở hữu
+`Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read and write**, hạn 90 ngày; rồi dán vào nút
+**Đăng nhập bằng mã truy cập** của CMS. Mã này chỉ dùng được khi cô là thành viên tổ chức (không phải
+cộng tác viên ngoài). Nếu tổ chức yêu cầu duyệt mã, anh Trí duyệt ở Settings của tổ chức → **Personal
+access tokens** → **Pending requests**.
+
+### Để sau: đăng nhập bằng tên và mật khẩu (Sveltia CMS Additions)
+
+Khi muốn cô Hà đăng nhập không cần tài khoản GitHub:
 
 1. Tạo một chuỗi bí mật quản trị dài ít nhất 32 ký tự (dùng lệnh ở bước 2) và lưu vào trình quản lý
    mật khẩu.
@@ -205,27 +241,13 @@ Cho cô Hà sửa nội dung mà không cần tài khoản GitHub.
    Linglot, nhập chuỗi bí mật vào `ADMIN_SECRET`.
 3. Cloudflare → **Workers & Pages** → Worker vừa tạo → **Domains** → bật địa chỉ **workers.dev**.
    Chép địa chỉ (dạng `https://….workers.dev`).
-4. Trong `public/admin/cms/config.yml`, bỏ dấu `# ` trước hai dòng `auth_type: additions` và
-   `base_url:`, điền địa chỉ vừa chép vào `base_url`, lưu và đăng lên `main` (hoặc nhờ trợ lý AI).
+4. Trong `public/admin/cms/config.yml`, bỏ dấu `# ` trước `auth_type: additions`, thay `base_url` bằng
+   địa chỉ vừa chép và xóa dòng `auth_endpoint`, rồi đăng lên `main` (hoặc nhờ trợ lý AI).
 5. Mở `https://linglot.vn/admin/cms/` → **Use Admin Secret** → nhập chuỗi bí mật. Làm theo hướng dẫn:
    tạo tài khoản quản trị cho anh Trí, thêm tên miền `linglot.vn`, tạo GitHub App và cài vào **chỉ**
    kho `Linglotedu/linglot-website`.
 6. **Administration** → **Users** → **Add User**: tài khoản cho cô Hà, vai trò **editor**. Gửi cô mật
    khẩu tạm; cô đổi ở lần đăng nhập đầu.
-
-**Trước khi cài Additions**, để cô Hà sửa được ngay: anh Trí mời tài khoản GitHub của cô làm
-**thành viên (member) của tổ chức `Linglotedu`** (tổ chức → **People** → **Invite member**). Lời mời
-này chưa cho cô quyền ghi vào kho. Sau khi cô nhận lời mời, anh Trí cấp quyền: kho `linglot-website` →
-**Settings** → **Collaborators and teams** → **Add people** → chọn tài khoản của cô (lúc này đã là thành
-viên) → vai trò **Write**. Cách khác: mời cô làm **Owner** ngay từ đầu (bước 9 cũng làm vậy), khi đó cô có
-quyền với mọi kho. Chỉ mời cô qua trang này **sau khi** cô đã là thành viên: mời người chưa là thành viên
-sẽ biến cô thành cộng tác viên ngoài, mà cộng tác viên ngoài không dùng được mã Fine-grained cho kho
-của tổ chức. Khi đã có quyền Write, cô tự tạo mã: ảnh đại diện →
-**Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** →
-**Generate new token**: chủ sở hữu `Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read and
-write**, hạn 90 ngày; rồi dán vào nút **Đăng nhập bằng mã truy cập** của CMS. Như vậy mỗi lần lưu ghi
-đúng tên cô. Nếu tổ chức Linglotedu yêu cầu duyệt mã, anh Trí duyệt ở Settings của tổ chức →
-**Personal access tokens** → **Pending requests**. Thu hồi mã khi đã có Additions.
 
 Cùng lúc với bước 4, thu hẹp chính sách bảo mật của CMS về đúng địa chỉ đó: trong `worker/headers.ts`
 (`CMS_HEADERS`) và `public/_headers` (khối `/admin/*`), thay `https://*.workers.dev
