@@ -70,16 +70,18 @@ const isMonday = (now: number) => new Date(now + 7 * 3600_000).getUTCDay() === 1
 /** The weekly heartbeat (D-041): counts only, every Monday, zero or not. */
 async function heartbeat(env: Env, now: number): Promise<void> {
   if (!isMonday(now)) return;
+  // A failing query throws, so runDaily marks the cron as failed (D-048); a failing send is only logged,
+  // as for the digest and the quiet alert.
+  const week = await env.DB.prepare(
+    'SELECT COUNT(*) AS total, COALESCE(SUM(suspect), 0) AS suspect FROM leads WHERE created_at >= ? AND created_at < ?',
+  )
+    .bind(now - 7 * DAY, now)
+    .first<{ total: number; suspect: number }>();
+  const open = await env.DB.prepare(`SELECT COUNT(*) AS n FROM leads WHERE status = 'new'`).first<{ n: number }>();
   try {
-    const week = await env.DB.prepare(
-      'SELECT COUNT(*) AS total, COALESCE(SUM(suspect), 0) AS suspect FROM leads WHERE created_at >= ? AND created_at < ?',
-    )
-      .bind(now - 7 * DAY, now)
-      .first<{ total: number; suspect: number }>();
-    const open = await env.DB.prepare(`SELECT COUNT(*) AS n FROM leads WHERE status = 'new'`).first<{ n: number }>();
     await sendMail(env, weekly({ total: week?.total ?? 0, suspect: week?.suspect ?? 0, open: open?.n ?? 0 }, SITE_ORIGIN, now));
   } catch (e) {
-    console.error('weekly heartbeat failed:', String(e));
+    console.error('weekly heartbeat email failed:', String(e));
   }
 }
 

@@ -226,6 +226,15 @@ describe('the Monday heartbeat (D-041)', async () => {
     err.mockRestore();
   });
 
+  it('marks the run as failed when its own count query fails (D-048)', async () => {
+    const { mail, env: e } = mailEnv();
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(runDaily({ ...e, DB: failingDb(/SUM\(suspect\)/) }, MON)).rejects.toThrow('D1_ERROR');
+    expect(weeklyOf(mail)).toEqual([]);
+    expect(err.mock.calls.map((c) => String(c[0]))).toContain('weekly heartbeat failed:');
+    err.mockRestore();
+  });
+
   it('a failing send is logged, never thrown', async () => {
     const e = { ...env, MAIL: { send: async () => { throw new Error('mail down'); } } as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' } as Env;
     await expect(runDaily(e, MON)).resolves.toBeUndefined();
