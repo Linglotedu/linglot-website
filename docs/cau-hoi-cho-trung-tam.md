@@ -15,7 +15,8 @@ Với những câu ghi "Web đang ghi…", cô chỉ cần trả lời "đúng",
 3. **Thời lượng và lịch.** Mỗi buổi bao nhiêu phút? Giữa buổi có nghỉ không, mấy phút? Mỗi tuần mấy
    buổi? Môn Toán, Tiếng Anh và IELTS có khác nhau không? Thường mở lớp vào những khung giờ nào?
 4. **Học online.** Web đang ghi: "Lớp học qua Zoom, con không cần tạo tài khoản." Đúng không? Có ghi
-   hình buổi học không? Con nghỉ thì học bù thế nào? Với lớp Toán online: thầy cô xem bài con làm
+   hình buổi học không? Web cũng ghi: "Phòng Zoom của lớp chỉ có thầy cô, nhân viên Linglot và các bạn
+   trong lớp; bố mẹ muốn ngồi dự chỉ cần nhắn Linglot trước." Đúng không? Con nghỉ thì học bù thế nào? Với lớp Toán online: thầy cô xem bài con làm
    trên giấy bằng cách nào (con giơ vở lên camera, chụp ảnh gửi nhóm lớp, viết trên bảng chung…) và
    chữa bài cho con ra sao? Nếu con nhút nhát, ngại bật mic, thầy cô làm gì?
 5. ★ **Kiểm tra trình độ.** Web đang ghi: "Kiểm tra trình độ miễn phí, khoảng 30–45 phút qua Zoom, kết
@@ -100,7 +101,8 @@ Web không đăng số tiền, chỉ ghi cách tính phí.
 
 28. ★ Cô có đồng ý để website nêu tên cô là người sáng lập không? Nếu đồng ý: phụ huynh thường gọi cô
     thế nào (ví dụ "Cô Hà"), vai trò của cô (ví dụ người sáng lập, dạy Tiếng Anh), và một câu cô tự
-    viết về cách Linglot dạy.
+    viết về cách Linglot dạy. Nếu cô cũng trực tiếp dạy: gửi thêm như mục 4 (Giáo viên) (ảnh chân
+    dung, bằng cấp và năm cấp, lớp cô dạy), để web có trang giới thiệu riêng của cô.
 29. Tin nhắn Zalo của phụ huynh có phải chính cô trả lời không?
 
 ## 9. Tài khoản
