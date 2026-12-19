@@ -140,7 +140,7 @@ test('the programmes submenu opens without JavaScript, and Escape closes it when
   await page.locator(desktop ? '.nav-desktop .sub summary' : '.menu summary').click();
   const panel = page.locator(desktop ? '.sub-panel' : '.menu-panel');
   for (const name of ['Tiếng Anh', 'Toán', 'Học online']) await expect(panel.getByRole('link', { name, exact: true })).toBeVisible();
-  await expect(page.locator(desktop ? '.nav-desktop' : '.menu-panel').getByRole('link', { name: 'Lịch học & đăng ký' })).toBeVisible();
+  await expect(page.locator(desktop ? '.nav-desktop' : '.menu-panel').getByRole('link', { name: 'Lịch học và đăng ký' })).toBeVisible();
   await ctx.close();
 
   if (!desktop) return;

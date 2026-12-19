@@ -26,11 +26,11 @@ const teachers = resultTeacherNames(await getCollection('teachers'));
 // "IELTS scores show all four skills" only while every IELTS result carries them (final review C11).
 const examsWithManyYears = new Set(groups.map((g) => g.exam).filter((e, i, a) => a.indexOf(e) !== i));
 
-// Chip labels short enough that three chips fit a 360 px screen: "HSG Toán", and in English just
-// "Maths" / "English" (the group heading right below names the prize in full).
+// Chip labels short enough that three chips fit a 360 px screen: the subject alone, "Toán",
+// "Tiếng Anh" / "Maths", "English" (the group heading right below names the prize in full).
 const shortTitle = (exam: string, provincial: boolean) => {
   if (!exam.startsWith('hsg') || !provincial) return groupTitle(exam, provincial, lang);
-  return vi ? examShort(exam, lang) : examShort(exam, lang).replace(/ HSG$/, '');
+  return examShort(exam, lang).replace(/^HSG | HSG$/, '');
 };
 
 const view = groups.map((g) => ({ ...g, subject: g.exam === 'hsg-toan' ? 'maths' : 'english' }));

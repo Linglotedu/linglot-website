@@ -5,8 +5,8 @@ test.use({ javaScriptEnabled: false });
 test('a parent with JavaScript off sends the form and lands on the thank-you page', async ({ page }) => {
   await page.goto('/lien-he');
   const form = page.locator('form[data-lead-form]').first();
-  await form.getByLabel('Số điện thoại / Zalo của phụ huynh').fill('0961 704 435');
-  await form.getByLabel('Tên phụ huynh').fill('Nguyễn Thị Lan');
+  await form.getByLabel('Số điện thoại / Zalo của bố mẹ').fill('0961 704 435');
+  await form.getByLabel('Tên bố mẹ').fill('Nguyễn Thị Lan');
   await form.locator('label.chip', { hasText: /^\s*Lớp\s*9\s*$/ }).click();
   await form.locator('input[name=consent_contact]').check();
   await form.getByRole('button', { name: /Gửi đăng ký/ }).click();
