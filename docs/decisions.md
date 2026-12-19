@@ -442,6 +442,18 @@ Each entry: date, decision, why, alternatives considered.
 - Why: a class changes hands between years, so the class-code rule could credit a teacher with results of students another teacher taught.
 - Alternatives: keeping the class code with a year check (classes do not record which years a teacher taught them).
 
+## D-041: A Monday heartbeat email with the week's lead counts
+- Date: 2026-12-19
+- Decision: The daily cron (07:00 Vietnam time) also sends, on Mondays in Vietnam time, an email to ALERT_TO with counts only and no personal data: subject "Tuần qua: N đăng ký mới (K nghi spam), M chưa liên hệ" (N and K over the 7 days before the run, M = leads still "Mới" of any age), the /staff/leads link, and a line saying it arrives every Monday even with zero counts. It is sent when every count is zero. A failure is logged, never thrown. The staff guide (docs/huong-dan/xem-dang-ky.md) says: if the Monday email does not arrive, open /staff/leads and tell anh Trí.
+- Why: if lead emails stop being delivered, nobody notices. The lead alert only logs a failed send, and the quiet alert runs only in enrolment months and only when no lead comes in at all.
+- Alternatives: a daily heartbeat (noise that people learn to ignore); an external monitoring service on the mail path (one more account, and it still could not see Gmail's inbox); including names or numbers (the email only needs to prove that mail arrives).
+
+## D-042: The "no leads for 48 hours" alert ignores suspect leads
+- Date: 2026-12-19
+- Decision: The quiet alert takes the newest lead with `suspect = 0` (`MAX(created_at) ... WHERE suspect = 0`). Before the first real lead it stays quiet, as before the first lead ever.
+- Why: a bot posting the form every day would otherwise keep the alert silent while real parents could not send it.
+- Alternatives: counting leads that staff marked contacted or enrolled (staff may be slow to update the status, which would raise false alarms).
+
 ## D-043: Groups of 3–5 for every subject, read from the programmes
 - Date: 2026-12-19
 - Decision: All four programmes state `groupSize: "3–5"`. The class-size FAQ says every class, Maths and English, has 3–5 students. /ve-linglot no longer hard-codes "lớp Tiếng Anh cũng nhỏ": its "Lớp nhỏ" paragraph uses the same sentence as the home page's "Sĩ số" fact (`classSizeFact`), which now says "Mỗi lớp Toán và Tiếng Anh có 3–5 học sinh." when every programme of both subjects has the same size, and its facts card shows "Sĩ số" when the size is common. A dist test checks that every "N–M học sinh / students / classes of N–M" on any page is the size of some published programme.

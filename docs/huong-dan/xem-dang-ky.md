@@ -6,7 +6,13 @@ Dành cho nhân viên trả lời phụ huynh. Mỗi khi phụ huynh gửi form 
   nhắn Zalo cho số của phụ huynh. Tiêu đề có thêm **[Nghi spam]** khi form gửi đáng ngờ, hoặc
   **[CHƯA LƯU]** khi hệ thống lỗi: khi đó đăng ký chỉ có trong email, hãy liên hệ phụ huynh ngay;
 - đăng ký được lưu vào **danh sách đăng ký** tại `https://linglot.vn/staff/leads`;
-- **7 giờ sáng mỗi ngày**, một email tổng hợp liệt kê các đăng ký vẫn “Mới” sau 12 giờ.
+- **7 giờ sáng mỗi ngày**, một email tổng hợp liệt kê các đăng ký vẫn “Mới” sau 12 giờ;
+- **7 giờ sáng thứ Hai**, một email tiêu đề bắt đầu bằng “Tuần qua:”, chỉ có các con số: số đăng ký
+  mới trong 7 ngày, số nghi spam, số chưa liên hệ. Email này đến cả khi mọi số đều là 0.
+
+**Sáng thứ Hai nào không thấy email “Tuần qua”** (đã xem cả thư rác): mở `https://linglot.vn/staff/leads`
+xem có đăng ký mới không, rồi báo anh Trí. Có thể email báo đăng ký đã ngừng gửi, và khi đó phụ huynh
+để lại số mà không ai biết.
 
 ## Mở danh sách
 

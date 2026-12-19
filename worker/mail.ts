@@ -120,6 +120,35 @@ export function digest(rows: DigestRow[], origin: string): Message {
   };
 }
 
+export interface WeekCounts {
+  /** Leads that came in during the 7 days before the run, suspect ones included. */
+  total: number;
+  suspect: number;
+  /** Leads still "new" (nobody marked them as contacted), of any age. */
+  open: number;
+}
+
+/**
+ * The Monday heartbeat (D-041): counts only, no names or numbers, sent even when every count is
+ * zero, so a week without it tells the staff that alert emails have stopped arriving.
+ */
+export function weekly(c: WeekCounts, origin: string, now: number): Message {
+  return {
+    subject: `Tuần qua: ${c.total} đăng ký mới (${c.suspect} nghi spam), ${c.open} chưa liên hệ`,
+    text: [
+      `Website linglot.vn, 7 ngày tính đến ${vnTime(now)}:`,
+      '',
+      `- Đăng ký mới: ${c.total} (trong đó ${c.suspect} nghi spam)`,
+      `- Chưa liên hệ (đang ở trạng thái "Mới"): ${c.open}`,
+      '',
+      `Xem và cập nhật: ${origin}/staff/leads`,
+      '',
+      'Email này đến mỗi sáng thứ Hai, kể cả khi không có đăng ký nào, để biết email báo đăng ký vẫn gửi được.',
+      `Sáng thứ Hai nào không thấy email này: mở ${origin}/staff/leads xem có đăng ký mới không, rồi báo anh Trí.`,
+    ].join('\n'),
+  };
+}
+
 /** Sends to ALERT_TO. Returns false (without sending) when email is not configured. */
 export async function sendMail(env: Env, m: Message): Promise<boolean> {
   if (!env.MAIL || !env.ALERT_TO || !env.ALERT_FROM) return false;
