@@ -308,6 +308,10 @@ describe('saving from the CMS with empty optional fields left out', () => {
     const variants = [...omissions(raw, f.fields), { path: 'all empty fields', data: dropEmpty(raw, f.fields) }];
     const bad: string[] = [];
     for (const o of variants) {
+      // Leaving out a Vietnamese text whose English one is filled is refused on purpose (vi first):
+      // the CMS shows the message and never saves it, so there is no page to build (D-035).
+      const parsed = settingsSchema.safeParse(o.data);
+      if (!parsed.success && parsed.error.issues.every((i) => i.message === VI_FIRST)) continue;
       for (const [how, data] of [['raw', o.data], ['schema', settingsSchema.parse(o.data)]] as const) {
         try {
           for (const lang of ['vi', 'en'] as const) {

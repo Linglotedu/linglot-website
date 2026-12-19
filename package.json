@@ -19,7 +19,8 @@
     "verify": "npm run build && npm test && npm run test:dist && npm run lint:claims && npm run check:budget",
     "test:worker": "vitest run --project worker",
     "typecheck:worker": "node scripts/worker-settings.mjs && tsc -p worker/tsconfig.json",
-    "dev:worker": "npm run build && wrangler d1 migrations apply linglot-leads --local && wrangler dev"
+    "dev:worker": "npm run build && wrangler d1 migrations apply linglot-leads --local && wrangler dev",
+    "verify:filled": "node scripts/rehearse-filled.mjs verify"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",

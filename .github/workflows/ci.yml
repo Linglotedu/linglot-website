@@ -17,6 +17,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+  # The same checks with every owner fact filled in (tests/fixtures/site.filled.yaml, D-035): the
+  # day the centre saves its facts in the CMS, the deploy must not stop on a test that pinned them.
+  verify-filled:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run verify:filled
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20

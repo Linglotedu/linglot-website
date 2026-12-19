@@ -49,9 +49,10 @@ describe('identity from settings (critique items 1, 2, 4)', () => {
     expect(inPersonPlace({ ...filled, offlineAddress: { vi: '12 Lê Lợi, TP VINH' } }, 'vi').text).toBe('12 Lê Lợi, TP VINH, Nghệ An');
   });
 
-  it('the live settings file parses with every new field empty', () => {
-    expect(site.founder.name.vi).toBe('');
-    expect(site.company.founded).toBe('');
+  // The owner facts may be filled at any time in the CMS, so nothing here pins them empty (D-035).
+  it('the live settings file parses, whether the owner facts are filled or not', () => {
+    expect(typeof site.founder.name.vi).toBe('string');
+    expect(site.company.founded).toMatch(/^(\d{4})?$/);
   });
 });
 

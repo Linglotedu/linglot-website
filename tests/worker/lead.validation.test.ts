@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { settings } from '../../worker/settings';
 import { leads, noJsForm, postLead } from './helpers';
 
 describe('POST /api/lead validation', () => {
@@ -52,8 +53,9 @@ describe('POST /api/lead validation', () => {
 
   it('shows the Zalo and call buttons and an error summary on the error page', async () => {
     const html = await (await postLead(noJsForm({ phone: '' }))).text();
-    expect(html).toContain('https://zalo.me/0961704435');
-    expect(html).toContain('tel:+84961704435');
+    // The centre's own numbers, from the settings: the day they change, this still passes.
+    expect(html).toContain(`https://zalo.me/${settings.zalo}`);
+    expect(html).toContain(`tel:+84${settings.phones[0].replace(/\D/g, '').slice(1)}`);
     expect(html).toContain('role="alert"');
   });
   it('ties the grade error to the whole grade group', async () => {
