@@ -11,7 +11,9 @@ import { loadSettings } from '../settings';
 import { describe, expect, it } from 'vitest';
 import { routes } from '../../src/i18n/routes';
 import { formatPhone, telHref, zaloHref } from '../../src/lib/contact';
-import { companyParts, founderOf, inPersonPlace, mapsHref, replierOf } from '../../src/lib/identity';
+import { companyParts, founderAndTeachers, founderOf, inPersonPlace, legalRows, mapsHref, offlineHoursOf, replierOf } from '../../src/lib/identity';
+import { teacherPath } from '../../src/i18n/routes';
+import { loadTeachers } from '../content';
 
 const DIST = join(process.cwd(), 'dist');
 const fileFor = (path: string) => (path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`));
@@ -126,6 +128,35 @@ describe('where Linglot is (item 2)', () => {
     for (const [p, lang] of [[routes.about.vi, 'vi'], [routes.about.en!, 'en']] as const) {
       const f = founderOf(site, lang);
       if (f) expect(text(html(p)), p).toMatch(new RegExp(`(Ai đứng sau Linglot|Who runs Linglot) ${f.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    }
+  });
+
+  it('shows the founder with her own profile once founder.teacher names a published one, and lists her once (D-038)', () => {
+    for (const lang of ['vi', 'en'] as const) {
+      const { founder, profile } = founderAndTeachers(site, loadTeachers(), lang);
+      for (const p of [routes.teachers[lang]!, routes.about[lang]!]) {
+        const h = html(p);
+        if (!founder || !profile) {
+          expect(h, p).not.toContain('data-founder-profile');
+          continue;
+        }
+        const block = part(h, /<div[^>]*class="[^"]*founder[\s\S]*?data-founder-profile[^>]*>/);
+        expect(block, p).toContain(`href="${teacherPath(profile.id, lang)}"`);
+      }
+      // On /doi-ngu her profile link appears in the founder block only, never again as a card.
+      if (founder && profile) expect(html(routes.teachers[lang]!).split(`href="${teacherPath(profile.id, lang)}"`)).toHaveLength(2);
+    }
+  });
+
+  it('shows the licence rows and the in-person opening hours only once filled (D-044)', () => {
+    const legal = text(html(routes.legal.vi));
+    for (const r of legalRows(site)) expect(legal).toContain(`${r.k} ${r.v}`);
+    if (!site.company.licence.number) expect(legal).not.toContain('Giấy phép hoạt động giáo dục');
+    for (const lang of ['vi', 'en'] as const) {
+      const h = html(routes.contact[lang]!);
+      const hours = offlineHoursOf(site, lang);
+      if (!hours) expect(h).not.toContain('data-offline-hours');
+      else expect(text(part(h, /<li class="way-place[\s\S]*?<\/li>/))).toContain(hours);
     }
   });
 

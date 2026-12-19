@@ -4,19 +4,11 @@ import Base from '../layouts/Base.astro';
 import { pagePath } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { formatPhone, telHref, zaloHref } from '../lib/contact';
-import { inPersonPlace } from '../lib/identity';
+import { inPersonPlace, legalRows } from '../lib/identity';
 
 const s = await getSettings();
 const c = s.company;
-const identity = [
-  { k: 'Tên doanh nghiệp', v: c.name },
-  { k: 'Mã số thuế', v: c.taxCode },
-  { k: 'Nơi cấp đăng ký kinh doanh', v: c.issuedBy },
-  { k: 'Địa chỉ', v: c.address },
-  { k: 'Người đại diện', v: c.representative },
-  { k: 'Năm thành lập', v: c.founded },
-  { k: 'Email', v: s.email },
-].filter((x) => x.v);
+const identity = legalRows(s);
 const place = inPersonPlace(s, 'vi').text;
 ---
 <Base

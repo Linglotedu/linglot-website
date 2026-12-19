@@ -15,6 +15,10 @@ company:
   address: "Số 1 Đường Ví Dụ, TP Vinh, Nghệ An"
   representative: "Nguyễn Văn Đại Diện"
   founded: "2019"
+  licence:
+    number: "123/QĐ-SGDĐT"
+    date: "12/05/2020"
+    issuedBy: "Sở Giáo dục và Đào tạo tỉnh Nghệ An"
 # The founder: fill only once she agrees to be named on the website. While the name is empty the
 # site shows no founder block and says "Linglot" where her name would go.
 founder:
@@ -22,16 +26,20 @@ founder:
     vi: Cô Hà
     en: Ms Hà
   role:
-    vi: Người sáng lập Linglot, dạy Tiếng Anh
-    en: Founder of Linglot, English teacher
+    vi: người sáng lập Linglot, dạy Tiếng Anh
+    en: founder of Linglot, English teacher
   voice:
     vi: Tôi mở Linglot để mỗi lớp đủ nhỏ, thầy cô nghe được từng con nói và biết con đang vướng ở đâu.
     en: I started Linglot so every class is small enough for the teacher to hear each student and know where they are stuck.
   repliesOnZalo: true
+  teacher: co-ha
 # Full address of the in-person classes (street, ward). Empty: the site says "TP Vinh, Nghệ An".
 offlineAddress:
   vi: Số 1 Đường Ví Dụ, phường Thành Vinh
   en: 1 Vi Du Street, Thanh Vinh ward
+offlineHours:
+  vi: Thứ Hai đến thứ Bảy, 14h–21h
+  en: Monday to Saturday, 2pm–9pm
 # How a lesson runs, for "Một buổi học cụ thể" on /hoc-online. Fill only what the centre confirms;
 # the block appears once one field is filled. Minutes and lessons per week are numbers only.
 lesson:

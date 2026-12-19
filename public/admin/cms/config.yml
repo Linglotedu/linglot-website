@@ -271,6 +271,14 @@ collections:
               - { name: address, label: Địa chỉ đăng ký, widget: string, required: false }
               - { name: representative, label: Người đại diện, widget: string, required: false }
               - { name: founded, label: Năm thành lập, widget: string, required: false, pattern: ['^\d{4}$', 'Bốn chữ số, ví dụ 2019'] }
+              - name: licence
+                label: Giấy phép hoạt động giáo dục (trang pháp lý; để trống thì không hiện)
+                widget: object
+                required: false
+                fields:
+                  - { name: number, label: Số giấy phép, widget: string, required: false }
+                  - { name: date, label: Ngày cấp, widget: string, required: false, hint: 'Ghi như trên giấy phép, ví dụ 12/05/2020.' }
+                  - { name: issuedBy, label: Cơ quan cấp, widget: string, required: false, hint: 'Ghi như trên giấy phép, ví dụ: Sở Giáo dục và Đào tạo tỉnh Nghệ An.' }
           - name: founder
             label: Người sáng lập (chỉ điền khi cô đồng ý được nêu tên trên website)
             widget: object
@@ -299,10 +307,19 @@ collections:
                   - { name: vi, label: Tiếng Việt, widget: text, required: false }
                   - { name: en, label: Tiếng Anh, widget: text, required: false }
               - { name: repliesOnZalo, label: Cô trực tiếp trả lời tin nhắn Zalo của phụ huynh, widget: boolean, required: false, default: false, hint: 'Bật thì trang cảm ơn và cạnh form đăng ký ghi tên cô là người nhắn lại.' }
+              - { name: teacher, label: Hồ sơ giáo viên của cô, widget: relation, collection: teachers, value_field: '{{slug}}', search_fields: [name], display_fields: [name], required: false, hint: 'Chọn hồ sơ của cô trong mục Giáo viên. Khi hồ sơ đó đã công khai, khối “Ai đứng sau Linglot” hiện ảnh của cô và link tới hồ sơ, và trang Đội ngũ không hiện cô thêm lần nữa. Để trống thì không có gì thay đổi.' }
           - name: offlineAddress
             label: Địa chỉ học trực tiếp (số nhà, đường, phường; để trống thì ghi “TP Vinh, Nghệ An”)
             widget: object
             required: false
+            fields:
+              - { name: vi, label: Tiếng Việt, widget: string, required: false }
+              - { name: en, label: Tiếng Anh, widget: string, required: false }
+          - name: offlineHours
+            label: Giờ mở cửa của lớp học trực tiếp (trang Liên hệ, cạnh địa chỉ; để trống thì không hiện)
+            widget: object
+            required: false
+            hint: 'Ví dụ: Thứ Hai đến thứ Bảy, 14h–21h.'
             fields:
               - { name: vi, label: Tiếng Việt, widget: string, required: false }
               - { name: en, label: Tiếng Anh, widget: string, required: false }

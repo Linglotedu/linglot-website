@@ -12,9 +12,9 @@ import TeacherCard from '../components/TeacherCard.astro';
 import TeacherWay from '../components/TeacherWay.astro';
 import FormSection from '../components/FormSection.astro';
 import ClassesBySubject from '../components/ClassesBySubject.astro';
-import Bubble from '../components/Bubble.astro';
+import FounderBlock from '../components/FounderBlock.astro';
 import { getSettings } from '../lib/settings';
-import { founderOf } from '../lib/identity';
+import { founderAndTeachers } from '../lib/identity';
 import { published } from '../content/query';
 import type { Lang } from '../i18n/routes';
 
@@ -24,8 +24,12 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
-const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order);
-const founder = founderOf(await getSettings(), lang);
+// Her own profile, when the settings name it, goes with the founder block instead of the list (D-038).
+const { founder, profile, others: teachers } = founderAndTeachers(
+  await getSettings(),
+  published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order),
+  lang,
+);
 ---
 <Base
   lang={lang}
@@ -48,12 +52,7 @@ const founder = founderOf(await getSettings(), lang);
   {founder && (
     <section class="section founder-sec">
       <div class="container">
-        <Bubble tone="tint" tail="bl" class="founder">
-          <h2 class="h">{vi ? 'Ai đứng sau Linglot' : 'Who runs Linglot'}</h2>
-          <p class="f-name">{founder.name}</p>
-          {founder.role && <p class="f-role">{founder.role}</p>}
-          {founder.voice && <blockquote class="f-voice"><p>{founder.voice}</p></blockquote>}
-        </Bubble>
+        <FounderBlock lang={lang} founder={founder} profile={profile} />
       </div>
     </section>
   )}
@@ -87,9 +86,6 @@ const founder = founderOf(await getSettings(), lang);
   .founder-sec { padding-bottom: 0; }
   .founder-sec :global(.founder) { max-width: 44rem; }
   .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
-  .f-name { font-size: var(--step-2); font-weight: var(--w-bold); }
-  .f-role { color: var(--ink-soft); }
-  .f-voice { margin: var(--space-4) 0 0; font-size: var(--step-1); line-height: 1.5; }
   @media (min-width: 48rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 64rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); } }
 </style>

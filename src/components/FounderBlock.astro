@@ -1,0 +1,52 @@
+---
+/**
+ * "Ai đứng sau Linglot": the founder's name, role and own words (critique item 1), shown only once
+ * she agrees to be named. When `founder.teacher` names her published teacher profile (D-038), the
+ * block also shows that profile's photo and links to it.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Bubble from './Bubble.astro';
+import Icon from './Icon.astro';
+import { teacherPath, type Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  founder: { name: string; role: string; voice: string };
+  profile?: { id: string; data: { photo?: unknown } } | null;
+  tail?: 'bl' | 'br';
+}
+
+const { lang, founder, profile, tail = 'bl' } = Astro.props;
+const vi = lang === 'vi';
+const photo =
+  profile?.data.photo && typeof profile.data.photo === 'object' && 'src' in profile.data.photo ? (profile.data.photo as ImageMetadata) : undefined;
+---
+<Bubble tone="tint" tail={tail} class="founder">
+  <h2 class="h">{vi ? 'Ai đứng sau Linglot' : 'Who runs Linglot'}</h2>
+  <div class:list={['f-who', { 'has-photo': !!photo }]}>
+    {photo && <Image class="f-photo" src={photo} alt="" widths={[96, 192]} sizes="96px" />}
+    <div>
+      <p class="f-name">{founder.name}</p>
+      {founder.role && <p class="f-role">{founder.role}</p>}
+    </div>
+  </div>
+  {founder.voice && <blockquote class="f-voice"><p>{founder.voice}</p></blockquote>}
+  {profile && (
+    <a class="f-more" href={teacherPath(profile.id, lang)} data-founder-profile>
+      {t(lang, 'teacher.profile')}<span class="visually-hidden">: {founder.name}</span>
+      <Icon name="arrow-right" size={18} />
+    </a>
+  )}
+</Bubble>
+
+<style>
+  .h { font-size: var(--step-2); margin-bottom: var(--space-4); }
+  .f-who.has-photo { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-4); align-items: center; }
+  .f-who :global(.f-photo) { width: 96px; height: 120px; object-fit: cover; border-radius: var(--radius-card); }
+  .f-name { font-size: var(--step-2); font-weight: var(--w-bold); }
+  .f-role { color: var(--ink-soft); }
+  .f-voice { margin: var(--space-4) 0 0; font-size: var(--step-1); line-height: 1.5; }
+  .f-more { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); margin-top: var(--space-2); font-weight: var(--w-semibold); }
+</style>

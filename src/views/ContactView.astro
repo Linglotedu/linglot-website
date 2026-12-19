@@ -10,7 +10,7 @@ import FormSection from '../components/FormSection.astro';
 import type { Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { formatPhone, telHref, zaloHref } from '../lib/contact';
-import { inPersonPlace, mapsHref } from '../lib/identity';
+import { inPersonPlace, mapsHref, offlineHoursOf } from '../lib/identity';
 import ZaloQr from '../components/ZaloQr.astro';
 
 interface Props {
@@ -23,8 +23,9 @@ const s = await getSettings();
 const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('contact'));
 const inPerson = inPersonPlace(s, lang);
 const maps = mapsHref(s);
+const hours = offlineHoursOf(s, lang);
 
-type Way = { key: string; icon: IconName; h: string; links: Array<{ href: string; text: string; cta?: string }>; place?: string; note?: string };
+type Way = { key: string; icon: IconName; h: string; links: Array<{ href: string; text: string; cta?: string }>; place?: string; hours?: string; note?: string };
 const ways: Way[] = [
   {
     key: 'zalo',
@@ -59,6 +60,7 @@ const ways: Way[] = [
     icon: 'map-pin',
     h: vi ? 'Lớp học trực tiếp' : 'In-person classes',
     place: inPerson.text,
+    hours: hours ? (vi ? `Giờ mở cửa: ${hours}` : `Opening hours: ${hours}`) : undefined,
     links: maps ? [{ href: maps, text: vi ? 'Xem trên Google Maps' : 'Open in Google Maps' }] : [],
     note: vi
       ? `Phần lớn các lớp học online qua Zoom; bố mẹ nhắn Zalo để hỏi lịch lớp trực tiếp.`
@@ -95,6 +97,7 @@ const ways: Way[] = [
             <div class="way-text">
               <h3><Icon name={w.icon} />{w.h}</h3>
               {w.place && <p class="link place">{w.place}</p>}
+              {w.hours && <p class="hours" data-offline-hours>{w.hours}</p>}
               {w.links.map((l) => (
                 <p class="link"><a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined} data-cta={l.cta} data-loc={l.cta ? 'section' : undefined}>{l.text}</a></p>
               ))}
@@ -124,6 +127,7 @@ const ways: Way[] = [
   .link a { display: inline-block; min-height: var(--tap); padding-block: 0.4em; }
   .place { padding-block: 0.4em; }
   .note { margin-top: var(--space-1); color: var(--ink-soft); }
+  .hours { margin-top: var(--space-1); font-weight: var(--w-semibold); }
   .narrow { max-width: 48rem; }
   .qr-card { justify-self: start; padding: var(--space-6); border-radius: var(--radius-card); background: var(--blue-tint); }
   /* The QR shows only where the device can hover (ZaloQr); without it the tinted card would be empty
