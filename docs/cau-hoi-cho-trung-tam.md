@@ -16,8 +16,8 @@ Với những câu ghi "Web đang ghi…", cô chỉ cần trả lời "đúng",
    buổi? Môn Toán, Tiếng Anh và IELTS có khác nhau không? Thường mở lớp vào những khung giờ nào?
 4. **Học online.** Web đang ghi: "Lớp học qua Zoom, con không cần tạo tài khoản." Đúng không? Có ghi
    hình buổi học không? Web cũng ghi: "Phòng Zoom của lớp chỉ có thầy cô, nhân viên Linglot và các bạn
-   trong lớp; bố mẹ muốn ngồi dự chỉ cần nhắn Linglot trước." Đúng không? Con nghỉ thì học bù thế nào? Với lớp Toán online: thầy cô xem bài con làm
-   trên giấy bằng cách nào (con giơ vở lên camera, chụp ảnh gửi nhóm lớp, viết trên bảng chung…) và
+   trong lớp; bố mẹ muốn ngồi dự chỉ cần nhắn Linglot trước." Đúng không? Con nghỉ thì học bù thế nào?
+   Với lớp Toán online: thầy cô xem bài con làm trên giấy bằng cách nào (con giơ vở lên camera, chụp ảnh gửi nhóm lớp, viết trên bảng chung…) và
    chữa bài cho con ra sao? Nếu con nhút nhát, ngại bật mic, thầy cô làm gì?
 5. ★ **Kiểm tra trình độ.** Web đang ghi: "Kiểm tra trình độ miễn phí, khoảng 30–45 phút qua Zoom, kết
    quả gửi bố mẹ qua Zalo." Đúng không? Ai là người kiểm tra?
@@ -112,3 +112,12 @@ Web không đăng số tiền, chỉ ghi cách tính phí.
 31. Cô có tài khoản GitHub chưa? Nếu có, gửi anh Trí tên tài khoản. Cô sửa nội dung web trên máy tính
     hay điện thoại?
 32. Phụ huynh thường liên hệ đăng ký nhiều nhất vào những tháng nào trong năm?
+
+## 10. Câu hỏi chung
+
+33. Khi phụ huynh mở web, điều cô muốn họ biết đầu tiên về Linglot là gì? (1–2 câu, lời của cô)
+34. Theo cô, Linglot khác các trung tâm khác ở Vinh ở điểm nào?
+35. Có điều gì cô **không** muốn đăng lên web không (tên, ảnh, con số, thành tích nào đó…)?
+36. Phụ huynh hay hỏi điều gì mà cô thấy web nên có thêm? Còn gì cô muốn web nói mà danh sách này chưa
+    hỏi?
+37. Linglot đang dùng những kênh nào (trang Facebook, Zalo OA, YouTube, TikTok…)? Gửi link từng kênh.
