@@ -214,10 +214,13 @@ Cho cô Hà sửa nội dung mà không cần tài khoản GitHub.
    khẩu tạm; cô đổi ở lần đăng nhập đầu.
 
 **Trước khi cài Additions**, để cô Hà sửa được ngay: anh Trí mời tài khoản GitHub của cô làm
-**thành viên (member) của tổ chức `Linglotedu`** (tổ chức → **People** → **Invite member**), có quyền
-**Write** vào kho `linglot-website` (bước 9 nâng cô lên **Owner**, khi đó cô có quyền với mọi kho). Không
-mời cô làm cộng tác viên ngoài (Settings → Collaborators của kho): cộng tác viên ngoài không dùng được
-mã Fine-grained cho kho của tổ chức. Sau khi cô nhận lời mời, cô tự tạo mã: ảnh đại diện →
+**thành viên (member) của tổ chức `Linglotedu`** (tổ chức → **People** → **Invite member**). Lời mời
+này chưa cho cô quyền ghi vào kho. Sau khi cô nhận lời mời, anh Trí cấp quyền: kho `linglot-website` →
+**Settings** → **Collaborators and teams** → **Add people** → chọn tài khoản của cô (lúc này đã là thành
+viên) → vai trò **Write**. Cách khác: mời cô làm **Owner** ngay từ đầu (bước 9 cũng làm vậy), khi đó cô có
+quyền với mọi kho. Chỉ mời cô qua trang này **sau khi** cô đã là thành viên: mời người chưa là thành viên
+sẽ biến cô thành cộng tác viên ngoài, mà cộng tác viên ngoài không dùng được mã Fine-grained cho kho
+của tổ chức. Khi đã có quyền Write, cô tự tạo mã: ảnh đại diện →
 **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** →
 **Generate new token**: chủ sở hữu `Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read and
 write**, hạn 90 ngày; rồi dán vào nút **Đăng nhập bằng mã truy cập** của CMS. Như vậy mỗi lần lưu ghi

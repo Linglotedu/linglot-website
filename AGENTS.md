@@ -242,19 +242,20 @@ lời được ghi vào đúng một chỗ dưới đây. Ghi đúng lời cô, 
 |---|---|---|
 | Số Zalo của trung tâm | `src/content/settings/site.yaml` | `zalo` (chỉ chữ số) |
 | Số điện thoại | `site.yaml` | `phones` (số đầu là số ở nút “Gọi”) |
-| Email | `site.yaml` | `email`: **CÔNG KHAI**, hiện trên trang Liên hệ và Thông tin pháp lý; chỉ ghi email cô muốn phụ huynh thấy |
+| Email | `site.yaml` | `email`: **CÔNG KHAI**, hiện ở chân mọi trang, trang Liên hệ và Thông tin pháp lý; chỉ ghi email cô muốn phụ huynh thấy |
 | Tên công ty, mã số thuế, nơi cấp đăng ký, địa chỉ đăng ký, người đại diện, năm thành lập | `site.yaml` | `company.name`, `company.taxCode`, `company.issuedBy`, `company.address`, `company.representative`, `company.founded` |
 | Giấy phép hoạt động giáo dục | `site.yaml` | `company.licence.number`, `company.licence.date`, `company.licence.issuedBy` |
 | Cô đồng ý được nêu tên, cách gọi, vai trò, một câu của cô, có tự trả lời Zalo không | `site.yaml` | `founder.name`, `founder.role` (chữ thường ở đầu), `founder.voice`, `founder.repliesOnZalo` |
 | Hồ sơ giáo viên của cô | `site.yaml` | `founder.teacher` (`co-ha`), sau khi hồ sơ `src/content/teachers/co-ha.md` đã công khai |
 | Địa chỉ lớp học trực tiếp, giờ mở cửa | `site.yaml` | `offlineAddress`, `offlineHours` |
 | Một buổi học: số phút, nghỉ giữa giờ, số buổi mỗi tuần, cách chữa bài | `site.yaml` | `lesson.minutes`, `lesson.breakMinutes`, `lesson.perWeek`, `lesson.notes` |
-| Cách tính học phí (không bao giờ ghi giá tiền) | `site.yaml` | `fees.paymentModel`, `fees.makeup`, `fees.refund`, `fees.neverCharged` |
+| Cách tính học phí (không bao giờ ghi giá tiền) | `site.yaml` | `fees.paymentModel`, `fees.makeup`, `fees.refund`, `fees.neverCharged` (sửa cả `faq/fees.yaml`: học phí tùy chương trình, số buổi, online hay trực tiếp, gửi học phí ngay trong ngày) |
+| Bố mẹ nhận được gì sau buổi học, bao lâu một lần (câu 7) | `src/content/faq/parent-updates.yaml` | `a` (đang ghi: sau mỗi buổi, thầy cô gửi nhận xét ngắn qua Zalo); tin nhắn mẫu ở trang chủ viết trong mã, xem dưới |
 | Sĩ số từng chương trình | `src/content/programmes/*.md` | `groupSize` (sửa cả `faq/class-size.yaml`) |
 | Mã lớp đang mở | `src/content/programmes/*.md` | `classCodes` |
 | Giáo viên: vai trò, môn, lớp đang dạy, bằng cấp, số năm, lời giáo viên, ảnh | `src/content/teachers/<tên>.md` | `role`, `subjects`, `classes`, `credentials`, `yearsTeaching`, `voice`, `photo`; `draft: false` chỉ khi có **văn bản** đồng ý của chính giáo viên; giáo viên dạy trường công lập: `publicSchool: true` và hỏi anh Trí trước (mục 4) |
 | Thành tích: giáo viên dạy, đầu vào, mã lớp | `src/content/results/<tệp>.yaml` | `teacher`, `start`, `classCode`; sau đó sửa các con số tổng (mục 5) |
-| Câu trả lời nhắc lại các điều trên | `src/content/faq/` | `level-check.yaml`, `make-up-lessons.yaml`, `class-size.yaml`, `online-lessons.yaml`, `online-setup.yaml`: sửa `a` cho khớp |
+| Câu trả lời nhắc lại các điều trên | `src/content/faq/` | `level-check.yaml`, `make-up-lessons.yaml`, `class-size.yaml`, `online-lessons.yaml`, `online-setup.yaml`, `fees.yaml`, `parent-updates.yaml`, `zoom-account.yaml`: sửa `a` cho khớp |
 
 Những điều sau đang **viết trong mã**, không có ô trong CMS. Nếu câu trả lời của cô khác, không tự sửa:
 báo anh Trí, kèm câu trả lời của cô.
@@ -262,7 +263,7 @@ báo anh Trí, kèm câu trả lời của cô.
 - Buổi kiểm tra trình độ dài khoảng **30–45 phút** (`src/components/LevelCheck.astro`, `src/i18n/ui.ts`,
   `src/pages/lich-hoc.astro`, trang chủ, khung form; câu hỏi `level-check.yaml` cũng ghi số này).
 - Con được **học thử một buổi** khi lớp còn chỗ (`LevelCheck.astro`, `lich-hoc.astro`).
-- Lớp học online qua **Zoom** (nhiều trang và câu hỏi thường gặp).
+- Lớp học online qua **Zoom** (nhiều trang và câu hỏi thường gặp, trong đó `zoom-account.yaml`).
 - Giờ gọi điện **8h–22h** (trang Liên hệ, form; cùng giờ với lời hẹn trả lời `replyPromise`).
 - **Tin nhắn mẫu sau buổi học** ở trang chủ (`src/components/ParentNote.astro`).
 - Hộp thư nhận email báo đăng ký và email tuần (`ALERT_TO` và `send_email` trong `wrangler.jsonc`).

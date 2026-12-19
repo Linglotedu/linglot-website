@@ -35,8 +35,9 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
    Trước khi có Additions: bấm **Đăng nhập bằng mã truy cập** và dán mã truy cập GitHub cô tự tạo
    (loại “Fine-grained”, chủ sở hữu `Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read
    and write**; cách tạo: `trien-khai.md`, bước 7). Mã này chỉ dùng được khi tài khoản GitHub của cô
-   đã là **thành viên của tổ chức Linglotedu** (anh Trí mời, cô bấm nhận lời mời trong email); mời
-   làm cộng tác viên của kho thì không đủ. Nút “Đăng nhập bằng GitHub” chưa dùng được.
+   đã là **thành viên của tổ chức Linglotedu** (anh Trí mời, cô bấm nhận lời mời trong email) **và** anh
+   Trí đã cho cô quyền **Write** vào kho `linglot-website`; mời làm cộng tác viên ngoài của kho thì không
+   đủ. Nút “Đăng nhập bằng GitHub” chưa dùng được.
 3. Giao diện tự hiện tiếng Việt nếu trình duyệt dùng tiếng Việt. Nếu đang là tiếng Anh: bấm ảnh đại
    diện góc trên bên phải → **Settings** → **Language** → **Tiếng Việt**.
 
