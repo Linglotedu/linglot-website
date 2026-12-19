@@ -1,6 +1,6 @@
 # Đưa website linglot.vn lên mạng: các bước còn lại
 
-Cập nhật 18/12/2026. Mỗi bước ghi rõ **ai làm**: **anh Trí** (cần tài khoản hoặc thiết bị của anh),
+Cập nhật 19/12/2026. Mỗi bước ghi rõ **ai làm**: **anh Trí** (cần tài khoản hoặc thiết bị của anh),
 **cô Hà**, hoặc **phiên làm việc trên máy anh Trí** (trợ lý AI chạy trên máy anh, có quyền
 Cloudflare). Các giá trị dưới đây không phải mật khẩu; mật khẩu và mã bí mật không bao giờ ghi vào
 tệp này.
@@ -16,6 +16,7 @@ tệp này.
   nhập bằng mã PIN qua email.
 - Email Routing: `lienhe@linglot.vn` và `tuyensinh@linglot.vn` chuyển về Gmail của Linglot.
 - Các giá trị trên đã nằm trong `wrangler.jsonc`.
+- Ruleset `main` trên GitHub (chặn xóa nhánh và force push), ngày 19/12/2026 (bước 8).
 
 ## 1. Khóa triển khai cho GitHub (đã tạo; còn chuyển vào ba môi trường, anh Trí)
 
@@ -212,8 +213,11 @@ Cho cô Hà sửa nội dung mà không cần tài khoản GitHub.
 6. **Administration** → **Users** → **Add User**: tài khoản cho cô Hà, vai trò **editor**. Gửi cô mật
    khẩu tạm; cô đổi ở lần đăng nhập đầu.
 
-**Trước khi cài Additions**, để cô Hà sửa được ngay: anh Trí mời tài khoản GitHub của cô vào kho
-`Linglotedu/linglot-website` (Settings → Collaborators, quyền **Write**). Cô tự tạo mã: ảnh đại diện →
+**Trước khi cài Additions**, để cô Hà sửa được ngay: anh Trí mời tài khoản GitHub của cô làm
+**thành viên (member) của tổ chức `Linglotedu`** (tổ chức → **People** → **Invite member**), có quyền
+**Write** vào kho `linglot-website` (bước 9 nâng cô lên **Owner**, khi đó cô có quyền với mọi kho). Không
+mời cô làm cộng tác viên ngoài (Settings → Collaborators của kho): cộng tác viên ngoài không dùng được
+mã Fine-grained cho kho của tổ chức. Sau khi cô nhận lời mời, cô tự tạo mã: ảnh đại diện →
 **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** →
 **Generate new token**: chủ sở hữu `Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read and
 write**, hạn 90 ngày; rồi dán vào nút **Đăng nhập bằng mã truy cập** của CMS. Như vậy mỗi lần lưu ghi
@@ -225,8 +229,9 @@ Cùng lúc với bước 4, thu hẹp chính sách bảo mật của CMS về đ
 wss://*.workers.dev` bằng `https://<địa chỉ>` và `wss://<địa chỉ>` (nhờ trợ lý AI). Bước kiểm tra tự
 động báo lỗi nếu quên. Đây là thay đổi mã, nên cần anh Trí duyệt khi triển khai.
 
-## 8. Bảo vệ nhánh `main` (anh Trí)
+## 8. Bảo vệ nhánh `main` (anh Trí; ruleset `main` đã tạo ngày 19/12/2026)
 
+Ruleset `main` đã có từ 19/12/2026. Phần dưới đây ghi lại cách tạo, để kiểm tra hoặc tạo lại:
 GitHub → **Settings** → **Rules** → **Rulesets** → **New branch ruleset**: tên `main`, nhắm nhánh mặc
 định, bật **Restrict deletions** và **Block force pushes**. **Không** bật “Require a pull request”: CMS
 và trợ lý AI lưu thẳng vào `main`. Nội dung lỗi không lên được website vì bước Deploy kiểm tra trước,
@@ -244,7 +249,9 @@ thay đổi nào; khi đó GitHub gửi email báo trước, và chỉ cần b�
 Bật kiểm tra website mỗi 30 phút (sau khi website đã chạy): kho mã → **Settings** → **Secrets and
 variables** → **Actions** → tab **Variables** → **New repository variable**: tên `UPTIME_CHECK`, giá
 trị `on`. Khi website không trả lời, issue báo lỗi ở trên được mở và giao cho anh Trí. Ngoài ra, trong mùa tuyển sinh, website
-tự gửi email nếu 2 ngày liền không có đăng ký nào.
+tự gửi email nếu 2 ngày liền không có đăng ký nào (không tính đăng ký nghi spam). Mỗi sáng thứ Hai,
+website gửi tới `ALERT_TO` một email “Tuần qua: …” chỉ có các con số, kể cả khi đều là 0; thứ Hai nào
+không có email đó nghĩa là email báo đăng ký có thể đã ngừng gửi (`xem-dang-ky.md`).
 
 ## 9. Tài khoản có hai người quản lý (anh Trí)
 
