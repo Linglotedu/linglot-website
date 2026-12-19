@@ -51,6 +51,8 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
                     <><span class="n"><mark class="stroke">{g.items.length}</mark></span> <span class="noun">{bindNames(prizeNoun(g.exam, lang, g.items.length))} · {g.year}</span></>
                   ) : g.bandOnly ? (
                     <><span class="n">{g.items.length}</span> <span class="noun">{vi ? `học sinh đạt IELTS ${g.bandOnly}` : `${g.items.length === 1 ? 'student' : 'students'} at IELTS ${g.bandOnly}`} · {g.year}</span></>
+                  ) : g.exam === 'cambridge' ? (
+                    <><span class="n">{g.items.length}</span> <span class="noun">{vi ? 'chứng chỉ Cambridge' : `Cambridge ${g.items.length === 1 ? 'certificate' : 'certificates'}`} · {g.year}</span></>
                   ) : (
                     <span class="noun">{groupTitle(g.exam, g.provincial, lang)} · {g.year}</span>
                   )}
@@ -116,7 +118,7 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
                       lang={lang}
                       id={anchor(e.id)}
                       result={e.data}
-                      stroke={e === g.top && !g.provincial}
+                      stroke={e === g.top && !g.provincial && topScore(e.data) >= 0}
                       teacherName={e.data.teacher ? teachers.get(e.data.teacher) : undefined}
                     />
                   ))}

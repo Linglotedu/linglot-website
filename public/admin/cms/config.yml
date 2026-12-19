@@ -120,6 +120,37 @@ collections:
       - { name: consent, label: Đã có sự đồng ý của gia đình, widget: boolean, required: true, default: false, hint: 'Chỉ tạo thành tích khi phụ huynh và học sinh đã đồng ý đăng, rồi bật ô này. Chưa có đồng ý thì chưa tạo: kho mã là công khai, tắt ô này vẫn để lộ tên và trường. Gia đình xin gỡ: xóa hẳn thành tích này (xem hướng dẫn).' }
       - { name: featured, label: Nổi bật (ưu tiên lên trang chủ trong nhóm kỳ thi của mình), widget: boolean, required: false, default: false, hint: 'Trang chủ lấy lần lượt Toán, IELTS, HSG Tiếng Anh; kết quả nổi bật được chọn trước trong nhóm của nó. Chỉ chọn 2–3 kết quả.' }
 
+  - name: quotes
+    label: Lời phụ huynh
+    label_singular: lời phụ huynh
+    description: >-
+      Lời của phụ huynh hoặc học sinh, hiện ở trang chủ và trang Thành tích. Chỉ dùng đúng lời họ đã viết,
+      chỉ cắt bớt bằng dấu "…", không sửa chữ. Chỉ đăng khi người viết đã đồng ý. Gia đình xin gỡ: xóa hẳn tệp này.
+    folder: src/content/quotes
+    extension: yaml
+    format: yaml
+    identifier_field: who.vi
+    slug: 'loi-{{uuid_short}}'
+    summary: '{{who.vi}} · {{text.vi}}'
+    sortable_fields: [order]
+    fields:
+      - name: text
+        label: Lời nói
+        widget: object
+        fields:
+          - { name: vi, label: Tiếng Việt, widget: text, hint: 'Đúng lời người viết. Cắt bớt thì thay phần bỏ bằng "…".' }
+          - { name: en, label: Tiếng Anh, widget: text, required: false, hint: 'Bản dịch ngắn; để trống thì trang tiếng Anh không hiện lời này.' }
+      - name: who
+        label: Người nói
+        widget: object
+        fields:
+          - { name: vi, label: Tiếng Việt, widget: string, hint: 'Ví dụ: Mẹ của Thùy Dương. Chỉ tên của con, không ghi họ của phụ huynh.' }
+          - { name: en, label: Tiếng Anh, widget: string, required: false, hint: "Ví dụ: Thùy Dương's mother" }
+      - { name: result, label: Kết quả của con, widget: string, required: false, hint: 'Ví dụ: IELTS 7.0' }
+      - { name: sourceUrl, label: Link bài đăng gốc, widget: string, required: false, hint: 'Link đến đúng bài đăng có lời này (có /posts/...).', pattern: ['^https://', 'Link phải bắt đầu bằng https://'] }
+      - { name: consent, label: Đã có sự đồng ý của người viết, widget: boolean, required: true, default: false, hint: 'Chỉ tạo khi người viết đã đồng ý đăng. Chưa có đồng ý thì chưa tạo: kho mã là công khai.' }
+      - { name: order, label: Thứ tự hiển thị, widget: number, value_type: int, default: 10 }
+
   - name: teachers
     label: Giáo viên
     label_singular: giáo viên

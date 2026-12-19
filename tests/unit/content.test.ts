@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
-  faqSchema, programmeSchema, resultSchema, settingsSchema, statsSchema, teacherSchema,
+  faqSchema, programmeSchema, quoteSchema, resultSchema, settingsSchema, statsSchema, teacherSchema,
 } from '../../src/content/schemas';
 import { published } from '../../src/content/query';
 
@@ -66,6 +66,39 @@ describe('content passes the schemas (rules, not today\'s values: CONTENT-2-1)',
     expect(() =>
       statsSchema.parse({ items: [{ value: '1', label: { vi: 'x' }, period: '', subject: 'both' }] }),
     ).toThrow();
+  });
+});
+
+describe('quotes (D-056)', () => {
+  const files = readdirSync(dir('quotes')).filter((x) => x.endsWith('.yaml'));
+  it('pass the schema, have consent, and name the child by first name', () => {
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      const q = quoteSchema.parse(yamlFile(join(dir('quotes'), f)));
+      expect(q.consent, f).toBe(true);
+      // The child's first name, never a parent's surname: "Mẹ của …" or "Phụ huynh của …".
+      expect(q.who.vi, f).toMatch(/^(Mẹ|Bố|Phụ huynh) của /);
+    }
+  });
+  it('refuse a quote without consent flag, without Vietnamese text, or with a non-https link', () => {
+    const ok = { text: { vi: 'Cảm ơn thầy cô' }, who: { vi: 'Mẹ của An' }, consent: true, order: 1 };
+    expect(quoteSchema.safeParse(ok).success).toBe(true);
+    expect(quoteSchema.safeParse({ ...ok, consent: undefined }).success).toBe(false);
+    expect(quoteSchema.safeParse({ ...ok, text: { en: 'Thanks' } }).success).toBe(false);
+    expect(quoteSchema.safeParse({ ...ok, sourceUrl: 'javascript:alert(1)' }).success).toBe(false);
+    expect(quoteSchema.safeParse({ ...ok, result: 'IELTS 7.0', sourceUrl: 'https://www.facebook.com/x/posts/1' }).success).toBe(true);
+  });
+});
+
+describe('Cambridge results carry a level and no scale score (D-056)', () => {
+  it('every Cambridge result names its CEFR level in the Vietnamese label', () => {
+    for (const f of readdirSync(dir('results')).filter((x) => x.startsWith('cambridge-'))) {
+      const r = yamlFile(join(dir('results'), f));
+      expect(r.exam, f).toBe('cambridge');
+      expect(r.label.vi, f).toMatch(/\b(A2|B1|B2|C1|C2)\b/);
+      expect(r.overall, f).toBeUndefined();
+      expect(r.scores, f).toBeUndefined();
+    }
   });
 });
 

@@ -1,3 +1,5 @@
+import { levelRank } from '../lib/results';
+
 type Row<D> = { data: D };
 
 /** Keeps only entries that may be shown: not a draft, and for results, with consent. */
@@ -5,15 +7,16 @@ export function published<T extends Row<{ draft?: boolean; consent?: boolean }>>
   return entries.filter((e) => e.data.draft !== true && e.data.consent !== false);
 }
 
-type Rankable = { featured?: boolean; exam: string; prize?: string; overall?: string; date: string };
+type Rankable = { featured?: boolean; exam: string; prize?: string; overall?: string; date: string; label?: { vi: string } };
 
 const PRIZE_RANK: Record<string, number> = { 'giải nhất': 4, 'giải nhì': 3, 'giải ba': 2, 'giải khuyến khích': 1 };
 
 type Scores = { L: number; R: number; W: number; S: number };
-type Pickable = Rankable & { school?: string; scores?: Scores; label?: { vi: string } };
+type Pickable = Rankable & { school?: string; scores?: Scores };
 type Entry<D> = { id: string; data: D };
 
-const scoreOf = (r: Rankable) => (r.overall ? Number(r.overall) : PRIZE_RANK[(r.prize ?? '').toLowerCase()] ?? 0);
+// Cambridge has no score here: a higher level (C1 before B1) takes the place of one.
+const scoreOf = (r: Rankable) => (r.overall ? Number(r.overall) : PRIZE_RANK[(r.prize ?? '').toLowerCase()] ?? levelRank(r));
 const topSkill = (r: Pickable) => (r.scores ? Math.max(r.scores.L, r.scores.R, r.scores.W, r.scores.S) : 0);
 
 /**

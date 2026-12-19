@@ -11,7 +11,7 @@ import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
 import { readdirSync } from 'node:fs';
-import { faqSchema, makeSchemas, settingsSchema, statsSchema } from '../../src/content/schemas';
+import { faqSchema, makeSchemas, quoteSchema, settingsSchema, statsSchema } from '../../src/content/schemas';
 import { lessonFacts } from '../../src/lib/lesson';
 import { companyParts, founderOf, inPersonPlace, mapsHref, replierOf } from '../../src/lib/identity';
 import { loadSettings } from '../settings';
@@ -159,7 +159,7 @@ describe('CMS config', () => {
       if (c.folder) expect(existsSync(c.folder), c.folder).toBe(true);
       for (const f of c.files ?? []) expect(existsSync(f.file), f.file).toBe(true);
     }
-    expect(collections.map((c) => c.name).sort()).toEqual(['faq', 'programmes', 'results', 'site', 'teachers']);
+    expect(collections.map((c) => c.name).sort()).toEqual(['faq', 'programmes', 'quotes', 'results', 'site', 'teachers']);
   });
 
   it('mirrors the programme, teacher, result and FAQ schemas field by field', () => {
@@ -171,6 +171,9 @@ describe('CMS config', () => {
     check(byName('teachers').fields!, schemas.teacher.shape, 'teachers');
     check(byName('results').fields!, schemas.result.shape, 'results');
     check(byName('faq').fields!, faqSchema.shape, 'faq');
+    check(byName('quotes').fields!, quoteSchema.shape, 'quotes');
+    // Without consent a quote cannot be saved (the repository is public).
+    expect(byName('quotes').fields!.find((f) => f.name === 'consent')).toMatchObject({ widget: 'boolean', required: true });
   });
 
   it('mirrors the settings and stats files', () => {

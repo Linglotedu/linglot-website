@@ -87,3 +87,17 @@ describe('groupResults (results page)', () => {
     expect(groups.at(-1)!.items.map((x) => x.id)).toEqual(['i3', 'i4', 'i1', 'i2']);
   });
 });
+
+describe('Cambridge results (D-056)', () => {
+  const e = (id: string, label: string, date = '2026-09-12') => ({ id, data: { exam: 'cambridge', date, label: { vi: label } } });
+  it('groups them by year and lists the higher level first', () => {
+    const groups = groupResults([
+      e('a-b1', 'Cambridge B1 Preliminary'),
+      e('b-c1', 'Cambridge C1 Advanced'),
+      e('c-b1', 'Cambridge B1 Preliminary', '2026-03-21'),
+    ]);
+    expect(groups.map((g) => g.id)).toEqual(['cambridge-2026']);
+    expect(groups[0].items.map((i) => i.id)).toEqual(['b-c1', 'a-b1', 'c-b1']);
+    expect(groups[0].provincial).toBe(false);
+  });
+});

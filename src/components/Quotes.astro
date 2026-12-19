@@ -1,0 +1,80 @@
+---
+/**
+ * "Phụ huynh nói gì" (D-056): a few words from parents and students, copied as they wrote them,
+ * with the child's first name and result and a link to the post. One compact block, under the
+ * results on the home page and on /thanh-tich. The English site keeps the Vietnamese words and adds
+ * a short English line; a quote with no English line is left out there. Renders nothing when no
+ * quote has consent.
+ */
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import { published } from '../content/query';
+import { isPostUrl } from '../lib/contact';
+import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+const quotes = published(await getCollection('quotes'))
+  .filter((q) => vi || q.data.text.en?.trim())
+  .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+---
+{quotes.length > 0 && (
+  <section class="section quotes" aria-labelledby="quotes-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="quotes-title">{vi ? 'Phụ huynh nói gì' : 'What parents say'}</h2>
+      </div>
+      <ul class="quote-list">
+        {quotes.map((q) => (
+          <li>
+            <figure>
+              <blockquote>
+                <p lang="vi">{q.data.text.vi}</p>
+                {!vi && <p class="gloss">{q.data.text.en}</p>}
+              </blockquote>
+              <figcaption>
+                <span class="who">{(vi ? q.data.who.vi : q.data.who.en) || q.data.who.vi}</span>
+                {q.data.result && <span class="res">{q.data.result}</span>}
+                {q.data.sourceUrl && (
+                  <a class="source" href={q.data.sourceUrl} rel="noopener">
+                    {t(lang, isPostUrl(q.data.sourceUrl) ? 'results.source' : 'results.onFacebook')}
+                    <Icon name="external-link" size={16} />
+                  </a>
+                )}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .quote-list { display: grid; gap: var(--space-4); list-style: none; padding: 0; margin: 0; }
+  .quote-list li { display: flex; }
+  figure {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: 100%;
+    margin: 0;
+    padding: var(--space-5) var(--space-6);
+    background: var(--blue-tint);
+    border-radius: var(--radius-card);
+  }
+  blockquote { margin: 0; line-height: 1.5; }
+  .gloss { margin-top: var(--space-2); color: var(--ink-soft); font-size: var(--step-n1); }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); font-size: var(--step-n1); color: var(--ink-soft); }
+  .who { font-weight: var(--w-semibold); color: var(--ink); }
+  .source { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 40px; font-weight: var(--w-semibold); }
+  @media (min-width: 64rem) {
+    .quote-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+  }
+</style>

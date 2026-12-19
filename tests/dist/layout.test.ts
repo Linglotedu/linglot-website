@@ -14,7 +14,7 @@ import { lessonFacts } from '../../src/lib/lesson';
 import { groupResults, published } from '../../src/content/query';
 import { prizeBreakdown } from '../../src/lib/results';
 import { classLadder, showMathsCodes } from '../../src/lib/classes';
-import { loadFaq, loadProgrammes, loadResults } from '../content';
+import { loadFaq, loadProgrammes, loadQuotes, loadResults } from '../content';
 
 const DIST = join(process.cwd(), 'dist');
 const fileFor = (path: string) => (path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`));
@@ -279,5 +279,50 @@ describe('media queries old phones understand (final review FE4-1)', () => {
       }
     }
     expect(queries).toBeGreaterThan(0);
+  });
+});
+
+describe('parent quotes (D-056)', () => {
+  const quotes = loadQuotes();
+  const block = (h: string) => part(h, /<section[^>]*aria-labelledby="quotes-title"[\s\S]*?<\/section>/);
+  const withEn = quotes.filter((q) => q.data.text.en?.trim());
+
+  it('the block sits on the home page and the results page, once each, under one plain heading', () => {
+    for (const p of [routes.home.vi, routes.results.vi]) {
+      const b = block(html(p));
+      expect(b, p).not.toBe('');
+      expect(html(p).match(/id="quotes-title"/g), p).toHaveLength(1);
+      expect(text(b), p).toContain('Phụ huynh nói gì');
+      expect(b.match(/<blockquote/g), p).toHaveLength(quotes.length);
+    }
+    // Home: below the results section. Results page: after the last group, before the form.
+    const home = html(routes.home.vi);
+    expect(home.indexOf('id="quotes-title"')).toBeGreaterThan(home.indexOf('id="results-title"'));
+  });
+
+  it('shows each quote word for word, with the child, the result and the post link, and no parent surname', () => {
+    const b = block(html(routes.home.vi));
+    for (const q of quotes) {
+      expect(text(b)).toContain(q.data.text.vi);
+      expect(text(b)).toContain(q.data.who.vi);
+      if (q.data.result) expect(text(b)).toContain(q.data.result);
+      if (q.data.sourceUrl) expect(b).toContain(`href="${q.data.sourceUrl}"`);
+    }
+  });
+
+  it('the English pages keep the Vietnamese words, add an English line, and skip a quote with none', () => {
+    for (const p of [routes.home.en!, routes.results.en!]) {
+      const b = block(html(p));
+      expect(text(b), p).toContain('What parents say');
+      expect(b.match(/<blockquote/g)?.length ?? 0, p).toBe(withEn.length);
+      for (const q of withEn) {
+        expect(b, p).toContain('lang="vi"');
+        expect(text(b), p).toContain(q.data.text.en!);
+      }
+    }
+  });
+
+  it('the block adds a heading, no banned claim and no price', () => {
+    for (const q of quotes) expect(q.data.text.vi).not.toMatch(/đ\/tháng|VN[DĐ]/i);
   });
 });

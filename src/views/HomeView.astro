@@ -13,6 +13,7 @@ import ParentNote from '../components/ParentNote.astro';
 import ProofStrip from '../components/ProofStrip.astro';
 import Chooser from '../components/Chooser.astro';
 import ResultsWall from '../components/ResultsWall.astro';
+import Quotes from '../components/Quotes.astro';
 import TeacherCard from '../components/TeacherCard.astro';
 import OnlineSteps from '../components/OnlineSteps.astro';
 import Icon from '../components/Icon.astro';
@@ -110,6 +111,8 @@ const facts = [
     results={results}
     limit={6}
   />
+
+  <Quotes lang={lang} />
 
   {teachers.length > 0 && (
     <section class="section">

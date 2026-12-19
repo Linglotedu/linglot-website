@@ -45,9 +45,22 @@ export function withProvince(text: string, lang: Lang): string {
     : text.replace(/cấp tỉnh/, `tỉnh ${PROVINCE}`);
 }
 
-/** The big figure of a card: the overall score, or the prize. */
+const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+/** The CEFR level a Cambridge label names ("Cambridge C1 Advanced" → "C1"), or undefined. */
+export function cambridgeLevel(r: { exam: string; label: { vi: string } }): string | undefined {
+  return r.exam === 'cambridge' ? r.label.vi.match(/\b([ABC][12])\b/)?.[1] : undefined;
+}
+
+/** 0 for no level, then 1 (A1) to 6 (C2): a higher Cambridge level sorts first. */
+export function levelRank(r: { exam: string; label?: { vi: string } }): number {
+  const level = r.label && cambridgeLevel({ exam: r.exam, label: r.label });
+  return level ? CEFR.indexOf(level) + 1 : 0;
+}
+
+/** The big figure of a card: the overall score, the prize, or the level of a Cambridge certificate. */
 export function figureOf(r: ResultLike, lang: Lang): string {
-  return r.overall ?? (r.prize ? prizeName(r.prize, lang) : '');
+  return r.overall ?? (r.prize ? prizeName(r.prize, lang) : (cambridgeLevel(r) ?? ''));
 }
 
 /** The line above the figure: the label without the figure, with the province named ("HSG Toán tỉnh Nghệ An"). */
@@ -61,7 +74,7 @@ export function kickerOf(r: ResultLike, lang: Lang): string {
   const label = (lang === 'en' ? r.label.en : undefined) || r.label.vi;
   const figure = figureOf(r, lang);
   const bare = figure
-    ? label.replace(new RegExp(figure.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '').replace(/[\s,·–-]+$/, '').trim() || label
+    ? label.replace(new RegExp(figure.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '').replace(/\s{2,}/g, ' ').replace(/[\s,·–-]+$/, '').trim() || label
     : label;
   return isProvincial(r) ? withProvince(bare, lang) : bare;
 }

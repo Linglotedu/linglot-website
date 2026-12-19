@@ -182,6 +182,20 @@ export const statsSchema = z.object({
   ),
 });
 
+/**
+ * A parent's or student's own words, as the post showed them (D-056). `who` is the first name of the
+ * child ("Mẹ của Thùy Dương"), never a parent's surname. `result` is the child's result, e.g. "IELTS 7.0".
+ * Only a quote with consent is shown; a family that asks is removed by deleting the file.
+ */
+export const quoteSchema = z.object({
+  text: l10n,
+  who: l10n,
+  result: z.string().optional(),
+  sourceUrl: httpsUrl.optional(),
+  consent: z.boolean(),
+  order: z.number(),
+});
+
 export const faqSchema = z.object({
   q: l10n,
   a: l10n,

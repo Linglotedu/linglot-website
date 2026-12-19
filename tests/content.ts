@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { faqSchema, programmeSchema, resultSchema, statsSchema, teacherSchema } from '../src/content/schemas';
+import { faqSchema, programmeSchema, quoteSchema, resultSchema, statsSchema, teacherSchema } from '../src/content/schemas';
 import { published } from '../src/content/query';
 
 const dir = (n: string) => join(process.cwd(), 'src/content', n);
@@ -24,3 +24,5 @@ export const loadProgrammes = () =>
 export const loadFaq = () =>
   files('faq', /\.ya?ml$/).map((f) => ({ id: f.replace(/\.ya?ml$/, ''), data: faqSchema.parse(parse(readFileSync(join(dir('faq'), f), 'utf8'))) }));
 export const loadStats = () => statsSchema.parse(parse(readFileSync(join(dir('stats'), 'stats.yaml'), 'utf8'))).items;
+export const loadQuotes = () =>
+  published(files('quotes', /\.ya?ml$/).map((f) => ({ id: f.replace(/\.ya?ml$/, ''), data: quoteSchema.parse(parse(readFileSync(join(dir('quotes'), f), 'utf8'))) })));

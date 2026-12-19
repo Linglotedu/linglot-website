@@ -1,7 +1,7 @@
 import { parse } from 'yaml';
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
-import { faqSchema, makeSchemas, settingsSchema, statsSchema } from './content/schemas';
+import { faqSchema, makeSchemas, quoteSchema, settingsSchema, statsSchema } from './content/schemas';
 
 const settings = defineCollection({
   loader: file('src/content/settings/site.yaml', { parser: (t: string) => ({ site: parse(t) }) }),
@@ -33,4 +33,9 @@ const faq = defineCollection({
   schema: faqSchema,
 });
 
-export const collections = { settings, programmes, teachers, results, stats, faq };
+const quotes = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/quotes' }),
+  schema: quoteSchema,
+});
+
+export const collections = { settings, programmes, teachers, results, stats, faq, quotes };

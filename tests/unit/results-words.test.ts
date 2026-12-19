@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupTitle, kickerOf, prizeNoun, prizeShort, resultsOfTeacher, whenOf } from '../../src/lib/results';
+import { cambridgeLevel, figureOf, groupTitle, kickerOf, levelRank, prizeNoun, prizeShort, resultsOfTeacher, whenOf } from '../../src/lib/results';
 
 const toan = { exam: 'hsg-toan', date: '2026-12', prize: 'Giải Nhì', label: { vi: 'HSG Toán cấp tỉnh, Giải Nhì', en: 'Provincial Maths HSG, second prize' } };
 const ielts = { exam: 'ielts', date: '2026-08-08', overall: '8.0', label: { vi: 'IELTS 8.0', en: 'IELTS 8.0' } };
@@ -38,6 +38,30 @@ describe('result wording', () => {
     // One prize in a new year's group (final review FE-5).
     expect(prizeNoun('hsg-toan', 'en', 1)).toBe('Nghệ An provincial Maths HSG prize');
     expect(prizeNoun('hsg-toan', 'vi', 1)).toBe('giải HSG Toán tỉnh Nghệ An');
+  });
+});
+
+describe('Cambridge results (D-056)', () => {
+  const c1 = { exam: 'cambridge', date: '2026-09-12', label: { vi: 'Cambridge C1 Advanced', en: 'Cambridge C1 Advanced' } };
+  const b1 = { exam: 'cambridge', date: '2026-03-21', label: { vi: 'Cambridge B1 Preliminary', en: 'Cambridge B1 Preliminary' } };
+  it('shows the CEFR level as the figure and the exam name as the kicker, with no scale score', () => {
+    expect(cambridgeLevel(c1)).toBe('C1');
+    expect(figureOf(c1, 'vi')).toBe('C1');
+    expect(figureOf(b1, 'en')).toBe('B1');
+    expect(kickerOf(c1, 'vi')).toBe('Cambridge Advanced');
+    expect(kickerOf(b1, 'en')).toBe('Cambridge Preliminary');
+    expect(kickerOf({ ...b1, label: { vi: 'Cambridge B1 Preliminary' } }, 'en')).toBe('Cambridge');
+  });
+  it('has no level on other exams, and ranks a higher level first', () => {
+    expect(cambridgeLevel(ielts)).toBeUndefined();
+    expect(figureOf(ielts, 'vi')).toBe('8.0');
+    expect(levelRank(c1)).toBeGreaterThan(levelRank(b1));
+    expect(levelRank(ielts)).toBe(0);
+  });
+  it('shows the year, and the group has its own title', () => {
+    expect(whenOf(c1, 'vi')).toBe('2026');
+    expect(groupTitle('cambridge', false, 'vi')).toBe('Chứng chỉ Cambridge');
+    expect(groupTitle('cambridge', false, 'en')).toBe('Cambridge certificates');
   });
 });
 
