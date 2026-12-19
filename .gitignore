@@ -4,7 +4,7 @@ node_modules/
 .wrangler/
 .tools/
 .dev.vars
-# The centre's answers (fees, company details): kept on Tri's machine only (D-052)
+# The centre's answers live in D:\Linglot, outside the repo; this stops a copy being committed (D-052)
 docs/cau-hoi-cho-trung-tam.md
 docs/noi-bo/
 .env

@@ -514,3 +514,4 @@ Each entry: date, decision, why, alternatives considered.
 - Decision: `docs/cau-hoi-cho-trung-tam.md` is removed from the repository and listed in `.gitignore`, with `docs/noi-bo/` for other internal notes. The file now holds the centre's answers, including the fee table, and lives only in Tri's local checkout. Facts reach the site through the content files, as before; fee amounts never do.
 - Why: the repository is public. The centre's answers include fees, which the site deliberately does not publish, and company details that should appear only where the site shows them.
 - Alternatives: a private repository for internal documents (more to manage for one file). Earlier versions in the history held only the questions, so the history was not rewritten.
+- Update (same day): the file and its Word copy `cau-hoi-cho-trung-tam.docx` moved to `D:\Linglot\`, beside both projects, because Linglot-Automated uses the same facts.

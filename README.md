@@ -94,7 +94,7 @@ committed. The launch steps, with who does each, are in
 | Decisions (D-001…) | [`docs/decisions.md`](docs/decisions.md) |
 | Brand: logo, colours, type | [`docs/brand.md`](docs/brand.md) |
 | Staff guides (Vietnamese) | [`docs/huong-dan/`](docs/huong-dan/): editing, the lead list, launch |
-| Questions for the centre | `docs/cau-hoi-cho-trung-tam.md`: kept on Tri's machine only, git-ignored (D-052) |
+| Questions for the centre | `D:\Linglot\cau-hoi-cho-trung-tam.md` (+ `.docx`) on Tri's machine, shared with Linglot-Automated, not in the repo (D-052) |
 
 ## Rules that keep it honest
 
