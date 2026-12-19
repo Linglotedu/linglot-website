@@ -56,8 +56,7 @@ Web không đăng số tiền, chỉ ghi cách tính phí.
 
 ## 4. Giáo viên
 
-19. Web đang có hồ sơ (chưa hiện) của 4 thầy cô: Nguyễn Thu Hà, Lam Nhi, Thái Hữu Trí, Hương Giang. Với
-    mỗi thầy cô sẽ hiện trên web, cô gửi:
+19. Những thầy cô nào sẽ hiện trên web? Với mỗi thầy cô, cô gửi:
     - họ tên đầy đủ và vai trò;
     - dạy môn gì, những mã lớp nào (ví dụ B2.5, Toán 9.1);
     - bằng cấp, điểm IELTS (đủ 4 kỹ năng), giải thưởng, kèm năm;
@@ -121,3 +120,20 @@ Web không đăng số tiền, chỉ ghi cách tính phí.
 36. Phụ huynh hay hỏi điều gì mà cô thấy web nên có thêm? Còn gì cô muốn web nói mà danh sách này chưa
     hỏi?
 37. Linglot đang dùng những kênh nào (trang Facebook, Zalo OA, YouTube, TikTok…)? Gửi link từng kênh.
+
+## 11. Cô muốn web có thêm mục nào?
+
+38. Web hiện có: trang chủ, các chương trình học, học online, đội ngũ giáo viên, thành tích, hỏi đáp,
+    giới thiệu, liên hệ và form đăng ký kiểm tra trình độ. Cô đánh dấu những mục muốn thêm (chọn bao
+    nhiêu cũng được, mục nào chưa cần thì bỏ qua):
+    - [ ] Lịch khai giảng lớp mới
+    - [ ] Thông báo, tin tức của trung tâm (nghỉ lễ, sự kiện, kết quả thi mới)
+    - [ ] Góc học tập: bài viết mẹo học Tiếng Anh, Toán cho phụ huynh và học sinh
+    - [ ] Tài liệu miễn phí để tải về (đề mẫu, danh sách từ vựng…)
+    - [ ] Câu chuyện học sinh: hành trình của một em từ lúc vào Linglot đến khi đạt kết quả
+    - [ ] Video giới thiệu trung tâm hoặc đoạn ngắn của buổi học
+    - [ ] Ảnh hoạt động của lớp
+    - [ ] Bản đồ chỉ đường đến lớp học trực tiếp
+    - [ ] Tuyển giáo viên
+    - [ ] Mục khác (cô ghi ra):
+39. Trong những mục web đang có, mục nào cô thấy chưa cần hoặc muốn bỏ?
