@@ -436,6 +436,12 @@ Each entry: date, decision, why, alternatives considered.
 - Why: a readiness check of the live site found both at 360 px: the legal page scrolled sideways with a long email, and "· 2020" stood in a narrow column of its own when the credential text wrapped.
 - Alternatives: shortening what the centre may enter (the values are legal facts and must be written in full); stacking the legal list on phones (the two-column list reads well once a long value wraps).
 
+## D-040: A teacher's profile lists only results that name that teacher
+- Date: 2026-12-19
+- Decision: The results on a teacher's profile page are those whose `teacher` field is the teacher's file name (`resultsOfTeacher()` in src/lib/results.ts), none for a `publicSchool` teacher as before. A result's `classCode` matching one of the teacher's current classes no longer counts. AGENTS.md says the `teacher` field alone decides this.
+- Why: a class changes hands between years, so the class-code rule could credit a teacher with results of students another teacher taught.
+- Alternatives: keeping the class code with a year check (classes do not record which years a teacher taught them).
+
 ## D-043: Groups of 3–5 for every subject, read from the programmes
 - Date: 2026-12-19
 - Decision: All four programmes state `groupSize: "3–5"`. The class-size FAQ says every class, Maths and English, has 3–5 students. /ve-linglot no longer hard-codes "lớp Tiếng Anh cũng nhỏ": its "Lớp nhỏ" paragraph uses the same sentence as the home page's "Sĩ số" fact (`classSizeFact`), which now says "Mỗi lớp Toán và Tiếng Anh có 3–5 học sinh." when every programme of both subjects has the same size, and its facts card shows "Sĩ số" when the size is common. A dist test checks that every "N–M học sinh / students / classes of N–M" on any page is the size of some published programme.

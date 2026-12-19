@@ -1,8 +1,8 @@
 ---
 /**
  * One teacher's profile (spec §8.3): the card in full (every credential), the teacher's own
- * Markdown introduction on the Vietnamese page, results from their classes (none for a teacher who
- * also teaches at a public school, final review SPEC2-3), the form.
+ * Markdown introduction on the Vietnamese page, the results whose `teacher` field names them (none
+ * for a teacher who also teaches at a public school, final review SPEC2-3; D-040), the form.
  */
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
@@ -10,6 +10,7 @@ import TeacherCard from '../components/TeacherCard.astro';
 import ResultsWall from '../components/ResultsWall.astro';
 import FormSection from '../components/FormSection.astro';
 import { pagePath, teacherPath, type Lang } from '../i18n/routes';
+import { resultsOfTeacher } from '../lib/results';
 
 interface Props {
   lang: Lang;
@@ -20,9 +21,7 @@ const { lang, teacher } = Astro.props;
 const vi = lang === 'vi';
 const d = teacher.data;
 const role = (d.role[lang] ?? '').trim();
-const results = d.publicSchool
-  ? []
-  : (await getCollection('results')).filter((r) => r.data.teacher === teacher.id || (r.data.classCode && d.classes.includes(r.data.classCode)));
+const results = resultsOfTeacher(await getCollection('results'), teacher);
 // The introduction is written in Vietnamese only (the CMS field "Giới thiệu thêm", final review FE2-2).
 const Intro = vi && teacher.body?.trim() ? (await render(teacher as Parameters<typeof render>[0])).Content : undefined;
 ---
