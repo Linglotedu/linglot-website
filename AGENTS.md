@@ -75,7 +75,7 @@ anh Trí kèm thông báo lỗi.
 | Số liệu nổi bật (đầu trang chủ) | `src/content/stats/stats.yaml` | mỗi số phải có năm |
 | Liên hệ, Zalo, công ty, cách tính học phí, một buổi học (số phút, số buổi mỗi tuần) | `src/content/settings/site.yaml` | ô trống thì web không hiện khối đó |
 | Người sáng lập (`founder`, cả `founder.teacher`), địa chỉ và giờ mở cửa lớp trực tiếp (`offlineAddress`, `offlineHours`), năm thành lập và giấy phép giáo dục (`company.founded`, `company.licence`) | `src/content/settings/site.yaml` | để trống tới khi trung tâm xác nhận; tên người sáng lập chỉ điền khi cô đồng ý (mục 4) |
-| Sĩ số | trường `groupSize` của từng chương trình (ví dụ `"3–5"`) | trang chủ, Về Linglot, các trang chương trình và trang Đội ngũ tự lấy từ đây; câu hỏi `class-size.yaml` viết tay, sửa cùng lúc |
+| Sĩ số, hình thức lớp | câu hỏi `class-size.yaml`; trường `groupSize` của từng chương trình để trống | Linglot có kèm 1:1, nhóm 3–5, nhóm 10–15 và lớp 15–25, chọn theo nhu cầu của con (D-053). Khi `groupSize` trống, web nói về hình thức lớp (câu `CLASS_FORMATS` trong `src/lib/classes.ts`, viết trong mã). Chỉ điền `groupSize` khi mọi lớp của chương trình có cùng sĩ số, và báo anh Trí |
 | Mã lớp | trường `classCodes` của từng chương trình | thang A2 → C1 trên trang Tiếng Anh tự lấy từ đây; Toán chỉ hiện mã khi có từ hai mã trở lên |
 | Ảnh | `src/assets/uploads/` | tối đa khoảng 1600 px, dưới 4 MB |
 
@@ -250,8 +250,8 @@ lời được ghi vào đúng một chỗ dưới đây. Ghi đúng lời cô, 
 | Địa chỉ lớp học trực tiếp, giờ mở cửa | `site.yaml` | `offlineAddress`, `offlineHours` |
 | Một buổi học: số phút, nghỉ giữa giờ, số buổi mỗi tuần, cách chữa bài | `site.yaml` | `lesson.minutes`, `lesson.breakMinutes`, `lesson.perWeek`, `lesson.notes` |
 | Cách tính học phí (không bao giờ ghi giá tiền) | `site.yaml` | `fees.paymentModel`, `fees.makeup`, `fees.refund`, `fees.neverCharged` (sửa cả `faq/fees.yaml`: học phí tùy chương trình, số buổi, online hay trực tiếp, gửi học phí ngay trong ngày) |
-| Bố mẹ nhận được gì sau buổi học, bao lâu một lần (câu 7) | `src/content/faq/parent-updates.yaml` | `a` (đang ghi: sau mỗi buổi, thầy cô gửi nhận xét ngắn qua Zalo); tin nhắn mẫu ở trang chủ viết trong mã, xem dưới |
-| Sĩ số từng chương trình | `src/content/programmes/*.md` | `groupSize` (sửa cả `faq/class-size.yaml`) |
+| Bố mẹ nhận được gì sau buổi học, bao lâu một lần (câu 7) | `src/content/faq/parent-updates.yaml` | `a` (đang ghi: sau mỗi buổi, thầy cô gửi nhận xét trong nhóm Zalo; cập nhật hằng tuần; trường hợp cần thì nhắn riêng bố mẹ); tin nhắn mẫu ở trang chủ viết trong mã, xem dưới |
+| Sĩ số, hình thức lớp | `src/content/faq/class-size.yaml` | `a`; `groupSize` của chương trình để trống trừ khi mọi lớp của chương trình cùng sĩ số (D-053); câu `CLASS_FORMATS` viết trong mã, xem dưới |
 | Mã lớp đang mở | `src/content/programmes/*.md` | `classCodes` |
 | Giáo viên: vai trò, môn, lớp đang dạy, bằng cấp, số năm, lời giáo viên, ảnh | `src/content/teachers/<tên>.md` | `role`, `subjects`, `classes`, `credentials`, `yearsTeaching`, `voice`, `photo`; `draft: false` chỉ khi có **văn bản** đồng ý của chính giáo viên; giáo viên dạy trường công lập: `publicSchool: true` và hỏi anh Trí trước (mục 4) |
 | Thành tích: giáo viên dạy, đầu vào, mã lớp | `src/content/results/<tệp>.yaml` | `teacher`, `start`, `classCode`; sau đó sửa các con số tổng (mục 5) |
@@ -260,12 +260,22 @@ lời được ghi vào đúng một chỗ dưới đây. Ghi đúng lời cô, 
 Những điều sau đang **viết trong mã**, không có ô trong CMS. Nếu câu trả lời của cô khác, không tự sửa:
 báo anh Trí, kèm câu trả lời của cô.
 
-- Buổi kiểm tra trình độ dài khoảng **30–45 phút** (`src/components/LevelCheck.astro`, `src/i18n/ui.ts`,
-  `src/pages/lich-hoc.astro`, trang chủ, khung form; câu hỏi `level-check.yaml` cũng ghi số này).
-- Con được **học thử một buổi** khi lớp còn chỗ (`LevelCheck.astro`, `lich-hoc.astro`).
-- Lớp học online qua **Zoom** (nhiều trang và câu hỏi thường gặp, trong đó `zoom-account.yaml` và `sit-in.yaml`).
+- Buổi kiểm tra trình độ: **miễn phí, 60 phút, online hoặc trực tiếp, thầy cô Linglot ra đề, chấm và nhận xét**
+  (`src/components/LevelCheck.astro`, `FormSection.astro`, `TeacherWay.astro`, `src/i18n/ui.ts`,
+  `src/pages/lich-hoc.astro`, trang chủ; câu hỏi `level-check.yaml` cũng ghi điều này). Cách bố mẹ nhận kết
+  quả chưa được xác nhận nên web chưa ghi.
+- Con được **học thử một buổi, không mất phí**, khi lớp còn chỗ (`LevelCheck.astro`, `lich-hoc.astro`,
+  `FEE_FREE_CHECK` trong `src/lib/fees.ts`).
+- Lớp học online qua **Zoom hoặc Google Meet**; chỉ lớp Zoom được ghi là không cần tạo tài khoản (nhiều trang
+  và câu hỏi thường gặp, trong đó `zoom-account.yaml` và `sit-in.yaml`).
+- Sau mỗi buổi, thầy cô **gửi nhận xét trong nhóm Zalo** (trang chủ, Học online, Về Linglot, các trang
+  chương trình, `src/i18n/ui.ts`). Cập nhật hằng tuần và nhắn riêng chỉ ghi trong `parent-updates.yaml`.
+- **Giờ học xếp theo lịch của con** (ô “Lịch học” ở trang chủ, trang Lịch học). Số phút, số buổi mỗi tuần,
+  khung giờ và việc ghi hình buổi học chỉ nằm trong `lesson` của `site.yaml`.
+- **Hình thức lớp**: kèm 1:1, nhóm nhỏ 3–5 bạn, lớp đông hơn (`CLASS_FORMATS` trong `src/lib/classes.ts`,
+  trang Toán, Về Linglot).
 - Giờ gọi điện **8h–22h** (trang Liên hệ, form; cùng giờ với lời hẹn trả lời `replyPromise`).
-- **Tin nhắn mẫu sau buổi học** ở trang chủ (`src/components/ParentNote.astro`).
+- **Nhận xét mẫu trong nhóm Zalo sau buổi học** ở trang chủ và trang Học online (`src/components/ParentNote.astro`, chữ trong `src/i18n/ui.ts`).
 - Hộp thư nhận email báo đăng ký và email tuần (`ALERT_TO` và `send_email` trong `wrangler.jsonc`).
 
 ## 5. Con số tổng: sửa ở đâu khi thêm hoặc gỡ thành tích
@@ -287,9 +297,9 @@ chuyển số liệu sang năm mới. Những chỗ viết tay sau thì phải s
   `ielts.md` (“có bạn đạt 9.0 kỹ năng Đọc” / “one of them with 9.0 in Reading”): gỡ kết quả có điểm
   Đọc đó thì sửa hoặc bỏ cả câu này (`npm run verify` báo khi không còn kết quả nào có điểm Đọc đó).
 
-Sĩ số lớp Toán (`groupSize` của `toan.md`, “3–5”) còn được viết trong tiêu đề và phần giới thiệu trang
-Toán và trong câu hỏi về sĩ số; `npm run verify` báo khi chúng lệch nhau. Đổi sĩ số Toán là việc của
-anh Trí.
+Sĩ số: không chương trình nào ghi `groupSize` (D-053). Mọi con số sĩ số trên web (“3–5 bạn”) phải là
+`groupSize` của một chương trình hoặc một hình thức lớp trong `CLASS_FORMAT_SIZES` (`src/lib/classes.ts`);
+`npm run verify` báo khi lệch, và báo khi một trang ghi “mỗi lớp 3–5”. Đổi sĩ số là việc của anh Trí.
 
 Chỉ đếm giải **cấp tỉnh** (có chữ “cấp tỉnh” trong tên kết quả; trên trang hiện là “tỉnh Nghệ An”). Khi bắt đầu một năm mới, đổi `period`
 của số liệu sang năm mới cùng lúc với con số và diễn giải; các câu tự đếm sẽ theo năm đó.
