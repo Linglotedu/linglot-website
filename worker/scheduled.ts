@@ -3,12 +3,14 @@
  *  - leads not enrolled are deleted 365 days after they came in (spec §11.3, privacy page);
  *  - beacon events are deleted after 400 days, hashed-IP rate rows after a day;
  *  - a digest email lists leads still "new" after 12 hours. No email when there are none;
- *  - in enrolment season, an email when no lead has come in for 48 hours (spec §14), so a broken
- *    form or a dead link in a Facebook post is noticed within two days.
+ *  - in enrolment season, an email when no real (not suspect) lead has come in for 48 hours
+ *    (spec §14, D-042), so a broken form or a dead link in a Facebook post is noticed within two days;
+ *  - every Monday, a heartbeat with the week's counts (D-041), sent even when they are zero, so
+ *    the staff notice when alert emails stop arriving.
  */
 import { SITE_ORIGIN } from '../src/i18n/routes';
 import type { Env } from './env';
-import { digest, sendMail, vnTime, type DigestRow } from './mail';
+import { digest, sendMail, vnTime, weekly, type DigestRow } from './mail';
 
 const DAY = 86_400_000;
 
@@ -34,6 +36,26 @@ export async function runDaily(env: Env, now = Date.now()): Promise<void> {
     }
   }
   await quietAlert(env, now);
+  await heartbeat(env, now);
+}
+
+/** Monday in Vietnam time (the cron runs at 07:00 there). */
+const isMonday = (now: number) => new Date(now + 7 * 3600_000).getUTCDay() === 1;
+
+/** The weekly heartbeat (D-041): counts only, every Monday, zero or not. */
+async function heartbeat(env: Env, now: number): Promise<void> {
+  if (!isMonday(now)) return;
+  try {
+    const week = await env.DB.prepare(
+      'SELECT COUNT(*) AS total, COALESCE(SUM(suspect), 0) AS suspect FROM leads WHERE created_at >= ? AND created_at < ?',
+    )
+      .bind(now - 7 * DAY, now)
+      .first<{ total: number; suspect: number }>();
+    const open = await env.DB.prepare(`SELECT COUNT(*) AS n FROM leads WHERE status = 'new'`).first<{ n: number }>();
+    await sendMail(env, weekly({ total: week?.total ?? 0, suspect: week?.suspect ?? 0, open: open?.n ?? 0 }, SITE_ORIGIN, now));
+  } catch (e) {
+    console.error('weekly heartbeat failed:', String(e));
+  }
 }
 
 /**
@@ -46,17 +68,18 @@ const H = 3600_000;
 /**
  * "0 leads in 48 h" in season: one email when the newest lead turns 48 hours old (the first run
  * between 48 and 72 hours), then a reminder each Monday while it stays quiet. Nothing before the
- * first lead ever, so an unlaunched site sends no alerts.
+ * first lead ever, so an unlaunched site sends no alerts. Suspect leads do not count (D-042): a bot
+ * filling the form would otherwise hide a form that real parents can no longer send.
  */
 async function quietAlert(env: Env, now: number): Promise<void> {
   const vn = new Date(now + 7 * H);
   if (!SEASON.has(vn.getUTCMonth() + 1)) return;
-  const row = await env.DB.prepare('SELECT MAX(created_at) AS last FROM leads').first<{ last: number | null }>();
+  const row = await env.DB.prepare('SELECT MAX(created_at) AS last FROM leads WHERE suspect = 0').first<{ last: number | null }>();
   const last = row?.last;
   if (!last) return;
   const quiet = now - last;
   if (quiet < 48 * H) return;
-  if (quiet >= 72 * H && vn.getUTCDay() !== 1) return;
+  if (quiet >= 72 * H && !isMonday(now)) return;
   try {
     await sendMail(env, {
       subject: 'Không có đăng ký nào từ website trong 2 ngày',

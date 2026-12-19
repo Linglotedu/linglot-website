@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import worker from '../../worker/index';
 import type { Env } from '../../worker/env';
 import { fakeMail } from './helpers';
+import { vnTime as vnTimeOf } from '../../worker/mail';
 
 const DAY = 86_400_000;
 
@@ -51,8 +52,10 @@ describe('scheduled()', () => {
     await addLead('done', 20 * 3600_000, 'contacted', '0912345678');
     const mail = fakeMail();
     await runCron({ MAIL: mail as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' });
-    expect(mail.send).toHaveBeenCalledTimes(1);
-    const m = mail.send.mock.calls[0][0] as { subject: string; text: string };
+    // On a Monday the weekly heartbeat goes out as well (D-041).
+    const sent = mail.send.mock.calls.map((c) => c[0] as { subject: string; text: string }).filter((m) => !m.subject.startsWith('Tuần qua'));
+    expect(sent).toHaveLength(1);
+    const m = sent[0];
     expect(m.text).toContain('0869 026 403');
     expect(m.text).toContain('Phụ huynh waiting');
     expect(m.text).not.toContain('Phụ huynh fresh');
@@ -64,7 +67,7 @@ describe('scheduled()', () => {
     await addLead('fresh', 2 * 3600_000);
     const mail = fakeMail();
     await runCron({ MAIL: mail as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' });
-    expect(mail.send).not.toHaveBeenCalled();
+    expect(mail.send.mock.calls.filter((c) => !(c[0] as { subject: string }).subject.startsWith('Tuần qua'))).toEqual([]);
   });
 });
 
@@ -75,11 +78,11 @@ describe('the "no leads for 48 hours" alert (spec §14, enrolment season)', asyn
   const FEB = Date.UTC(2027, 1, 10, 0, 0);
   const SEP = Date.UTC(2027, 8, 14, 0, 0);
   const MON = Date.UTC(2027, 1, 15, 0, 0);
-  const at = async (id: string, t: number) =>
+  const at = async (id: string, t: number, suspect = 0) =>
     env.DB.prepare(
-      `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_text_version, status, updated_at)
-       VALUES (?, ?, 'PH', '0961704435', 8, 'vi', 1, '2026-12-18', 'contacted', ?)`,
-    ).bind(id, t, t).run();
+      `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_text_version, status, updated_at, suspect)
+       VALUES (?, ?, 'PH', '0961704435', 8, 'vi', 1, '2026-12-18', 'contacted', ?, ?)`,
+    ).bind(id, t, t, suspect).run();
   const mailEnv = () => {
     const mail = fakeMail();
     return { mail, env: { ...env, MAIL: mail as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' } as Env };
@@ -116,6 +119,77 @@ describe('the "no leads for 48 hours" alert (spec §14, enrolment season)', asyn
     await runDaily(e, FEB);
     expect(subjects(mail)).toEqual([]);
     await runDaily(e, MON);
+    expect(subjects(mail).filter((s) => !s.startsWith('Tuần qua'))).toEqual(['Không có đăng ký nào từ website trong 2 ngày']);
+  });
+
+  it('does not count suspect leads: spam in the last 48 hours does not hide a quiet form (D-042)', async () => {
+    await at('real', FEB - 50 * H);
+    await at('bot', FEB - 2 * H, 1);
+    const { mail, env: e } = mailEnv();
+    await runDaily(e, FEB);
     expect(subjects(mail)).toEqual(['Không có đăng ký nào từ website trong 2 ngày']);
+    expect((mail.send.mock.calls[0][0] as { text: string }).text).toContain(vnTimeOf(FEB - 50 * H));
+  });
+
+  it('stays quiet while only suspect leads have ever come in', async () => {
+    await at('bot', FEB - 50 * H, 1);
+    const { mail, env: e } = mailEnv();
+    await runDaily(e, FEB);
+    expect(subjects(mail)).toEqual([]);
+  });
+});
+
+describe('the Monday heartbeat (D-041)', async () => {
+  const { runDaily } = await import('../../worker/scheduled');
+  const H = 3600_000;
+  // 07:00 Vietnam time = 00:00 UTC. Monday 15 Feb 2027 and the Tuesday after it.
+  const MON = Date.UTC(2027, 1, 15, 0, 0);
+  const TUE = MON + 24 * H;
+  // 23:30 UTC Sunday is already 06:30 Monday in Vietnam.
+  const SUN_UTC_MON_VN = Date.UTC(2027, 1, 14, 23, 30);
+  const lead = async (id: string, t: number, opts: { suspect?: number; status?: string } = {}) =>
+    env.DB.prepare(
+      `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_text_version, status, updated_at, suspect)
+       VALUES (?, ?, 'Nguyễn Thị Lan', '0912345678', 8, 'vi', 1, '2026-12-18', ?, ?, ?)`,
+    ).bind(id, t, opts.status ?? 'contacted', t, opts.suspect ?? 0).run();
+  const mailEnv = () => {
+    const mail = fakeMail();
+    return { mail, env: { ...env, MAIL: mail as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' } as Env };
+  };
+  const weeklyOf = (mail: ReturnType<typeof fakeMail>) =>
+    mail.send.mock.calls.map((c) => c[0] as { subject: string; text: string; to: string }).filter((m) => m.subject.startsWith('Tuần qua'));
+
+  it('sends the week’s counts to ALERT_TO on Monday, with the staff link and no personal data', async () => {
+    await lead('a', MON - 2 * DAY, { status: 'new' });
+    await lead('b', MON - 3 * DAY, { suspect: 1 });
+    await lead('c', MON - 6 * DAY);
+    await lead('old-open', MON - 9 * DAY, { status: 'new' });
+    const { mail, env: e } = mailEnv();
+    await runDaily(e, MON);
+    const w = weeklyOf(mail);
+    expect(w).toHaveLength(1);
+    expect(w[0].to).toBe('staff@example.com');
+    expect(w[0].subject).toBe('Tuần qua: 3 đăng ký mới (1 nghi spam), 2 chưa liên hệ');
+    expect(w[0].text).toContain('https://linglot.vn/staff/leads');
+    for (const personal of ['Nguyễn Thị Lan', '0912', '912 345']) expect(w[0].subject + w[0].text).not.toContain(personal);
+  });
+
+  it('is sent even when every count is zero', async () => {
+    const { mail, env: e } = mailEnv();
+    await runDaily(e, MON);
+    expect(weeklyOf(mail).map((m) => m.subject)).toEqual(['Tuần qua: 0 đăng ký mới (0 nghi spam), 0 chưa liên hệ']);
+  });
+
+  it('goes by the Vietnam day, and is not sent on other days', async () => {
+    const { mail, env: e } = mailEnv();
+    await runDaily(e, TUE);
+    expect(weeklyOf(mail)).toEqual([]);
+    await runDaily(e, SUN_UTC_MON_VN);
+    expect(weeklyOf(mail)).toHaveLength(1);
+  });
+
+  it('a failing send is logged, never thrown', async () => {
+    const e = { ...env, MAIL: { send: async () => { throw new Error('mail down'); } } as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' } as Env;
+    await expect(runDaily(e, MON)).resolves.toBeUndefined();
   });
 });
