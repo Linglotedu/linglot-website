@@ -167,7 +167,7 @@ jobs:
           done
           echo "This commit contains every commit that is live."
       - if: steps.ready.outputs.ready == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -268,7 +268,7 @@ jobs:
             *) echo "::error title=Deploy stopped::The $ENV_NAME environment has no required reviewer, so code would go live unreviewed. Do docs/huong-dan/trien-khai.md, step 1, then re-run."; exit 1 ;;
           esac
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
