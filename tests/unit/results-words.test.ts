@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupTitle, ieltsIntro, kickerOf, prizeNoun, prizeShort, whenOf } from '../../src/lib/results';
+import { groupTitle, ieltsIntro, kickerOf, prizeNoun, prizeShort, resultsOfTeacher, whenOf } from '../../src/lib/results';
 
 const toan = { exam: 'hsg-toan', date: '2026-12', prize: 'Giải Nhì', label: { vi: 'HSG Toán cấp tỉnh, Giải Nhì', en: 'Provincial Maths HSG, second prize' } };
 const ielts = { exam: 'ielts', date: '2026-08-08', overall: '8.0', label: { vi: 'IELTS 8.0', en: 'IELTS 8.0' } };
@@ -48,5 +48,20 @@ describe('ieltsIntro (CONTENT-3-7)', () => {
       'Điểm IELTS của học sinh Linglot, đủ từng kỹ năng Nghe, Đọc, Viết, Nói, kèm tháng thi.',
     );
     expect(ieltsIntro([{ exam: 'ielts', date: '2026-08', scores: s }, { exam: 'ielts', date: '2027' }])).toBe('Điểm IELTS của học sinh Linglot, kèm năm thi.');
+  });
+});
+
+describe('results on a teacher profile (D-040)', () => {
+  const results = [
+    { id: 'a', data: { teacher: 'co-ha', classCode: 'C1.1' } },
+    { id: 'b', data: { classCode: 'C1.1' } },
+    { id: 'c', data: { teacher: 'lam-nhi', classCode: 'C1.1' } },
+  ];
+  it('lists only results whose teacher field names the teacher, never by class code alone', () => {
+    expect(resultsOfTeacher(results, { id: 'co-ha', data: {} }).map((r) => r.id)).toEqual(['a']);
+    expect(resultsOfTeacher(results, { id: 'huong-giang', data: {} })).toEqual([]);
+  });
+  it('lists none for a teacher who also teaches at a public school', () => {
+    expect(resultsOfTeacher(results, { id: 'co-ha', data: { publicSchool: true } })).toEqual([]);
   });
 });
