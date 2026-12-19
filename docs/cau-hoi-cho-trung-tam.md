@@ -1,86 +1,112 @@
 # Thông tin cần cho website linglot.vn
 
-Cô trả lời ngắn gọn, gạch đầu dòng là được. Câu nào chưa có thì bỏ trống. Ba câu có dấu ★ cần trước.
+Cô trả lời ngắn gọn, gạch đầu dòng là được. Câu nào chưa có thì bỏ trống. Câu có dấu ★ cần có trước khi
+đăng link website lên Facebook và Zalo.
+
+Với những câu ghi "Web đang ghi…", cô chỉ cần trả lời "đúng", hoặc sửa lại câu đó cho đúng.
 
 ## 1. Chương trình và lớp học
 
-1. ★ **Các chương trình đang mở.** Mỗi chương trình ghi tên, dành cho học sinh lớp mấy và mục tiêu.
-   Ví dụ: "Toán 9 luyện thi vào 10 và chuyên, lớp 9"; "Tiếng Anh B2, lớp 7–9, theo chuẩn Cambridge";
-   "IELTS, lớp 9–12".
-2. ★ **Sĩ số mỗi lớp.** Lớp Toán bao nhiêu em? Lớp Tiếng Anh bao nhiêu em? Lớp online và lớp trực
-   tiếp có khác nhau không?
-3. **Thời lượng và lịch.** Mỗi buổi bao nhiêu phút, mỗi tuần mấy buổi? Thường mở lớp vào những khung
-   giờ nào?
-4. **Học online.** Dùng Zoom hay Google Meet? Có ghi hình buổi học không? Học sinh nghỉ thì học bù
-   thế nào? Với lớp Toán online: thầy cô xem bài con làm trên giấy bằng cách nào (con giơ vở lên
-   camera, chụp ảnh gửi nhóm lớp, viết trên bảng chung…) và chữa bài cho con ra sao? Nếu con mất
-   tập trung, hoặc nhút nhát, ngại bật mic trong giờ online, thầy cô làm gì?
-5. ★ **Kiểm tra trình độ.** Có miễn phí không? Làm online hay trực tiếp, mất bao lâu, ai kiểm tra?
-   Xong rồi phụ huynh nhận được gì?
-6. **Học thử.** Có cho học thử không? Mấy buổi, có mất phí không?
-7. **Cập nhật cho phụ huynh.** Phụ huynh nhận được gì và bao lâu một lần (nhận xét sau buổi, điểm
-   kiểm tra...)? Gửi qua đâu? Cô gửi kèm 1 tin nhắn mẫu đã che tên học sinh.
+1. **Chương trình và mã lớp.** Web đang có 4 chương trình: Tiếng Anh theo trình độ (Cambridge), Thi
+   chuyên và HSG Tiếng Anh, IELTS, Toán. Các mã lớp đang ghi: A2, B1.7, B2.5, B2.7, B2.10, C1.1,
+   Toán 9.1. Còn thiếu hay thừa chương trình, mã lớp nào? Mỗi lớp dành cho học sinh lớp mấy?
+2. **Môn nào học trực tiếp.** Những chương trình nào có lớp học trực tiếp ở Vinh, chương trình nào chỉ
+   học online?
+3. **Thời lượng và lịch.** Mỗi buổi bao nhiêu phút? Giữa buổi có nghỉ không, mấy phút? Mỗi tuần mấy
+   buổi? Môn Toán, Tiếng Anh và IELTS có khác nhau không? Thường mở lớp vào những khung giờ nào?
+4. **Học online.** Web đang ghi: "Lớp học qua Zoom, con không cần tạo tài khoản." Đúng không? Có ghi
+   hình buổi học không? Con nghỉ thì học bù thế nào? Với lớp Toán online: thầy cô xem bài con làm
+   trên giấy bằng cách nào (con giơ vở lên camera, chụp ảnh gửi nhóm lớp, viết trên bảng chung…) và
+   chữa bài cho con ra sao? Nếu con nhút nhát, ngại bật mic, thầy cô làm gì?
+5. ★ **Kiểm tra trình độ.** Web đang ghi: "Kiểm tra trình độ miễn phí, khoảng 30–45 phút qua Zoom, kết
+   quả gửi bố mẹ qua Zalo." Đúng không? Ai là người kiểm tra?
+6. ★ **Học thử.** Web đang ghi: "Nếu lớp còn chỗ, con có thể học thử một buổi trước." Đúng không? Học
+   thử có mất phí không?
+7. ★ **Nhận xét sau buổi học.** Web đang ghi: "Sau mỗi buổi học, thầy cô nhắn bố mẹ qua Zalo: con học
+   gì, làm tốt phần nào, cần ôn gì." Đúng không? Cô gửi kèm 1 tin nhắn mẫu đã che tên học sinh.
+8. **Bài tập về nhà.** Mỗi tuần con có bài tập về nhà không, khoảng bao lâu?
+9. **Vào lớp giữa khóa.** Học sinh có vào lớp giữa khóa được không?
 
 ## 2. Học phí
 
 Web không đăng số tiền, chỉ ghi cách tính phí.
 
-8. Học phí đóng theo tháng hay theo khóa? Mức phí phụ thuộc vào những gì (môn, số buổi mỗi tuần,
-   online hay trực tiếp...)?
-9. Có khoản nào không thu thêm không (tài liệu, kiểm tra trình độ...)? Học sinh nghỉ giữa chừng thì
-   trung tâm xử lý học phí thế nào?
+10. Học phí đóng theo tháng hay theo khóa? Mức phí phụ thuộc vào những gì (môn, số buổi mỗi tuần,
+    online hay trực tiếp...)?
+11. Có khoản nào không thu thêm không (tài liệu, kiểm tra trình độ...)? Học sinh nghỉ giữa chừng thì
+    trung tâm xử lý học phí thế nào?
 
-## 3. Địa điểm và liên hệ
+## 3. Địa điểm, liên hệ, công ty
 
-10. Địa chỉ lớp học trực tiếp, ghi theo tên mới sau sáp nhập (kèm tên cũ nếu phụ huynh quen gọi).
-    Giờ mở cửa.
-11. Số Zalo và số điện thoại sẽ đăng trên web. Có phải là 2 số 096 170 44 35 và 0869 026 403 không?
-    Số nào là số Zalo?
-12. Email nhận thông báo khi có phụ huynh để lại số trên web.
-13. Tên công ty đầy đủ, mã số thuế, nơi cấp đăng ký kinh doanh (ghi như trên giấy chứng nhận), địa chỉ
-    đăng ký kinh doanh, để ghi ở cuối trang web và trang Thông tin pháp lý.
+12. Địa chỉ lớp học trực tiếp, ghi theo tên mới sau sáp nhập (kèm tên cũ nếu phụ huynh quen gọi). Giờ
+    mở cửa.
+13. ★ **Số Zalo và số điện thoại.** Có phải là 2 số 096 170 44 35 và 0869 026 403 không? Số nào là số
+    Zalo? Số Zalo đó là Zalo cá nhân, Zalo Business hay Zalo OA (nếu là OA, gửi link OA)?
+14. ★ **Email đăng trên web** để phụ huynh liên hệ và gửi yêu cầu về thông tin cá nhân. Dùng
+    lienhe@linglot.vn được không (thư gửi về Gmail của Linglot)?
+15. **Email nhận báo đăng ký.** Hiện mỗi phụ huynh để lại số, web gửi email báo về Gmail của Linglot.
+    Còn ai cần nhận email này nữa không (ghi từng địa chỉ)? Ai là người gọi hoặc nhắn Zalo lại cho phụ
+    huynh?
+16. ★ **Công ty.** Tên công ty đầy đủ, mã số thuế, nơi cấp đăng ký kinh doanh, ngày cấp lần đầu, địa chỉ
+    đăng ký kinh doanh, người đại diện theo pháp luật (họ tên, chức danh), ghi như trên giấy chứng
+    nhận.
+17. **Giấy phép hoạt động giáo dục:** số, ngày cấp, cơ quan cấp (để ghi ở trang Thông tin pháp lý).
+18. Linglot thành lập năm nào?
 
 ## 4. Giáo viên
 
-14. Mỗi thầy cô xuất hiện trên web, cô gửi:
-    - họ tên và vai trò;
-    - dạy môn gì, lớp nào;
+19. Web đang có hồ sơ (chưa hiện) của 4 thầy cô: Nguyễn Thu Hà, Lam Nhi, Thái Hữu Trí, Hương Giang. Với
+    mỗi thầy cô sẽ hiện trên web, cô gửi:
+    - họ tên đầy đủ và vai trò;
+    - dạy môn gì, những mã lớp nào (ví dụ B2.5, Toán 9.1);
     - bằng cấp, điểm IELTS (đủ 4 kỹ năng), giải thưởng, kèm năm;
     - số năm dạy học;
     - 2–3 câu thầy cô tự viết về cách mình dạy;
-    - 1 ảnh chân dung rõ mặt, nền sáng.
+    - 1 ảnh chân dung rõ mặt, nền sáng;
+    - thầy cô có đang dạy ở trường công lập không;
+    - thầy cô đã đọc và đồng ý (bằng tin nhắn hoặc văn bản) với nội dung hồ sơ chưa.
 
 ## 5. Thành tích
 
-15. Danh sách thành tích. Mỗi dòng ghi:
-    - tên học sinh;
-    - trường;
+20. Thành tích mới. Mỗi dòng ghi:
+    - tên học sinh, trường;
     - kỳ thi và kết quả (IELTS ghi đủ 4 kỹ năng);
     - ngày thi hoặc năm;
-    - thầy cô dạy;
-    - link bài Facebook nếu có;
-    - (sau này, khi website có phần hiện ảnh nhỏ cạnh kết quả: ảnh bảng điểm hoặc giấy chứng nhận đã
-      che ngày sinh và số báo danh. Hiện chưa cần gửi.)
+    - mã lớp ở Linglot và thầy cô dạy;
+    - con vào Linglot ở trình độ nào, từ khi nào (ví dụ B1, tháng 9/2025);
+    - link bài Facebook nếu có.
 
-    Ví dụ: *Nguyễn Chương – THPT ... – IELTS 8.0 (L 8.5, R 9.0, W 7.0, S 7.0) – 08/08/2026 – link FB.*
-16. Tổng số giải theo từng năm học. Ví dụ: "Năm học 2025–2026: 12 giải HSG Toán cấp tỉnh (… Nhất,
-    … Nhì, … Ba)".
+    Ví dụ: *Nguyễn Chương – THPT ... – IELTS 8.0 (L 8.5, R 9.0, W 7.0, S 7.0) – 08/08/2026 – lớp C1.1,
+    cô ... – vào Linglot ở B2, tháng 9/2025 – link FB.*
+21. Với các thành tích đang có trên web (trang Thành tích): mỗi em do thầy cô nào dạy, học mã lớp nào,
+    và vào Linglot ở trình độ nào. Hai em Nguyễn Chương và Nguyễn Hoàng (IELTS) học trường nào?
+22. Tổng số giải theo từng năm học. Ví dụ: "Năm học 2025–2026: 12 giải HSG Toán cấp tỉnh (… Nhất, …
+    Nhì, … Ba)".
 
 ## 6. Hỏi đáp
 
-17. 5–10 câu phụ huynh hay hỏi nhất khi nhắn Zalo, kèm câu trả lời trung tâm vẫn dùng.
+23. 5–10 câu phụ huynh hay hỏi nhất khi nhắn Zalo, kèm câu trả lời trung tâm vẫn dùng.
+24. Thường mất bao lâu để con lên một trình độ (ví dụ từ B1 lên B2)?
 
-## 7. Hình ảnh
+## 7. Hình ảnh và lời phụ huynh
 
-18. 3–5 ảnh chụp màn hình buổi học online thật, và một đoạn video ngắn khoảng 1 phút nếu có.
-19. Ảnh lớp học trực tiếp, ảnh trung tâm, và file logo gốc (file vector hoặc ảnh chất lượng cao nhất
+25. 3–5 ảnh chụp màn hình buổi học online thật, và một đoạn video ngắn khoảng 1 phút nếu có.
+26. Ảnh lớp học trực tiếp, ảnh trung tâm, và file logo gốc (file vector hoặc ảnh chất lượng cao nhất
     đang có).
+27. 1–2 câu phụ huynh hoặc học sinh đã nói về Linglot mà gia đình đồng ý cho đăng (ghi ai nói, con học
+    lớp nào, đăng tên đầy đủ hay chữ cái đầu).
 
 ## 8. Người sáng lập
 
-20. Cô có đồng ý để website nêu tên cô là người sáng lập không? Nếu đồng ý: phụ huynh thường gọi cô
-    thế nào (ví dụ “Cô Hà”), vai trò của cô (ví dụ người sáng lập, dạy Tiếng Anh), và một câu cô tự
+28. ★ Cô có đồng ý để website nêu tên cô là người sáng lập không? Nếu đồng ý: phụ huynh thường gọi cô
+    thế nào (ví dụ "Cô Hà"), vai trò của cô (ví dụ người sáng lập, dạy Tiếng Anh), và một câu cô tự
     viết về cách Linglot dạy.
-21. Tin nhắn Zalo của phụ huynh có phải chính cô trả lời không? (Nếu đúng, trang cảm ơn sẽ ghi “cô Hà
-    sẽ nhắn Zalo” thay cho “Linglot sẽ nhắn Zalo”.)
-22. Linglot thành lập năm nào?
+29. Tin nhắn Zalo của phụ huynh có phải chính cô trả lời không?
+
+## 9. Tài khoản
+
+30. Email của cô, và email của những người trả lời phụ huynh, để đăng nhập trang xem danh sách đăng
+    ký (đăng nhập bằng mã gửi qua email).
+31. Cô có tài khoản GitHub chưa? Nếu có, gửi anh Trí tên tài khoản. Cô sửa nội dung web trên máy tính
+    hay điện thoại?
+32. Phụ huynh thường liên hệ đăng ký nhiều nhất vào những tháng nào trong năm?
