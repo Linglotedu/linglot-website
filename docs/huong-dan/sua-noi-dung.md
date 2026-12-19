@@ -33,8 +33,10 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 2. Khi anh Trí đã cài “Sveltia CMS Additions” (xem `trien-khai.md`), bấm **Đăng nhập**, nhập tên đăng
    nhập và mật khẩu anh Trí cấp. Lần đầu, CMS yêu cầu đặt mật khẩu mới, ít nhất 12 ký tự.
    Trước khi có Additions: bấm **Đăng nhập bằng mã truy cập** và dán mã truy cập GitHub cô tự tạo
-   (cách tạo: `trien-khai.md`, bước 7) (loại “Fine-grained”, chỉ cho kho `Linglotedu/linglot-website`, quyền **Contents: Read and
-   write**). Nút “Đăng nhập bằng GitHub” chưa dùng được.
+   (loại “Fine-grained”, chủ sở hữu `Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read
+   and write**; cách tạo: `trien-khai.md`, bước 7). Mã này chỉ dùng được khi tài khoản GitHub của cô
+   đã là **thành viên của tổ chức Linglotedu** (anh Trí mời, cô bấm nhận lời mời trong email); mời
+   làm cộng tác viên của kho thì không đủ. Nút “Đăng nhập bằng GitHub” chưa dùng được.
 3. Giao diện tự hiện tiếng Việt nếu trình duyệt dùng tiếng Việt. Nếu đang là tiếng Anh: bấm ảnh đại
    diện góc trên bên phải → **Settings** → **Language** → **Tiếng Việt**.
 
