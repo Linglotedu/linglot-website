@@ -20,5 +20,7 @@ describe('click locations', () => {
       for (const m of readFileSync(f, 'utf8').matchAll(/\bloc(?:=|:\s*)['"]([a-z]+)['"]/g)) if (!LOCATIONS.has(m[1])) missing.push(`${f}: ${m[1]}`);
     }
     expect(missing).toEqual([]);
-  });
+    // 30 s: inside sample-edits.test.ts this scans a fresh temporary copy of src/, which on Windows
+    // (file scanning on new files) took over the default 5 s although it takes 45 ms on its own.
+  }, 30_000);
 });
