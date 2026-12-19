@@ -69,14 +69,26 @@ interface SizedProgramme {
   order: number;
 }
 
+/** The size every programme states, when they all state the same one; else undefined (D-043). */
+export function commonGroupSize(programmes: Array<{ groupSize?: string }>): string | undefined {
+  const sizes = new Set(programmes.map((p) => p.groupSize?.trim() ?? ''));
+  const [only] = [...sizes];
+  return programmes.length > 0 && sizes.size === 1 && only ? only : undefined;
+}
+
 /**
  * The home page's "Sĩ số" fact (final review FE3-3), one sentence per subject, Maths first: the
  * subject's size when every programme of it has the same one, otherwise one sentence per sized
  * programme by name ("Lớp IELTS: 4–6 học sinh."). The "small too, we confirm on Zalo" sentence
- * appears only while no English programme states a size.
+ * appears only while no English programme states a size. When every programme of both subjects
+ * has the same size, one sentence says so (D-043).
  */
 export function classSizeFact(programmes: SizedProgramme[], lang: 'vi' | 'en'): string {
   const vi = lang === 'vi';
+  // One size for every class of both subjects (D-043): one sentence.
+  const common = commonGroupSize(programmes);
+  if (common && new Set(programmes.map((p) => p.subject)).size > 1)
+    return vi ? `Mỗi lớp Toán và Tiếng Anh có ${common} học sinh.` : `Maths and English classes have ${common} students each.`;
   const subjectName = (x: 'english' | 'maths') => (vi ? (x === 'maths' ? 'Toán' : 'Tiếng Anh') : x === 'maths' ? 'Maths' : 'English');
   const line = (name: string, size: string) => (vi ? `Lớp ${name}: ${size} học sinh.` : `${name}: ${size} students per class.`);
   const out: string[] = [];

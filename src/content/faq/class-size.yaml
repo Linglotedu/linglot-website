@@ -2,7 +2,7 @@ q:
   vi: "Mỗi lớp có bao nhiêu học sinh?"
   en: "How many students are in a class?"
 a:
-  vi: "Lớp Toán có 3–5 học sinh. Lớp Tiếng Anh cũng là lớp nhỏ; sĩ số cụ thể của từng lớp, Linglot báo khi bố mẹ nhắn Zalo."
-  en: "Maths classes have 3–5 students. English classes are small too; we confirm the exact size of each class when you message us on Zalo."
+  vi: "Mỗi lớp có 3–5 học sinh, cả lớp Toán và lớp Tiếng Anh. Lớp ít người nên buổi nào thầy cô cũng nghe được con nói và xem được bài con làm."
+  en: "Every class has 3–5 students, in Maths and in English. With so few, the teacher hears your child speak and sees their work in every lesson."
 order: 2
 pages: ["maths", "english", "english-exams", "ielts", "online"]

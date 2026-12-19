@@ -196,6 +196,22 @@ describe('totals agree with the published results', () => {
     expect(wrong).toEqual([]);
   });
 
+  it('every class size a page states ("3–5 học sinh", "3–5 students") is a programme\'s "Số học sinh mỗi lớp" (D-043)', () => {
+    const sizes = new Set(
+      readdirSync('src/content/programmes')
+        .map((f) => parse(/^---\n([\s\S]*?)\n---/.exec(readFileSync(join('src/content/programmes', f), 'utf8').replace(/\r\n/g, '\n'))?.[1] ?? '{}'))
+        .filter((d) => d && d.draft !== true && d.groupSize)
+        .map((d) => String(d.groupSize).trim()),
+    );
+    const wrong: string[] = [];
+    for (const { page, text } of pages) {
+      for (const m of text.matchAll(/(\d+–\d+) (?:học sinh|bạn|students)\b|classes of (\d+–\d+)/g)) {
+        if (!sizes.has(m[1] ?? m[2])) wrong.push(`${page}: "${m[0]}" (Số học sinh mỗi lớp: ${[...sizes].join(', ') || 'none'})`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it('the stats strip matches the result files', () => {
     for (const s of stats) {
       if (!s.key) continue;
