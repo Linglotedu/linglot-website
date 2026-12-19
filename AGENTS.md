@@ -235,7 +235,7 @@ Thông tin pháp lý) và các ô của `lesson` (số phút, số buổi mỗi 
 
 ### Câu trả lời của cô Hà → sửa ở đâu
 
-Khi cô Hà trả lời danh sách câu hỏi của trung tâm (`docs/cau-hoi-cho-trung-tam.md`), mỗi loại câu trả
+Khi cô Hà trả lời danh sách câu hỏi của trung tâm (`docs/cau-hoi-cho-trung-tam.md`, chỉ có trên máy anh Trí, không có trên GitHub), mỗi loại câu trả
 lời được ghi vào đúng một chỗ dưới đây. Ghi đúng lời cô, không thêm số hay câu chữ cô chưa nói.
 
 | Câu trả lời | Tệp | Trường |

@@ -321,7 +321,7 @@ Ghi kết quả vào `docs/launch-checklist.md` (phiên làm việc trên máy a
 
 ## 13. Nội dung còn thiếu (cô Hà)
 
-Gửi các thông tin trong `docs/cau-hoi-cho-trung-tam.md` (tên công ty, mã số thuế, địa chỉ, email,
+Gửi các thông tin trong `docs/cau-hoi-cho-trung-tam.md` (tệp chỉ có trên máy anh Trí) (tên công ty, mã số thuế, địa chỉ, email,
 cách tính học phí, hồ sơ giáo viên, số Zalo chính thức). Tên công ty, mã số thuế, địa chỉ và email là
 điều kiện để quảng bá (bước 11). Có thể tự điền trong CMS (`sua-noi-dung.md`) hoặc nhờ
 trợ lý AI.

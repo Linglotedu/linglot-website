@@ -508,3 +508,9 @@ Each entry: date, decision, why, alternatives considered.
 - Decision: `scripts/rehearse-filled.mjs` stops before copying anything when `site.yaml` or `co-ha.md` differ from HEAD or `fixture-co-ha.jpg` is already in `src/assets/uploads/`, and prints the commands that clean up. The Monday heartbeat now lets its two count queries throw, so `runDaily` reports the run as failed like the other steps; only a failed send is logged and swallowed, as for the digest and the quiet alert. AGENTS.md also names `sit-in.yaml` (Zoom room, parents sitting in) and the privacy page as a place the public email appears.
 - Why: a rehearsal killed outright left the fixtures in `src/`, and the next run would have saved them as the originals and put them back for good. A failing heartbeat query was only logged, so Cloudflare showed a successful cron on the Monday the email did not come.
 - Alternatives: restoring from `git show HEAD:` (overwrites deliberate uncommitted edits to settings without asking).
+
+## D-052: The centre's question list and answers stay off GitHub
+- Date: 2026-12-19
+- Decision: `docs/cau-hoi-cho-trung-tam.md` is removed from the repository and listed in `.gitignore`, with `docs/noi-bo/` for other internal notes. The file now holds the centre's answers, including the fee table, and lives only in Tri's local checkout. Facts reach the site through the content files, as before; fee amounts never do.
+- Why: the repository is public. The centre's answers include fees, which the site deliberately does not publish, and company details that should appear only where the site shows them.
+- Alternatives: a private repository for internal documents (more to manage for one file). Earlier versions in the history held only the questions, so the history was not rewritten.
