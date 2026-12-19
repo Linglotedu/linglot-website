@@ -37,7 +37,7 @@ jobs:
       - run: npm run build
       # Serves dist/ through `wrangler dev` with a local D1 (scripts/e2e-server.mjs); Chromium only.
       - run: npm run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
