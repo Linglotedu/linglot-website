@@ -129,7 +129,7 @@ describe('subpage heroes (item 6)', () => {
     const section = start < 0 ? '' : below.slice(start, below.indexOf('</section>', below.indexOf('<p class="more"', start)));
     expect(section).toMatch(/<h2 id="results-title"/);
     expect(section).toMatch(/<a class="btn btn--secondary" href="\/thanh-tich"[ >]/);
-    expect(text(section)).toContain('Xem toàn bộ thành tích');
+    expect(text(section)).toContain('Xem tất cả thành tích');
     expect(text(section)).toContain('trang Thành tích');
   });
 
@@ -146,7 +146,7 @@ describe('after-lesson note (item 9)', () => {
       expect(note, p).toMatch(/^Cô Cô giáo lớp B1\.7 21:05 · Thứ Ba Cô chào anh chị ạ\. Hôm nay lớp B1\.7 học/);
       expect(note, p).toContain('Dạ em cảm ơn cô ạ.');
       // A comment to the class's Zalo group (D-053): no single child's score, so no name to hide.
-      expect(note, p).toMatch(/Ví dụ nhận xét thầy cô gửi trong nhóm Zalo sau buổi học$/);
+      expect(note, p).toMatch(/Ví dụ nhận xét sau buổi học$/);
       expect(note, p).not.toMatch(/Con làm đúng/);
     }
   });
@@ -157,7 +157,7 @@ describe('class codes (items 16, 23)', () => {
     // Expected values follow the programme files (final review CONTENT-5-1): adding or closing a
     // class in the CMS changes the ladder and must not stop the deploy.
     const ladder = classLadder(published(loadProgrammes()).map((x) => x.data));
-    const sentence = 'Số sau dấu chấm để phân biệt các lớp cùng trình độ';
+    const sentence = 'Số sau dấu chấm phân biệt các lớp cùng trình độ';
     for (const p of [routes.english.vi, routes.english.en!]) {
       const fig = part(html(p), /<figure class="ladder[\s\S]*?<\/figure>/);
       const levels = [...fig.matchAll(/<span class="code"[^>]*>([A-C]\d)<\/span>/g)].map((m) => m[1]);
@@ -172,7 +172,7 @@ describe('class codes (items 16, 23)', () => {
     // Branches on the content (CONTENT-2-2): a second Maths code makes the chips appear (AGENTS.md §3).
     const codes = loadProgrammes().find((x) => x.data.subject === 'maths')?.data.classCodes ?? [];
     for (const p of [routes.maths.vi, routes.schedule.vi, routes.teachers.vi]) {
-      const sentence = 'Lớp Toán xếp theo khối; sau buổi kiểm tra, Linglot báo lớp còn chỗ.';
+      const sentence = 'Lớp Toán xếp theo khối. Sau buổi kiểm tra, Linglot báo lớp còn chỗ.';
       if (showMathsCodes(codes)) {
         expect(text(html(p)), p).not.toContain(sentence);
         continue;
@@ -190,13 +190,13 @@ describe('class codes (items 16, 23)', () => {
 });
 
 describe('lesson block and FAQ on /hoc-online (item 14)', () => {
-  it('shows "Một buổi học cụ thể" only once a lesson setting is filled, with the lines from the settings', () => {
-    for (const [p, lang, heading] of [[routes.online.vi, 'vi', 'Một buổi học cụ thể'], [routes.online.en!, 'en', 'A lesson, in practice']] as const) {
+  it('shows the timetable block only once a lesson setting is filled, with the lines from the settings', () => {
+    for (const [p, lang, heading] of [[routes.online.vi, 'vi', /<h2 id="mot-buoi-hoc"[^>]*>Lịch[\s\u00a0]học<\/h2>/], [routes.online.en!, 'en', /<h2 id="mot-buoi-hoc"[^>]*>Timetable<\/h2>/]] as const) {
       const lines = lessonFacts(site, lang);
       const t = text(html(p));
-      if (!lines.length) expect(t, p).not.toContain(heading);
+      if (!lines.length) expect(html(p), p).not.toMatch(/id="mot-buoi-hoc"/);
       else {
-        expect(t, p).toContain(heading);
+        expect(html(p), p).toMatch(heading);
         for (const l of lines) expect(t, p).toContain(l);
       }
     }
@@ -212,7 +212,7 @@ describe('lesson block and FAQ on /hoc-online (item 14)', () => {
 
 describe('numbers only for real steps (item 18)', () => {
   it('principles on /ve-linglot, /hoc-online and /doi-ngu are unnumbered lists with bold lead-ins', () => {
-    for (const p of [routes.about.vi, routes.online.vi, routes.teachers.vi, routes.about.en!, routes.online.en!, routes.teachers.en!]) {
+    for (const p of [routes.about.vi, routes.teachers.vi, routes.about.en!, routes.teachers.en!]) {
       const h = html(p);
       expect(h, p).not.toMatch(/<ol class="ways/);
       expect(h, p).toMatch(/<ul class="(ways|why|points)[^"]*"[^>]*>\s*<li[^>]*><strong/);

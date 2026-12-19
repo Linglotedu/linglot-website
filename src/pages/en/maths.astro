@@ -9,19 +9,19 @@ const t = await getTotals();
   lang="en"
   pageId="maths"
   programme="toan"
-  title="Maths for grades 6–12, online or in person"
-  description={`Maths from one-to-one tutoring and small groups to larger classes, chosen to fit your child: core skills for grades 6–9, the grade 10 entrance and selective high-school exams, the graduation exam, and HSG competitions.${t.hsgToan.count ? ` In ${t.hsgToan.year}, Linglot students won ${t.hsgToan.count} ${prizeNoun('hsg-toan', 'en', t.hsgToan.count)}.` : ''}`}
-  eyebrow="Maths · grades 6–12"
+  title="Maths for grades 6–12, online and in Vinh"
+  description={`Maths for grades 6–12: foundations, grade 10 entry, selective schools, the graduation exam and HSG. Online or in Vinh.${t.hsgToan.count ? ` In ${t.hsgToan.year}, Linglot students won ${t.hsgToan.count} ${prizeNoun('hsg-toan', 'en', t.hsgToan.count)}.` : ''}`}
+  eyebrow="Programme"
   exams={['hsg-toan']}
   hero="prizes"
 >
-  <Fragment slot="h1">Maths for grades 6–12, in a class that fits your child</Fragment>
+  <Fragment slot="h1">Maths for grades 6–12</Fragment>
   <Fragment slot="who">
-    <p>Students from grade 6 to grade 12 who need firmer foundations, are preparing for the grade 10 entrance or selective high-school exams, are revising for the graduation exam, or are training for HSG, the provincial Maths competition for gifted students.</p>
+    <p>Students in grades 6 to 12, from foundations to HSG, the provincial competition.</p>
   </Fragment>
   <Fragment slot="lesson">
-    <p>We choose the class format that suits your child, from one-to-one tutoring and small groups of 3–5 to larger classes. The teacher checks your child’s working, finds the step where it went wrong and fixes it during the lesson.</p>
-    <p>Students are asked why they took each step, not just handed the answer. After every lesson the teacher posts a comment in the Zalo group on what the class has mastered and what needs more work.</p>
+    <p>The teacher checks the working, finds the wrong step and corrects it in class.</p>
+    <p>Students explain each step.</p>
   </Fragment>
   <MathsTracks slot="extra" lang="en" />
 </ProgrammeView>

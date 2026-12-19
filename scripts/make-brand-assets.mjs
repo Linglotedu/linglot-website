@@ -190,16 +190,16 @@ const statOrder = ['ielts', 'hsg-toan', 'hsg-anh'];
 const cards = {
   'linglot-vi': {
     lang: 'vi',
-    h: 'Lớp học hợp với con, cả đội&nbsp;ngũ Linglot <mark>theo sát</mark> từng&nbsp;con',
-    sub: 'Tiếng Anh & Toán · lớp 6–12 · linglot.vn',
+    h: 'Tiếng Anh và Toán lớp 6–12, online và tại Vinh',
+    sub: 'linglot.vn',
   },
   'linglot-en': {
     lang: 'en',
-    h: 'A class that fits your child, and a whole team <mark>looking&nbsp;out</mark> for them.',
-    sub: 'English & Maths · grades 6–12 · linglot.vn',
+    h: 'English and Maths for grades 6–12, online and in Vinh',
+    sub: 'linglot.vn',
   },
-  'results-vi': { lang: 'vi', results: true, eyebrow: 'Bảng vàng Linglot', sub: 'Tên thật, năm thi, điểm từng kỹ năng · linglot.vn/thanh-tich' },
-  'results-en': { lang: 'en', results: true, eyebrow: 'Linglot results', sub: 'Real names, exam years, every skill score · linglot.vn/en/results' },
+  'results-vi': { lang: 'vi', results: true, eyebrow: 'Thành tích học sinh Linglot', sub: 'linglot.vn/thanh-tich' },
+  'results-en': { lang: 'en', results: true, eyebrow: 'Linglot student results', sub: 'linglot.vn/en/results' },
 };
 
 function cardHtml(c, lockupWhite) {

@@ -113,10 +113,10 @@ describe('English copy (item 24, polish 12)', () => {
     }
   });
 
-  it('the home and online-classes headlines read as natural English', () => {
+  it('the home and online-classes headlines state what the page is (D-054)', () => {
     const t = (name: string) => pages.find((x) => x.page === name)!.text;
-    expect(t('en.html')).toContain('A class that fits your child, and a whole team looking out for them.');
-    expect(t('en/online-classes.html')).toContain('Online, and the teacher still knows exactly where your child is up to');
+    expect(t('en.html')).toContain('English and Maths for grades 6–12, online and in Vinh');
+    expect(t('en/online-classes.html')).toContain('Classes on Zoom and Google Meet');
   });
 
   it('every Vietnamese page says "học sinh", not "học viên" (AGENTS.md §6)', () => {

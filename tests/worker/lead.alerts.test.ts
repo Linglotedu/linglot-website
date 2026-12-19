@@ -64,7 +64,7 @@ describe('lead alerts', () => {
     const res = await postLead(noJsForm(), { env: { ...addr, MAIL: undefined, DB: brokenDb } });
     expect(res.status).toBe(503);
     const html = await res.text();
-    expect(html).toContain('Chưa gửi được đăng ký');
+    expect(html).toContain('Chưa gửi được');
     expect(html).toContain('value="Nguyễn Thị Lan"');
     expect(html).toContain(`https://zalo.me/${settings.zalo}`);
   });

@@ -11,12 +11,12 @@ const faq = await getCollection('faq');
 <Base
   lang="vi"
   pageId="faq"
-  title="Hỏi đáp: những điều bố mẹ thường hỏi"
-  description="Sĩ số lớp, kiểm tra trình độ, học online, học phí, buổi nghỉ và tin nhắn sau buổi học: câu trả lời cho những điều phụ huynh hay hỏi Linglot."
+  title="Hỏi đáp"
+  description="Câu trả lời về sĩ số, kiểm tra trình độ, học online, học phí, nghỉ học và nhận xét sau buổi học ở Linglot Academy, lớp 6–12."
 >
-  <PageHero lang="vi" eyebrow="Hỏi đáp" note={false}>
-    <Fragment slot="title">Những điều bố mẹ thường hỏi Linglot</Fragment>
-    <Fragment slot="lead"><p>Chưa thấy câu hỏi của mình? Bố mẹ nhắn Zalo cho Linglot, hoặc để lại số ở cuối trang.</p></Fragment>
+  <PageHero lang="vi" eyebrow="Linglot Academy" note={false}>
+    <Fragment slot="title">Câu hỏi thường gặp</Fragment>
+    <Fragment slot="lead"><p>Chưa thấy câu hỏi của mình? Nhắn Zalo cho Linglot.</p></Fragment>
   </PageHero>
   <section class="section section--paper">
     <div class="container"><div class="narrow"><Faq lang="vi" items={faq} title={false} /></div></div>

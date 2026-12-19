@@ -11,20 +11,20 @@ const intro = ieltsIntro(published(await getCollection('results')).map((r) => r.
   lang="vi"
   pageId="ielts"
   programme="ielts"
-  title="Luyện thi IELTS online cho học sinh THCS, THPT"
-  description={`Luyện đủ bốn kỹ năng IELTS, học online hoặc trực tiếp, dành cho học sinh THCS và THPT.${t.ielts.count ? ` Năm ${t.ielts.year}, ${t.ielts.count} học sinh Linglot đạt IELTS ${t.ielts.band}${t.ielts.topReading ? `, có bạn đạt ${t.ielts.topReading} kỹ năng Đọc` : ''}.` : ''}`}
-  eyebrow="Tiếng Anh · IELTS"
+  title="Luyện thi IELTS cho học sinh THCS, THPT"
+  description={`Luyện bốn kỹ năng IELTS cho học sinh THCS, THPT, online hoặc tại Vinh.${t.ielts.count ? ` Năm ${t.ielts.year}, ${t.ielts.count} học sinh Linglot đạt IELTS ${t.ielts.band}${t.ielts.topReading ? `, có bạn đạt ${t.ielts.topReading} kỹ năng Đọc` : ''}.` : ''}`}
+  eyebrow="Chương trình"
   exams={['ielts']}
   hero="ielts"
   resultsIntro={intro}
 >
-  <Fragment slot="h1">Luyện IELTS cho học sinh THCS và THPT</Fragment>
+  <Fragment slot="h1">Luyện thi IELTS</Fragment>
   <Fragment slot="who">
-    <p>Học sinh cần IELTS để xét tuyển đại học, miễn thi ngoại ngữ tốt nghiệp THPT, hoặc muốn biết chính xác trình độ tiếng Anh của mình.</p>
-    <p>Chưa chắc con đã đủ nền để luyện IELTS? Buổi kiểm tra trình độ sẽ cho bố mẹ biết, kèm lớp nên học trước.</p>
+    <p>Học sinh THCS, THPT cần IELTS để xét tuyển đại học hoặc miễn thi ngoại ngữ tốt nghiệp.</p>
+    <p>Chưa đủ nền? Bài kiểm tra đầu vào cho biết con nên học lớp nào trước.</p>
   </Fragment>
   <Fragment slot="lesson">
-    <p>Mỗi buổi luyện theo đúng dạng bài của đề IELTS. Phần Nói, con được nói trước lớp và nghe thầy cô góp ý ngay. Phần Viết, bài của con được chữa kỹ, chỉ rõ chỗ mất điểm.</p>
-    <p>Sau mỗi buổi, thầy cô gửi nhận xét trong nhóm Zalo: con đang ở đâu so với mục tiêu và cần luyện thêm kỹ năng nào.</p>
+    <p>Phần Nói, con nói trước lớp và được góp ý.</p>
+    <p>Phần Viết, bài được chữa và chỉ rõ chỗ mất điểm.</p>
   </Fragment>
 </ProgrammeView>

@@ -226,7 +226,7 @@ website; nếu người nhờ không nói rõ là cô đã đồng ý, hỏi l�
 (`vi: Cô Hà`, `en: Ms Hà`). `repliesOnZalo: true` chỉ khi cô trực tiếp trả lời Zalo; khi đó trang cảm ơn
 và cạnh form ghi tên cô thay cho “Linglot”. `role` viết chữ thường ở đầu (`vi: người sáng lập Linglot, dạy
 Tiếng Anh`), vì trang chủ ghi liền sau tên: “Cô Hà, người sáng lập…”. `teacher` là tên tệp hồ sơ giáo
-viên của cô (`co-ha`): khi hồ sơ đó đã công khai, khối “Ai đứng sau Linglot” hiện ảnh và link tới hồ sơ,
+viên của cô (`co-ha`): khi hồ sơ đó đã công khai, khối “Người sáng lập” hiện ảnh và link tới hồ sơ,
 và trang Đội ngũ không hiện cô lần thứ hai; để trống thì không có gì thay đổi. Địa chỉ (`offlineAddress`),
 giờ mở cửa lớp trực tiếp (`offlineHours`, hiện ở trang Liên hệ cạnh địa chỉ), năm thành lập
 (`company.founded`), giấy phép giáo dục (`company.licence`: số, ngày cấp, cơ quan cấp; hiện ở trang
@@ -260,9 +260,10 @@ lời được ghi vào đúng một chỗ dưới đây. Ghi đúng lời cô, 
 Những điều sau đang **viết trong mã**, không có ô trong CMS. Nếu câu trả lời của cô khác, không tự sửa:
 báo anh Trí, kèm câu trả lời của cô.
 
-- Buổi kiểm tra trình độ: **miễn phí, 60 phút, online hoặc trực tiếp, thầy cô Linglot ra đề, chấm và nhận xét**
+- Buổi kiểm tra trình độ: **miễn phí, 60 phút, online hoặc trực tiếp, thầy cô ra đề, chấm và nhận xét**
   (`src/components/LevelCheck.astro`, `FormSection.astro`, `TeacherWay.astro`, `src/i18n/ui.ts`,
-  `src/pages/lich-hoc.astro`, trang chủ; câu hỏi `level-check.yaml` cũng ghi điều này). Cách bố mẹ nhận kết
+  `src/pages/lich-hoc.astro`, trang chủ, dòng chữ nhỏ dưới nút “Miễn phí · 60 phút”; câu hỏi
+  `level-check.yaml` cũng ghi điều này). Cách bố mẹ nhận kết
   quả chưa được xác nhận nên web chưa ghi.
 - Con được **học thử một buổi, không mất phí**, khi lớp còn chỗ (`LevelCheck.astro`, `lich-hoc.astro`,
   `FEE_FREE_CHECK` trong `src/lib/fees.ts`).
@@ -272,30 +273,30 @@ báo anh Trí, kèm câu trả lời của cô.
   chương trình, `src/i18n/ui.ts`). Cập nhật hằng tuần và nhắn riêng chỉ ghi trong `parent-updates.yaml`.
 - **Giờ học xếp theo lịch của con** (ô “Lịch học” ở trang chủ, trang Lịch học). Số phút, số buổi mỗi tuần,
   khung giờ và việc ghi hình buổi học chỉ nằm trong `lesson` của `site.yaml`.
-- **Hình thức lớp**: kèm 1:1, nhóm nhỏ 3–5 bạn, lớp đông hơn (`CLASS_FORMATS` trong `src/lib/classes.ts`,
-  trang Toán, Về Linglot).
+- **Hình thức lớp**: kèm 1:1, nhóm 3–5 bạn, nhóm 10–15 bạn, lớp 15–25 bạn (`CLASS_FORMATS` trong
+  `src/lib/classes.ts`; câu hỏi `class-size.yaml`).
+- **Tiêu đề trang chủ** “Tiếng Anh và Toán lớp 6–12, online và tại Vinh” (`src/views/HomeView.astro`), cùng câu
+  trên ảnh chia sẻ (`scripts/make-brand-assets.mjs`) và chữ mô tả ảnh (`src/components/Seo.astro`).
 - Giờ gọi điện **8h–22h** (trang Liên hệ, form; cùng giờ với lời hẹn trả lời `replyPromise`).
 - **Nhận xét mẫu trong nhóm Zalo sau buổi học** ở trang chủ và trang Học online (`src/components/ParentNote.astro`, chữ trong `src/i18n/ui.ts`).
 - Hộp thư nhận email báo đăng ký và email tuần (`ALERT_TO` và `send_email` trong `wrangler.jsonc`).
 
 ## 5. Con số tổng: sửa ở đâu khi thêm hoặc gỡ thành tích
 
-Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, khối “Con cần học Toán
-cho mục tiêu nào?” của trang Toán, khung “Linglot trong vài
-dòng” của trang Về Linglot, các nhóm kết quả và chữ mô tả ảnh chia sẻ **tự đếm** từ các tệp thành tích, theo năm của số liệu tương
+Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, khung “Tóm tắt” của
+trang Về Linglot, các nhóm kết quả và chữ mô tả ảnh chia sẻ **tự đếm** từ các tệp thành tích, theo năm của số liệu tương
 ứng trong `stats.yaml` (trường `key`). Riêng khối giải ở đầu trang Toán và trang thi chuyên/HSG, và thẻ
 IELTS ở đầu trang IELTS, lấy **năm mới nhất có kết quả**: thành tích đầu tiên của năm mới (ví dụ một giải
-năm 2027) thay ngay khối đó bằng con số của năm mới, trong khi câu “Năm 2026, …” viết tay vẫn nói năm cũ.
-Khi thêm kết quả đầu tiên của một năm mới, báo người nhờ điều này, và sửa câu viết tay khi trung tâm
-chuyển số liệu sang năm mới. Những chỗ viết tay sau thì phải sửa khi số thành tích thay đổi
+năm 2027) thay ngay khối đó bằng con số của năm mới, trong khi `stats.yaml` viết tay vẫn nói năm cũ.
+Khi thêm kết quả đầu tiên của một năm mới, báo người nhờ điều này, và sửa `stats.yaml` khi trung tâm
+chuyển số liệu sang năm mới. Chỗ viết tay sau thì phải sửa khi số thành tích thay đổi
 (lệnh `npm run verify` báo lỗi và chỉ ra trang nào còn ghi số cũ):
 
 - `src/content/stats/stats.yaml`: con số, diễn giải và dòng phụ `detail` (ví dụ “6 Nhì · 4 Ba · 2 Khuyến
-  khích”, “3 học sinh đạt IELTS 8.0”, “1 bạn đạt 9.0 kỹ năng Đọc”);
-- `src/content/programmes/toan.md`, `ielts.md`, `thi-chuyen-hsg-anh.md`: câu “Năm 2026, …” trong phần
-  giới thiệu và trong `bodyEn`, kể cả phần chia giải (“2 giải Nhì, 2 giải Ba”), và câu điểm Đọc của
-  `ielts.md` (“có bạn đạt 9.0 kỹ năng Đọc” / “one of them with 9.0 in Reading”): gỡ kết quả có điểm
-  Đọc đó thì sửa hoặc bỏ cả câu này (`npm run verify` báo khi không còn kết quả nào có điểm Đọc đó).
+  khích”, “3 học sinh đạt IELTS 8.0”, “1 bạn đạt 9.0 kỹ năng Đọc”).
+
+Phần giới thiệu của các chương trình (`src/content/programmes/*.md`) không ghi con số tổng (D-054): khối
+giải hoặc thẻ IELTS ở đầu trang đã nói. Nếu thêm lại một câu “Năm 2026, …”, `npm run verify` kiểm tra con số.
 
 Sĩ số: không chương trình nào ghi `groupSize` (D-053). Mọi con số sĩ số trên web (“3–5 bạn”) phải là
 `groupSize` của một chương trình hoặc một hình thức lớp trong `CLASS_FORMAT_SIZES` (`src/lib/classes.ts`);

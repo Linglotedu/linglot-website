@@ -34,17 +34,17 @@ const { founder, profile, others: teachers } = founderAndTeachers(
 <Base
   lang={lang}
   pageId="teachers"
-  title={vi ? 'Đội ngũ thầy cô Linglot' : 'Linglot teachers'}
+  title={vi ? 'Đội ngũ giáo viên Linglot' : 'Linglot teachers'}
   description={vi
-    ? 'Thầy cô Linglot dạy Tiếng Anh và Toán lớp 6–12: cùng đội ngũ theo sát từng con, gửi nhận xét sau mỗi buổi trong nhóm Zalo, tự ra đề, chấm và nhận xét bài kiểm tra trình độ của con.'
-    : 'Linglot teachers teach English and Maths for grades 6–12: together with the team they follow each student closely, post a comment in the Zalo group after every lesson, and sets, marks and comments on the level check.'}
+    ? 'Giáo viên Tiếng Anh và Toán lớp 6–12 của Linglot. Thầy cô ra đề kiểm tra đầu vào và gửi nhận xét sau mỗi buổi qua Zalo.'
+    : 'Linglot’s English and Maths teachers for grades 6–12. They set the level check and post a comment on Zalo after each lesson.'}
 >
-  <PageHero lang={lang} eyebrow={vi ? 'Giáo viên' : 'Teachers'}>
-    <Fragment slot="title">{vi ? 'Người dạy con là người bố mẹ biết tên' : 'You know who is teaching your child'}</Fragment>
+  <PageHero lang={lang} eyebrow="Linglot Academy">
+    <Fragment slot="title">{vi ? 'Đội ngũ giáo viên' : 'Teachers'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Ở Linglot, bố mẹ biết ai kiểm tra trình độ cho con, ai dạy lớp của con, và nhắn được cho thầy cô đó qua Zalo.'
-        : 'At Linglot you know who runs your child’s level check and who teaches their class, and you can message that teacher on Zalo.'}</p>
+        ? 'Bố mẹ biết tên thầy cô kiểm tra và dạy lớp của con.'
+        : 'You know the names of the teachers who check and teach your child.'}</p>
     </Fragment>
     <ClassesBySubject slot="aside" lang={lang} />
   </PageHero>
@@ -61,7 +61,7 @@ const { founder, profile, others: teachers } = founderAndTeachers(
     <section class="section section--paper" aria-labelledby="teachers-list">
       <div class="container">
         {/* The cards' names are h3: the list has its own h2 (final review FE2-4). */}
-        <h2 class="h" id="teachers-list">{vi ? 'Thầy cô Linglot' : 'Our teachers'}</h2>
+        <h2 class="h" id="teachers-list">{vi ? 'Giáo viên' : 'Teachers'}</h2>
         <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
       </div>
     </section>
@@ -71,14 +71,7 @@ const { founder, profile, others: teachers } = founderAndTeachers(
     <div class="container"><TeacherWay lang={lang} /></div>
   </section>
 
-  <FormSection
-    lang={lang}
-    source="teachers"
-    title={vi ? 'Muốn biết ai sẽ dạy con?' : 'Want to know who would teach your child?'}
-    intro={vi
-      ? 'Anh/chị để lại số điện thoại. Sau buổi kiểm tra trình độ miễn phí, Linglot giới thiệu thầy cô của lớp hợp với con.'
-      : 'Leave your number. After the free level check, we will introduce you to the teacher of the class that suits your child.'}
-  />
+  <FormSection lang={lang} source="teachers" />
 </Base>
 
 <style>

@@ -5,12 +5,11 @@
  * the form with Zalo and call. The hero's picture is the example after-lesson note: there is no
  * real class photo yet, and the note is the thing no competitor shows.
  */
-import { FEE_FREE_CHECK, FEE_INTRO } from '../lib/fees';
+import { FEE_INTRO } from '../lib/fees';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ParentNote from '../components/ParentNote.astro';
-import Highlight from '../components/Highlight.astro';
 import ProofStrip from '../components/ProofStrip.astro';
 import Chooser from '../components/Chooser.astro';
 import ResultsWall from '../components/ResultsWall.astro';
@@ -56,50 +55,48 @@ const facts = [
     icon: 'calendar' as const,
     h: vi ? 'Lịch học' : 'Timetable',
     p: vi
-      ? 'Giờ học xếp theo lịch của con. Sau buổi kiểm tra trình độ, Linglot gửi bố mẹ những khung giờ còn chỗ để chọn.'
-      : 'Lesson times fit your child’s timetable. After the level check we send you the times that still have a place.',
+      ? 'Giờ học theo lịch của con. Sau buổi kiểm tra, Linglot gửi các khung giờ còn chỗ.'
+      : 'Lesson times follow your child’s timetable. After the level check, we send the times with places.',
   },
   {
     icon: 'badge-check' as const,
-    h: vi ? 'Kiểm tra trình độ' : 'Level check',
-    p: vi
-      ? 'Miễn phí cho mọi học sinh đăng ký. Con làm bài 60 phút, online hoặc trực tiếp; một thầy cô Linglot ra đề, chấm bài và nhận xét.'
-      : 'Free for every student who registers. A 60-minute test, online or in person, set, marked and commented on by a Linglot teacher.',
+    h: vi ? 'Học thử' : 'Trial lesson',
+    p: vi ? 'Một buổi miễn phí, nếu lớp còn chỗ.' : 'One free lesson, if the class has a place.',
   },
   {
     icon: 'square-pen' as const,
     h: vi ? 'Học phí' : 'Fees',
-    p: `${FEE_INTRO[lang]} ${FEE_FREE_CHECK[lang]}`,
+    p: FEE_INTRO[lang],
     href: vi ? `${pagePath('schedule', 'vi')}#hoc-phi` : `${pagePath('english', 'en')}#fees`,
-    link: vi ? 'Học phí được tính thế nào' : 'How fees work',
+    link: vi ? 'Cách tính học phí' : 'How fees work',
   },
   {
     icon: 'video' as const,
-    h: vi ? 'Online hay tại lớp' : 'Online or in person',
+    h: vi ? 'Online và trực tiếp' : 'Online and in person',
     p: vi
-      ? `Linglot ưu tiên lớp online qua Zoom hoặc Google Meet: con học ở nhà, ở tỉnh nào cũng học được. Linglot cũng có lớp học trực tiếp tại ${place}; bố mẹ nhắn Zalo để hỏi lịch.`
-      : `Online classes on Zoom or Google Meet come first: your child learns from home, wherever you live. We also run in-person classes ${inPerson.street ? 'at' : 'in'} ${place}; message us on Zalo for times.`,
+      ? `Lớp online học qua Zoom hoặc Google Meet. Lớp trực tiếp ở ${place}.`
+      : `Online classes use Zoom or Google Meet. In-person classes are ${inPerson.street ? 'at' : 'in'} ${place}.`,
   },
 ];
 ---
 <Base
   lang={lang}
   pageId="home"
-  title={vi ? 'Linglot Academy · Tiếng Anh và Toán lớp 6–12, online và trực tiếp' : 'Linglot Academy · English and Maths for grades 6–12, online and in person'}
+  title={vi ? 'Linglot Academy · Tiếng Anh và Toán lớp 6–12' : 'Linglot Academy · English and Maths, grades 6–12'}
   description={vi
-    ? 'Lớp học hợp với con, online hoặc trực tiếp, cả đội ngũ Linglot theo sát từng con, nhận xét sau mỗi buổi trong nhóm Zalo. Tiếng Anh theo trình độ, IELTS, HSG, thi chuyên và Toán lớp 6–12.'
-    : 'Classes that fit your child, online or in person, a whole team looking out for each student, and a comment in the Zalo group after every lesson. English by level, IELTS, HSG and selective-school exams, and Maths for grades 6–12.'}
+    ? 'Linglot Academy dạy Tiếng Anh, IELTS, thi chuyên, thi HSG và Toán lớp 6–12, online và tại Vinh. Kiểm tra trình độ miễn phí.'
+    : 'Linglot Academy teaches English, IELTS, selective-school and HSG prep, and Maths for grades 6–12, online and in Vinh. Free level check.'}
 >
-  <PageHero lang={lang} size="large" eyebrow={vi ? 'Tiếng Anh & Toán · lớp 6–12' : 'English & Maths · grades 6–12'}>
+  <PageHero lang={lang} size="large" eyebrow="Linglot Academy">
     <Fragment slot="title">
       {vi
-        ? <>Lớp học hợp với con, cả đội ngũ Linglot <Highlight>theo sát</Highlight> từng con</>
-        : <>A class that fits your child, and a whole team <Highlight>looking out</Highlight> for them.</>}
+        ? 'Tiếng Anh và Toán lớp 6–12, online và tại Vinh'
+        : 'English and Maths for grades 6–12, online and in Vinh'}
     </Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Tiếng Anh, IELTS, thi HSG, thi chuyên và Toán lớp 6–12. Hết mỗi buổi, thầy cô gửi nhận xét trong nhóm Zalo.'
-        : 'English, IELTS, exam prep and Maths for grades 6–12. After every lesson, the teacher posts a comment in the Zalo group.'}</p>
+        ? 'Tiếng Anh theo trình độ, IELTS, thi chuyên, thi HSG và Toán.'
+        : 'English by level, IELTS, selective-school and HSG prep, and Maths.'}</p>
     </Fragment>
     <ProofStrip slot="proof" lang={lang} inset />
     <div slot="aside">
@@ -111,7 +108,7 @@ const facts = [
   <section class="section">
     <div class="container">
       <div class="section-head chooser-head">
-        <h2>{vi ? 'Con đang học lớp mấy, mục tiêu gì?' : 'What grade is your child in, and what’s the goal?'}</h2>
+        <h2>{vi ? 'Chọn chương trình' : 'Choose a programme'}</h2>
       </div>
       <Chooser lang={lang} formHref="#dang-ky" />
     </div>
@@ -123,28 +120,28 @@ const facts = [
     limit={6}
     intro={allLinked
       ? (vi
-        ? 'Tên thật, năm thi, giải hoặc điểm từng kỹ năng, và link tới bài đăng gốc trên Facebook của Linglot.'
-        : 'Real names, the exam year, the prize or the score for each skill, and a link to the original post on Linglot’s Facebook page.')
+        ? 'Tên, năm thi, giải hoặc điểm, kèm link bài đăng gốc trên Facebook.'
+        : 'Name, exam year, prize or score, with a link to the original Facebook post.')
       : (vi
-        ? 'Tên thật, năm thi, giải hoặc điểm từng kỹ năng. Nhiều kết quả có bài đăng trên trang Facebook của Linglot.'
-        : 'Real names, the exam year, and the prize or the score for each skill. Many of these results were also posted on Linglot’s Facebook page.')}
+        ? 'Tên, năm thi, giải hoặc điểm. Nhiều kết quả có bài đăng trên Facebook.'
+        : 'Name, exam year, prize or score. Many results were also posted on Facebook.')}
   />
 
   {teachers.length > 0 && (
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <h2>{vi ? 'Thầy cô dạy con' : 'The teachers'}</h2>
+          <h2>{vi ? 'Giáo viên' : 'Teachers'}</h2>
         </div>
         <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
-        <p class="more"><a href={pagePath('teachers', lang)}>{vi ? 'Xem cả đội ngũ' : 'Meet all the teachers'}</a></p>
+        <p class="more"><a href={pagePath('teachers', lang)}>{vi ? 'Xem đội ngũ' : 'All teachers'}</a></p>
       </div>
     </section>
   )}
 
   <section class="section section--tint">
     <div class="container">
-      <OnlineSteps lang={lang} note={false} title={vi ? 'Học online ở Linglot diễn ra thế nào' : 'How online classes work at Linglot'} />
+      <OnlineSteps lang={lang} note={false} title={vi ? 'Học online' : 'Online classes'} />
       <p class="more">
         <a href={pagePath('online', lang)}>
           {vi ? 'Chuẩn bị và an toàn' : 'Setup and safety'}
@@ -157,7 +154,7 @@ const facts = [
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <h2>{vi ? 'Trước khi đăng ký, bố mẹ nên biết' : 'Before you sign up'}</h2>
+        <h2>{vi ? 'Thông tin chung' : 'Key facts'}</h2>
       </div>
       <dl class="facts">
         {facts.map((f) => (
@@ -171,10 +168,10 @@ const facts = [
         ))}
         {/* The sixth cell, so five facts never leave an empty slot in the 2- and 3-column grid. */}
         <div class="fact fact--ask">
-          <dt><Icon name="messages-square" />{vi ? 'Còn điều muốn hỏi' : 'Anything else?'}</dt>
+          <dt><Icon name="messages-square" />{vi ? 'Câu hỏi khác' : 'Other questions'}</dt>
           <dd>
             <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
-              <Icon name="message-circle" />{vi ? 'Nhắn Zalo hỏi Linglot' : 'Ask us on Zalo'}
+              <Icon name="message-circle" />{vi ? 'Nhắn Zalo' : 'Message on Zalo'}
             </a>
           </dd>
         </div>

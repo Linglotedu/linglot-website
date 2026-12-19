@@ -13,6 +13,6 @@ order: 3
 pageId: ielts
 draft: false
 bodyEn: >-
-  All four skills, practised in the exact task types of the IELTS test, for secondary and high-school students. In 2026, 3 Linglot students scored IELTS 8.0, one of them with 9.0 in Reading.
+  All four skills, in the task types of the IELTS test.
 ---
-Luyện đủ bốn kỹ năng theo đúng dạng bài của kỳ thi IELTS, dành cho học sinh THCS và THPT. Năm 2026, 3 học sinh Linglot đạt IELTS 8.0, trong đó có bạn đạt 9.0 kỹ năng Đọc.
+Luyện bốn kỹ năng theo dạng bài của đề IELTS.

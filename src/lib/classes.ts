@@ -84,8 +84,8 @@ export function commonGroupSize(programmes: Array<{ groupSize?: string }>): stri
  */
 export const CLASS_FORMAT_SIZES = ['3–5', '10–15', '15–25'] as const;
 export const CLASS_FORMATS = {
-  vi: 'Linglot chọn hình thức lớp hợp với con, từ kèm 1:1, nhóm nhỏ 3–5 bạn đến lớp đông hơn. Bài kiểm tra trình độ giúp chọn hình thức phù hợp.',
-  en: 'We choose the class format that suits your child, from one-to-one tutoring and small groups of 3–5 to larger classes. The level check helps decide which fits.',
+  vi: 'Kèm 1:1, nhóm 3–5 bạn, nhóm 10–15 bạn hoặc lớp 15–25 bạn, tùy nhu cầu của con.',
+  en: 'One-to-one, groups of 3–5 or 10–15, or classes of 15–25, depending on your child’s needs.',
 } as const;
 
 /**

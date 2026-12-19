@@ -111,7 +111,7 @@ thẻ trong danh sách hiện 3 bằng cấp đầu, trang hồ sơ hiện đủ
   website không hiện. Chỉ điền điều trung tâm đã chốt; không điền thử hay điền tạm.
   - **Người sáng lập**: chỉ điền khi cô đồng ý được nêu tên trên website (anh Trí ghi lại sự đồng ý
     đó). Ô tên là cách phụ huynh gọi cô, ví dụ “Cô Hà” / “Ms Hà”. Khi có tên, trang Về Linglot hiện
-    khối “Ai đứng sau Linglot” và trang chủ có một dòng giới thiệu cô. Bật **Cô trực tiếp trả lời tin
+    khối “Người sáng lập” và trang chủ có một dòng giới thiệu cô. Bật **Cô trực tiếp trả lời tin
     nhắn Zalo** chỉ khi đúng là cô trả lời; khi bật, trang cảm ơn và cạnh form ghi tên cô thay cho
     “Linglot”. Để trống tên thì website không nêu tên ai, trừ trang Chính sách bảo mật: trang đó
     luôn ghi cô Hà là người phụ trách các yêu cầu về dữ liệu cá nhân.
@@ -119,7 +119,7 @@ thẻ trong danh sách hiện 3 bằng cấp đầu, trang hồ sơ hiện đủ
     trang Liên hệ ghi địa chỉ thay cho “TP Vinh, Nghệ An”, kèm link Google Maps.
   - **Một buổi học** (trang Học online): số phút mỗi buổi, số phút nghỉ, số buổi mỗi tuần (chỉ chữ
     số, ví dụ `90`, `5`, `2` hoặc `2-3`), và các dòng ghi chú do trung tâm viết (ví dụ cách thầy cô
-    xem bài Toán con làm qua Zoom). Khối “Một buổi học cụ thể” hiện khi có ít nhất một ô.
+    xem bài Toán con làm qua Zoom). Khối “Lịch học” ở trang Học online hiện khi có ít nhất một ô.
 
 ## Ảnh
 

@@ -13,6 +13,6 @@ order: 1
 pageId: english
 draft: false
 bodyEn: >-
-  Your child is placed by actual level after a level check, not by school year. Each class code, such as A2.4, B1.7 or B2.10, sits on a level of the CEFR scale, so you always know which level your child has reached and what comes next. A2 classes are at the level of Cambridge KET, and B1 classes at the level of PET.
+  Students are placed by level after the level check, not by school grade. A2 classes are at KET level, B1 classes at PET level.
 ---
-Con được xếp lớp theo trình độ thật sau buổi kiểm tra, không theo lớp đang học ở trường. Mỗi mã lớp như A2.4, B1.7 hay B2.10 gắn với một trình độ trên khung CEFR, nên bố mẹ luôn biết con đang ở đâu và sắp học lên đâu. Các lớp A2 ở trình độ KET, các lớp B1 ở trình độ PET của Cambridge.
+Con được xếp lớp theo trình độ sau buổi kiểm tra, không theo lớp ở trường. Lớp A2 ở trình độ KET, lớp B1 ở trình độ PET.

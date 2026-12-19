@@ -13,34 +13,34 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
-const title = Astro.props.title ?? (vi ? 'Thầy cô Linglot làm việc thế nào' : 'How Linglot teachers work');
+const title = Astro.props.title ?? (vi ? 'Cách thầy cô làm việc' : 'How teachers work');
 const points: Array<{ h: string; p: string }> = vi
   ? [
       {
-        h: 'Cả đội ngũ theo sát từng con',
-        p: 'Thầy cô dạy lớp và đội ngũ Linglot cùng nắm con vững phần nào, hay vấp ở đâu, nên buổi sau luôn tiếp nối buổi trước.',
+        h: 'Theo dõi hằng tuần',
+        p: 'Thầy cô và đội ngũ Linglot theo dõi tiến độ của con mỗi tuần.',
       },
       {
         h: 'Nhận xét sau mỗi buổi',
-        p: 'Hết giờ học, thầy cô gửi nhận xét trong nhóm Zalo: hôm nay học gì, làm tốt phần nào, cần ôn gì trước buổi sau.',
+        p: 'Thầy cô gửi nhận xét vào nhóm Zalo: học gì, làm tốt phần nào, cần ôn gì.',
       },
       {
-        h: 'Thầy cô trực tiếp kiểm tra trình độ',
-        p: 'Bài kiểm tra đầu vào do một thầy cô Linglot ra đề, chấm và nhận xét. Con làm bài online hoặc trực tiếp, và bố mẹ biết tên thầy cô kiểm tra cho con.',
+        h: 'Kiểm tra đầu vào',
+        p: 'Thầy cô ra đề, chấm và nhận xét. Bố mẹ biết tên thầy cô kiểm tra cho con.',
       },
     ]
   : [
       {
-        h: 'A whole team following each child',
-        p: 'The class teacher and the Linglot team keep track of what your child is sure of and where they tend to slip, so each lesson builds on the last.',
+        h: 'Weekly tracking',
+        p: 'Teachers and the Linglot team track your child’s progress every week.',
       },
       {
         h: 'A comment after every lesson',
-        p: 'When class ends, the teacher posts a comment in the Zalo group: what was covered, what went well and what to practise before next time.',
+        p: 'The teacher posts a comment in the Zalo group: what was covered, what went well, what to practise.',
       },
       {
-        h: 'Level checks run by a teacher',
-        p: 'A Linglot teacher sets the level check, marks it and comments on it. Your child takes it online or in person, and you know which teacher is assessing them.',
+        h: 'Level check',
+        p: 'A teacher sets, marks and comments on it. You know which teacher checks your child.',
       },
     ];
 ---

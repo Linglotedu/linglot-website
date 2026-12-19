@@ -29,7 +29,7 @@ const photo =
   profile?.data.photo && typeof profile.data.photo === 'object' && 'src' in profile.data.photo ? (profile.data.photo as ImageMetadata) : undefined;
 ---
 <Bubble tone="tint" tail={tail} class="founder">
-  <h2 class="h">{vi ? 'Ai đứng sau Linglot' : 'Who runs Linglot'}</h2>
+  <h2 class="h">{vi ? 'Người sáng lập' : 'Founder'}</h2>
   <div class:list={['f-who', { 'has-photo': !!photo }]}>
     {photo && (
       <Image

@@ -42,7 +42,7 @@ const Intro = vi && teacher.body?.trim() ? (await render(teacher as Parameters<t
       {Intro && <div class="prose intro"><Intro /></div>}
     </div>
   </section>
-  <ResultsWall lang={lang} results={results} limit={6} title={vi ? 'Kết quả của học sinh lớp mình' : 'Results from their classes'} />
+  <ResultsWall lang={lang} results={results} limit={6} title={vi ? 'Kết quả của học sinh' : 'Students’ results'} />
   <FormSection lang={lang} source={`teacher-${teacher.id}`} />
 </Base>
 

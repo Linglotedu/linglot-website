@@ -13,6 +13,6 @@ order: 2
 pageId: english-exams
 draft: false
 bodyEn: >-
-  Preparation for the English paper of the grade 10 entrance exam to selective high schools, and for HSG, the provincial English competition for gifted students. In 2026, 4 Linglot students won Nghệ An provincial English HSG prizes: 2 second prizes and 2 third prizes.
+  Practice for the selective-school English paper and the provincial English HSG.
 ---
-Ôn thi vào lớp 10 chuyên Anh và thi học sinh giỏi Tiếng Anh cấp tỉnh. Năm 2026, 4 học sinh Linglot đạt giải HSG Tiếng Anh tỉnh Nghệ An: 2 giải Nhì, 2 giải Ba.
+Luyện đề thi vào 10 chuyên Anh và đề HSG Tiếng Anh cấp tỉnh.

@@ -16,25 +16,25 @@ const { lang, as: H = 'h2' } = Astro.props;
 const vi = lang === 'vi';
 ---
 <div class="level">
-  <H class="title">{vi ? 'Kiểm tra trình độ miễn phí, rồi mới xếp lớp' : 'A free level check first, then the right class'}</H>
+  <H class="title">{vi ? 'Kiểm tra đầu vào' : 'Level check'}</H>
   <ul class="points">
     <li>
       <Icon name="video" />
       <p>{vi
-        ? 'Con làm bài kiểm tra 60 phút, online hoặc trực tiếp. Một thầy cô Linglot ra đề, chấm bài và nhận xét cho con; bố mẹ biết tên thầy cô đó.'
-        : 'Your child takes a 60-minute test, online or in person. A Linglot teacher sets it, marks it and comments on it, and we tell you who that teacher is.'}</p>
+        ? 'Miễn phí, 60 phút, online hoặc trực tiếp. Thầy cô ra đề, chấm và nhận xét.'
+        : 'Free, 60 minutes, online or in person. A teacher sets, marks and comments on it.'}</p>
     </li>
     <li>
       <Icon name="message-circle" />
       <p>{vi
-        ? 'Sau buổi kiểm tra, Linglot cho bố mẹ biết trình độ hiện tại của con, lớp nên học và các khung giờ lớp đó còn chỗ.'
-        : 'Afterwards we tell you your child’s current level, the class we recommend and the times when that class still has places.'}</p>
+        ? 'Sau đó, Linglot báo trình độ của con, lớp nên học và các giờ còn chỗ.'
+        : 'Then we tell you your child’s level, the class to join and the times with places.'}</p>
     </li>
     <li>
       <Icon name="users" />
       <p>{vi
-        ? 'Nếu lớp hợp với con còn chỗ, con được học thử một buổi cùng lớp, không mất phí, trước khi bố mẹ quyết định.'
-        : 'If there’s room in the right class, your child can try one lesson for free before you decide.'}</p>
+        ? 'Nếu lớp còn chỗ, con học thử một buổi miễn phí.'
+        : 'If the class has a place, your child can try one lesson free.'}</p>
     </li>
   </ul>
 </div>

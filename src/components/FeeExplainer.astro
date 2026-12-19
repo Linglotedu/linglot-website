@@ -26,19 +26,19 @@ const terms = feeTerms(s, lang);
 const neverCharged = !!(lang === 'vi' ? s.fees.neverCharged?.vi : s.fees.neverCharged?.en)?.trim();
 ---
 <div class="fees" id={id}>
-  <H class="title">{vi ? 'Học phí được tính thế nào' : 'How fees work'}</H>
+  <H class="title">{vi ? 'Học phí' : 'Fees'}</H>
   <p class="intro" data-fee-intro>{FEE_INTRO[lang]}</p>
-  <p class="sub">{vi ? 'Bố mẹ biết trước' : 'What you know up front'}</p>
+  <p class="sub">{vi ? 'Điều kiện' : 'Terms'}</p>
   <ul>
     {!neverCharged && <li>{FEE_FREE_CHECK[lang]}</li>}
     {terms.map((x) => <li data-fee-term><strong>{x.label}:</strong> {x.text}</li>)}
     <li>{vi
-      ? 'Trước khi con vào lớp, Linglot gửi bố mẹ qua Zalo bản thông tin lớp: lịch học, thầy cô dạy, số buổi, học phí, cách đóng phí và cách xử lý buổi nghỉ.'
-      : 'Before your child starts, we send you the class details on Zalo: timetable, teacher, number of lessons, the fee, how to pay and what happens if a lesson is missed.'}</li>
+      ? 'Trước buổi đầu, Linglot gửi thông tin lớp qua Zalo: lịch, giáo viên, số buổi, học phí, cách đóng.'
+      : 'Before the first lesson, we send the class details on Zalo: timetable, teacher, lessons, fee, how to pay.'}</li>
   </ul>
   <p class="act">
     <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
-      <Icon name="message-circle" />{vi ? 'Nhắn Zalo hỏi học phí' : 'Ask about fees'}
+      <Icon name="message-circle" />{vi ? 'Hỏi học phí' : 'Ask about fees'}
     </a>
   </p>
 </div>

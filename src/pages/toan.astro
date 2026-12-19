@@ -8,19 +8,19 @@ const t = await getTotals();
   lang="vi"
   pageId="maths"
   programme="toan"
-  title="Toán lớp 6–12, học online hoặc trực tiếp"
-  description={`Lớp Toán từ kèm 1:1, nhóm nhỏ đến lớp đông hơn, tùy nhu cầu của con: chắc nền tảng lớp 6–9, ôn thi vào 10 và thi chuyên, ôn thi tốt nghiệp THPT, luyện đề HSG.${t.hsgToan.count ? ` Năm ${t.hsgToan.year}, học sinh Linglot đạt ${t.hsgToan.count} giải HSG Toán tỉnh Nghệ An.` : ''}`}
-  eyebrow="Toán · lớp 6–12"
+  title="Toán lớp 6–12, online và tại Vinh"
+  description={`Toán lớp 6–12: nền tảng, thi vào 10, thi chuyên, thi tốt nghiệp THPT và thi HSG. Học online hoặc tại Vinh.${t.hsgToan.count ? ` Năm ${t.hsgToan.year}, học sinh Linglot đạt ${t.hsgToan.count} giải HSG Toán tỉnh Nghệ An.` : ''}`}
+  eyebrow="Chương trình"
   exams={['hsg-toan']}
   hero="prizes"
 >
-  <Fragment slot="h1">Toán lớp 6–12, lớp học hợp với từng con</Fragment>
+  <Fragment slot="h1">Toán lớp 6–12</Fragment>
   <Fragment slot="who">
-    <p>Học sinh lớp 6 đến lớp 12: con cần chắc lại nền tảng, con chuẩn bị thi vào 10 hay thi chuyên Toán, con ôn thi tốt nghiệp THPT, hoặc con đang luyện thi học sinh giỏi.</p>
+    <p>Học sinh lớp 6 đến lớp 12, từ củng cố nền tảng đến thi HSG.</p>
   </Fragment>
   <Fragment slot="lesson">
-    <p>Linglot chọn hình thức lớp hợp với con, từ kèm 1:1, nhóm nhỏ 3–5 bạn đến lớp đông hơn. Thầy cô xem bài làm của con, tìm ra con sai từ bước nào và chữa ngay trong giờ.</p>
-    <p>Con được hỏi vì sao làm như vậy, chứ không chỉ chép lời giải. Sau mỗi buổi, thầy cô gửi nhận xét trong nhóm Zalo: phần lớp đã vững và phần cần làm thêm.</p>
+    <p>Thầy cô xem bài làm, tìm bước sai và chữa trong giờ.</p>
+    <p>Con được hỏi vì sao làm từng bước.</p>
   </Fragment>
   <MathsTracks slot="extra" lang="vi" />
 </ProgrammeView>

@@ -32,28 +32,27 @@ const ways: Way[] = [
     icon: 'message-circle',
     h: 'Zalo',
     links: [{ href: zaloHref(s.zalo), text: formatPhone(s.zalo), cta: 'zalo' }],
-    note: vi ? 'Cách nhanh để hỏi lịch, học phí hay hẹn giờ kiểm tra trình độ.' : 'The quickest way to ask about times and fees or book a level check.',
+    note: vi ? 'Hỏi lịch, học phí hoặc hẹn giờ kiểm tra.' : 'Ask about times and fees, or book a level check.',
   },
   {
     key: 'phone',
     icon: 'phone',
     h: vi ? 'Điện thoại' : 'Phone',
     links: s.phones.map((p) => ({ href: telHref(p), text: formatPhone(p), cta: 'call' })),
-    note: vi ? 'Gọi trong khoảng 8h–22h.' : 'Call between 8am and 10pm (Vietnam time).',
+    note: vi ? 'Gọi từ 8h đến 22h.' : 'Call 8am–10pm (Vietnam time).',
   },
   {
     key: 'messenger',
     icon: 'messages-square',
     h: 'Messenger',
-    links: [{ href: s.messenger, text: vi ? 'Nhắn Linglot qua Messenger' : 'Message Linglot on Messenger', cta: 'messenger' }],
-    note: vi ? 'Nếu bố mẹ đang dùng Facebook.' : 'If you are already on Facebook.',
+    links: [{ href: s.messenger, text: vi ? 'Nhắn Messenger' : 'Message on Messenger', cta: 'messenger' }],
   },
   {
     key: 'facebook',
     icon: 'external-link',
     h: 'Facebook',
-    links: [{ href: s.facebook, text: vi ? 'Trang Facebook Linglot Academy' : 'Linglot Academy on Facebook' }],
-    note: vi ? 'Lịch khai giảng, kết quả mới và hình ảnh lớp học.' : 'Start dates, new results and photos from class.',
+    links: [{ href: s.facebook, text: 'Linglot Academy' }],
+    note: vi ? 'Lịch khai giảng, kết quả mới, ảnh lớp học.' : 'Start dates, new results, class photos.',
   },
   {
     key: 'place',
@@ -63,8 +62,8 @@ const ways: Way[] = [
     hours: hours ? (vi ? `Giờ mở cửa: ${hours}` : `Opening hours: ${hours}`) : undefined,
     links: maps ? [{ href: maps, text: vi ? 'Xem trên Google Maps' : 'Open in Google Maps' }] : [],
     note: vi
-      ? `Phần lớn các lớp học online qua Zoom hoặc Google Meet; bố mẹ nhắn Zalo để hỏi lịch lớp trực tiếp.`
-      : `Most classes are online on Zoom or Google Meet; message us on Zalo to ask about in-person times.`,
+      ? 'Nhắn Zalo để hỏi lịch lớp trực tiếp.'
+      : 'Message us on Zalo for in-person times.',
   },
   ...(s.email ? [{ key: 'email', icon: 'mail' as const, h: 'Email', links: [{ href: `mailto:${s.email}`, text: s.email }] }] : []),
 ];
@@ -72,17 +71,17 @@ const ways: Way[] = [
 <Base
   lang={lang}
   pageId="contact"
-  title={vi ? 'Liên hệ Linglot: Zalo, điện thoại, Messenger' : 'Contact Linglot: Zalo, phone, Messenger'}
+  title={vi ? 'Liên hệ Linglot' : 'Contact Linglot'}
   description={vi
-    ? 'Nhắn Zalo, gọi điện hoặc nhắn Messenger cho Linglot Academy. Thường trả lời trong 1–2 giờ, 8h–22h.'
-    : 'Message Linglot Academy on Zalo or Messenger, or call us. We usually reply within 1–2 hours, 8am–10pm (Vietnam time).'}
+    ? 'Liên hệ Linglot Academy qua Zalo, điện thoại hoặc Messenger. Thường trả lời trong 1–2 giờ, từ 8h đến 22h. Lớp trực tiếp tại Vinh.'
+    : 'Contact Linglot Academy on Zalo, by phone or on Messenger. We usually reply within 1–2 hours, 8am–10pm. In-person classes in Vinh.'}
 >
-  <PageHero lang={lang} eyebrow={vi ? 'Liên hệ' : 'Contact'} note={false} asideDesktopOnly>
-    <Fragment slot="title">{vi ? 'Nói chuyện với Linglot' : 'Talk to Linglot'}</Fragment>
+  <PageHero lang={lang} eyebrow="Linglot Academy" note={false} asideDesktopOnly>
+    <Fragment slot="title">{vi ? 'Liên hệ Linglot' : 'Contact Linglot'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Bố mẹ nhắn Zalo, gọi điện hay để lại số đều được. Thường trong 1–2 giờ (8h–22h) sẽ có trả lời; tin nhắn gửi đêm muộn được trả lời sáng hôm sau.'
-        : 'Message us on Zalo, call, or leave your number. We usually reply within 1–2 hours, 8am–10pm (Vietnam time); messages sent late at night are answered the next morning.'}</p>
+        ? 'Thường trả lời trong 1–2 giờ, từ 8h đến 22h. Tin nhắn gửi đêm được trả lời sáng hôm sau.'
+        : 'We usually reply within 1–2 hours, 8am–10pm (Vietnam time). Late-night messages are answered the next morning.'}</p>
     </Fragment>
     {/* On a computer the hero's right column is the Zalo QR (critique items 6, 19); a phone has the Zalo button. */}
     <div slot="aside" class="qr-card"><ZaloQr lang={lang} note={`Zalo ${formatPhone(s.zalo)}`} /></div>
@@ -115,7 +114,7 @@ const ways: Way[] = [
     </section>
   )}
 
-  <FormSection lang={lang} source="contact" aside={false} title={vi ? 'Hoặc để lại số, Linglot nhắn lại' : 'Or leave your number and we’ll message you'} />
+  <FormSection lang={lang} source="contact" aside={false} title={vi ? 'Để lại số điện thoại' : 'Leave your number'} />
 </Base>
 
 <style>

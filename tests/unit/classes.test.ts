@@ -50,10 +50,10 @@ describe('classSizeFact (home "Sĩ số", final review FE3-3)', () => {
     const list = [p('english', 'Tiếng Anh theo trình độ', 1), p('english', 'IELTS', 3), p('maths', 'Toán', 4)];
     expect(classSizeFact(list, 'vi')).toBe(CLASS_FORMATS.vi);
     expect(classSizeFact(list, 'en')).toBe(CLASS_FORMATS.en);
-    expect(CLASS_FORMATS.vi).toContain('kèm 1:1');
+    expect(CLASS_FORMATS.vi).toContain('Kèm 1:1');
     expect(CLASS_FORMATS.vi).toContain('3–5');
-    expect(CLASS_FORMATS.vi).toContain('kiểm tra trình độ');
-    expect(CLASS_FORMATS.en).toContain('one-to-one');
+    for (const n of ['3–5', '10–15', '15–25']) expect(CLASS_FORMATS.vi).toContain(n);
+    expect(CLASS_FORMATS.en).toContain('One-to-one');
     expect(CLASS_FORMATS.vi).not.toMatch(/lớp nhỏ|Mỗi lớp/);
   });
   it('Maths sized, English not: the Maths size, then the class formats, never "English classes are small too"', () => {

@@ -16,8 +16,8 @@ const { lang, source, aside = true } = Astro.props;
 const vi = lang === 'vi';
 const title = Astro.props.title ?? (vi ? 'Đăng ký kiểm tra trình độ miễn phí' : 'Book a free level check');
 const intro = Astro.props.intro ?? (vi
-  ? 'Anh/chị để lại số điện thoại, Linglot nhắn Zalo để hẹn giờ kiểm tra cho con. Bài kiểm tra 60 phút, online hoặc trực tiếp, không mất phí.'
-  : 'Leave your number and we will message you on Zalo to arrange a time. The level check takes 60 minutes, online or in person, and is free.');
+  ? 'Để lại số điện thoại, Linglot nhắn Zalo hẹn giờ kiểm tra.'
+  : 'Leave your number and we will message you on Zalo to book the level check.');
 ---
 <section class="section section--paper">
   <div class="container">

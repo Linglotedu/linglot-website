@@ -1,8 +1,8 @@
 q:
-  vi: "Con cần kiểm tra trình độ trước khi vào lớp không?"
-  en: "Does my child need a level check before joining?"
+  vi: "Con có cần kiểm tra trình độ không?"
+  en: "Does my child need a level check?"
 a:
-  vi: "Có. Mọi học sinh đăng ký đều được kiểm tra đầu vào miễn phí. Con làm bài 60 phút, online hoặc trực tiếp; một thầy cô Linglot ra đề, chấm bài và nhận xét cho con."
-  en: "Yes. Every student who registers takes a free level check. It lasts 60 minutes, online or in person, and a Linglot teacher sets the test, marks it and comments on your child’s work."
+  vi: "Có. Miễn phí, 60 phút, online hoặc trực tiếp. Thầy cô ra đề, chấm và nhận xét."
+  en: "Yes. Free, 60 minutes, online or in person. A teacher sets, marks and comments on it."
 order: 1
-pages: ["english", "english-exams", "ielts", "maths", "contact"]
+pages: ["contact"]

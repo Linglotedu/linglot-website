@@ -32,14 +32,14 @@ const showChips = chips && codes.length > 0 && (subject === 'english' || showMat
 {subject === 'english' ? (
   explain && ladder.length > 0 && (
     <p class="explain">{vi
-      ? <>Mã lớp cho biết trình độ theo khung CEFR mà các kỳ thi Cambridge dùng ({pairs} trong khung 6 bậc của Bộ GD&ĐT).{example && <> Số sau dấu chấm để phân biệt các lớp cùng trình độ, như {example[0]} và {example[1]}.</>}</>
-      : <>A class code starts with the CEFR level, the scale Cambridge exams use ({pairs} on Vietnam’s six-level framework).{example && <> The number after the dot tells apart classes at the same level, such as {example[0]} and {example[1]}.</>}</>}</p>
+      ? <>Mã lớp bắt đầu bằng trình độ CEFR ({pairs} trong khung 6 bậc của Bộ GD&ĐT).{example && <> Số sau dấu chấm phân biệt các lớp cùng trình độ, như {example[0]} và {example[1]}.</>}</>
+      : <>A class code starts with the CEFR level ({pairs} on Vietnam’s six-level framework).{example && <> The number after the dot separates classes at one level, such as {example[0]} and {example[1]}.</>}</>}</p>
   )
 ) : (
   !showMathsCodes(codes) && (
     <p class="explain">{vi
-      ? 'Lớp Toán xếp theo khối; sau buổi kiểm tra, Linglot báo lớp còn chỗ.'
-      : 'Maths classes are grouped by school grade; after the level check we tell you which classes have a place.'}</p>
+      ? 'Lớp Toán xếp theo khối. Sau buổi kiểm tra, Linglot báo lớp còn chỗ.'
+      : 'Maths classes go by school grade. After the level check, we tell you which have places.'}</p>
   )
 )}
 

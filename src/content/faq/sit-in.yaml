@@ -1,8 +1,8 @@
 q:
-  vi: "Bố mẹ có ngồi dự một buổi học được không?"
+  vi: "Bố mẹ ngồi dự buổi học được không?"
   en: "Can I sit in on a lesson?"
 a:
-  vi: "Được. Lớp học online trên Zoom hoặc Google Meet chỉ có thầy cô, nhân viên Linglot và các bạn trong lớp; bố mẹ muốn ngồi dự để xem con học thế nào, chỉ cần nhắn Linglot trước."
-  en: "Yes. An online class on Zoom or Google Meet has only the teacher, Linglot staff and the students in that class; if you would like to sit in and see how your child is doing, just let us know beforehand."
+  vi: "Được. Nhắn Linglot trước. Lớp online chỉ có thầy cô, nhân viên Linglot và học sinh của lớp."
+  en: "Yes. Let us know first. An online class has only the teacher, Linglot staff and its students."
 order: 9
-pages: ["online"]
+pages: ["faq"]

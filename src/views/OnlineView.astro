@@ -1,8 +1,7 @@
 ---
 /**
  * The online-learning page (spec §6): the differentiator. How a lesson works, the example parent
- * note, why a camera-on class works online, what a student needs, missed lessons, and child
- * safety in the online room. Classes run on Zoom or Google Meet and are recorded (D-053).
+ * note, the timetable, what a student needs, missed lessons, and child safety in the online room. Classes run on Zoom or Google Meet and are recorded (D-053).
  */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
@@ -28,100 +27,57 @@ const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('on
 // "Một buổi học cụ thể" (critique item 14): only what the centre has filled in the settings.
 const lesson = lessonFacts(await getSettings(), lang);
 
-const why: Array<{ h: string; p: string }> = vi
-  ? [
-      {
-        h: 'Ai cũng bật camera',
-        p: 'Trong lớp online, học sinh dễ tắt camera rồi ngồi nghe cho xong giờ. Ở lớp Linglot mọi người bật camera, nên thầy cô nhìn thấy con đang làm gì, gọi con trả lời, cho con nói và chữa bài ngay trong buổi.',
-      },
-      {
-        h: 'Thầy cô biết con đang ở đâu',
-        p: 'Thầy cô ra bài, chấm và chữa bài cho con. Cùng đội ngũ Linglot, thầy cô theo dõi con vững phần nào, hay sai chỗ nào, và dạy tiếp từ đúng chỗ đó.',
-      },
-      {
-        h: 'Bố mẹ không phải đoán',
-        p: 'Không cần ngồi cạnh con suốt buổi. Hết giờ, thầy cô gửi nhận xét trong nhóm Zalo: con đã học gì và cần ôn gì trước buổi sau.',
-      },
-    ]
-  : [
-      {
-        h: 'Cameras on',
-        p: 'In an online class it is easy to switch the camera off and sit it out. In a Linglot class everyone has their camera on, so the teacher can see what your child is doing, ask them questions, get them speaking and correct their work during the lesson.',
-      },
-      {
-        h: 'Teachers who know where your child is',
-        p: 'Teachers set, mark and correct your child’s work. With the Linglot team, they track what your child is sure of and where they slip, and pick up from exactly there.',
-      },
-      {
-        h: 'No guessing for parents',
-        p: 'You don’t need to sit next to your child. After class, the teacher posts a comment in the Zalo group: what was covered and what to practise before next time.',
-      },
-    ];
-
 const needs: Array<{ icon: IconName; text: string }> = vi
   ? [
-      { icon: 'video', text: 'Máy tính hoặc máy tính bảng có camera. Điện thoại vẫn vào lớp được, nhưng màn hình nhỏ nên khó nhìn bài.' },
-      { icon: 'message-circle', text: 'Tai nghe có mic, để con nghe rõ và lớp không bị vọng tiếng.' },
-      { icon: 'check', text: 'Một góc yên tĩnh, đủ sáng, và mạng wifi ổn định trong giờ học.' },
-      { icon: 'send', text: 'Đường link vào lớp trên Zoom hoặc Google Meet: Linglot gửi trước buổi học. Với Zoom, con bấm vào là vào lớp, không cần tạo tài khoản.' },
+      { icon: 'video', text: 'Máy tính hoặc máy tính bảng có camera. Điện thoại dùng được nhưng màn hình nhỏ.' },
+      { icon: 'message-circle', text: 'Tai nghe có mic.' },
+      { icon: 'check', text: 'Góc yên tĩnh, đủ sáng, wifi ổn định.' },
+      { icon: 'send', text: 'Link vào lớp, Linglot gửi trước buổi học. Lớp Zoom không cần tạo tài khoản.' },
     ]
   : [
-      { icon: 'video', text: 'A computer or tablet with a camera. A phone works, but the small screen makes it hard to read the material.' },
-      { icon: 'message-circle', text: 'A headset with a microphone, so your child hears clearly and the class gets no echo.' },
-      { icon: 'check', text: 'A quiet, well-lit spot and a steady wifi connection for the length of the lesson.' },
-      { icon: 'send', text: 'The link to the class on Zoom or Google Meet, which we send before the lesson. On Zoom, your child clicks it and joins; no account needed.' },
+      { icon: 'video', text: 'A computer or tablet with a camera. A phone works, but the screen is small.' },
+      { icon: 'message-circle', text: 'A headset with a microphone.' },
+      { icon: 'check', text: 'A quiet, well-lit spot with steady wifi.' },
+      { icon: 'send', text: 'The class link, which we send before the lesson. Zoom classes need no account.' },
     ];
 ---
 <Base
   lang={lang}
   pageId="online"
-  title={vi ? 'Học online ở Linglot: qua Zoom hoặc Google Meet, bố mẹ nắm được từng buổi' : 'Online classes at Linglot: live on Zoom or Google Meet'}
+  title={vi ? 'Học online qua Zoom và Google Meet' : 'Online classes on Zoom and Google Meet'}
   description={vi
-    ? 'Một buổi học online ở Linglot diễn ra thế nào: bật camera, cả đội ngũ theo sát từng con, nhận xét sau mỗi buổi trong nhóm Zalo. Con cần chuẩn bị gì và lớp học an toàn ra sao.'
-    : 'How a Linglot online lesson works: cameras on, a whole team looking out for each student, and a comment in the Zalo group after every lesson. What your child needs, and how we keep classes safe.'}
+    ? 'Lớp online của Linglot học qua Zoom hoặc Google Meet. Lịch học, con cần chuẩn bị gì, nghỉ học thì sao và an toàn khi học online.'
+    : 'Linglot’s online classes use Zoom or Google Meet. Timetable, what your child needs, missed lessons and safety in online classes.'}
 >
-  <PageHero lang={lang} eyebrow={vi ? 'Học online qua Zoom hoặc Google Meet' : 'Live classes on Zoom or Google Meet'}>
-    <Fragment slot="title">{vi ? 'Học online mà thầy cô vẫn biết con đang ở đâu' : 'Online, and the teacher still knows exactly where your child is up to'}</Fragment>
+  <PageHero lang={lang} eyebrow={vi ? 'Học online' : 'Online classes'}>
+    <Fragment slot="title">{vi ? 'Lớp học qua Zoom và Google Meet' : 'Classes on Zoom and Google Meet'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Con học trực tiếp với thầy cô qua Zoom hoặc Google Meet, cùng các bạn cùng trình độ, ai cũng bật camera. Hết buổi, thầy cô gửi nhận xét trong nhóm Zalo.'
-        : 'Your child learns live on Zoom or Google Meet with classmates at their level, cameras on. After each lesson, the teacher posts a comment in the Zalo group.'}</p>
+        ? 'Con học ở nhà, bật camera, cùng các bạn cùng trình độ.'
+        : 'Your child learns from home, camera on, with students at the same level.'}</p>
     </Fragment>
     <ParentNote slot="aside" lang={lang} />
   </PageHero>
 
   <section class="section section--tint">
     <div class="container">
-      <OnlineSteps lang={lang} note={false} title={vi ? 'Từ buổi kiểm tra đến nhận xét đầu tiên' : 'From the level check to the first comment'} />
+      <OnlineSteps lang={lang} note={false} title={vi ? 'Từ đăng ký đến buổi học' : 'From sign-up to class'} />
     </div>
   </section>
 
   {lesson.length > 0 && (
     <section class="section" aria-labelledby="mot-buoi-hoc">
       <div class="container">
-        <h2 id="mot-buoi-hoc" class="h">{vi ? 'Một buổi học cụ thể' : 'A lesson, in practice'}</h2>
+        <h2 id="mot-buoi-hoc" class="h">{vi ? 'Lịch học' : 'Timetable'}</h2>
         <ul class="lesson">{lesson.map((x) => <li><Icon name="check" /><span>{x}</span></li>)}</ul>
       </div>
     </section>
   )}
 
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <h2>{vi ? 'Vì sao học online ở Linglot vẫn hiệu quả' : 'Why an online class at Linglot works'}</h2>
-      </div>
-      <ul class="why">
-        {why.map((w) => (
-          <li><strong>{w.h}.</strong> {w.p}</li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
   <section class="section section--paper">
     <div class="container two">
       <div>
-        <h2 class="h">{vi ? 'Con cần chuẩn bị gì' : 'What your child needs'}</h2>
+        <h2 class="h">{vi ? 'Con cần chuẩn bị' : 'What your child needs'}</h2>
         <ul class="needs">
           {needs.map((n) => (
             <li><Icon name={n.icon} /><span>{n.text}</span></li>
@@ -130,19 +86,19 @@ const needs: Array<{ icon: IconName; text: string }> = vi
       </div>
       <div class="side">
         <div>
-          <h2 class="h">{vi ? 'Nếu con nghỉ một buổi' : 'If your child misses a lesson'}</h2>
+          <h2 class="h">{vi ? 'Nghỉ học' : 'Missed lessons'}</h2>
           <p>{vi
-            ? 'Bố mẹ nhắn Zalo cho Linglot, báo trước nếu được. Linglot bố trí cho con một buổi kèm riêng để học lại phần bị lỡ.'
-            : 'Message us on Zalo, ahead of time if you can. We arrange a one-to-one session for your child to catch up on what they missed.'}</p>
+            ? 'Nhắn Zalo cho Linglot, báo trước nếu được. Linglot xếp một buổi kèm riêng để con học lại.'
+            : 'Message us on Zalo, ahead if you can. We arrange a one-to-one session to catch up.'}</p>
         </div>
         <Bubble tone="white" tail="br" class="safe">
-          <h2 class="h">{vi ? 'An toàn khi học online' : 'Safety in online classes'}</h2>
+          <h2 class="h">{vi ? 'An toàn' : 'Safety'}</h2>
           <p>{vi
-            ? 'Lớp học online trên Zoom hoặc Google Meet chỉ có thầy cô, nhân viên Linglot và các bạn trong lớp. Với lớp học qua Zoom, con không phải tạo tài khoản hay khai thông tin cá nhân để vào học.'
-            : 'An online class on Zoom or Google Meet has only the teacher, Linglot staff and the students in that class. For a class on Zoom, your child never has to create an account or give personal details to join.'}</p>
+            ? 'Lớp chỉ có thầy cô, nhân viên Linglot và học sinh của lớp.'
+            : 'A class has only the teacher, Linglot staff and its students.'}</p>
           <p>{vi
-            ? 'Bố mẹ muốn ngồi dự một buổi để xem con học thế nào, chỉ cần nhắn Linglot trước.'
-            : 'If you would like to sit in on a lesson and see how your child is doing, just let us know beforehand.'}</p>
+            ? 'Bố mẹ muốn ngồi dự, nhắn Linglot trước.'
+            : 'To sit in on a lesson, let us know first.'}</p>
         </Bubble>
       </div>
     </div>
@@ -159,9 +115,6 @@ const needs: Array<{ icon: IconName; text: string }> = vi
 
 <style>
   /* Principles, not steps: one column, bold lead-ins, no numbers (critique item 18). */
-  .why { display: grid; gap: var(--space-5); max-width: calc(62 * var(--ch)); }
-  .why li { padding-left: var(--space-4); border-left: 3px solid var(--blue-tint); }
-  .why strong { font-weight: var(--w-bold); color: var(--ink); }
   .lesson { display: grid; gap: var(--space-3); max-width: calc(62 * var(--ch)); }
   .lesson li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); }
   .lesson li :global(svg) { color: var(--success); margin-top: 0.25em; }

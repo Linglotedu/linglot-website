@@ -153,8 +153,8 @@ export function ieltsIntro(results: Array<{ exam: string; date: string; scores?:
 /**
  * The results a teacher's profile lists (D-040): only those whose `teacher` field is that teacher's
  * file name, and none for a teacher who also teaches at a public school (SPEC2-3). The class code is
- * not enough: a class changes hands, and a code in a teacher's current classes would credit them
- * with another teacher's students.
+ * not enough: it does not say who taught the student, so a code in a teacher's classes could credit
+ * them with another teacher's students.
  */
 export function resultsOfTeacher<R extends { data: { teacher?: string } }>(results: R[], teacher: { id: string; data: { publicSchool?: boolean } }): R[] {
   if (teacher.data.publicSchool) return [];

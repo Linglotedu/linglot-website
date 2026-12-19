@@ -13,13 +13,13 @@ export interface FeeSettings {
 }
 
 export const FEE_INTRO = {
-  vi: 'Học phí tùy chương trình, số buổi mỗi tuần và học online hay trực tiếp. Bố mẹ nhắn Zalo, Linglot gửi học phí cụ thể ngay trong ngày.',
-  en: 'The fee depends on the programme, the number of lessons a week and whether your child studies online or in person. Message us on Zalo and we will send you the exact fee the same day.',
+  vi: 'Học phí tùy chương trình, số buổi mỗi tuần và học online hay trực tiếp. Nhắn Zalo, Linglot gửi học phí trong ngày.',
+  en: 'Fees depend on the programme, lessons per week, and online or in person. Message us on Zalo for the fee the same day.',
 } as const;
 
 /** The level check and the one trial lesson are free (D-053). */
 export const FEE_FREE_CHECK = {
-  vi: 'Kiểm tra trình độ và một buổi học thử không mất phí.',
+  vi: 'Kiểm tra trình độ và một buổi học thử miễn phí.',
   en: 'The level check and one trial lesson are free.',
 } as const;
 
@@ -33,12 +33,12 @@ export function feeTerms(s: FeeSettings, lang: Lang): FeeTerm[] {
   const vi = lang === 'vi';
   const pick = (x?: Text) => ((vi ? x?.vi : x?.en) ?? '').trim();
   const lines: FeeTerm[] = [
-    { label: vi ? 'Cách đóng học phí' : 'How fees are paid', text: pick(s.fees.paymentModel) },
+    { label: vi ? 'Cách đóng' : 'Payment', text: pick(s.fees.paymentModel) },
     {
-      label: vi ? 'Buổi nghỉ và hoàn phí' : 'Missed lessons and refunds',
+      label: vi ? 'Nghỉ học, hoàn phí' : 'Missed lessons, refunds',
       text: [pick(s.fees.makeup), pick(s.fees.refund)].filter(Boolean).map((x, i, a) => (i < a.length - 1 && !/[.!?…]$/.test(x) ? `${x}.` : x)).join(' '),
     },
-    { label: vi ? 'Không thu thêm' : 'Never charged extra', text: pick(s.fees.neverCharged) },
+    { label: vi ? 'Miễn phí' : 'Free', text: pick(s.fees.neverCharged) },
   ];
   return lines.filter((x) => x.text);
 }

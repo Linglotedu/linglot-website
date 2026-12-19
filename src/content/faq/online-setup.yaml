@@ -1,8 +1,8 @@
 q:
-  vi: "Con cần chuẩn bị gì để học online?"
+  vi: "Học online cần chuẩn bị gì?"
   en: "What does my child need for online lessons?"
 a:
-  vi: "Máy tính hoặc máy tính bảng có camera, tai nghe có mic, một góc yên tĩnh đủ sáng và mạng wifi ổn định trong giờ học. Điện thoại vẫn vào lớp được, nhưng màn hình nhỏ nên khó nhìn bài."
-  en: "A computer or tablet with a camera, a headset with a microphone, and a quiet, well-lit spot with steady wifi for the length of the lesson. A phone works, but the small screen makes it hard to read the material."
+  vi: "Máy tính hoặc máy tính bảng có camera, tai nghe có mic, wifi ổn định. Điện thoại dùng được nhưng màn hình nhỏ."
+  en: "A computer or tablet with a camera, a headset with a mic, and steady wifi. A phone works, but the screen is small."
 order: 7
-pages: ["online"]
+pages: ["faq"]

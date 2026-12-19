@@ -8,7 +8,6 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ClassCodes from '../components/ClassCodes.astro';
-import LevelCheck from '../components/LevelCheck.astro';
 import FeeExplainer from '../components/FeeExplainer.astro';
 import FormSection from '../components/FormSection.astro';
 import { published } from '../content/query';
@@ -22,26 +21,26 @@ const place = inPersonPlace(s, 'vi').text;
 // What an English class code means is explained once, under the first English programme.
 const firstEnglish = programmes.find((p) => p.data.subject === 'english' && p.data.classCodes.length > 0)?.id;
 const steps = [
-  { h: 'Nhắn Zalo hoặc để lại số', p: 'Cho Linglot biết con học lớp mấy và muốn học gì, rồi chờ tin nhắn hẹn giờ kiểm tra.' },
-  { h: 'Kiểm tra trình độ miễn phí', p: 'Con làm bài 60 phút, online hoặc trực tiếp, vào giờ thuận tiện. Một thầy cô Linglot ra đề, chấm bài và nhận xét.' },
-  { h: 'Nhận lớp đề xuất và học phí', p: 'Linglot cho bố mẹ biết trình độ của con, lớp nên học, các khung giờ còn chỗ và học phí.' },
-  { h: 'Vào lớp', p: 'Trước buổi đầu, Linglot gửi bố mẹ thông tin lớp và đường link vào lớp online. Nếu lớp còn chỗ, con được học thử một buổi trước, không mất phí.' },
+  { h: 'Nhắn Zalo hoặc để lại số', p: 'Cho Linglot biết con học lớp mấy và muốn học gì.' },
+  { h: 'Kiểm tra trình độ', p: 'Miễn phí, 60 phút, online hoặc trực tiếp. Thầy cô ra đề, chấm và nhận xét.' },
+  { h: 'Nhận lớp và học phí', p: 'Linglot báo trình độ của con, lớp nên học, giờ còn chỗ và học phí.' },
+  { h: 'Vào lớp', p: 'Nếu lớp còn chỗ, con học thử một buổi miễn phí.' },
 ];
 ---
 <Base
   lang="vi"
   pageId="schedule"
-  title="Lịch học và đăng ký học"
-  description="Đăng ký học ở Linglot gồm bốn bước: nhắn Zalo, kiểm tra trình độ miễn phí, nhận lớp đề xuất và học phí, rồi vào lớp. Lịch học theo từng lớp, gửi qua Zalo."
+  title="Lịch học và đăng ký"
+  description="Đăng ký học ở Linglot: nhắn Zalo, kiểm tra trình độ miễn phí, nhận lớp đề xuất và học phí, vào lớp. Lịch học, mã lớp và học phí."
 >
-  <PageHero lang="vi" eyebrow="Lịch học & đăng ký">
-    <Fragment slot="title">Đăng ký học ở Linglot trong bốn bước</Fragment>
-    <Fragment slot="lead"><p>Lịch học được sắp theo từng lớp. Bố mẹ không cần chọn trước: sau buổi kiểm tra trình độ, Linglot gửi những khung giờ còn chỗ của lớp hợp với con.</p></Fragment>
+  <PageHero lang="vi" eyebrow="Linglot Academy">
+    <Fragment slot="title">Lịch học và đăng ký</Fragment>
+    <Fragment slot="lead"><p>Lịch học gửi qua Zalo khi xếp lớp.</p></Fragment>
   </PageHero>
 
   <section class="section section--paper">
     <div class="container">
-      <div class="section-head"><h2>Bốn bước đăng ký</h2></div>
+      <div class="section-head"><h2>Các bước</h2></div>
       <ol class="steps">
         {steps.map((x, i) => (
           <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{x.h}</h3><p>{x.p}</p></div></li>
@@ -54,13 +53,13 @@ const steps = [
     <div class="container two">
       <div>
         <h2 class="h">Lịch học</h2>
-        <p>Giờ học xếp theo lịch của con. Lịch các lớp thay đổi theo từng khóa, nên Linglot gửi lịch đang áp dụng qua Zalo thay vì đăng lên đây.</p>
-        <p>Lớp online học qua Zoom hoặc Google Meet, con học ở nhà. Lớp học trực tiếp ở {place}; bố mẹ nhắn Zalo để hỏi lịch.</p>
-        <p>Xem thêm: <a href={pagePath('online', 'vi')}>một buổi học online diễn ra thế nào</a>.</p>
+        <p>Giờ học theo lịch của con. Lịch thay đổi theo từng khóa.</p>
+        <p>Lớp online học qua Zoom hoặc Google Meet. Lớp trực tiếp ở {place}.</p>
+        <p>Xem thêm: <a href={pagePath('online', 'vi')}>Học online</a>.</p>
       </div>
       <div>
-        <h2 class="h">Một số mã lớp tại Linglot</h2>
-        <p class="hint">Mã lớp cho biết chương trình và trình độ. Lớp nào đang nhận học sinh và học giờ nào, Linglot gửi qua Zalo khi xếp lớp cho con.</p>
+        <h2 class="h">Mã lớp</h2>
+        <p class="hint">Mã lớp cho biết chương trình và trình độ. Lớp còn nhận học sinh, Linglot báo khi xếp lớp.</p>
         <ul class="progs">
           {programmes.map((p) => (
             <li>
@@ -75,8 +74,7 @@ const steps = [
   </section>
 
   <section class="section section--tint">
-    <div class="container two">
-      <LevelCheck lang="vi" />
+    <div class="container">
       <div id="hoc-phi"><FeeExplainer lang="vi" /></div>
     </div>
   </section>

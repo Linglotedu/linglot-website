@@ -87,7 +87,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
     {topIelts && (
       <div slot="aside" class="hero-card">
         <ResultCard lang={lang} result={topIelts.data} />
-        {ieltsCount > 1 && <a class="hero-more" href="#results-title">{vi ? `Xem cả ${ieltsCount} kết quả IELTS` : `See all ${ieltsCount} IELTS results`}</a>}
+        {ieltsCount > 1 && <a class="hero-more" href="#results-title">{vi ? `Xem ${ieltsCount} kết quả IELTS` : `All ${ieltsCount} IELTS results`}</a>}
       </div>
     )}
   </PageHero>
@@ -101,7 +101,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
         <div class="prose body"><slot name="who" /></div>
       </div>
       <div>
-        <h2 class="h">{vi ? 'Một buổi học diễn ra thế nào' : 'What a lesson looks like'}</h2>
+        <h2 class="h">{vi ? 'Trong giờ học' : 'In class'}</h2>
         <div class="prose body"><slot name="lesson" /></div>
       </div>
     </div>
@@ -112,11 +112,11 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
   {(p.classCodes.length > 0 || p.groupSize) && (
     <section class="section section--tint">
       <div class="container">
-        <h2 class="h" id="ma-lop">{codesShown ? (vi ? 'Mã lớp và sĩ số' : 'Class codes and class size') : (vi ? 'Xếp lớp và sĩ số' : 'Classes and class size')}</h2>
+        <h2 class="h" id="ma-lop">{codesShown ? (vi ? 'Mã lớp và hình thức lớp' : 'Class codes and formats') : (vi ? 'Hình thức lớp' : 'Class formats')}</h2>
         {codesShown && (
           <p class="body">{vi
-              ? 'Mỗi lớp có một mã riêng. Bố mẹ dùng mã lớp khi nhắn Linglot để hỏi lịch hay hỏi về việc học của con.'
-              : 'Each class has its own code. Quote it when you message us about the timetable or your child’s progress.'}</p>
+              ? 'Mỗi lớp có một mã. Ghi mã lớp khi nhắn Linglot.'
+              : 'Each class has a code. Quote it when you message us.'}</p>
         )}
         {/* With the hero ladder, only the codes it cannot place are chips here (FE4-4). */}
         {p.classCodes.length > 0 && <ClassCodes lang={lang} subject={p.subject} codes={hero === 'ladder' ? unplacedCodes(p.classCodes) : p.classCodes} />}
@@ -138,7 +138,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
     <section class="section section--paper" aria-labelledby="results-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="results-title">{vi ? 'Kết quả của học sinh Linglot' : 'Our students’ results'}</h2>
+          <h2 id="results-title">{vi ? 'Thành tích' : 'Results'}</h2>
           {resultsIntro && <p>{resultsIntro}</p>}
         </div>
         {listed.map((g) => <ResultGroup lang={lang} group={g} teachers={teacherNames} level={3} />)}
@@ -155,7 +155,7 @@ const codesShown = p.classCodes.length > 0 && (p.subject === 'english' || showMa
   {teachers.length > 0 && (
     <section class="section">
       <div class="container">
-        <h2 class="h">{vi ? 'Thầy cô dạy chương trình này' : 'Teachers on this programme'}</h2>
+        <h2 class="h">{vi ? 'Giáo viên' : 'Teachers'}</h2>
         <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
       </div>
     </section>

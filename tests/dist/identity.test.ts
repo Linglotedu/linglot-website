@@ -51,8 +51,8 @@ describe('desktop Zalo QR (item 19)', () => {
       expect(part(hero, /<div[^>]*data-hero-aside[\s\S]*$/)).toContain(`data-qr="${zaloLink}"`);
       expect(h.match(/data-qr=/g)).toHaveLength(1);
     }
-    expect(text(html(routes.contact.vi))).toContain('Hoặc để lại số, Linglot nhắn lại');
-    expect(text(html(routes.contact.en!))).toContain('Or leave your number and we’ll message you');
+    expect(text(html(routes.contact.vi))).toContain('Để lại số điện thoại');
+    expect(text(html(routes.contact.en!))).toContain('Leave your number');
   });
 });
 
@@ -62,8 +62,8 @@ describe('thank-you pages (item 4)', () => {
     const who = { vi: replierOf(site, 'vi') ?? 'Linglot', en: replierOf(site, 'en') ?? 'we' };
     const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     for (const [p, re] of [
-      [routes.thanks.vi, new RegExp(`Thường trong 1–2 giờ \\(8h–22h\\), ${esc(who.vi)} sẽ nhắn Zalo từ số (\\d{4} \\d{3} \\d{3}) để hẹn giờ kiểm tra trình độ cho con`)],
-      [routes.thanks.en!, new RegExp(`Usually within 1–2 hours \\(8am–10pm\\), ${esc(who.en)} will message you on Zalo from (\\d{4} \\d{3} \\d{3}) to arrange your child’s free level check`)],
+      [routes.thanks.vi, new RegExp(`Trong 1–2 giờ \\(8h–22h\\), ${esc(who.vi)} nhắn Zalo từ số (\\d{4} \\d{3} \\d{3}) để hẹn giờ kiểm tra`)],
+      [routes.thanks.en!, new RegExp(`Within 1–2 hours \\(8am–10pm\\), ${esc(who.en)} will message you on Zalo from (\\d{4} \\d{3} \\d{3}) to book the level check`)],
     ] as const) {
       const h = html(p);
       expect(text(h).match(re)?.[1], p).toBe(formatPhone(site.zalo));
@@ -94,7 +94,7 @@ describe('where Linglot is (item 2)', () => {
     }
     const hours = offlineHoursOf(site, 'vi');
     expect(text(part(html(routes.contact.vi), /<li class="way-place[\s\S]*?<\/li>/))).toContain(
-      `Lớp học trực tiếp ${inPersonPlace(site, 'vi').text} ${hours ? `Giờ mở cửa: ${hours} ` : ''}${mapsHref(site) ? 'Xem trên Google Maps ' : ''}Phần lớn`,
+      `Lớp học trực tiếp ${inPersonPlace(site, 'vi').text} ${hours ? `Giờ mở cửa: ${hours} ` : ''}${mapsHref(site) ? 'Xem trên Google Maps ' : ''}Nhắn Zalo để hỏi lịch lớp trực tiếp.`,
     );
   });
 
@@ -195,7 +195,7 @@ describe('level-check note and reply time (items 7, 21)', () => {
       const t = text(hero);
       if (quiet.includes(p)) expect(t, p).not.toMatch(/gửi qua Zalo|sent on Zalo/);
       else if (/Kiểm tra trình độ miễn phí|Book a free level check/.test(t))
-        expect(t, p).toMatch(/Kiểm tra miễn phí · kết quả gửi qua Zalo|Free · level report sent on Zalo/);
+        expect(t, p).toMatch(/Miễn phí · 60 phút|Free · 60 minutes/);
       // The reply time belongs to the contact pages and the form button (item 21).
       if (!contact.includes(p)) expect(t, p).not.toMatch(/1–2 giờ|1–2 hours/);
     }

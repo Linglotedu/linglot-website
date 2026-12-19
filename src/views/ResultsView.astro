@@ -10,7 +10,6 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ResultGroup from '../components/ResultGroup.astro';
-import Highlight from '../components/Highlight.astro';
 import Icon from '../components/Icon.astro';
 import FormSection from '../components/FormSection.astro';
 import { groupResults, published, resultTeacherNames } from '../content/query';
@@ -49,17 +48,17 @@ const ctaAfter = 0;
 <Base
   lang={lang}
   pageId="results"
-  title={vi ? 'Bảng vàng Linglot: kết quả thật của học sinh' : 'Linglot results: real students, real scores'}
+  title={vi ? 'Thành tích học sinh Linglot' : 'Linglot student results'}
   description={vi
-    ? 'Kết quả IELTS, giải HSG Tiếng Anh và Toán tỉnh Nghệ An của học sinh Linglot, có tên học sinh và năm thi.'
-    : 'IELTS scores and Nghệ An provincial HSG prizes in English and Maths won by Linglot students, with their names and exam years.'}
+    ? 'Điểm IELTS và giải HSG Tiếng Anh, Toán tỉnh Nghệ An của học sinh Linglot, kèm tên và năm thi. Chỉ đăng khi gia đình đồng ý.'
+    : 'IELTS scores and Nghệ An provincial HSG prizes in English and Maths by Linglot students, with names and years. Published with consent.'}
 >
-  <PageHero lang={lang} eyebrow={vi ? 'Thành tích' : 'Results'} actions={false} tight asideDesktopOnly>
-    <Fragment slot="title">{vi ? 'Bảng vàng Linglot' : 'Linglot results'}</Fragment>
+  <PageHero lang={lang} eyebrow="Linglot Academy" actions={false} tight asideDesktopOnly>
+    <Fragment slot="title">{vi ? 'Thành tích học sinh' : 'Student results'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? <>Tên thật, năm thi, giải hoặc điểm từng kỹ năng; <Highlight>chỉ đăng khi gia đình đồng ý</Highlight>.</>
-        : <>Real names, exam years, and the prize or the score for each skill, <Highlight>published only with the family’s agreement</Highlight>.</>}</p>
+        ? 'Tên, năm thi, giải hoặc điểm. Chỉ đăng khi gia đình đồng ý.'
+        : 'Name, exam year, prize or score. Published only with the family’s consent.'}</p>
     </Fragment>
     {/* Desktop only (critique items 6, 20): the groups with their counts, as links. On a phone the
         sticky chips below do this, and the first result stays near the top. */}
@@ -90,8 +89,8 @@ const ctaAfter = 0;
       <div class="container">
         {allLinked && (
           <p class="intro">{vi
-            ? 'Mỗi kết quả đều có link tới bài đăng gốc trên Facebook của Linglot.'
-            : 'Every result links to the original post on Linglot’s Facebook page.'}</p>
+            ? 'Mỗi kết quả có link bài đăng gốc trên Facebook.'
+            : 'Each result links to the original Facebook post.'}</p>
         )}
         {view.length > 1 && (
           <nav class="jump" aria-label={vi ? 'Nhóm kết quả' : 'Result groups'}>
@@ -110,7 +109,7 @@ const ctaAfter = 0;
             <ResultGroup lang={lang} group={g} teachers={teachers} />
             {gi === ctaAfter && (
               <div class="cta">
-                <p class="cta-text">{vi ? bindCompounds('Muốn biết con đang ở trình độ nào?') : 'Want to know where your child stands?'}</p>
+                <p class="cta-text">{vi ? bindCompounds('Kiểm tra trình độ của con') : 'Check your child’s level'}</p>
                 <div class="cta-actions">
                   <a class="btn btn--primary" href="#dang-ky" data-cta="form" data-loc="results">{t(lang, 'cta.levelCheck')}</a>
                   <a class="zalo" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="results"><Icon name="message-circle" size={20} />{t(lang, 'contact.zalo')}</a>
@@ -125,13 +124,13 @@ const ctaAfter = 0;
 
   <section class="section section--tint">
     <div class="container prose">
-      <h2 class="h">{vi ? 'Linglot đăng kết quả thế nào' : 'How we publish results'}</h2>
+      <h2 class="h">{vi ? 'Cách đăng kết quả' : 'How results are published'}</h2>
       <p>{vi
-        ? `Con số nào cũng đi kèm năm thi và phạm vi: giải nào ghi rõ cấp tỉnh hay cấp trường${ieltsFull ? ', điểm IELTS ghi đủ bốn kỹ năng' : ''}. Linglot giữ bản gốc bảng điểm và giấy chứng nhận. Ảnh chụp đăng lên đều đã che ngày sinh và số báo danh.`
-        : `Every number comes with its year and its scope: a provincial prize is called a provincial prize${ieltsFull ? ', and IELTS scores show all four skills' : ''}. We keep the original score reports and certificates, and every photo we post has the date of birth and candidate number covered.`}</p>
+        ? `Mỗi con số ghi năm thi và phạm vi (cấp tỉnh, cấp trường)${ieltsFull ? '; điểm IELTS ghi đủ bốn kỹ năng' : ''}. Linglot giữ bảng điểm và giấy chứng nhận gốc. Ảnh đăng lên đã che ngày sinh và số báo danh.`
+        : `Each number shows its year and scope (provincial or school)${ieltsFull ? '; IELTS scores show all four skills' : ''}. We keep the original score reports and certificates. Posted photos hide the date of birth and candidate number.`}</p>
       <p>{vi
-        ? 'Gia đình muốn gỡ kết quả của con khỏi trang, chỉ cần nhắn Zalo cho Linglot.'
-        : 'If a family would like a result taken down, they only need to message us on Zalo.'}</p>
+        ? 'Gia đình muốn gỡ kết quả, nhắn Zalo cho Linglot.'
+        : 'To take a result down, a family can message us on Zalo.'}</p>
     </div>
   </section>
 

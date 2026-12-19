@@ -353,8 +353,9 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
       expect(groups[0], path).toMatch(/^hsg-toan-/);
       // The jump chips are plain links to the groups.
       for (const g of groups) expect(hrefs(html), path).toContain(`#${g}`);
-      // At most one highlighter stroke per group (always on a provincial count), plus the hero
-      // phrase. A school-level prize roster or a card without a figure has none (CONTENT-4-2).
+      // At most one highlighter stroke per group (always on a provincial count), and none in the
+      // hero, whose lead is plain text since D-054. A school-level prize roster or a card without
+      // a figure has none (CONTENT-4-2).
       const provincial = new Map(groupResults(loadResults()).map((g) => [g.id, g.provincial]));
       let inGroups = 0;
       for (const g of groups) {
@@ -364,7 +365,7 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
         if (provincial.get(g)) expect(marks, `${path} #${g}`).toBe(1);
         inGroups += marks;
       }
-      expect((html.match(/<mark\b/g) ?? []).length - inGroups, path).toBe(1);
+      expect((html.match(/<mark\b/g) ?? []).length - inGroups, path).toBe(0);
     }
   });
 
@@ -390,8 +391,8 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
   it('says every result links to its post only while every result has a post link (CONTENT-4-1)', () => {
     const results = loadResults();
     const allLinked = results.length > 0 && results.every((r) => !!r.data.sourceUrl && isPostUrl(r.data.sourceUrl));
-    expect(visible(read(routes.results.vi)).includes('Mỗi kết quả đều có link tới bài đăng gốc trên Facebook của Linglot.')).toBe(allLinked);
-    expect(visible(read(routes.results.en!)).includes('Every result links to the original post')).toBe(allLinked);
+    expect(visible(read(routes.results.vi)).includes('Mỗi kết quả có link bài đăng gốc trên Facebook.')).toBe(allLinked);
+    expect(visible(read(routes.results.en!)).includes('Each result links to the original Facebook post.')).toBe(allLinked);
   });
 
   it('the home preview shows six results in turn by exam, with their skill scores, and strokes one figure', () => {
