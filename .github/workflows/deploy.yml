@@ -55,7 +55,7 @@ jobs:
             *,required_reviewers,*) echo "$ENV_NAME requires a reviewer." ;;
             *) echo "::error title=Deploy stopped::The $ENV_NAME environment has no required reviewer, so code would go live unreviewed. Do docs/huong-dan/trien-khai.md, step 1, then re-run."; exit 1 ;;
           esac
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: diff
@@ -139,7 +139,7 @@ jobs:
             exit 1
           fi
       - if: steps.ready.outputs.ready == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # "Re-run failed jobs" on an old run reuses that run's classification and would put its older
@@ -267,7 +267,7 @@ jobs:
             *,required_reviewers,*) echo "$ENV_NAME requires a reviewer." ;;
             *) echo "::error title=Deploy stopped::The $ENV_NAME environment has no required reviewer, so code would go live unreviewed. Do docs/huong-dan/trien-khai.md, step 1, then re-run."; exit 1 ;;
           esac
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
