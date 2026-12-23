@@ -90,7 +90,8 @@ committed. The launch steps, with who does each, are in
 | | |
 |---|---|
 | Design and its reasons | [`docs/superpowers/specs/2026-12-18-linglot-website-design.md`](docs/superpowers/specs/2026-12-18-linglot-website-design.md) |
-| Build plan | [`docs/superpowers/plans/2026-12-18-linglot-website-v1.md`](docs/superpowers/plans/2026-12-18-linglot-website-v1.md) |
+| Cloudflare setup, and app.linglot.vn | [`docs/cloudflare-setup.md`](docs/cloudflare-setup.md), [`docs/app-subdomain-plan.md`](docs/app-subdomain-plan.md) |
+| Launch checks still open | [`docs/launch-checklist.md`](docs/launch-checklist.md) |
 | Decisions (D-001…) | [`docs/decisions.md`](docs/decisions.md) |
 | Brand: logo, colours, type | [`docs/brand.md`](docs/brand.md) |
 | Staff guides (Vietnamese) | [`docs/huong-dan/`](docs/huong-dan/): editing, the lead list, launch |

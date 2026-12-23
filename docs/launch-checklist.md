@@ -14,10 +14,6 @@ required reviewer and self-review allowed; `production-content` with no reviewer
 
 - [x] Environments `production`, `production-content` and `preview` exist with the rules above.
 - [x] `main` contains the cloud PR (squash merge, no `Co-authored-by:` lines).
-- [x] The launch-prep docs are copied onto `main`, not merged (after the squash the branches share no
-      history and a merge conflicts in 106 files):
-      `git checkout origin/local/launch-prep -- docs/app-subdomain-plan.md docs/cloudflare-setup.md docs/design-critique.md docs/launch-checklist.md docs/results-sources.md`,
-      then `git diff --cached --name-only` shows only `docs/`, so the push deploys as content.
 - [x] The GitHub Actions deploy job is green: `verify`, D1 migrations applied remotely, then
       `wrangler deploy`.
 - [x] Cloudflare → Workers: `linglot-website` has the custom domain `linglot.vn` only (D-015).

@@ -3,7 +3,7 @@
  * unit test may pin today's content (final review CONTENT-2-1). This applies the edits AGENTS.md and
  * the staff guide describe to a copy of the repository and runs the unit project there: a test that
  * pins a count, a phone number, a draft state or a named student's file fails here, not on the day a
- * family asks for a takedown. The built-page tests are checked the same way by hand (sdd-ledger).
+ * family asks for a takedown. The built-page tests are checked the same way by hand.
  */
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
