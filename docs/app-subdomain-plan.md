@@ -1,16 +1,33 @@
-# app.linglot.vn: putting the Linglot Assistant control panel on the domain
+# app.linglot.vn: the Linglot Assistant dashboard on the domain
 
-Date: 18 Dec 2026 · Status: **live since December 2026** · Applies to: the Linglot-Automated project
+Planned 18 Dec 2026 · Status: **live since 23 Dec 2026** · Applies to: the Linglot-Automated project
 and the Cloudflare account that hosts linglot.vn.
 
-## What was built (noted 23 Dec 2026)
+## What exists now (23 Dec 2026)
 
-- `app.linglot.vn` is a proxied CNAME to the Cloudflare Tunnel `linglot-bot`.
-- The tunnel and the bot run on a **rented server**, not on a home Windows PC as planned below.
-- The Access application "Linglot dashboard" protects it. It uses the same reusable policy, "Linglot
-  staff", as `linglot.vn/staff`: **anyone added to that policy gets both** the lead list and the
-  dashboard. To give someone only one of them, make a separate policy.
-- Nothing on linglot.vn changed. The Linglot-Automated project maintains the server and the tunnel.
+| Address | What it is | Who can open it |
+|---|---|---|
+| `linglot.vn` | the website (Worker `linglot-website`) | everyone |
+| `linglot.vn/staff` | the lead list, same Worker | Access app "Linglot staff leads" |
+| `app.linglot.vn` | the bot's dashboard | Access app "Linglot dashboard", then the dashboard's own password |
+
+- The bot and its dashboard run all day in Docker on a **rented Linux server in Vietnam**. Tri's laptop
+  is only a development computer now.
+- `app.linglot.vn` is a proxied CNAME to the Cloudflare Tunnel `linglot-bot`. `cloudflared` runs beside
+  the bot on the server and passes requests to the dashboard. The server has no public web port: the
+  tunnel is the only way in.
+- Sign-in: a one-time code by email (24-hour session), then the dashboard's own password.
+- Both Access apps use the same reusable policy, "Linglot staff". **Adding or removing someone there
+  changes both** `linglot.vn/staff` and `app.linglot.vn`. To give someone only one, make a separate policy.
+- Server setup and tunnel steps:
+  [docs/server.md in Linglot-Automated](https://github.com/Linglotedu/Linglot-Automated/blob/main/docs/server.md).
+  This repository is public: never write the server's address, its SSH port or the tunnel token here.
+
+Not done:
+
+- The `X-Robots-Tag: noindex` rule (Design, point 4). Visitors without access only get the sign-in
+  redirect.
+- Cô Hà's email is not in the policy yet.
 
 The rest of this page is the original plan, kept for its reasons. Where it speaks of the bot PC, the
 Windows service or moving to cô Hà's PC, the section above replaces it.

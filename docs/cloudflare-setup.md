@@ -12,10 +12,10 @@ here.
 | Bot settings | search, AI training and agents all allowed; Bot Preference Sync on | chosen for visibility |
 | D1 database | `linglot-leads`, ID `10b15f48-97ae-4a13-a379-3625feeeeb80`, Asia-Pacific | created, no tables yet; `wrangler d1 migrations apply linglot-leads --remote` creates them at first deploy |
 | Zero Trust | Free plan (billing added by Tri), team `linglot`, team domain `https://linglot.cloudflareaccess.com`, sign-in by one-time PIN | active |
-| Access policy | `Linglot staff` (reusable, Allow), ID `3553db86-c7aa-4a2f-93f9-7e39d7160722`, emails: the Linglot Gmail | add cô Hà's and Tri's own emails when given |
+| Access policy | `Linglot staff` (reusable, Allow), ID `3553db86-c7aa-4a2f-93f9-7e39d7160722`, allows one address | set by Tri; add cô Hà's email when given. Opens both Access apps below |
 | Access app | `Linglot staff leads`, destination `linglot.vn/staff` (covers every path below it), 24 h session, AUD `8edefde6ed001f84403849bb10417f151a4dc620e3ea406e1d98ced9722b827a` | created; set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in wrangler.jsonc to these |
-| Access app | `Linglot dashboard`, destination `app.linglot.vn` | live; uses the same `Linglot staff` policy, so an email added there opens both `linglot.vn/staff` and the dashboard |
-| Tunnel | `linglot-bot`, runs on the bot's rented server | live; maintained by the Linglot-Automated project |
+| Access app | `Linglot dashboard`, destination `app.linglot.vn` (self-hosted), 24 h session | live since 23 Dec 2026; uses the same `Linglot staff` policy, so an email added there opens both `linglot.vn/staff` and the dashboard |
+| Tunnel | `linglot-bot`; `cloudflared` runs beside the bot on its rented server | live; set up and maintained in the Linglot-Automated project (`docs/server.md` there) |
 | Email Routing | on; `lienhe@linglot.vn` and `tuyensinh@linglot.vn` → the Linglot Gmail (verified); catch-all off; MX/SPF/DKIM records added and locked | active |
 | DNS records | mail records; `app` (proxied CNAME to the tunnel `linglot-bot`) | the Worker custom domain creates `linglot.vn` and `www` at deploy |
 
