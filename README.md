@@ -27,8 +27,8 @@ Staff laptop ──> linglot.vn/admin/cms/ (Sveltia CMS) ──> commits to main
   storage, alerts, staff view with Access JWT verification, security headers).
 - **Data:** D1 `linglot-leads`, schema in `migrations/`. Leads not enrolled are deleted after 12 months.
 - **CMS:** Sveltia CMS, pinned in `package.json`, copied into `public/admin/cms/` at build.
-- **Hosting:** Cloudflare Workers with Static Assets, free plan. `app.linglot.vn` is reserved for the
-  Linglot Assistant control panel and is not used by this site.
+- **Hosting:** Cloudflare Workers with Static Assets, free plan. `app.linglot.vn` is the
+  Linglot Assistant dashboard, a separate project on its own server (`docs/app-subdomain-plan.md`).
 
 ## Run it
 

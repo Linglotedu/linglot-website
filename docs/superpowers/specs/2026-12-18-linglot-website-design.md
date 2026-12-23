@@ -538,6 +538,8 @@ Page weight is the lever that matters most (section 14).
 
 ## 12. Room for the control panel
 
+> Live since December 2026, on a rented server: see `docs/app-subdomain-plan.md`. Below is the original design.
+
 - **The name.** `app.linglot.vn`. It is reserved now, and no public DNS record is created until the
   panel ships. It is never put under a path like `/admin`: the panel's cookies are host-only with
   Path=/ and its URLs are root-relative, so a path would mean rewriting it, while a subdomain isolates

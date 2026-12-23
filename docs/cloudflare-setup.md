@@ -1,6 +1,6 @@
 # Cloudflare setup for linglot.vn: what exists
 
-Updated 18 Dec 2026. These identifiers are not secrets. Secrets (API tokens, `IP_SALT`) never go
+Updated 23 Dec 2026. These identifiers are not secrets. Secrets (API tokens, `IP_SALT`) never go
 here.
 
 | Item | Value | State |
@@ -14,16 +14,18 @@ here.
 | Zero Trust | Free plan (billing added by Tri), team `linglot`, team domain `https://linglot.cloudflareaccess.com`, sign-in by one-time PIN | active |
 | Access policy | `Linglot staff` (reusable, Allow), ID `3553db86-c7aa-4a2f-93f9-7e39d7160722`, emails: the Linglot Gmail | add cô Hà's and Tri's own emails when given |
 | Access app | `Linglot staff leads`, destination `linglot.vn/staff` (covers every path below it), 24 h session, AUD `8edefde6ed001f84403849bb10417f151a4dc620e3ea406e1d98ced9722b827a` | created; set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in wrangler.jsonc to these |
+| Access app | `Linglot dashboard`, destination `app.linglot.vn` | live; uses the same `Linglot staff` policy, so an email added there opens both `linglot.vn/staff` and the dashboard |
+| Tunnel | `linglot-bot`, runs on the bot's rented server | live; maintained by the Linglot-Automated project |
 | Email Routing | on; `lienhe@linglot.vn` and `tuyensinh@linglot.vn` → the Linglot Gmail (verified); catch-all off; MX/SPF/DKIM records added and locked | active |
-| DNS records | mail records only | the Worker custom domain creates `linglot.vn` and `www` at deploy |
+| DNS records | mail records; `app` (proxied CNAME to the tunnel `linglot-bot`) | the Worker custom domain creates `linglot.vn` and `www` at deploy |
 
 ## Still to do
 
 2. Put `database_id` into `wrangler.jsonc` on `main`, once the cloud PR has merged.
 3. Lead alerts: `ALERT_FROM` = `website@linglot.vn`, `ALERT_TO` = the Linglot Gmail (already a
    verified destination).
-4. Zero Trust and the staff Access app are done (see the table). `app.linglot.vn` gets its own Access app
-   when the tunnel is built; see `docs/app-subdomain-plan.md`.
+4. Zero Trust and the staff Access app are done (see the table), and so are the tunnel and the
+   Access app for `app.linglot.vn`; see `docs/app-subdomain-plan.md`.
 5. Done 18 Dec 2026: token `linglot-website-deploy` (Edit Cloudflare Workers + D1 Edit) stored by Tri
    as GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 7. Turn on Web Analytics for linglot.vn (cookieless; the CSP already allows it).

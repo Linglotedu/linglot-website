@@ -350,6 +350,4 @@ trợ lý AI.
 
 ## Để dành, không làm bây giờ
 
-- `app.linglot.vn` dành cho bảng điều khiển Linglot Assistant (xem `docs/app-subdomain-plan.md` trên
-  nhánh `local/launch-prep`). Không tạo bản ghi DNS nào cho tên này cho đến khi làm bảng điều khiển.
 - Các tên miền phụ `.io.vn`, `.xyz`, `.cloud`, `.store`, `.online` để hết hạn tháng 6/2027.
