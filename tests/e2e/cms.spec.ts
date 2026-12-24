@@ -105,26 +105,29 @@ test.describe('for someone who reads English', () => {
 });
 
 /** editor.css hides these by Sveltia's own markup, so an upgrade of the CMS can bring them back. */
-for (const [locale, translate, menu, items, settings, panels] of [
-  ['vi-VN', /^Dịch từ/, 'Tùy chọn trình chỉnh sửa', ['Xóa', 'Hoàn tác tất cả thay đổi', 'Hiển thị ngăn thứ hai'], 'Cài đặt', ['Giao diện', 'Ngôn ngữ']],
-  ['en-US', /^Translate from/, 'Editor Options', ['Delete', 'Revert All Changes', 'Show Second Pane'], 'Settings', ['Appearance', 'Language']],
+for (const [locale, menu, computer, phone, settings, panels] of [
+  ['vi-VN', 'Tùy chọn trình chỉnh sửa', ['Xóa', 'Hoàn tác tất cả thay đổi', 'Hiển thị ngăn thứ hai'], ['Xem trên trang web', 'Kiểm tra lỗi', 'Lịch sử', 'Xóa', 'Hoàn tác tất cả thay đổi'], 'Cài đặt', ['Giao diện', 'Ngôn ngữ']],
+  ['en-US', 'Editor Options', ['Delete', 'Revert All Changes', 'Show Second Pane'], ['View on Live Site', 'Validation', 'History', 'Delete', 'Revert All Changes'], 'Settings', ['Appearance', 'Language']],
 ] as const) {
   test.describe(locale, () => {
     test.use({ locale });
     test('the editor shows only what a person editing the site needs (D-060)', async ({ page }, info) => {
-      test.skip(info.project.name !== 'desktop');
+      test.skip(info.project.name !== 'mobile' && info.project.name !== 'desktop');
       const editor = await openEditor(page);
       await editor.open('teachers/entries/lam-nhi');
-      await editor.field('role', 1);
-      expect(await page.locator('button').evaluateAll((all) => all.filter((b) => b.checkVisibility()).map((b) => b.ariaLabel ?? '')).then((x) => x.filter((l) => translate.test(l)))).toEqual([]);
-      // The list behind the open form has menus of its own; they are inert.
-      await page.locator('button[aria-haspopup=menu]:visible:not([inert] *)').first().click();
+      await editor.field('role');
+      // No machine translation, and one menu: that of the entry. The list behind the form has its own; it is inert.
+      const labels = await page.locator('button:not([inert] *)').evaluateAll((all) => all.filter((b) => b.checkVisibility()).map((b) => b.ariaLabel ?? ''));
+      expect(labels.filter((l) => /^(Dịch từ|Translate from)/.test(l))).toEqual([]);
+      const menus = page.locator('button[aria-haspopup=menu]:visible:not([inert] *)');
+      await expect(menus).toHaveCount(1);
+      await menus.click();
       const shown = async (name: string) => {
         const open = page.getByRole('menu', { name });
         await expect(open).toBeVisible();
         return open.locator('.menuitem').evaluateAll((all) => all.filter((x) => x.checkVisibility()).map((x) => x.querySelector<HTMLElement>('.label')!.innerText.split('\n')[0]));
       };
-      expect(await shown(menu)).toEqual(items);
+      expect(await shown(menu)).toEqual(info.project.name === 'mobile' ? phone : computer);
       await page.goto('/admin/cms/#/settings');
       expect(await shown(settings)).toEqual(panels);
     });

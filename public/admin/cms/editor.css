@@ -9,6 +9,8 @@ button[aria-label^='Dịch từ'],
 button[aria-label^='Translate from'],
 /* The entry's side panels after "Kiểm tra lỗi" and "Lịch sử": its address and the entries linking to it. */
 .tabs.app-frame[role='radiogroup'] button:nth-of-type(n + 3),
+/* The menus of one language side and of one field: they copy the other language over a text, or empty it. */
+button:is([aria-label^='Hiển thị tùy chọn nội dung'], [aria-label$='Content Options'], [aria-label='Hiển thị tùy chọn trường'], [aria-label='Show Field Options']),
 /* Settings after "Giao diện" and "Ngôn ngữ": keys for AI, translation and stock photos, and developer tools. */
 :is([role='menu'][aria-label='Cài đặt'], [role='menu'][aria-label='Settings']) > .menuitem:nth-child(n + 3),
 /* "Thêm giáo viên" where a teacher is chosen: a teacher is added under Giáo viên, where the whole form is. */
@@ -17,14 +19,22 @@ button[aria-label^='Translate from'],
 }
 
 /*
- * The entry's menu: "Xóa", "Hoàn tác tất cả thay đổi" and the switch for the English side. Out go
- * "Save as Template…" and the address, which is locked (before the first line, all but "Xóa"), and what
- * empties the whole form or belongs to the preview (after each line, all but the first item).
+ * The entry's menu, in groups with a line between them. On a computer: template, "Xóa", address | undo all,
+ * defaults, empty all | English side, preview, scrolling. On a phone, where four or more items stand
+ * above the first line: view, check, history, address, links | template, "Xóa" | undo all, defaults, empty
+ * all. "Xóa" is the only item with a label of its own. What stays is checked in tests/e2e/cms.spec.ts.
  */
 :is([role='menu'][aria-label='Tùy chọn trình chỉnh sửa'], [role='menu'][aria-label='Editor Options']) {
-  .menuitem:not([role='separator'] ~ .menuitem, :has(> [aria-label])),
-  [role='separator'] ~ .menuitem:not([role='separator'] + .menuitem),
-  /* A form that cannot be deleted has nothing above the first line. */
+  /* Below the first line only the first item of a group, and "Xóa". */
+  [role='separator'] ~ .menuitem:not([role='separator'] + .menuitem, :has(> [aria-label])),
+  /* Above it, on a computer, only "Xóa"… */
+  &:not(:has(> .menuitem:nth-child(4):not([role='separator'] ~ .menuitem))) > .menuitem:not([role='separator'] ~ .menuitem, :has(> [aria-label])),
+  /* …and on a phone all but the last two; there the template comes after the line. */
+  &:has(> .menuitem:nth-child(4):not([role='separator'] ~ .menuitem)) > :is(
+      .menuitem:not([role='separator'] ~ .menuitem):is(:has(+ [role='separator']), :has(+ .menuitem + [role='separator'])),
+      [role='separator']:not([role='separator'] ~ [role='separator']) + .menuitem:not(:has(> [aria-label]))
+    ),
+  /* A form that cannot be deleted needs one line less. */
   &:not(:has(.menuitem > [aria-label])) [role='separator']:not([role='separator'] ~ [role='separator']) {
     display: none !important;
   }
