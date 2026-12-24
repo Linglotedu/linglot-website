@@ -6,6 +6,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { PRIZES, prizeShort } from '../src/lib/results';
 import { entries, isTyped, linesOf, valuesOfEntry, type Entry } from './cms';
 
 export const DIST = join(process.cwd(), 'dist');
@@ -27,18 +28,22 @@ export const textOf = (html: string) => pieces(html).join(' ');
 
 const everything = () => true;
 const typed = new Map<(e: Entry) => boolean, Set<string>>();
+/** An address in the middle of a sentence starts with a small letter ("tại số 1 …"). */
+const midSentence = (s: string) => s[0].toLowerCase() + s.slice(1);
 function typedIn(of: (e: Entry) => boolean) {
-  if (!typed.has(of)) typed.set(of, new Set(entries().filter(of).flatMap(valuesOfEntry).filter(isTyped).flatMap((v) => linesOf(v.value)).map(flat).sort((a, b) => b.length - a.length)));
+  if (!typed.has(of)) typed.set(of, new Set(entries().filter(of).flatMap(valuesOfEntry).filter(isTyped).flatMap((v) => linesOf(v.value)).map(flat).filter(Boolean).flatMap((s) => [s, midSentence(s)]).sort((a, b) => b.length - a.length)));
   return typed.get(of)!;
 }
 /**
  * What a page says in words written in the code: without the texts typed in the editor (in every entry,
- * or in the entries `of` picks). A short one ("Toán") counts only where it stands alone.
+ * or in the entries `of` picks). A short one ("Toán") counts only where it stands alone, and so does
+ * the prize in a list of winners ("Nhất").
  */
+const prizes = PRIZES.map((p) => prizeShort(p, 'vi'));
 export function ownText(html: string, of: (e: Entry) => boolean = everything) {
   const texts = typedIn(of);
   const long = [...texts].flatMap((t) => t.split(/\[[^\]]*\]/)).filter((t) => t.length > 11);
-  return pieces(html).map((x) => (texts.has(x.replace(/^\. /, '')) ? '¦' : long.reduce((t, s) => t.replaceAll(s, '¦'), x))).join(' ');
+  return pieces(html).map((x) => (texts.has(x.replace(/^\. /, '')) || prizes.includes(x) ? '¦' : long.reduce((t, s) => t.replaceAll(s, '¦'), x))).join(' ');
 }
 
 const files = (dir: string): string[] =>

@@ -6,6 +6,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { findClaims, WORDING } from '../../public/admin/cms/rules.js';
+import { properNames } from '../../scripts/check-claims';
+import { formatPhone } from '../../src/lib/contact';
 import { bindCompounds, bindHeadings } from '../../src/lib/nbsp';
 import { getSettings } from '../../src/lib/settings';
 import { entries, isTyped, linesOf, valuesOfEntry } from '../cms';
@@ -56,7 +58,8 @@ describe('the words written in the code (AGENTS.md, section 6)', () => {
     pages.filter(only).flatMap((p) => (re.exec(p.own) ? [`${p.page}: "${re.exec(p.own)![0]}"`] : []));
 
   it('make no banned claim', () => {
-    for (const p of pages) expect(findClaims(p.own), p.page).toEqual([]);
+    // "Số 1 Lê Lợi" is an address, wherever the code puts it in a sentence.
+    for (const p of pages) expect(findClaims(p.own, properNames()), p.page).toEqual([]);
   });
   // The number of prizes is the one thing only the site may write (tests/dist/numbers.test.ts).
   it.each(Object.entries(WORDING).filter(([rule]) => rule !== 'prizeCount'))('follow the rule "%s" of the editor', (_, re) => {
@@ -92,7 +95,7 @@ describe('the texts from the editor (D-060)', () => {
         .flatMap((v) => {
           // The English names of the Vietnamese-only programmes are cards on the English page.
           const en = v.side === 'en' || /En$/.test(v.path);
-          const lost = linesOf(v.value).map(flat).find((s) => !pages.some((p) => p.en === en && p.text.includes(s.replace(/[.,;\s]+$/, ''))));
+          const lost = linesOf(v.value).map((s) => flat(v.path === 'phones' ? formatPhone(s) : s)).find((s) => !pages.some((p) => p.en === en && p.text.includes(s.replace(/[.,;\s]+$/, ''))));
           return lost ? [`${e.path} ${v.side}.${v.path}: "${lost}"`] : [];
         }),
     );

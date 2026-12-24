@@ -22,7 +22,7 @@ const { lang } = Astro.props;
 const vi = lang === 'vi';
 // The first line and the Google description state the reply hours, so they are written here.
 const page = pageText('contact', lang);
-const s = await getSettings();
+const s = getSettings();
 const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('contact'));
 const inPerson = inPersonPlace(s, lang);
 const maps = mapsHref(s);

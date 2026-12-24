@@ -44,7 +44,7 @@ interface Props {
 const { lang, eyebrow, formHref = '#dang-ky', actions = true, tone = 'white', size = 'normal', tight = false, asideDesktopOnly = false } = Astro.props;
 const { button, buttonNote } = pageText('signup', lang);
 const { primary = button, note = primary === button } = Astro.props;
-const s = await getSettings();
+const s = getSettings();
 const hasAside = Astro.slots.has('aside');
 const hasProof = Astro.slots.has('proof');
 ---

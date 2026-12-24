@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
 import { problems } from '../../public/admin/cms/rules.js';
 import { contentEntries } from '../../scripts/check-claims';
+import { inEnglish, WORDS } from '../../scripts/cms-english';
 import { PAGE_SCHEMAS } from '../../src/content/pages';
 import { faqSchema, quoteSchema, resultSchema, teacherSchema, totalsSchema } from '../../src/content/schemas';
 import { SETTINGS_SCHEMAS } from '../../src/content/settings';
@@ -54,15 +55,20 @@ function differences(fields: Field[], shape: Shape, side: Side, path: string): s
   );
 }
 
+let validate: ReturnType<Ajv['compile']> | undefined;
+/** What this version of Sveltia CMS would not accept in the settings. */
+const schemaErrors = (settings: unknown): string[] => {
+  validate ??= new Ajv({ strict: false, allErrors: true, validateFormats: false }).compile(JSON.parse(readFileSync('node_modules/@sveltia/cms/schema/sveltia-cms.json', 'utf8')));
+  return validate(settings) ? [] : validate.errors!.slice(0, 5).map((e) => `${e.instancePath} ${e.message}`);
+};
+
 describe('the editor and the site', () => {
   it('the configuration is valid for this version of Sveltia CMS', () => {
-    const schema = JSON.parse(readFileSync('node_modules/@sveltia/cms/schema/sveltia-cms.json', 'utf8'));
-    const validate = new Ajv({ strict: false, allErrors: true, validateFormats: false }).compile(schema);
-    expect(validate(config) ? [] : validate.errors!.slice(0, 5).map((e) => `${e.instancePath} ${e.message}`)).toEqual([]);
+    expect(schemaErrors(config)).toEqual([]);
     // Self-check: a misspelt key is caught.
     const typo = structuredClone(config);
     typo.collections[0].folderr = typo.collections[0].folder;
-    expect(validate(typo)).toBe(false);
+    expect(schemaErrors(typo)).not.toEqual([]);
   }, 30_000); // Compiling the schema is slow when the suite runs in parallel.
 
   it('there is one form for every content file, and one file or folder for every form', () => {
@@ -106,6 +112,44 @@ describe('the editor and the site', () => {
     const accepted = (y: string) => totalsSchema.safeParse({ maths: { year: y } }).success;
     for (const good of ['2026–2027', '2026-2027', '2026 - 2027']) expect([year.test(good), accepted(good)], good).toEqual([true, true]);
     for (const bad of ['', '2026', 'Năm học 2026–2027', '26–27', '2026–27']) expect([year.test(bad), accepted(bad)], bad).toEqual([false, false]);
+  });
+});
+
+/** The settings without their words: what a form asks for and how it is stored. */
+const WORD_KEYS = ['label', 'label_singular', 'label_localized', 'hint', 'hint_localized', 'description', 'summary', 'app_title', 'commit_messages'];
+const wordless = (node: unknown, key = ''): unknown => {
+  if (key === 'options') return (node as Field['options'])!.map((o) => (typeof o === 'object' ? o.value : o));
+  if (key === 'pattern') return (node as [string, string])[0];
+  if (Array.isArray(node)) return node.map((x) => wordless(x));
+  if (!node || typeof node !== 'object') return node;
+  return Object.fromEntries(Object.entries(node).filter(([k]) => !WORD_KEYS.includes(k)).map(([k, v]) => [k, wordless(v, k)]));
+};
+
+describe('the editor in English (config.en.yml, scripts/cms-english.ts)', () => {
+  const english = inEnglish(config) as typeof config;
+
+  it('asks for the same things and stores them the same way', () => {
+    expect(wordless(english)).toEqual(wordless(config));
+    // Self-check: the comparison sees a changed choice.
+    const changed = structuredClone(english);
+    changed.collections[0].fields.find((f: Field) => f.name === 'prize').options[0].value = 'Champion';
+    expect(wordless(changed)).not.toEqual(wordless(config));
+  });
+
+  it('is valid for this version of Sveltia CMS', () => {
+    expect(schemaErrors(english)).toEqual([]);
+  }, 30_000);
+
+  it('has English for every word, and no word list entry is left over', () => {
+    expect(() => inEnglish({ label: 'Chưa có trong danh sách' })).toThrow('Chưa có trong danh sách');
+    const used = JSON.stringify(config);
+    expect(Object.keys(WORDS).filter((w) => !used.includes(JSON.stringify(w)))).toEqual([]);
+  });
+
+  it('explains each side of a form that has two languages', () => {
+    const text = english.collections.find((c: { name?: string }) => c.name === 'quotes').fields.find((f: Field) => f.name === 'text');
+    expect(text.hint_localized.vi).toMatch(/exact words/);
+    expect(text.hint_localized.en).toMatch(/translation/);
   });
 });
 
@@ -200,9 +244,9 @@ describe('how the editor is set up', () => {
 
   it('is served by a page that loads the pinned editor, the checks and the small stylesheet from this site', () => {
     const html = readFileSync('public/admin/cms/index.html', 'utf8');
-    const at = ['/admin/cms/editor.css', 'src="/admin/cms/sveltia-cms.js"', 'type="module" src="/admin/cms/checks.js"'].map((x) => html.indexOf(x));
-    // checks.js registers itself with the editor, so it comes after it.
-    expect(at.every((x) => x > 0) && at[1] < at[2]).toBe(true);
+    const at = ['/admin/cms/editor.css', 'src="/admin/cms/language.js"', 'src="/admin/cms/sveltia-cms.js"', 'type="module" src="/admin/cms/checks.js"'].map((x) => html.indexOf(x));
+    // language.js says which settings to load, so it comes before the editor; checks.js registers with it, so after.
+    expect(at.every((x) => x > 0) && at[1] < at[2] && at[2] < at[3]).toBe(true);
     expect(html).not.toMatch(/unpkg|jsdelivr|cdn\./i);
     expect(html).toMatch(/noindex/);
     expect(JSON.parse(readFileSync('package.json', 'utf8')).devDependencies['@sveltia/cms']).toMatch(/^\d+\.\d+\.\d+$/);

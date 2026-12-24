@@ -70,6 +70,8 @@ describe('wording', () => {
     expect(vi('results', 'a', { student: 'Lê Nhất Huy', school: 'THCS Số 1 Vinh', exam: 'HSG Toán', prize: 'Giải Nhất', date: '12/2026', sourceUrl: 'https://www.facebook.com/x/posts/top' })).toEqual([]);
     expect(vi('settings', 'contact', { phones: ['0961704435'], address: 'Số 1 Lê Lợi, Vinh' })).toEqual([]);
     expect(vi('teachers', 'a', { name: 'Nguyễn Nhất Linh', photo: '../../assets/uploads/top.webp' })).toEqual([]);
+    // A name still to be filled in is not a name.
+    for (const name of ['<tên công ty>', '[Tên công ty]', 'Đang cập nhật']) expect(vi('settings', 'company', { name }), name).toHaveLength(1);
     expect(vi('results', 'a', { student: 'Lê Huy, học sinh tốt nhất', exam: 'IELTS', date: '12/2026' })).toHaveLength(1);
     expect(vi('settings', 'classes', { hours: 'Trung tâm số 1' })).toHaveLength(1);
   });

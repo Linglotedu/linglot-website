@@ -25,7 +25,7 @@ interface Props {
 }
 
 const { lang, pageId, translation } = Astro.props;
-const s = await getSettings();
+const s = getSettings();
 const phone = s.phones[0] ?? s.zalo;
 const nav = mainNav(lang, pageId, published(await getCollection('teachers')).length > 0);
 ---

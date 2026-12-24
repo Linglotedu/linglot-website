@@ -4,7 +4,7 @@ import { getSettings } from '../lib/settings';
 import { buildVcard } from '../lib/vcard';
 
 export const GET: APIRoute = async ({ site }) => {
-  const s = await getSettings();
+  const s = getSettings();
   return new Response(buildVcard(s, site?.href ?? 'https://linglot.vn/'), {
     headers: { 'Content-Type': 'text/vcard; charset=utf-8' },
   });

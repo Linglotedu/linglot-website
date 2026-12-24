@@ -19,7 +19,7 @@ interface Props {
 }
 
 const { lang, note, class: cls } = Astro.props;
-const s = await getSettings();
+const s = getSettings();
 const qr = qrSvg(zaloHref(s.zalo));
 ---
 <figure class:list={['zalo-qr', cls]}>

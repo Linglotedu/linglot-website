@@ -36,7 +36,7 @@ const { lang } = Astro.props;
 const vi = lang === 'vi';
 const page = pageText('home', lang);
 const headings = pageText('headings', lang);
-const s = await getSettings();
+const s = getSettings();
 const results = await getCollection('results');
 const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
 const founder = founderOf(s, lang);

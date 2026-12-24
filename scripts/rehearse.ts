@@ -2,7 +2,8 @@
  * Runs the checks of a deploy on content at its two extremes (D-035, D-060), so that no save in the
  * editor can stop one, and no text can break a page:
  *   full: every field of every form filled, each text as long as its field allows, one result of every kind;
- *   bare: only what the forms insist on, one result of every kind, no parent's words, no teacher shown.
+ *   bare: only what the forms insist on, one result of every kind, no parent's words, no teacher shown,
+ *     and a result that still names a teacher who was deleted.
  * The content is written into the working tree and put back afterwards, whatever happened; it starts only
  * when git has nothing uncommitted there, so nothing can be lost. Every value is invented.
  * Usage: npm run rehearse <full|bare> [npm script, default verify]
@@ -89,7 +90,7 @@ function write(all: Entry[]) {
     if (mode === 'full') {
       if (e.form !== results) save(e.path, both(e.form, (side) => half(e.form.name, e.form.fields, side, order(side))));
     } else if (e.form.name === 'quotes' || (e.form === results && seen.has(e.vi.exam))) rmSync(e.path);
-    else save(e.path, both(e.form, (side) => kept(e.form.fields, e[side] ?? {}, side)));
+    else save(e.path, { ...both(e.form, (side) => kept(e.form.fields, e[side] ?? {}, side)), ...(e.form === results && { teacher: 'da-xoa' }) });
     seen.add(e.vi.exam);
   }
   if (mode === 'bare') return;

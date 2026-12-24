@@ -15,7 +15,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
-const s = await getSettings();
+const s = getSettings();
 const c = s.company;
 const [y, m, d] = PRIVACY_UPDATED.split('-');
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

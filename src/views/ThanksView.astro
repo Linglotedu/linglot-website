@@ -20,7 +20,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
-const s = await getSettings();
+const s = getSettings();
 // The number never breaks across lines in the sentence below.
 const zalo = formatPhone(s.zalo).replace(/ /g, '\u00a0');
 const phone = s.phones[0] ?? s.zalo;

@@ -6,7 +6,7 @@ import { getSettings } from '../lib/settings';
 import { formatPhone, telHref, zaloHref } from '../lib/contact';
 import { inPersonPlace, legalRows, placeInSentence } from '../lib/identity';
 
-const s = await getSettings();
+const s = getSettings();
 const c = s.company;
 const identity = legalRows(s);
 const place = placeInSentence(inPersonPlace(s, 'vi').text);

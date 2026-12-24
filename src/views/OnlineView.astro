@@ -29,7 +29,7 @@ const vi = lang === 'vi';
 const page = pageText('online', lang);
 const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('online'));
 // The timetable lines (critique item 14): only what the centre has filled in the settings.
-const lesson = lessonFacts(await getSettings(), lang);
+const lesson = lessonFacts(getSettings(), lang);
 
 // Each line has its own icon, so the four are fixed; one left empty is not shown.
 const needs = (

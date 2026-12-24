@@ -15,7 +15,7 @@ import { classInfo } from '../lib/class-info';
 import { getSettings } from '../lib/settings';
 
 const page = viPageText('schedule');
-const info = classInfo(await getSettings(), 'vi');
+const info = classInfo(getSettings(), 'vi');
 ---
 <Base
   lang="vi"

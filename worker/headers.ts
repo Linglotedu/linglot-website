@@ -26,17 +26,16 @@ export const SECURITY_HEADERS: Record<string, string> = {
 export const WORKER_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 
 /**
- * The CMS at /admin/cms/ (Sveltia, served from this site) talks to GitHub's API and, once it is
- * set up, to the Sveltia CMS Additions Worker (an *.workers.dev address, https and wss). Its
- * script needs no inline code and no eval. The script itself is the pinned copy served from this
- * site, but it loads its Vietnamese strings, its fonts and the library that turns Vietnamese names
- * into file names from unpkg.com and cdn.jsdelivr.net, as Sveltia's own recommended policy allows
- * (ruling R12). The "Sign in with GitHub" popup opens this site's own /api/cms-auth (D-055):
- * a window opened by script is not limited by this CSP, so it needs no entry here. public/_headers detaches the site CSP for /admin/* and
- * sets this one instead; tests/dist/headers.test.ts keeps them identical.
+ * The CMS at /admin/cms/ (Sveltia) runs code from this site only: scripts/copy-cms.mjs serves its
+ * script, libraries and texts from here (D-060). It needs no inline code and no eval. From outside
+ * it has GitHub's API and status page, the pictures it shows from GitHub, and its fonts, which it
+ * takes from cdn.jsdelivr.net. The "Sign in with GitHub" popup opens this site's own /api/cms-auth
+ * (D-055): a window opened by script is not limited by this CSP, so it needs no entry here.
+ * public/_headers detaches the site CSP for /admin/* and sets this one instead;
+ * tests/dist/headers.test.ts keeps them identical.
  */
 export const CMS_HEADERS: Record<string, string> = {
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' blob: data: https://avatars.githubusercontent.com https://raw.githubusercontent.com; media-src 'self' blob:; frame-src blob:; manifest-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://unpkg.com https://api.github.com https://www.githubstatus.com https://*.workers.dev wss://*.workers.dev; frame-ancestors 'none'; form-action 'self'; base-uri 'self'",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' blob: data: https://avatars.githubusercontent.com https://raw.githubusercontent.com; media-src 'self' blob:; frame-src blob:; manifest-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://api.github.com https://www.githubstatus.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'",
   'X-Robots-Tag': 'noindex, nofollow',
 };

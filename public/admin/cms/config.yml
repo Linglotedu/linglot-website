@@ -3,8 +3,9 @@
 #
 # - A field with `i18n: true` is written in both languages, Vietnamese on the left and English on the right.
 #   `required: [vi]`: English may stay empty until it is written. A field without `i18n` is written once.
-# - Choices are stored as a person reads them ("HSG Toán"), because the entry lists show the stored value.
-# - `label_localized` and `hint_localized` are what the English side, or an English interface, shows.
+# - Choices are stored as a person reads them ("HSG Toán"), so the files say what the form said.
+# - `label_localized` and `hint_localized` are what the English side shows. Someone who uses the editor in
+#   English gets the whole of it in English: config.en.yml, made from this file by scripts/cms-english.ts.
 # - Every field here is one the content schemas know (src/content/), and the other way round:
 #   tests/unit/cms-config.test.ts.
 # - checks.js refuses a save the site could not publish and says what to change.
@@ -21,7 +22,8 @@ backend:
   auth_endpoint: auth
   # Later, sign-in with a username and password through Sveltia CMS Additions (no GitHub account
   # needed): once the Additions Worker is deployed, remove the "# " in front of auth_type, put the
-  # Additions Worker's address in base_url and delete auth_endpoint.
+  # Additions Worker's address in base_url and delete auth_endpoint. The CSP must then allow that address
+  # too: connect-src in worker/headers.ts and public/_headers.
   # auth_type: additions
   # One way in, so the sign-in page has one button.
   auth_methods: [oauth]
@@ -544,21 +546,21 @@ collections:
             fields:
               - { name: name, label: Tên công ty, label_localized: { en: Company name }, widget: string, required: false }
               - { name: taxCode, label: Mã số thuế, label_localized: { en: Tax code }, widget: string, required: false, pattern: ['^\s*[\d-]+\s*$', 'Chỉ ghi chữ số.'] }
-              - { name: issuedBy, label: Nơi cấp đăng ký kinh doanh, label_localized: { en: Registration issued by }, widget: string, required: false, hint: 'Ghi như trên giấy chứng nhận, ví dụ: Sở Kế hoạch và Đầu tư tỉnh Nghệ An.' }
+              - { name: issuedBy, label: Nơi cấp đăng ký kinh doanh, label_localized: { en: Registration issued by }, widget: string, required: false, hint: 'Ghi như trên giấy chứng nhận, ví dụ: Sở Kế hoạch và Đầu tư tỉnh Nghệ An.', hint_localized: { en: 'As on the certificate, for example: Sở Kế hoạch và Đầu tư tỉnh Nghệ An.' } }
               - { name: address, label: Địa chỉ đăng ký, label_localized: { en: Registered address }, widget: string, required: false }
               - { name: representative, label: Người đại diện, label_localized: { en: Legal representative }, widget: string, required: false }
               - { name: founded, label: Năm thành lập, label_localized: { en: Year founded }, widget: string, required: false, pattern: ['^\s*\d{4}\s*$', 'Bốn chữ số, ví dụ 2019.'] }
               - { name: licenceNumber, label: Số giấy phép hoạt động giáo dục, label_localized: { en: Education licence number }, widget: string, required: false }
-              - { name: licenceDate, label: Ngày cấp giấy phép, label_localized: { en: Licence date }, widget: string, required: false, hint: 'Ghi như trên giấy phép, ví dụ 12/05/2020.' }
-              - { name: licenceIssuedBy, label: Cơ quan cấp giấy phép, label_localized: { en: Licence issued by }, widget: string, required: false, hint: 'Ghi như trên giấy phép, ví dụ: Sở Giáo dục và Đào tạo tỉnh Nghệ An.' }
+              - { name: licenceDate, label: Ngày cấp giấy phép, label_localized: { en: Licence date }, widget: string, required: false, hint: 'Ghi như trên giấy phép, ví dụ 12/05/2020.', hint_localized: { en: 'As on the licence, for example 12/05/2020.' } }
+              - { name: licenceIssuedBy, label: Cơ quan cấp giấy phép, label_localized: { en: Licence issued by }, widget: string, required: false, hint: 'Ghi như trên giấy phép, ví dụ: Sở Giáo dục và Đào tạo tỉnh Nghệ An.', hint_localized: { en: 'As on the licence, for example: Sở Giáo dục và Đào tạo tỉnh Nghệ An.' } }
           - name: founder
             label: Người sáng lập
             fields:
               - { name: founderName, label: Tên, label_localized: { en: Name }, widget: string, i18n: true, required: false, hint: 'Cách phụ huynh gọi cô, ví dụ: Cô Hà. Chỉ điền khi cô đồng ý được nêu tên trên website.', hint_localized: { en: 'How parents address her, for example: Ms Hà. Fill in only once she agrees to be named on the website.' } }
               - { name: founderRole, label: Vai trò, label_localized: { en: Role }, widget: string, i18n: true, required: false, maxlength: 80, hint: 'Viết chữ thường ở đầu, ví dụ: người sáng lập Linglot, dạy Tiếng Anh', hint_localized: { en: 'Start with a small letter, for example: founder of Linglot, English teacher' } }
               - { name: founderVoice, label: Lời của cô, label_localized: { en: In her own words }, widget: text, i18n: true, required: false, hint: Một câu cô tự viết về cách Linglot dạy., hint_localized: { en: One sentence of her own about how Linglot teaches. } }
-              - { name: repliesOnZalo, label: Cô tự trả lời Zalo, widget: boolean, required: false, default: false, hint: 'Bật thì trang cảm ơn và cạnh form đăng ký ghi tên cô là người nhắn lại.' }
-              - { name: founderTeacher, label: Hồ sơ giáo viên của cô, widget: relation, collection: teachers, value_field: '{{slug}}', search_fields: [name], display_fields: [name], required: false, hint: 'Khi hồ sơ này hiện trên website, khối “Người sáng lập” có ảnh của cô và link tới hồ sơ; trang Giáo viên không ghi cô lần nữa.' }
+              - { name: repliesOnZalo, label: Cô tự trả lời Zalo, label_localized: { en: She answers Zalo herself }, widget: boolean, required: false, default: false, hint: 'Bật thì trang cảm ơn và cạnh form đăng ký ghi tên cô là người nhắn lại.', hint_localized: { en: 'When on, the thank-you page and the line beside the form name her as the person who replies.' } }
+              - { name: founderTeacher, label: Hồ sơ giáo viên của cô, label_localized: { en: Her teacher profile }, widget: relation, collection: teachers, value_field: '{{slug}}', search_fields: [name], display_fields: [name], required: false, hint: 'Khi hồ sơ này hiện trên website, khối “Người sáng lập” có ảnh của cô và link tới hồ sơ; trang Giáo viên không ghi cô lần nữa.', hint_localized: { en: 'Once this profile is on the website, the founder block shows her photo and a link to it, and the Teachers page does not list her again.' } }
 
   - name: pages
     label: Chữ trên các trang
@@ -820,7 +822,7 @@ collections:
                 i18n: true
                 maxlength: 200
                 hint: 'Website thay [địa chỉ] bằng địa chỉ trong mục Thông tin chung.'
-                hint_localized: { en: 'The site replaces [address] with the address in Thông tin chung.' }
+                hint_localized: { en: 'The site replaces [address] with the address of the in-person classes.' }
               - { name: waysTitle, label: Tiêu đề phần dưới, label_localized: { en: Heading of the next part }, widget: string, i18n: true, maxlength: 40 }
               - name: ways
                 label: Các mục
@@ -834,7 +836,7 @@ collections:
                 summary: '{{fields.h}}'
                 collapsed: true
                 hint: 'Mục Hình thức lớp lấy từ Thông tin chung và đứng thứ hai.'
-                hint_localized: { en: 'Class size comes from Thông tin chung and stands second.' }
+                hint_localized: { en: 'The site adds class size itself, as the second point.' }
                 fields: [*pointName, *pointText]
           - *google
 

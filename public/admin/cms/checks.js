@@ -11,7 +11,7 @@ window.CMS.registerEventListener({
   name: 'preSave',
   handler: ({ entry }) => {
     const { collection, slug, data, i18n } = entry.toJS();
-    const lang = page.lang.startsWith('en') ? 'en' : 'vi';
+    const lang = page.lang.startsWith('vi') ? 'vi' : 'en';
     const found = [...new Set(problems({ collection, slug, vi: data, en: i18n?.en?.data }).map((p) => p[lang]))];
     // editor.css shows such a message on its own, without Sveltia's words for a failed connection.
     page.toggleAttribute('data-refused', found.length > 0);

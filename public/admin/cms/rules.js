@@ -72,7 +72,7 @@ export const WORDING = {
 
 /**
  * Fields that hold a proper noun, by collection (by file for the settings). They may contain "nhất" or
- * "số 1", and no wording rule applies to them.
+ * "số 1", and of the wording rules only the one about unfinished text applies to them.
  * @type {Record<string, readonly string[]>}
  */
 export const NAME_FIELDS = {
@@ -131,20 +131,20 @@ function wordingProblems(s, { quote, bio, name }) {
         : { vi: `“${at}”: website không dùng chữ “${claim}”. Hãy viết lại bằng một sự thật cụ thể.`, en: `“${at}”: the site does not use “${claim}”. Give a plain fact instead.` },
     );
   }
-  if (name) return out;
   /** @param {RegExp} re @param {string} vi @param {string} en */
   const refuse = (re, vi, en) => {
     const m = re.exec(s);
     if (m) out.push({ vi: `“${excerpt(s, m.index)}”: ${vi}`, en: `“${excerpt(s, m.index)}”: ${en}` });
   };
+  refuse(WORDING.blank, 'chỗ này chưa viết xong. Chưa có thông tin thì để trống ô.', 'this is not finished. If the information is missing, leave the field empty.');
+  if (name) return out;
   refuse(WORDING.price, 'website không ghi số tiền. Hãy mời bố mẹ nhắn Zalo để hỏi học phí.', 'the site gives no amounts of money. Invite parents to ask about fees on Zalo.');
   refuse(WORDING.classCode, 'website không ghi mã lớp. Hãy viết trình độ (B1, B2…) hoặc khối lớp.', 'the site shows no class codes. Give the level (B1, B2…) or the grade.');
-  refuse(WORDING.blank, 'chỗ này chưa viết xong. Chưa có thông tin thì để trống ô.', 'this is not finished. If the information is missing, leave the field empty.');
   if (quote) return out;
   refuse(WORDING.feeQuote, 'hãy viết “nhắn Zalo để biết học phí”.', 'write “nhắn Zalo để biết học phí”.');
   refuse(WORDING.student, 'hãy viết “học sinh” thay cho “học viên”.', 'write “học sinh”, not “học viên”.');
   if (bio) return out;
-  refuse(WORDING.prizeCount, 'số giải do website tự ghi, lấy từ mục Thông tin chung, Số liệu thành tích. Hãy bỏ con số ở đây.', 'the site writes the number of prizes itself, from Thông tin chung, Số liệu thành tích. Take the number out here.');
+  refuse(WORDING.prizeCount, 'số giải do website tự ghi, lấy từ mục Thông tin chung, Số liệu thành tích. Hãy bỏ con số ở đây.', 'the site writes the number of prizes itself, from General information, Totals. Take the number out here.');
   refuse(WORDING.allResults, 'website chỉ đăng một phần thành tích. Hãy viết “thành tích nổi bật”.', 'the site lists only some of the results. Write “highlights” or “results”.');
   return out;
 }
@@ -176,7 +176,7 @@ function factProblems(kind, d, today) {
     // The overall band is the average of the four skills, rounded to the nearest half (a quarter rounds up).
     const band = s && (Math.round(((s.L + s.R + s.W + s.S) / 4) * 2) / 2).toFixed(1);
     return [
-      hsg && d.prize === 'Quán quân' && { vi: 'Kỳ thi HSG không có giải Quán quân. Hãy chọn Giải Nhất.', en: 'HSG has no champion. Choose Giải Nhất (first prize).' },
+      hsg && d.prize === 'Quán quân' && { vi: 'Kỳ thi HSG không có giải Quán quân. Hãy chọn Giải Nhất.', en: 'An HSG competition has no champion. Choose Giải Nhất (first).' },
       hsg && /^\s*\d{4}\s*$/.test(date) && { vi: 'Giải HSG cần cả tháng thi, ví dụ 12/2026.', en: 'An HSG prize needs the month too, for example 12/2026.' },
       date ? dateProblem(date, today) : undefined,
       band && band !== d.overall && { vi: `Điểm bốn kỹ năng tính ra IELTS ${band}, không phải ${d.overall}. Hãy xem lại điểm.`, en: `The four skill scores make IELTS ${band}, not ${d.overall}. Check the scores.` },

@@ -20,7 +20,7 @@ interface Props {
 const { lang } = Astro.props;
 const vi = lang === 'vi';
 const page = pageText('about', lang);
-const s = await getSettings();
+const s = getSettings();
 const { founded } = s.company;
 const { founder, profile } = founderAndTeachers(s, await getCollection('teachers'), lang);
 // How classes are run, in the page's own words; the class formats come from the settings and stand second.

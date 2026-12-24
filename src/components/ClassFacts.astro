@@ -17,7 +17,7 @@ interface Props {
 
 const { lang, placement } = Astro.props;
 const vi = lang === 'vi';
-const rows = [{ key: 'placement', h: vi ? 'Xếp lớp' : 'Placement', lines: [placement] }, ...classInfo(await getSettings(), lang)];
+const rows = [{ key: 'placement', h: vi ? 'Xếp lớp' : 'Placement', lines: [placement] }, ...classInfo(getSettings(), lang)];
 ---
 <div class="info">
   <h2 class="title">{pageText('headings', lang).info}</h2>

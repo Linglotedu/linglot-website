@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { lang, pageId, translation } = Astro.props;
-const s = await getSettings();
+const s = getSettings();
 const path = (id: PageId) => (lang === 'en' ? routes[id].en : undefined) ?? routes[id].vi;
 
 const pages: Array<[PageId, UiKey]> = [

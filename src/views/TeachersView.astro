@@ -28,7 +28,7 @@ const { lang } = Astro.props;
 const page = pageText('teachers', lang);
 // Her own profile, when the settings name it, goes with the founder block instead of the list (D-038).
 const { founder, profile, others: teachers } = founderAndTeachers(
-  await getSettings(),
+  getSettings(),
   published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order),
   lang,
 );

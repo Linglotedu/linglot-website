@@ -9,6 +9,8 @@ button[aria-label^='Dịch từ'],
 button[aria-label^='Translate from'],
 /* The entry's side panels after "Kiểm tra lỗi" and "Lịch sử": its address and the entries linking to it. */
 .tabs.app-frame[role='radiogroup'] button:nth-of-type(n + 3),
+/* Settings after "Giao diện" and "Ngôn ngữ": keys for AI, translation and stock photos, and developer tools. */
+:is([role='menu'][aria-label='Cài đặt'], [role='menu'][aria-label='Settings']) > .menuitem:nth-child(n + 3),
 /* "Thêm giáo viên" where a teacher is chosen: a teacher is added under Giáo viên, where the whole form is. */
 [data-key-path$='teacher' i] button[aria-haspopup='dialog'] {
   display: none !important;

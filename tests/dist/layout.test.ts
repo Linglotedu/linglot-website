@@ -118,8 +118,9 @@ describe('subpage heroes (item 6)', () => {
     const g = groupResults(loadResults().filter((r) => ['hsg-anh', 'chuyen'].includes(r.data.exam))).find((x) => x.provincial);
     expect(names.length).toBe(g?.items.length ?? 0);
     if (!g) return;
-    const rest = text(h.slice(h.indexOf('</section>', h.indexOf('data-hero-aside'))));
-    for (const n of names) expect(rest, n).not.toContain(n);
+    // By result, not by name: a student may have a prize and an entrance-exam result.
+    const rest = h.slice(h.indexOf('</section>', h.indexOf('data-hero-aside')));
+    for (const r of g.items) expect(rest, r.id).not.toContain(`ket-qua-${r.id}"`);
     // The hero's link goes to the results page for more, not to the list the parent has just read (D-058).
     expect(hero).toMatch(/<a class="more" href="\/thanh-tich"[^>]*>Xem thêm thành tích</);
   });
@@ -192,12 +193,12 @@ describe('programme pages (D-057)', () => {
 
 describe('lesson block and FAQ on /hoc-online (item 14)', () => {
   it('shows the timetable block only once a lesson setting is filled, with the lines from the settings', () => {
-    for (const [p, lang, heading] of [[routes.online.vi, 'vi', /<h2 id="mot-buoi-hoc"[^>]*>Lịch[\s\u00a0]học<\/h2>/], [routes.online.en!, 'en', /<h2 id="mot-buoi-hoc"[^>]*>Timetable<\/h2>/]] as const) {
+    for (const [p, lang] of [[routes.online.vi, 'vi'], [routes.online.en!, 'en']] as const) {
       const lines = lessonFacts(site, lang);
       const t = text(html(p));
       if (!lines.length) expect(html(p), p).not.toMatch(/id="mot-buoi-hoc"/);
       else {
-        expect(html(p), p).toMatch(heading);
+        expect(text(part(html(p), /<h2 id="mot-buoi-hoc"[\s\S]*?<\/h2>/)), p).toBe(flat(pageText('online', lang).timesTitle));
         for (const l of lines) expect(t, p).toContain(flat(l));
       }
     }

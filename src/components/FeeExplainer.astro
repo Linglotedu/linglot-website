@@ -21,7 +21,7 @@ interface Props {
 
 const { lang, as: H = 'h2', id, omit = [] } = Astro.props;
 const vi = lang === 'vi';
-const s = await getSettings();
+const s = getSettings();
 const terms = feeTerms(s, lang, omit);
 ---
 <div class="fees" id={id}>

@@ -23,7 +23,7 @@ interface Props {
 
 const { lang, pageId } = Astro.props;
 const thanks = pageId === 'thanks';
-const s = await getSettings();
+const s = getSettings();
 const phone = s.phones[0] ?? s.zalo;
 const contact = (lang === 'en' ? routes.contact.en : undefined) ?? routes.contact.vi;
 ---

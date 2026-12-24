@@ -23,7 +23,7 @@ interface Props {
 const { lang, items } = Astro.props;
 const title = Astro.props.title ?? t(lang, 'faq.title');
 // What happens to a missed lesson is a question of its own, not a fee term.
-const terms = feeTerms(await getSettings(), lang, ['makeup']);
+const terms = feeTerms(getSettings(), lang, ['makeup']);
 const qa = [...items]
   .sort((a, b) => a.data.order - b.data.order)
   .map((i) => ({ q: i.data.q[lang], a: i.data.a[lang], terms: i.id === 'fees' ? terms : ([] as FeeTerm[]) }))

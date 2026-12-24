@@ -24,7 +24,7 @@ interface Props {
 }
 
 const { lang, loc, show = ['zalo', 'call'], showNumber = true, stack = false, class: cls } = Astro.props;
-const s = await getSettings();
+const s = getSettings();
 const phone = s.phones[0] ?? s.zalo;
 ---
 <div class:list={['contact-buttons', { stack }, cls]}>
