@@ -7,7 +7,7 @@ trust: dated, named results, real teachers, and no claims that cannot be checked
 
 **Editing content?** Read [`AGENTS.md`](AGENTS.md) (Vietnamese; for AI agents and people alike) or
 the CMS guide [`docs/huong-dan/sua-noi-dung.md`](docs/huong-dan/sua-noi-dung.md). Content changes
-never need code.
+never need code: the pages' texts and facts are files in `src/content/` (D-060).
 
 ## How it works
 
@@ -21,12 +21,15 @@ Parent's phone ──> linglot.vn (Cloudflare) ──> one Worker
 Staff laptop ──> linglot.vn/admin/cms/ (Sveltia CMS) ──> commits to main ──> GitHub Actions deploys
 ```
 
-- **Site:** Astro 7, static output, content in `src/content/` (one Markdown or YAML file per result,
-  teacher, programme and question), design tokens in `src/styles/tokens.css`.
+- **Site:** Astro 7, static output, design tokens in `src/styles/tokens.css`. Content is in
+  `src/content/`: one YAML file for each result, teacher, parent quote, question, page and group of
+  settings, with a `vi:` and an `en:` half where it has two languages.
 - **Worker:** `worker/` (lead form without JavaScript or CAPTCHA, spam marked not rejected, D1
   storage, alerts, staff view with Access JWT verification, security headers).
 - **Data:** D1 `linglot-leads`, schema in `migrations/`. Leads not enrolled are deleted after 12 months.
-- **CMS:** Sveltia CMS, pinned in `package.json`, copied into `public/admin/cms/` at build.
+- **CMS:** Sveltia CMS, pinned in `package.json`, copied into `public/admin/cms/` at build and served
+  from linglot.vn only. Its forms are `config.yml` (the English version is made by
+  `scripts/cms-english.ts`); `rules.js` lists what it refuses to save, and the checks use the same list.
 - **Hosting:** Cloudflare Workers with Static Assets, free plan. `app.linglot.vn` is the
   Linglot Assistant dashboard, a separate project on its own server (`docs/app-subdomain-plan.md`).
 
@@ -58,7 +61,16 @@ npm run verify
 
 Build and type check, unit and Worker tests, built-page tests (routes, hreflang, links, headers,
 totals that must agree, no prices), the claims linter (no superlatives or guarantees) and the
-page-weight budget (≤ 100 KB critical weight, ≤ 30 KB JavaScript, hero ≤ 120 KB).
+page-weight budget (≤ 100 KB critical weight, 200 KB for the results and questions pages, ≤ 30 KB
+JavaScript, hero ≤ 120 KB).
+
+```bash
+npm run rehearse full
+```
+
+The same checks on invented content: `full` fills every field to its limit, `bare` leaves everything
+optional empty, so nothing the CMS can save stops a deploy. It needs a clean `src/content` and puts it
+back afterwards; run `npm run build` before using `dist/` again. CI runs both on every push.
 
 ```bash
 npm run e2e

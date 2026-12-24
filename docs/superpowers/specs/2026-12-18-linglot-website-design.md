@@ -476,6 +476,9 @@ undecorated mode.
 
 ### 11.2 Repository layout
 
+> The content files and the sign-in have changed since: one file per page and per entry, with a `vi:` and an
+> `en:` half (D-060), and sign-in with GitHub (D-055). Below is the original design.
+
 ```
 linglot-website/
   src/                    Astro site (pages, components, layouts)
@@ -744,7 +747,7 @@ The build team drafts all the copy from these; staff correct the facts.
    8:00–22:00"), and the out-of-hours message says the reply comes the next morning. The Zalo number's
    privacy setting must let strangers find it by phone number; this is checked from a phone that is
    not a contact.
-5. **Editing.** cô Hà, mostly on a laptop, in two ways:
+5. **Editing** (built as D-055 and D-060 say). cô Hà, mostly on a laptop, in two ways:
    - **in the CMS interface** (Sveltia, Vietnamese UI, username and password);
    - **by asking an AI agent** in Vietnamese ("thêm thành tích IELTS 7.5 của em X"). To support this,
      all content lives as simple Markdown/YAML files with one file per teacher, result and programme,

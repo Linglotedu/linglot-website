@@ -10,6 +10,7 @@ import { z } from 'astro/zod';
 import { problems } from '../../public/admin/cms/rules.js';
 import { contentEntries } from '../../scripts/check-claims';
 import { inEnglish, WORDS } from '../../scripts/cms-english';
+import { MISSING } from '../../scripts/cms-vietnamese';
 import { PAGE_SCHEMAS } from '../../src/content/pages';
 import { faqSchema, quoteSchema, resultSchema, teacherSchema, totalsSchema } from '../../src/content/schemas';
 import { SETTINGS_SCHEMAS } from '../../src/content/settings';
@@ -156,6 +157,22 @@ describe('the editor in English (config.en.yml, scripts/cms-english.ts)', () => 
 const present = entries();
 const everyValue = present.flatMap((e) => valuesOfEntry(e).map((v) => ({ ...v, entry: `${e.form.name}/${e.slug}` })));
 
+/** The words of Sveltia CMS itself, by key: "site_status.building". */
+const wordsOf = (node: unknown, key = ''): [string, string][] =>
+  typeof node === 'string' ? [[key, node]] : Object.entries(node as Data).flatMap(([k, v]) => wordsOf(v, key ? `${key}.${k}` : k));
+const sveltia = (language: string) => new Map(wordsOf(JSON.parse(readFileSync(`node_modules/@sveltia/cms/locales/${language}.json`, 'utf8'))));
+
+describe('the editor in Vietnamese (scripts/cms-vietnamese.ts)', () => {
+  it('adds only words Sveltia CMS uses and has no Vietnamese for, with the same blanks to fill in', () => {
+    const [english, vietnamese] = [sveltia('en-US'), sveltia('vi')];
+    const blanks = (s = '') => (s.match(/\{\$\w+/g) ?? []).sort();
+    const added = wordsOf(MISSING);
+    expect(added.filter(([k]) => !english.has(k)).map(([k]) => `${k}: gone, take it out`)).toEqual([]);
+    expect(added.filter(([k]) => vietnamese.has(k)).map(([k]) => `${k}: Sveltia has its own now, take it out`)).toEqual([]);
+    expect(added.filter(([k, s]) => blanks(s).join() !== blanks(english.get(k)).join()).map(([k]) => k)).toEqual([]);
+  });
+});
+
 describe('the editor can save every file there is', () => {
   it('a file in two languages has both halves: without "en:" the editor turns its English side off', () => {
     expect(present.filter((e) => e.form.i18n !== (e.en !== undefined)).map((e) => e.path)).toEqual([]);
@@ -209,7 +226,9 @@ describe('how the editor is set up', () => {
   it('gives every label and hint of an English field in English too', () => {
     const untranslated = (fields: Field[], path: string): string[] =>
       fields.filter((f) => f.i18n).flatMap((f) => [
-        ...(['label', 'hint', 'label_singular'] as const).filter((k) => f[k] && !(f[`${k}_localized`] as Data | undefined)?.en).map((k) => `${path}.${f.name}: ${k}`),
+        ...(['label', 'hint'] as const).filter((k) => f[k] && !(f[`${k}_localized`] as Data | undefined)?.en).map((k) => `${path}.${f.name}: ${k}`),
+        // "Thêm khóa học", on both sides: the button's verb is in the language of the editor, so its noun is too.
+        ...('label_singular_localized' in f ? [`${path}.${f.name}: a noun of its own on the English side`] : []),
         ...untranslated(f.fields ?? [], `${path}.${f.name}`),
       ]);
     expect(forms.filter((f) => f.i18n).flatMap((f) => untranslated(f.fields, f.name))).toEqual([]);

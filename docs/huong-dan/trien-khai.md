@@ -231,12 +231,8 @@ một cửa sổ nhỏ qua máy chủ của chính website (`/api/cms-auth`, D-0
 CMS chỉ xin quyền `public_repo` (ghi vào kho công khai mà tài khoản có quyền) và `read:user`, không xin
 `repo` (mọi kho riêng tư), vì kho website là công khai. Mỗi lần lưu ghi đúng tên tài khoản của cô.
 
-**Cách dự phòng** nếu nút GitHub lỗi: cô tự tạo mã truy cập: ảnh đại diện → **Settings** → **Developer
-settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**: chủ sở hữu
-`Linglotedu`, chỉ kho `linglot-website`, quyền **Contents: Read and write**, hạn 90 ngày; rồi dán vào nút
-**Đăng nhập bằng mã truy cập** của CMS. Mã này chỉ dùng được khi cô là thành viên tổ chức (không phải
-cộng tác viên ngoài). Nếu tổ chức yêu cầu duyệt mã, anh Trí duyệt ở Settings của tổ chức → **Personal
-access tokens** → **Pending requests**.
+**Khi nút GitHub lỗi:** kiểm tra client secret (mục 2) và quyền của tài khoản (mục 3). Trong lúc chờ, nhờ
+trợ lý AI sửa nội dung (`AGENTS.md`); đăng nhập bằng mã truy cập không còn dùng (D-060).
 
 ### Để sau: đăng nhập bằng tên và mật khẩu (Sveltia CMS Additions)
 
@@ -249,17 +245,15 @@ Khi muốn cô Hà đăng nhập không cần tài khoản GitHub:
 3. Cloudflare → **Workers & Pages** → Worker vừa tạo → **Domains** → bật địa chỉ **workers.dev**.
    Chép địa chỉ (dạng `https://….workers.dev`).
 4. Trong `public/admin/cms/config.yml`, bỏ dấu `# ` trước `auth_type: additions`, thay `base_url` bằng
-   địa chỉ vừa chép và xóa dòng `auth_endpoint`, rồi đăng lên `main` (hoặc nhờ trợ lý AI).
+   địa chỉ vừa chép và xóa dòng `auth_endpoint`. Cùng lúc, thêm `https://<địa chỉ>` và `wss://<địa chỉ>`
+   vào `connect-src` trong `worker/headers.ts` (`CMS_HEADERS`), `public/_headers` (khối `/admin/*`) và hai
+   bài kiểm tra về CMS trong `tests/dist/headers.test.ts`. Đăng lên `main` (hoặc nhờ trợ lý AI). Đây là
+   thay đổi mã, nên chờ anh Trí duyệt khi triển khai.
 5. Mở `https://linglot.vn/admin/cms/` → **Use Admin Secret** → nhập chuỗi bí mật. Làm theo hướng dẫn:
    tạo tài khoản quản trị cho anh Trí, thêm tên miền `linglot.vn`, tạo GitHub App và cài vào **chỉ**
    kho `Linglotedu/linglot-website`.
 6. **Administration** → **Users** → **Add User**: tài khoản cho cô Hà, vai trò **editor**. Gửi cô mật
    khẩu tạm; cô đổi ở lần đăng nhập đầu.
-
-Cùng lúc với bước 4, thu hẹp chính sách bảo mật của CMS về đúng địa chỉ đó: trong `worker/headers.ts`
-(`CMS_HEADERS`) và `public/_headers` (khối `/admin/*`), thay `https://*.workers.dev
-wss://*.workers.dev` bằng `https://<địa chỉ>` và `wss://<địa chỉ>` (nhờ trợ lý AI). Bước kiểm tra tự
-động báo lỗi nếu quên. Đây là thay đổi mã, nên cần anh Trí duyệt khi triển khai.
 
 ## 8. Bảo vệ nhánh `main` (anh Trí; ruleset `main` đã tạo ngày 19/12/2026)
 
@@ -338,10 +332,10 @@ Ghi kết quả vào `docs/launch-checklist.md` (phiên làm việc trên máy a
 
 - Trang Facebook Linglot → **Chỉnh sửa nút** → **Tìm hiểu thêm** → `https://linglot.vn/?utm_source=facebook&utm_medium=page-button`.
 - Zalo OA (nếu có): menu → link `https://linglot.vn/?utm_source=zalo&utm_medium=oa-menu`.
-- Bài đăng thành tích mới: dẫn link tới đúng thẻ của kết quả đó,
-  `https://linglot.vn/thanh-tich?utm_source=facebook&utm_medium=post#ket-qua-<tên tệp>`. Tên tệp là
-  phần cuối địa chỉ khi mở thành tích đó trong CMS (ví dụ `ielts-nguyen-chuong`). Bài chung cho cả
-  nhóm giải thì bỏ phần `#ket-qua-…`.
+- Bài đăng thành tích mới: dẫn link tới đúng kết quả đó. Mở thành tích trong CMS, bấm **Xem trên trang web**,
+  chép địa chỉ rồi thêm `?utm_source=facebook&utm_medium=post` ngay trước dấu `#`, ví dụ
+  `https://linglot.vn/thanh-tich?utm_source=facebook&utm_medium=post#ket-qua-ielts-nguyen-chuong`. Bài
+  chung cho cả nhóm giải thì bỏ phần `#ket-qua-…`.
 - Số Zalo của trung tâm: vào **Cài đặt** → **Quyền riêng tư** → cho phép người lạ tìm bằng số điện
   thoại. Nhờ một người chưa kết bạn thử tìm.
 - Tin nhắn tự động ngoài giờ (Zalo OA hoặc Zalo Business, và Messenger): “Linglot đã nhận tin nhắn

@@ -12,7 +12,7 @@ describe('the content files (rules, not today\'s values: CONTENT-2-1)', () => {
   // These tests run in `npm run verify` inside the deploy job, on content-only pushes too. They check
   // rules every valid edit keeps, never today's counts, phone numbers or names: a pinned value would
   // stop the deploy of an ordinary CMS edit (or a family's takedown), with no content-side fix.
-  // tests/unit/sample-edits.test.ts applies the edits the staff guide describes and runs this project.
+  // scripts/rehearse.ts runs them on content at its two extremes.
   it.each([
     ['results', loadResults],
     ['teachers', loadTeachers],

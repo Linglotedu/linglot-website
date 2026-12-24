@@ -11,6 +11,14 @@ export const WORDS: Record<string, string> = {
   'Tải ảnh lên: {{path}}': 'Upload image: {{path}}',
   'Xóa ảnh: {{path}}': 'Delete image: {{path}}',
 
+  // After "Add" on the button under a list.
+  'bằng cấp': 'qualification',
+  'số điện thoại': 'phone number',
+  'ghi chú': 'note',
+  'khóa học': 'course',
+  mục: 'point',
+  bước: 'step',
+
   'Thành tích nổi bật': 'Notable results',
   'thành tích': 'result',
   'Website tự viết tên kết quả bằng tiếng Việt, tiếng Anh và xếp theo kỳ thi. Dấu ★ là thành tích được ưu tiên lên trang chủ.':

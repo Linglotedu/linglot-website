@@ -401,7 +401,7 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
   it('the stats strip names the province and has two lines under each figure, the same on every page', () => {
     const facts = (path: string) => [...read(path).matchAll(/<li class="fact[\s\S]*?<\/li>/g)].map((m) => visible(m[0]).trim());
     const home = facts(routes.home.vi);
-    // Each label as stats.yaml has it, so rewording a label in the CMS is not a test failure (CONTENT-4-4).
+    // Each label as the site writes it from the totals in the CMS, so a new total is not a test failure (CONTENT-4-4).
     for (const st of loadStats()) expect(home.join(' | ')).toContain(st.label.vi);
     for (const path of [routes.maths.vi, routes.english.vi, routes.ielts.vi, routes['english-exams'].vi]) {
       for (const f of facts(path)) expect(home, path).toContain(f);

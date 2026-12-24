@@ -3,12 +3,14 @@
 // While it runs, the CMS asks unpkg.com for its Vietnamese texts and two libraries: one its save checks
 // (checks.js) need, one that turns Vietnamese names into file names. They are served from here too, so
 // no other site's code runs beside the GitHub sign-in and the checks work whenever the site does (D-060).
-// It also makes config.en.yml, the editor's settings in English (cms-english.ts).
+// It also adds the few Vietnamese texts the CMS does not have yet (cms-vietnamese.ts) and makes
+// config.en.yml, the editor's settings in English (cms-english.ts).
 // Runs before `npm run build` and `npm run dev`. The files it writes are git-ignored.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { inEnglish } from './cms-english.ts';
+import { MISSING } from './cms-vietnamese.ts';
 
 const cms = 'node_modules/@sveltia/cms';
 const from = join(cms, 'dist');
@@ -35,6 +37,8 @@ const own = (name, files, v = dependencies[name].replace(/^\D/, '')) => {
 own('immutable', ['dist/immutable.es.js']);
 own('@sindresorhus/transliterate', ['index.js', 'replacements.js', 'locale-replacements.js']);
 own('@sveltia/cms', ['locales/vi.json', 'locales/en-US.json', 'locales/en-GB.json'], version);
+const vi = join(to, `npm/@sveltia/cms@${version}/locales/vi.json`);
+writeFileSync(vi, JSON.stringify({ ...JSON.parse(readFileSync(vi, 'utf8')), ...MISSING }));
 // It asks for this one to see whether a newer version is out: the version is pinned here, so never.
 cpSync(join(cms, 'package.json'), join(to, 'npm/@sveltia/cms/package.json'));
 writeFileSync(join(to, 'config.en.yml'), stringify(inEnglish(parse(readFileSync(join(to, 'config.yml'), 'utf8')))));

@@ -22,6 +22,7 @@ here.
 | Tunnel | `linglot-bot`; `cloudflared` runs beside the bot on its rented server | live; set up and maintained in the Linglot-Automated project (`docs/server.md` there) |
 | Email Routing | on; `lienhe@linglot.vn` and `tuyensinh@linglot.vn` → the Linglot Gmail (verified); catch-all off; MX/SPF/DKIM records added and locked | active |
 | DNS records | mail records; `app` (proxied CNAME to the tunnel `linglot-bot`) | the Worker custom domain creates `linglot.vn`; `www` is a proxied record with a redirect rule |
+| Faked mail (DMARC) | TXT `_dmarc`: `v=DMARC1; p=quarantine` | set 25 Dec 2026: mail that only pretends to come from `@linglot.vn` goes to spam. The site's own alerts pass, because Cloudflare signs them as linglot.vn. Before anyone sends as `@linglot.vn` from Gmail or another service, add that service's DKIM record, or its mail goes to spam too |
 
 ## Notes
 

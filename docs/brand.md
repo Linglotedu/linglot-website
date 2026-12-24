@@ -119,7 +119,7 @@ parent can choose (D-057). Pages name the Cambridge level (A2 to C1) or the scho
 
 - Share cards (`public/og/`): 1200 × 630 PNG on Linglot Blue with the reversed logo. `linglot-vi`
   and `linglot-en` carry the home headline; `results-vi` and `results-en` carry the result figures
-  from `src/content/stats/stats.yaml`, read when the script runs. When a figure changes, re-run the
+  from `src/content/settings/totals.yaml`, read when the script runs. When a figure changes, re-run the
   script so the card and the site agree.
 - Favicons (`public/`): `favicon.svg` (its blue bubble turns white in a dark browser theme),
   `favicon.ico` (16, 32, 48 px), `apple-touch-icon.png` (180 px), `icon-192.png` and `icon-512.png`

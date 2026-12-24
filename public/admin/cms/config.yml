@@ -274,7 +274,6 @@ collections:
         label: Bằng cấp
         label_localized: { en: Qualifications }
         label_singular: bằng cấp
-        label_singular_localized: { en: qualification }
         widget: list
         i18n: true
         required: false
@@ -437,7 +436,6 @@ collections:
             label: Số điện thoại
             label_localized: { en: Phone numbers }
             label_singular: số điện thoại
-            label_singular_localized: { en: phone number }
             widget: list
             min: 1
             max: 4
@@ -485,7 +483,6 @@ collections:
             label: Ghi chú ở trang Học online
             label_localized: { en: Notes on the online classes page }
             label_singular: ghi chú
-            label_singular_localized: { en: note }
             widget: list
             i18n: true
             required: false
@@ -641,7 +638,6 @@ collections:
                 label: Các khóa học
                 label_localized: { en: Courses }
                 label_singular: khóa học
-                label_singular_localized: { en: course }
                 widget: list
                 i18n: true
                 min: 1
@@ -723,7 +719,6 @@ collections:
                 label: Các khóa học
                 label_localized: { en: Courses }
                 label_singular: khóa học
-                label_singular_localized: { en: course }
                 widget: list
                 i18n: true
                 min: 1
@@ -792,7 +787,6 @@ collections:
                 label: Các mục
                 label_localized: { en: Points }
                 label_singular: mục
-                label_singular_localized: { en: point }
                 widget: list
                 i18n: true
                 min: 1
@@ -828,7 +822,6 @@ collections:
                 label: Các mục
                 label_localized: { en: Points }
                 label_singular: mục
-                label_singular_localized: { en: point }
                 widget: list
                 i18n: true
                 min: 1
@@ -857,7 +850,6 @@ collections:
                 label: Các bước
                 label_localized: { en: Steps }
                 label_singular: bước
-                label_singular_localized: { en: step }
                 widget: list
                 i18n: true
                 min: 2

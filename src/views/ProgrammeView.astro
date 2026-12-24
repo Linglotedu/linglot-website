@@ -172,8 +172,6 @@ const cards = 'cards' in page ? page.cards.map((c) => ({ ...c, href: 'page' in c
   .h { font-size: var(--step-2); margin-bottom: var(--space-4); max-width: calc(28 * var(--ch-bold)); }
   .two { display: grid; gap: var(--space-12); }
   .about { display: grid; gap: var(--space-10); align-content: start; }
-  .body { max-width: calc(60 * var(--ch)); }
-  .body :global(ul) { padding-left: 1.2em; display: grid; gap: var(--space-2); }
   #results-title { scroll-margin-top: var(--space-24); }
   /* From 64rem the page's scroll-padding clears the sticky header (base.css). */
   @media (min-width: 64rem) { #results-title { scroll-margin-top: 0; } }
