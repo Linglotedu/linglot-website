@@ -234,6 +234,7 @@ collections:
     format: yaml
     i18n: true
     reorder: true
+    sortable_fields: [] # The list has one order: that of the website.
     identifier_field: name
     slug: { template: '{{name}}', editable: false }
     duplicate: false
@@ -323,6 +324,7 @@ collections:
     format: yaml
     i18n: true
     reorder: true
+    sortable_fields: []
     identifier_field: child
     slug: { template: '{{child}}', editable: false }
     duplicate: false
@@ -381,10 +383,10 @@ collections:
     format: yaml
     i18n: true
     reorder: true
+    sortable_fields: []
     identifier_field: q
     slug: { template: 'cau-hoi-{{uuid_short}}', editable: false }
     duplicate: false
-    summary: '{{q}}'
     preview_path: hoi-dap
     fields:
       - { name: q, label: Câu hỏi, label_localized: { en: Question }, widget: string, i18n: true, required: [vi], maxlength: 120 }

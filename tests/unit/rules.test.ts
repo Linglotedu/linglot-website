@@ -101,6 +101,10 @@ describe('facts that do not fit together', () => {
     expect(result({ exam: 'English Challenge', prize: 'Quán quân', season: 9, date: '2026' })).toEqual([]);
   });
 
+  it('a result brought back from before 25/12/2026, when files named exams differently, has its exam chosen again', () => {
+    for (const exam of ['hsg-toan', 'ielts', 'cambridge']) expect(result({ exam, date: '2026-12' }), exam).toEqual([expect.stringContaining('Hãy chọn lại Kỳ thi')]);
+  });
+
   it.each([['31/2/2026'], ['30/2/2026'], ['29/2/2026'], ['31/4/2026'], ['2026-02-31']])('%s is no date', (date) => {
     expect(result({ ...hsg, date })).toEqual([expect.stringContaining('Không có ngày')]);
   });

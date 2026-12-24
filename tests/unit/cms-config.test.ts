@@ -7,7 +7,7 @@ import Ajv from 'ajv';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
-import { problems } from '../../public/admin/cms/rules.js';
+import { EXAMS, problems } from '../../public/admin/cms/rules.js';
 import { contentEntries } from '../../scripts/check-claims';
 import { inEnglish, WORDS } from '../../scripts/cms-english';
 import { MISSING } from '../../scripts/cms-vietnamese';
@@ -71,6 +71,10 @@ describe('the editor and the site', () => {
     typo.collections[0].folderr = typo.collections[0].folder;
     expect(schemaErrors(typo)).not.toEqual([]);
   }, 30_000); // Compiling the schema is slow when the suite runs in parallel.
+
+  it('the rules know the exams a result can have', () => {
+    expect(EXAMS).toEqual(optionValues(formOf('results').fields.find((f) => f.name === 'exam')!));
+  });
 
   it('there is one form for every content file, and one file or folder for every form', () => {
     const paths = forms.map((f) => f.path);

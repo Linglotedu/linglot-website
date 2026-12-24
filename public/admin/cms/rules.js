@@ -104,6 +104,9 @@ function texts(value, path = '') {
 export const namesIn = (kind, data) =>
   texts(data).filter(([path, s]) => NAME_FIELDS[kind]?.includes(path) && s.trim()).map(([, s]) => s.trim());
 
+/** The exams a result can have: the options of its form in config.yml. */
+export const EXAMS = ['HSG Toán', 'HSG Tiếng Anh', 'IELTS', 'Cambridge', 'English Challenge', 'Thi chuyên', 'Kỳ thi khác'];
+
 /** @typedef {{ vi: string, en: string }} Message */
 
 /** The part of a text around a word, short enough to recognise. @param {string} s @param {number} at */
@@ -176,6 +179,8 @@ function factProblems(kind, d, today) {
     // The overall band is the average of the four skills, rounded to the nearest half (a quarter rounds up).
     const band = s && (Math.round(((s.L + s.R + s.W + s.S) / 4) * 2) / 2).toFixed(1);
     return [
+      // History can bring back a version from before 25/12/2026, when the files held codes such as "hsg-toan".
+      d.exam !== undefined && !EXAMS.includes(d.exam) && { vi: 'Bản cũ này ghi kỳ thi theo cách khác. Hãy chọn lại Kỳ thi.', en: 'This older version names the exam in another way. Choose the exam again.' },
       hsg && d.prize === 'Quán quân' && { vi: 'Kỳ thi HSG không có giải Quán quân. Hãy chọn Giải Nhất.', en: 'An HSG competition has no champion. Choose Giải Nhất (first).' },
       hsg && /^\s*\d{4}\s*$/.test(date) && { vi: 'Giải HSG cần cả tháng thi, ví dụ 12/2026.', en: 'An HSG prize needs the month too, for example 12/2026.' },
       date ? dateProblem(date, today) : undefined,

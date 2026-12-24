@@ -3,6 +3,9 @@
  * from the browser, or from Cài đặt → Ngôn ngữ (Settings → Language). This loads our words to match:
  * config.yml in Vietnamese, config.en.yml in any other language, and the page again when it is changed.
  */
+// Sveltia keeps its words in the browser until its own version changes. Ours (scripts/cms-vietnamese.ts) change without one.
+localStorage.removeItem('sveltia-cms.locale');
+
 const KEY = 'linglot.editor-language';
 const root = document.documentElement;
 const nameOf = (locale) => (/^vi\b/i.test(locale) ? 'vi' : 'en');

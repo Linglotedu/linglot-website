@@ -14,7 +14,16 @@ button:is([aria-label^='Hiển thị tùy chọn nội dung'], [aria-label$='Con
 /* Settings after "Giao diện" and "Ngôn ngữ": keys for AI, translation and stock photos, and developer tools. */
 :is([role='menu'][aria-label='Cài đặt'], [role='menu'][aria-label='Settings']) > .menuitem:nth-child(n + 3),
 /* "Thêm giáo viên" where a teacher is chosen: a teacher is added under Giáo viên, where the whole form is. */
-[data-key-path$='teacher' i] button[aria-haspopup='dialog'] {
+[data-key-path$='teacher' i] button[aria-haspopup='dialog'],
+/* The row above a list: sorting and views change only what this person sees, not the order on the website. */
+[role='toolbar']:is([aria-label='Danh sách bài viết'], [aria-label='Entry List']),
+/*
+ * The account menu after the first item of each group: keyboard shortcuts, installing Sveltia as an app, and
+ * signing a phone in with a QR code. That code holds this person's access to GitHub: a photo of it is enough.
+ */
+:is([role='menu'][aria-label='Tài khoản'], [role='menu'][aria-label='Account']) > .menuitem:not(:first-child, [role='separator'] + .menuitem),
+/* Sveltia's own news above the whole page. Its messages about an entry stand further in and stay. */
+.app-background > .main > svelte-css-wrapper > .infobar.info {
   display: none !important;
 }
 

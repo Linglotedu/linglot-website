@@ -46,6 +46,10 @@ ngữ** (Language).
 2. Sửa chữ trong ô. Ô có dấu **\*** phải điền. Ô khác để trống thì website bỏ dòng đó.
 3. Bấm **Lưu**.
 
+Lưu xong, góc trên bên phải hiện **Website đang cập nhật…**, rồi đổi thành **Website đã cập nhật** khi website đã có
+nội dung mới. Nếu hiện **Website chưa cập nhật** thì báo anh Trí. Trên điện thoại, bấm **←** về màn hình **Nội
+dung** để thấy dấu này: vòng xoay là đang cập nhật, dấu tích xanh là đã xong, dấu chấm than đỏ là chưa cập nhật.
+
 Muốn xem trên website, mở lại mục đó và bấm **Xem trên trang web** (trên điện thoại: trong nút **⋮**).
 
 Một điều có thể được nhắc ở vài chỗ, ví dụ số phút của một buổi học. Gõ điều đó vào ô tìm kiếm ở đầu trang và
