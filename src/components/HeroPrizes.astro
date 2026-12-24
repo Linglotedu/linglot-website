@@ -35,7 +35,7 @@ const prizes = (vi ? total.detail?.vi : total.detail?.en)?.trim();
       {winners.map((e) => (
         <li>
           <span class="p">{e.data.prize ? prizeShort(e.data.prize, lang) : ''}</span>
-          <span class="who">{e.data.student}{e.data.school && <span class="school">{e.data.school}</span>}</span>
+          <span class="who" data-nosnippet>{e.data.student}{e.data.school && <span class="school">{e.data.school}</span>}</span>
         </li>
       ))}
     </ul>

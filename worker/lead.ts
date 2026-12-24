@@ -2,7 +2,8 @@
  * POST /api/lead: the form's plain POST (spec §8.2). The rules, in order of importance:
  *  1. Never lose an enquiry. Spam signals only mark a lead `suspect`; nothing is rejected for them.
  *     If D1 fails, the alert carries the lead instead, and the parent only sees an error when both
- *     D1 and every alert channel failed.
+ *     D1 and every alert channel failed. The one limit is a ceiling no family reaches (FLOOD_LIMIT,
+ *     D-059): past it the form comes back filled in, with Zalo and the phone beside it.
  *  2. Never leak data. No raw IP is stored (only SHA-256(ip + IP_SALT), in `rate`, kept a day);
  *     logs carry ids and error text, never names or numbers; everything echoed back is escaped.
  *  3. Work without JavaScript. A missing or build-time `ts` is normal for no-JS visitors.
@@ -20,6 +21,8 @@ const RATE_WINDOW_MS = 10 * 60_000;
 const RATE_LIMIT = 5;
 /** After this many leads from one address in 10 minutes, further ones are stored without an alert. */
 const ALERT_CAP = 20;
+/** After this many from one address in 10 minutes, further ones are turned away and nothing is written. */
+const FLOOD_LIMIT = 60;
 const DEDUPE_MS = 10 * 60_000;
 const IN_APP_UA = /FBAN|FBAV|FB_IAB|FBIOS|Zalo/i;
 
@@ -131,9 +134,14 @@ async function priorFromSameIp(env: Env, request: Request, now: number): Promise
     return 0;
   }
   const hash = await sha256Hex(rateKey(ip) + env.IP_SALT);
+  const since = now - RATE_WINDOW_MS;
   const [count] = await env.DB.batch<{ n: number }>([
-    env.DB.prepare('SELECT COUNT(*) AS n FROM rate WHERE ip_hash = ? AND created_at > ?').bind(hash, now - RATE_WINDOW_MS),
-    env.DB.prepare('INSERT INTO rate (ip_hash, created_at) VALUES (?, ?)').bind(hash, now),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM rate WHERE ip_hash = ? AND created_at > ?').bind(hash, since),
+    // Past the ceiling nothing is added, so a flood cannot use up the day's database writes.
+    env.DB.prepare(
+      `INSERT INTO rate (ip_hash, created_at)
+       SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM rate WHERE ip_hash = ?1 AND created_at > ?3) < ?4`,
+    ).bind(hash, now, since, FLOOD_LIMIT),
   ]);
   return count.results[0]?.n ?? 0;
 }
@@ -214,6 +222,12 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
 
   try {
     const prior = await priorFromSameIp(env, request, now);
+    if (prior >= FLOOD_LIMIT) {
+      console.warn(`lead turned away: ${prior} forms from the same address in 10 minutes`);
+      const res = html(renderFormPage(v, {}, 'error.tooMany'), 429);
+      res.headers.set('Retry-After', String(RATE_WINDOW_MS / 1000));
+      return res;
+    }
     if (prior >= RATE_LIMIT) reasons.push('hơn 5 đăng ký từ cùng một địa chỉ mạng trong 10 phút');
     const inserted = await insertLead(env, lead, reasons.length > 0);
     // A flood from one address is still stored (never rejected), but stops filling the inbox.
@@ -236,6 +250,6 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
     clearTimeout(timer);
     if (outcome !== false) return done;
     console.error(`lead ${lead.id}: no alert could be sent either; asking the parent to retry`);
-    return html(renderFormPage(v, {}, { serverError: true }), 503);
+    return html(renderFormPage(v, {}, 'error.server'), 503);
   }
 }

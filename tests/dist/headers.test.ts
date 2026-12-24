@@ -32,6 +32,15 @@ describe('dist/_headers', () => {
     expect(rules['/*']).toEqual(SECURITY_HEADERS);
   });
 
+  it('turns off device features the site never uses, and asks image collectors to leave it out (D-059)', () => {
+    const h = rules['/*'];
+    for (const f of ['camera', 'geolocation', 'microphone', 'payment', 'usb']) expect(h['Permissions-Policy']).toContain(`${f}=()`);
+    // Read by the tools that gather pictures for AI training; search engines ignore both words.
+    expect(h['X-Robots-Tag']).toBe('noai, noimageai');
+    // No plug-ins, and no <base> tag that would point the page's links at another site.
+    expect(h['Content-Security-Policy']).toMatch(/; object-src 'none'; base-uri 'self'$/);
+  });
+
   it('gives the CMS its own CSP: the site CSP is detached and replaced, nothing else changes', () => {
     expect(rules['/admin/*']).toEqual({ '!Content-Security-Policy': '', ...CMS_HEADERS });
     const csp = CMS_HEADERS['Content-Security-Policy'];

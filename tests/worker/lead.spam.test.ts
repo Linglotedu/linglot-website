@@ -73,6 +73,64 @@ describe('a flood from one address (alerts capped, every lead still stored)', ()
   });
 });
 
+describe('a flood past any real use: more than 60 forms in 10 minutes from one address (D-059)', () => {
+  const MIN = 60_000;
+  const rows = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM rate').first<{ n: number }>())!.n;
+  /** One real post, then the same address made to look as if it had posted n times, `ago` ms ago. */
+  async function posted(n: number, ago = MIN) {
+    await postLead(noJsForm());
+    const hash = (await env.DB.prepare('SELECT ip_hash FROM rate').first<{ ip_hash: string }>())!.ip_hash;
+    await env.DB.prepare('DELETE FROM rate').run();
+    const add = env.DB.prepare('INSERT INTO rate (ip_hash, created_at) VALUES (?, ?)');
+    await env.DB.batch(Array.from({ length: n }, (_, i) => add.bind(hash, Date.now() - ago - i)));
+    await env.DB.prepare('DELETE FROM leads').run();
+  }
+
+  it('the 60th is still stored; the 61st is not, and the form comes back filled in, with Zalo and the phone', async () => {
+    await posted(59);
+    expect((await postLead(noJsForm({ phone: '0912345601' }))).status).toBe(303);
+    const res = await postLead(noJsForm({ phone: '0912345602' }));
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get('retry-after'))).toBeGreaterThan(0);
+    const html = await res.text();
+    expect(html).toContain('Gửi quá nhiều lần');
+    expect(html).toContain('value="Nguyễn Thị Lan"');
+    expect(html).toContain('Con cần ôn thi vào lớp 10');
+    expect(html).toContain('https://zalo.me/');
+    expect(html).toContain('href="tel:+84');
+    expect(await leads()).toHaveLength(1);
+  });
+
+  it('writes nothing more to the database and sends no email while it lasts', async () => {
+    const { fakeMail } = await import('./helpers');
+    const mail = fakeMail();
+    await posted(60);
+    for (let i = 0; i < 3; i++) {
+      const res = await postLead(noJsForm({ phone: `091234561${i}` }), {
+        env: { MAIL: mail as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' },
+      });
+      expect(res.status).toBe(429);
+    }
+    expect(await rows()).toBe(60);
+    expect(await leads()).toHaveLength(0);
+    expect(mail.send).not.toHaveBeenCalled();
+  });
+
+  it('answers an English form in English', async () => {
+    await posted(60);
+    const res = await postLead(noJsForm({ lang: 'en' }));
+    expect(res.status).toBe(429);
+    expect(await res.text()).toContain('Too many requests');
+  });
+
+  it('another address is not affected, and the same one can send again after 10 minutes', async () => {
+    await posted(60);
+    expect((await postLead(noJsForm(), { headers: { 'CF-Connecting-IP': '198.51.100.9' } })).status).toBe(303);
+    await env.DB.prepare('UPDATE rate SET created_at = created_at - ?').bind(10 * MIN).run();
+    expect((await postLead(noJsForm({ phone: '0912345603' }))).status).toBe(303);
+  });
+});
+
 describe('IPv6 addresses count per /64, the block one subscriber controls (final review SEC4-2)', () => {
   it('six posts from six addresses in one /64: the 6th is suspect', async () => {
     for (let i = 0; i < 6; i++) {

@@ -24,7 +24,7 @@ const quotes = published(await getCollection('quotes'))
   .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
 ---
 {quotes.length > 0 && (
-  <section class="section quotes" aria-labelledby="quotes-title">
+  <section class="section quotes" aria-labelledby="quotes-title" data-nosnippet>
     <div class="container">
       <div class="section-head">
         <h2 id="quotes-title">{vi ? 'Cảm nhận của phụ huynh' : 'What parents say'}</h2>

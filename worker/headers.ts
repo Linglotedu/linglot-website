@@ -6,11 +6,16 @@
 // reports to cloudflareinsights.com; nothing else leaves the site.
 export const SECURITY_HEADERS: Record<string, string> = {
   'Content-Security-Policy':
-    "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; form-action 'self'",
+    "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; form-action 'self'; object-src 'none'; base-uri 'self'",
   // No includeSubDomains: app.linglot.vn must stay free to come later (spec §12).
   'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
+  // The site uses none of these, so no script on a page may ask for them (D-059).
+  'Permissions-Policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
+  // Read by the tools that gather pages and pictures for AI training; search engines ignore both
+  // words. Private paths send noindex instead (worker/index.ts, /admin/* in public/_headers).
+  'X-Robots-Tag': 'noai, noimageai',
 };
 
 /**

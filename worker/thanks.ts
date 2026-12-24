@@ -47,8 +47,8 @@ const esc = (s: string) =>
 
 const fieldId = (f: Field) => (f === 'grade' ? 'f-grade-6' : `f-${f}`);
 
-/** The form page with errors (status 400) or a "could not send" notice (status 503). */
-export function renderFormPage(v: FormValues, errors: FieldErrors, opts: { serverError?: boolean } = {}): string {
+/** The form page with errors (status 400), or with one notice: not sent (503), too many forms (429). */
+export function renderFormPage(v: FormValues, errors: FieldErrors, notice?: 'error.server' | 'error.tooMany'): string {
   const { lang } = v;
   const tr = (k: UiKey) => esc(t(lang, k));
   const err = (f: Field) => errors[f];
@@ -64,8 +64,8 @@ export function renderFormPage(v: FormValues, errors: FieldErrors, opts: { serve
   const order: Field[] = ['phone', 'parent_name', 'grade', 'note', 'consent_contact'];
   const listed = order.filter((f) => err(f));
 
-  const summary = opts.serverError
-    ? `<div class="summary" role="alert"><p>${tr('error.server')}</p></div>`
+  const summary = notice
+    ? `<div class="summary" role="alert"><p>${tr(notice)}</p></div>`
     : `<div class="summary" role="alert"><h2>${bindCompounds(tr('error.summary'))}</h2><ul>${listed
         .map((f) => `<li><a href="#${fieldId(f)}">${tr(err(f)!)}</a></li>`)
         .join('')}</ul></div>`;

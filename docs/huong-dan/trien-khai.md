@@ -137,7 +137,7 @@ gửi ở đó là đăng ký thật, nhớ xóa đăng ký thử.
 ## 4. Kiểm tra ngay sau triển khai (phiên làm việc trên máy anh Trí)
 
 ```bash
-curl -sI https://linglot.vn/ | grep -iE "content-security|strict-transport|x-content-type|referrer"
+curl -sI https://linglot.vn/ | grep -iE "content-security|strict-transport|x-content-type|referrer|permissions|x-robots"
 ```
 
 ```bash
@@ -148,8 +148,15 @@ curl -sI https://linglot.vn/admin/cms/ | grep -iE "content-security|x-robots"
 curl -s https://linglot.vn/cdn-cgi/trace
 ```
 
-- Trang chủ có đủ 4 dòng bảo mật; `strict-transport-security` là `max-age=31536000`, **không** có
+```bash
+for a in GPTBot Googlebot facebookexternalhit/1.1 Mozilla/5.0; do curl -s -o /dev/null -w "$a %{http_code}\n" -A "$a" https://linglot.vn/; done
+```
+
+- Trang chủ có đủ 6 dòng bảo mật; `strict-transport-security` là `max-age=31536000`, **không** có
   `includeSubDomains`.
+- Lệnh cuối: `GPTBot` bị từ chối (403), ba dòng còn lại mở được (200). Website từ chối các công cụ thu
+  thập nội dung cho AI, nhưng Google, Bing, Cốc Cốc và phần xem trước link trên Facebook, Zalo vẫn đọc
+  được (`docs/cloudflare-setup.md`, mục Crawlers).
 - Gửi thử form ở `https://linglot.vn/lien-he` bằng số của mình → email “Đăng ký mới” về Gmail trong
   1 phút. Trong Gmail đó, tạo bộ lọc cho thư từ `website@linglot.vn` gắn nhãn **Đăng ký website**
   (Gmail → ô tìm kiếm → biểu tượng bộ lọc → **Từ**: `website@linglot.vn` → **Tạo bộ lọc** → **Áp dụng

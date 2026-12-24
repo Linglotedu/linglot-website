@@ -269,6 +269,40 @@ describe('home pages', () => {
   });
 });
 
+describe('students’ names (D-059)', () => {
+  /** The page without the parts marked data-nosnippet: what Google may quote, or feed to its AI answers. */
+  function quotable(html: string): string {
+    let out = html;
+    for (let m; (m = /<(div|section|span)\b[^>]*\bdata-nosnippet\b[^>]*>/.exec(out)); ) {
+      const tags = new RegExp(`<(/?)${m[1]}\\b[^>]*>`, 'g');
+      tags.lastIndex = m.index + m[0].length;
+      let depth = 1;
+      let t: RegExpExecArray | null = null;
+      while (depth > 0 && (t = tags.exec(out))) depth += t[1] ? -1 : 1;
+      expect(depth, 'a marked element is closed').toBe(0);
+      out = out.slice(0, m.index) + out.slice(tags.lastIndex);
+    }
+    return decode(out).replace(/[\u00a0\u2060]/g, ' ');
+  }
+
+  it('stay out of search snippets and AI summaries: every one is inside data-nosnippet', () => {
+    const names = loadResults().map((r) => r.data.student);
+    expect(names.length).toBeGreaterThan(0);
+    let shown = 0;
+    for (const path of routePaths) {
+      const html = read(path);
+      const rest = quotable(html);
+      for (const name of names) {
+        if (visible(html).includes(name)) shown++;
+        // The whole page, head and structured data included.
+        expect(rest.includes(name), `${path} shows ${name} outside data-nosnippet`).toBe(false);
+      }
+      if (/class="[^"]*\bquote-list\b/.test(html)) expect(rest, `${path}: the parents' words`).not.toMatch(/<blockquote/);
+    }
+    expect(shown).toBeGreaterThan(names.length);
+  });
+});
+
 describe('robots.txt', () => {
   it('keeps crawlers out of the private paths and names the sitemap', () => {
     const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');

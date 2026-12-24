@@ -2,10 +2,12 @@
 # not served). /api/* and /staff/* run the Worker, which sets the same headers in worker/index.ts.
 # Keep both lists identical: tests/dist/headers.test.ts checks them against each other.
 /*
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; form-action 'self'; object-src 'none'; base-uri 'self'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
+  X-Robots-Tag: noai, noimageai
 
 # The CMS (Sveltia at /admin/cms/) needs GitHub's API and the Additions sign-in Worker, so it gets
 # its own CSP (worker/headers.ts CMS_HEADERS): the site CSP is detached, then replaced.

@@ -5,13 +5,14 @@ import { WORKER_CSP } from '../../worker/headers';
 const fakeAssets = { fetch: async () => new Response('<!doctype html><title>x</title>', { headers: { 'Content-Type': 'text/html' } }) } as unknown as Fetcher;
 
 const SITE_CSP =
-  "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; form-action 'self'";
+  "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; form-action 'self'; object-src 'none'; base-uri 'self'";
 
 function expectSecurityHeaders(res: Response, csp = WORKER_CSP) {
   expect(res.headers.get('content-security-policy')).toBe(csp);
   expect(res.headers.get('strict-transport-security')).toBe('max-age=31536000');
   expect(res.headers.get('x-content-type-options')).toBe('nosniff');
   expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+  expect(res.headers.get('permissions-policy')).toContain('camera=()');
   expect(res.headers.get('set-cookie')).toBeNull();
 }
 

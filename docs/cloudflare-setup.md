@@ -1,6 +1,6 @@
 # Cloudflare setup for linglot.vn: what exists
 
-Updated 23 Dec 2026. These identifiers are not secrets. Secrets (API tokens, `IP_SALT`) never go
+Updated 25 Dec 2026. These identifiers are not secrets. Secrets (API tokens, `IP_SALT`) never go
 here.
 
 | Item | Value | State |
@@ -9,7 +9,11 @@ here.
 | Zone | `linglot.vn`, Free plan, full DNS setup | **Active** since 19 Dec 2026 |
 | Nameservers | `chuck.ns.cloudflare.com`, `sandra.ns.cloudflare.com` | set at P.A Việt Nam on 18 Dec 2026, old P.A servers removed |
 | DNSSEC | pending in Cloudflare (DS `2371 13 2 DDBDB1AC8DD506A538EF403A46D74B0ED24990402616300C65BFA46649A703BB`); P.A sells DNSSEC as a paid add-on ("Gia hạn") | optional: if Tri renews P.A's DNSSEC service, enter that DS there; until then DNSSEC stays off and nothing breaks |
-| Bot settings | search, AI training and agents all allowed; Bot Preference Sync on | chosen for visibility |
+| AI crawler policies | Search **Allow**, Training **Disallow**, Agents **Block**, the four personal agents **Block**; Bot Preference Sync **on** | set 25 Dec 2026 (D-059); read "Crawlers" below before changing Training |
+| Custom rule | `Refuse AI crawlers and scrapers`, action Block | active since 25 Dec 2026; its text is under "Crawlers" |
+| Rate limiting rule | `API flood guard`: paths starting `/api/`, more than 60 requests in 10 s from one address → blocked for 10 s | active since 19 Dec 2026; the Free plan has one such rule |
+| Minimum TLS version | 1.2, for the whole zone (`app.linglot.vn` too) | set 25 Dec 2026; no browser of the last ten years needs less |
+| Bot Fight Mode, AI Labyrinth | off | keep off: the first cannot leave `app.linglot.vn` out, the second adds pages of machine-written text to the site |
 | D1 database | `linglot-leads`, ID `10b15f48-97ae-4a13-a379-3625feeeeb80`, Asia-Pacific | live; each deploy applies new migrations |
 | Zero Trust | Free plan (billing added by Tri), team `linglot`, team domain `https://linglot.cloudflareaccess.com`, sign-in by one-time PIN | active |
 | Access policy | `Linglot staff` (reusable, Allow), ID `3553db86-c7aa-4a2f-93f9-7e39d7160722`, allows one address | set by Tri; add cô Hà's email when given. Opens both Access apps below |
@@ -26,3 +30,40 @@ here.
 - Deploys use the token `linglot-website-deploy` (Edit Cloudflare Workers + D1 Edit), stored by Tri as
   the GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - Web Analytics is on for linglot.vn (cookieless).
+
+## Crawlers (D-059)
+
+Search engines and link previews may read the site. Crawlers that collect it for AI training, AI
+search or AI assistants may not. Three layers say so:
+
+1. `public/robots.txt` asks. While Bot Preference Sync is on, Cloudflare puts its own block above our
+   file; crawlers merge the two.
+2. The AI crawler policies (Security → Settings → Bot traffic) refuse the crawlers Cloudflare verifies.
+3. The custom rule (Security → Security rules) refuses the names below, whoever sends them, on
+   `linglot.vn` and `www.linglot.vn` only. `/robots.txt` stays readable, so they can see why.
+
+**Training must stay on Disallow, never Block.** Cloudflare counts Googlebot and BingBot as crawlers with
+a mixed purpose, and Block refuses those too: the site would drop out of Google and Bing. After any
+change there, open AI Crawl Control → Security: Googlebot, BingBot and Applebot must not be blocked.
+A test from a computer cannot show this, because Cloudflare treats a request that only calls itself
+Googlebot differently from the real one.
+
+The rule (`tests/unit/crawlers.test.ts` checks that it names the same crawlers as `robots.txt` and that
+no phone, search engine or link preview matches it):
+
+```
+(http.host in {"linglot.vn" "www.linglot.vn"} and http.request.uri.path ne "/robots.txt" and (http.user_agent wildcard "*gptbot*" or http.user_agent wildcard "*claudebot*" or http.user_agent wildcard "*claude-web*" or http.user_agent wildcard "*anthropic-ai*" or http.user_agent wildcard "*ccbot*" or http.user_agent wildcard "*bytespider*" or http.user_agent wildcard "*tiktokspider*" or http.user_agent wildcard "*amazonbot*" or http.user_agent wildcard "*diffbot*" or http.user_agent wildcard "*cohere-*" or http.user_agent wildcard "*googleother*" or http.user_agent wildcard "*google-cloudvertexbot*" or http.user_agent wildcard "*google-agent*" or http.user_agent wildcard "*googleagent*" or http.user_agent wildcard "*google-notebooklm*" or http.user_agent wildcard "*google-gemininotebook*" or http.user_agent wildcard "*gemini-deep-research*" or http.user_agent wildcard "*meta-externalagent*" or http.user_agent wildcard "*meta-externalfetcher*" or http.user_agent wildcard "*meta-webindexer*" or http.user_agent wildcard "*facebookbot*" or http.user_agent wildcard "*oai-searchbot*" or http.user_agent wildcard "*chatgpt-user*" or http.user_agent wildcard "*perplexitybot*" or http.user_agent wildcard "*perplexity-user*" or http.user_agent wildcard "*claude-searchbot*" or http.user_agent wildcard "*claude-user*" or http.user_agent wildcard "*amzn-searchbot*" or http.user_agent wildcard "*amzn-user*" or http.user_agent wildcard "*duckassistbot*" or http.user_agent wildcard "*mistralai*" or http.user_agent wildcard "*deepseekbot*" or http.user_agent wildcard "*ai2bot*" or http.user_agent wildcard "*grokbot*" or http.user_agent wildcard "*xai-grok*" or http.user_agent wildcard "*kimibot*" or http.user_agent wildcard "*kimi-user*" or http.user_agent wildcard "*kimi-searchbot*" or http.user_agent wildcard "*azureai-searchbot*" or http.user_agent wildcard "*youbot*" or http.user_agent wildcard "*exabot*" or http.user_agent wildcard "*exasearchbot*" or http.user_agent wildcard "*tavilybot*" or http.user_agent wildcard "*linkupbot*" or http.user_agent wildcard "*andibot*" or http.user_agent wildcard "*phindbot*" or http.user_agent wildcard "*iaskbot*" or http.user_agent wildcard "*manus-user*" or http.user_agent wildcard "*novaact*" or http.user_agent wildcard "*firecrawl*" or http.user_agent wildcard "*crawl4ai*" or http.user_agent wildcard "*img2dataset*" or http.user_agent wildcard "*laion*" or http.user_agent wildcard "*imagesiftbot*" or http.user_agent wildcard "*omgili*" or http.user_agent wildcard "*webzio*" or http.user_agent wildcard "*pangubot*" or http.user_agent wildcard "*timpibot*" or http.user_agent wildcard "*velenpublicwebcrawler*" or http.user_agent wildcard "*kangaroo*" or http.user_agent wildcard "*sbintuitionsbot*" or http.user_agent wildcard "*scrapy*"))
+```
+
+To let one in again, take its name out of the rule and out of `public/robots.txt`. `facebookexternalhit`
+(link previews on Facebook and Messenger), Zalo and Telegram must never be added.
+
+What this does not stop: a scraper that hides who it is, and Google's own AI summaries, which come with
+being in Google Search. Students' names are marked `data-nosnippet`, so Google leaves them out of both
+its snippets and its summaries. The public GitHub repository is not covered.
+
+To check after a change (403 for the first, 200 for the others):
+
+```bash
+for a in GPTBot Googlebot facebookexternalhit/1.1 Mozilla/5.0; do curl -s -o /dev/null -w "$a %{http_code}\n" -A "$a" https://linglot.vn/; done
+```

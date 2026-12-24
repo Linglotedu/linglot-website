@@ -6,6 +6,7 @@
  * (critique item 15). The amber stroke goes on one figure per wall only (`stroke`, item 22).
  * `compact`: below 40rem the card becomes one short row (figure | student and school | link), as
  * the home page shows its fourth to sixth results (item 3).
+ * `data-nosnippet` keeps the student's name out of search snippets and AI summaries (D-059).
  */
 import Icon from './Icon.astro';
 import type { Lang } from '../i18n/routes';
@@ -68,7 +69,7 @@ const skills = ['L', 'R', 'W', 'S'] as const;
       ))}
     </dl>
   )}
-  <div class="who">
+  <div class="who" data-nosnippet>
     <p class="student">{r.student}</p>
     {r.school && <p class="meta">{r.school}</p>}
     {teacherName && <p class="meta extra">{t(lang, 'results.teacher')}: {teacherName}</p>}
