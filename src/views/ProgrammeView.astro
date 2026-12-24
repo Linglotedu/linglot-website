@@ -23,8 +23,10 @@ import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
 import ProofStrip from '../components/ProofStrip.astro';
 import { groupResults, published, resultTeacherNames } from '../content/query';
+import { totalFor } from '../content/totals';
 import { CLASS_FORMATS } from '../lib/classes';
 import type { Exam } from '../lib/results';
+import { getStats } from '../lib/totals';
 import { t } from '../i18n/ui';
 import { pagePath, type Lang, type PageId } from '../i18n/routes';
 
@@ -46,8 +48,8 @@ interface Props {
    */
   preview?: number;
   /**
-   * The page's own artefact in the hero's right column (critique item 6): the Cambridge levels, a
-   * provincial prize block (with the winners listed: `prizes-rows`), or the top IELTS card. A page
+   * The page's own artefact in the hero's right column (critique item 6): the Cambridge levels, the
+   * provincial prizes announced (with the winners listed: `prizes-rows`), or the top IELTS card. A page
    * whose hero shows its own result drops the stats strip, which would repeat it.
    */
   hero?: 'levels' | 'prizes' | 'prizes-rows' | 'ielts';
@@ -68,19 +70,22 @@ const teachers = published(await getCollection('teachers'))
   .filter((x) => x.data.subjects.some((s) => (p.subject === 'maths' ? /maths|toán/i : /english|anh|ielts/i).test(s)))
   .sort((a, b) => a.data.order - b.data.order);
 const faq = (await getCollection('faq')).filter((f) => (f.data.pages as string[]).includes(pageId));
-const stats = ((await getEntry('stats', 'stats'))?.data.items ?? []).filter((s) => s.subject === p.subject || s.subject === 'both');
+const stats = (await getStats()).filter((s) => s.subject === p.subject || s.subject === 'both');
 const source = Astro.props.programme;
-const prizeGroup = hero === 'prizes' || hero === 'prizes-rows' ? groups.find((g) => g.provincial) : undefined;
+// The hero of an HSG page is the total the centre announced; its winners are the group of that year.
+const prizeExam = hero === 'prizes' || hero === 'prizes-rows' ? (['hsg-toan', 'hsg-anh'] as const).find((x) => exams.includes(x)) : undefined;
+const total = prizeExam && totalFor(stats, prizeExam);
+const prizeGroup = total && groups.find((g) => g.provincial && totalFor([total], g.exam, g.year));
 // The IELTS group lists the highest overall first, then the best single skill (the 8.0 with Reading 9.0).
 const topIelts = hero === 'ielts' ? groups.find((g) => g.exam === 'ielts')?.items[0] : undefined;
-const ieltsCount = groups.find((g) => g.exam === 'ielts')?.items.length ?? 0;
-const showStrip = !prizeGroup && !topIelts;
+const moreIelts = (groups.find((g) => g.exam === 'ielts')?.items.length ?? 0) > 1;
+const showStrip = !total && !topIelts;
 // A roster already listed in the hero is not listed again below (visual-2-V5); the hero then links
-// to that group on the results page, and the section below shows only the other groups. When the
-// hero roster is the only group, the section is left out: the hero already links to the results.
+// to the results page, and the section below shows only the other groups. When the hero roster is
+// the only group, the section is left out: the hero already links to the results.
 const heroRows = hero === 'prizes-rows' && !!prizeGroup;
 const listed = heroRows ? groups.filter((g) => g !== prizeGroup) : groups;
-const prizeHref = heroRows ? `${pagePath('results', lang)}#${prizeGroup!.id}` : '#results-title';
+const prizeHref = heroRows || !listed.length ? pagePath('results', lang) : '#results-title';
 const formats = p.groupSize ? (vi ? `${p.groupSize} học sinh mỗi lớp.` : `${p.groupSize} students per class.`) : CLASS_FORMATS[lang];
 ---
 <Base lang={lang} pageId={pageId} title={title} description={description}>
@@ -88,11 +93,11 @@ const formats = p.groupSize ? (vi ? `${p.groupSize} học sinh mỗi lớp.` : `
     <Fragment slot="title"><slot name="h1" /></Fragment>
     <Fragment slot="lead">{vi ? <Content /> : p.bodyEn?.trim() && <p>{p.bodyEn}</p>}</Fragment>
     {hero === 'levels' && <CambridgeLevels slot="aside" lang={lang} />}
-    {prizeGroup && <HeroPrizes slot="aside" lang={lang} group={prizeGroup} rows={heroRows} href={prizeHref} />}
+    {prizeExam && total && <HeroPrizes slot="aside" lang={lang} exam={prizeExam} total={total} winners={heroRows ? prizeGroup?.items : []} href={prizeHref} />}
     {topIelts && (
       <div slot="aside" class="hero-card">
         <ResultCard lang={lang} result={topIelts.data} />
-        {ieltsCount > 1 && <a class="hero-more" href="#results-title">{vi ? `Xem ${ieltsCount} kết quả IELTS` : `See all ${ieltsCount} IELTS results`}</a>}
+        {moreIelts && <a class="hero-more" href="#results-title">{vi ? 'Xem thêm kết quả IELTS' : 'More IELTS results'}</a>}
       </div>
     )}
   </PageHero>

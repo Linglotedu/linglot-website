@@ -51,13 +51,13 @@ for (const p of PAGES) {
   });
 }
 
-// The header was 22 px too wide on the narrowest phones, and "Champion" broke into "Champio / n" in
-// the short result rows of the home page.
-test('at 320 and 390 px no page scrolls sideways and no word is split over two lines', async ({ page }, info) => {
-  test.skip(info.project.name !== 'mobile', 'phone widths only');
-  test.slow();
-  const problems: string[] = [];
-  for (const width of [320, 390]) {
+// The header was 22 px too wide on the narrowest phones, "Champion" broke into "Champio / n" in the
+// short result rows of the home page, and "8.0" into "8. / 0" in the tiles of the results page.
+for (const width of [320, 390, 1280]) {
+  test(`at ${width} px no page scrolls sideways and no word or number is split over two lines`, async ({ page }, info) => {
+    test.skip(info.project.name !== (width < 1000 ? 'mobile' : 'desktop'), 'each width once');
+    test.slow();
+    const problems: string[] = [];
     await page.setViewportSize({ width, height: 780 });
     for (const p of PAGES) {
       await open(page, p.path);
@@ -72,7 +72,7 @@ test('at 320 and 390 px no page scrolls sideways and no word is split over two l
           const el = n.parentElement;
           // .hp is the form's hidden trap field, one pixel wide on purpose.
           if (!el || el.closest('script, style, svg, noscript, .hp') || !el.checkVisibility()) continue;
-          for (const m of n.data.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
+          for (const m of n.data.matchAll(/[\p{L}\p{M}\p{N}]+(?:[.,]\p{N}+)*/gu)) {
             const r = document.createRange();
             r.setStart(n, m.index);
             r.setEnd(n, m.index + m[0].length);
@@ -84,8 +84,32 @@ test('at 320 and 390 px no page scrolls sideways and no word is split over two l
       }, width);
       problems.push(...found.map((x) => `${width} px ${p.path}: ${x}`));
     }
+    expect(problems).toEqual([]);
+  });
+}
+
+// The header is one row at every width. When it was too full its icons were squeezed: the Menu icon
+// was 0 px wide on a 390 px phone.
+test('the header has room for everything in it', async ({ page }, info) => {
+  const phone = info.project.name === 'mobile';
+  for (const path of ['/thanh-tich', '/en/results']) {
+    for (const width of phone ? [320, 360, 390, 412, 430, 450, 768] : [1200, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, path);
+      await page.evaluate(() => document.fonts.ready);
+      const found = await page.evaluate((before) => {
+        const bar = document.querySelector('.site-header .bar')!;
+        const actions = document.querySelector('.site-header .actions')!.getBoundingClientRect();
+        return {
+          squeezed: Array.from(bar.querySelectorAll('svg.icon')).filter((x) => x.checkVisibility() && x.getBoundingClientRect().width < Number(x.getAttribute('width')) - 0.5).length,
+          over: Math.max(0, Math.round(actions.right - window.innerWidth)),
+          gap: Math.round(actions.left - document.querySelector(before)!.getBoundingClientRect().right),
+        };
+      }, phone ? '.site-header .logo' : '.site-header .nav-list > li:last-child');
+      expect(found, `${path} at ${width} px`).toMatchObject({ squeezed: 0, over: 0 });
+      expect(found.gap, `${path} at ${width} px: room beside the ${phone ? 'logo' : 'menu'}`).toBeGreaterThanOrEqual(phone ? 4 : 12);
+    }
   }
-  expect(problems).toEqual([]);
 });
 
 for (const p of PAGES) {

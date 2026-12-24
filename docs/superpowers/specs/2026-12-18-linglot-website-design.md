@@ -169,7 +169,7 @@ adjust them.
 | IELTS | `/tieng-anh/ielts` | covered by `/en/english` | Teen IELTS, with score breakdowns |
 | Maths 6–12 | `/toan` | `/en/maths` (yes) | Sections for THCS, vào 10 & chuyên, THPT graduation exam, HSG |
 | Teachers | `/doi-ngu` and `/doi-ngu/<ten>` | `/en/teachers` (yes) | Section 8.3 |
-| Results | `/thanh-tich` | `/en/results` (yes) | The "Bảng vàng" wall plus 3–5 longer stories |
+| Results | `/thanh-tich` | `/en/results` (yes) | "Thành tích nổi bật": selected results, grouped by exam (D-058) |
 | About | `/ve-linglot` | `/en/about` (yes) | What Linglot is, how it teaches (small groups, one teacher per class), the team, real photos |
 | Schedule & sign-up | `/lich-hoc` | VI only | Schedule, format, how fees work, the free level check |
 | FAQ | `/hoi-dap` | VI only at launch | Shared FAQ, also reused in Zalo replies |
@@ -178,8 +178,8 @@ adjust them.
 | Legal info | `/thong-tin-phap-ly` | VI only | Operator identity, terms, complaints |
 
 **Main navigation**, at most five items: Chương trình (Tiếng Anh, Toán, Học online) · Giáo viên ·
-Thành tích · Lịch học và đăng ký · Liên hệ. Until a teacher's profile is published, Giới thiệu takes the
-place of Giáo viên (D-057). There is no "Học phí" item, because fees are not published
+Thành tích nổi bật · Lịch học và đăng ký · Liên hệ. Until a teacher's profile is published, Giới thiệu
+takes the place of Giáo viên (D-057). There is no "Học phí" item, because fees are not published
 (Tri). On mobile, a "Menu" button sits top-left. The language link and a Zalo button sit outside the
 menu, in the top bar.
 
@@ -281,7 +281,7 @@ Rules from section 13:
   Circular 29. They are never shown next to results from their own school.
 - The director is not a public-school teacher.
 
-### 8.4 Results ("Bảng vàng Linglot")
+### 8.4 Results ("Thành tích nổi bật")
 
 Each card shows:
 
@@ -294,8 +294,9 @@ Each card shows:
 - teacher;
 - a "Xem bài đăng gốc" link to the original Facebook post.
 
-Totals always state their scope and period, and the same number appears everywhere. Each entry in the
-CMS carries a "consent on file" flag, and the site will not publish an entry without it (section 13).
+The page shows a selection, and its name says so. A total is a figure the centre itself announced, never
+a count of the results listed (D-058). Totals always state their scope and period, and the same number
+appears everywhere. Each entry in the CMS carries a "consent on file" flag, and the site will not publish an entry without it (section 13).
 Certificate scans are shown only with the date of birth and candidate numbers redacted.
 
 ### 8.5 Measurement

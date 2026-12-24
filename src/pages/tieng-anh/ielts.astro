@@ -1,14 +1,15 @@
 ---
-import { getTotals } from '../../lib/totals';
+import { inPeriodVi } from '../../lib/results';
+import { getTotal } from '../../lib/totals';
 import ProgrammeView from '../../views/ProgrammeView.astro';
-const t = await getTotals();
+const score = await getTotal('ielts');
 ---
 <ProgrammeView
   lang="vi"
   pageId="ielts"
   programme="ielts"
   title="Luyện thi IELTS cho học sinh THCS, THPT"
-  description={`Luyện thi IELTS bốn kỹ năng cho học sinh THCS, THPT, online hoặc tại Vinh.${t.ielts.count ? ` Năm ${t.ielts.year}, ${t.ielts.count} học sinh Linglot đạt IELTS ${t.ielts.band}${t.ielts.topReading ? `, trong đó ${t.ielts.topReadingCount} bạn đạt ${t.ielts.topReading} kỹ năng Đọc` : ''}.` : ''}`}
+  description={`Luyện thi IELTS bốn kỹ năng cho học sinh THCS, THPT, online hoặc tại Vinh.${score ? ` ${inPeriodVi(score.period)}, học sinh Linglot đạt IELTS ${[score.value, score.detail?.vi].filter(Boolean).join(', ')}.` : ''}`}
   eyebrow="Chương trình"
   placement="Theo trình độ, dựa trên kết quả kiểm tra của con."
   exams={['ielts']}

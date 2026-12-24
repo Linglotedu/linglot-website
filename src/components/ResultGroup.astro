@@ -1,8 +1,9 @@
 ---
 /**
- * One results group (critique item 5): a heading that is the count with its scope and year
- * ("12 giải HSG Toán tỉnh Nghệ An · 2026"), the prize breakdown, one link to the original post when
- * the whole group was announced in one post, then the results. HSG prizes are a roster table
+ * One results group (critique item 5): a heading, one link to the original post when the whole group
+ * was announced in one post, then the results. Over provincial prizes the heading is the total the
+ * centre announced, with its scope, period and prizes ("12 giải HSG Toán tỉnh Nghệ An · 2026–2027").
+ * The results listed are a selection and are never counted (D-058). HSG prizes are a roster table
  * (Giải | Học sinh | Trường, school under the name on a phone); IELTS and other scored results are
  * cards, because their skill scores carry information. Every result has an anchor
  * (#ket-qua-<file name>), marked when it is the link target. The amber stroke marks one figure per
@@ -12,7 +13,8 @@ import ResultCard, { type ResultData } from './ResultCard.astro';
 import Icon from './Icon.astro';
 import type { ResultGroup as Group } from '../content/query';
 import { isPostUrl } from '../lib/contact';
-import { bindNames, groupNoun, groupTitle, prizeBreakdown, prizeShort, soleBand } from '../lib/results';
+import { bindItems, bindNames, groupTitle, prizeNoun, prizeShort } from '../lib/results';
+import { totalOf } from '../lib/totals';
 import type { Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
@@ -27,6 +29,8 @@ interface Props {
 
 const { lang, group, teachers, level = 2 } = Astro.props;
 const vi = lang === 'vi';
+const total = await totalOf(group);
+const prizes = (vi ? total?.detail?.vi : total?.detail?.en)?.trim();
 const H = level === 2 ? 'h2' : 'h3';
 const anchor = (id: string) => `ket-qua-${id}`;
 /** "Đầu vào" in the roster too, as on a card (final review C3): the language's own text only. */
@@ -37,36 +41,25 @@ const roster = group.exam.startsWith('hsg') && group.items.every((e) => e.data.p
 // One link in the header when the whole group was announced in a single post; otherwise a link per
 // result. A single card already carries its own link.
 const shared = urls.length === 1 && (roster || group.items.length > 1) && group.items.every((e) => e.data.sourceUrl === urls[0]) ? urls[0] : undefined;
-const bandOnly = soleBand(group);
 const topScore = (d: ResultData) => (d.overall ? Number(d.overall) * 100 + (d.scores ? Math.max(d.scores.L, d.scores.R, d.scores.W, d.scores.S) : 0) : -1);
 const top = group.items.reduce((best, e) => (topScore(e.data) > topScore(best.data) ? e : best), group.items[0]);
 const subject = group.exam === 'hsg-toan' ? 'maths' : 'english';
-// The heading opens with the count where the count says something: prizes, one IELTS band,
-// certificates. Mixed IELTS scores and a contest with one entry are named without a number.
-const counted = group.provincial || !!bandOnly || group.exam === 'cambridge';
-const g = { ...group, shared, roster, bandOnly, top, subject };
+const g = { ...group, shared, roster, top, subject };
 ---
             <section class:list={['group', g.subject]} id={g.id} aria-labelledby={`${g.id}-h`}>
-              <header class="g-head" data-year={g.year}>
-                {/* The heading is the count with its scope and year: "12 giải HSG Toán tỉnh Nghệ An · 2026". */}
+              <header class="g-head">
                 <H id={`${g.id}-h`}>
-                  {counted ? (
-                    <><span class="n">{g.provincial ? <mark class="stroke">{g.items.length}</mark> : g.items.length}</span> <span class="noun">{bindNames(groupNoun(g, lang))} · {g.year}</span></>
+                  {total ? (
+                    <><span class="n"><mark class="stroke">{total.value}</mark></span> <span class="noun">{bindNames(prizeNoun(g.exam, lang, Number(total.value)))} · {total.period}</span></>
                   ) : (
                     <span class="noun">{groupTitle(g.exam, g.provincial, lang)} · {g.year}</span>
                   )}
                 </H>
                 <div class="g-figures">
-                  {/* No breakdown line when no result of the group names its prize (CONTENT-4-2). */}
-                  {g.provincial && g.prizes.length > 0 && (
-                    <p class="breakdown" data-breakdown={g.exam} data-year={g.year}>
-                      {prizeBreakdown(g.prizes, lang)}
-                    </p>
-                  )}
+                  {prizes && <p class="breakdown">{bindItems(prizes)}</p>}
                   {g.shared && (
                     <a class="source" href={g.shared} rel="noopener">
                       {t(lang, isPostUrl(g.shared) ? 'results.source' : 'results.onFacebook')}
-                      {g.items.length > 1 && (vi ? ` (cả ${g.items.length} ${g.roster ? 'giải' : 'kết quả'})` : ` (all ${g.items.length})`)}
                       <Icon name="external-link" size={16} />
                     </a>
                   )}

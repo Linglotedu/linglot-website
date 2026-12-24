@@ -154,6 +154,20 @@ describe('CMS config', () => {
     }
   });
 
+  it('a figure in the stats strip has a year or a school year, in the schema and in the CMS (D-058)', () => {
+    const items = byName('site').files!.find((f) => f.name === 'stats')!.fields[0].fields!;
+    const cms = new RegExp((items.find((f) => f.name === 'period')!.pattern as string[])[0]);
+    const period = (p: string) => statsSchema.safeParse({ items: [{ value: '12', label: { vi: 'x' }, period: p, subject: 'maths' }] });
+    for (const [typed, shown] of [['2026', '2026'], ['2026–2027', '2026–2027'], ['2026-2027', '2026–2027'], ['2026 - 2027', '2026–2027']]) {
+      expect(cms.test(typed), typed).toBe(true);
+      expect(period(typed).data?.items[0].period, typed).toBe(shown);
+    }
+    for (const bad of ['', 'Năm học 2026–2027', '26–27', '2026–27', '12/2026']) {
+      expect(cms.test(bad), bad).toBe(false);
+      expect(period(bad).success, bad).toBe(false);
+    }
+  });
+
   it('points every folder collection at a folder that exists, and every file at a file that exists', () => {
     for (const c of collections) {
       if (c.folder) expect(existsSync(c.folder), c.folder).toBe(true);

@@ -5,8 +5,8 @@ Linglot Academy. Người nhờ thường viết bằng tiếng Việt, ngắn g
 của em Nguyễn Minh Anh”, “đổi số điện thoại thứ hai”, “thêm câu hỏi về học thử”.
 
 Trả lời người nhờ bằng tiếng Việt, câu ngắn, không dùng thuật ngữ lập trình. Họ không đọc mã nguồn:
-hãy nói kết quả (“Đã thêm thành tích, trang Thành tích sẽ cập nhật sau khoảng 5 phút”), không nói tên
-tệp trừ khi họ hỏi.
+hãy nói kết quả (“Đã thêm thành tích, trang Thành tích nổi bật sẽ cập nhật sau khoảng 5 phút”), không nói
+tên tệp trừ khi họ hỏi.
 
 ## 1. Việc được làm và không được làm
 
@@ -40,7 +40,8 @@ trên web, tệp vẫn công khai trên GitHub).
    năm (hoặc tháng, ngày thi), và **gia đình đã đồng ý đăng chưa**. Chưa có đồng ý thì **chưa tạo
    tệp** (kho mã là công khai). Trường, link bài đăng Facebook thì có càng tốt. Không tự đoán con số.
 2. **Sửa hoặc thêm tệp** theo mẫu ở mục 4. Mỗi thành tích, giáo viên, câu hỏi là **một tệp riêng**.
-3. **Cập nhật mọi con số tổng** liên quan (mục 5). Website phải nói cùng một con số ở mọi trang.
+3. **Không đổi con số tổng** khi thêm hay gỡ thành tích: đó là con số trung tâm đã công bố, không phải
+   số thành tích đang đăng. Chỉ sửa khi trung tâm công bố con số mới (mục 5).
 4. **Kiểm tra.** Cần Node.js 24 (xem `.nvmrc`). Trên Windows, mở PowerShell ở thư mục kho mã và chạy
    `. .\scripts\env.ps1` trước; nếu thư mục `.tools` chưa có Node 24, cài Node.js 24 từ nodejs.org.
    `node -v` phải ra `v24…`; nếu Astro báo "Node.js vXX is not supported" thì đang dùng sai bản Node.
@@ -67,12 +68,12 @@ anh Trí kèm thông báo lỗi.
 
 | Nội dung | Tệp | Ghi chú |
 |---|---|---|
-| Thành tích học sinh (bảng vàng) | `src/content/results/<kỳ-thi>-<ten-khong-dau>.yaml` | một tệp mỗi kết quả |
+| Thành tích nổi bật của học sinh | `src/content/results/<kỳ-thi>-<ten-khong-dau>.yaml` | một tệp mỗi kết quả; web chỉ đăng một phần thành tích |
 | Giáo viên | `src/content/teachers/<ten-khong-dau>.md` | `draft: true` = chưa hiện trên web |
 | Chương trình học | `src/content/programmes/{tieng-anh-cambridge,thi-chuyen-hsg-anh,ielts,toan}.md` | chỉ có 4, không thêm hay xóa |
 | Câu hỏi thường gặp | `src/content/faq/<ten>.yaml` | một tệp mỗi câu |
 | Cảm nhận của phụ huynh | `src/content/quotes/<ten-khong-dau-cua-con>.yaml` | đúng lời phụ huynh, chỉ ghi tên gọi của con (“Mẹ của Thùy Dương”), có link bài đăng, gia đình đã đồng ý |
-| Số liệu nổi bật (đầu trang chủ) | `src/content/stats/stats.yaml` | mỗi số phải có năm |
+| Số liệu nổi bật (đầu trang chủ) | `src/content/stats/stats.yaml` | con số trung tâm đã công bố, kèm năm hoặc năm học (mục 5) |
 | Liên hệ, Zalo, công ty, cách tính học phí, một buổi học (số phút, số buổi mỗi tuần, giờ học) | `src/content/settings/site.yaml` | ô trống thì web không hiện khối đó |
 | Người sáng lập (`founder`, cả `founder.teacher`), địa chỉ và giờ mở cửa lớp trực tiếp (`offlineAddress`, `offlineHours`), năm thành lập và giấy phép giáo dục (`company.founded`, `company.licence`) | `src/content/settings/site.yaml` | để trống tới khi trung tâm xác nhận; tên người sáng lập chỉ điền khi cô đồng ý (mục 4) |
 | Sĩ số, hình thức lớp | câu hỏi `class-size.yaml`; trường `groupSize` của từng chương trình để trống | Linglot có kèm 1:1, nhóm 3–5, nhóm 10–15 và lớp 15–25, chọn theo nhu cầu của con (D-053). Khi `groupSize` trống, web nói về hình thức lớp (câu `CLASS_FORMATS` trong `src/lib/classes.ts`, viết trong mã). Chỉ điền `groupSize` khi mọi lớp của chương trình có cùng sĩ số, và báo anh Trí |
@@ -129,23 +130,24 @@ featured: false
 - `prize` viết đúng một trong: `Quán quân`, `Giải Nhất`, `Giải Nhì`, `Giải Ba`, `Giải Khuyến khích`
   (web xếp theo thứ tự này). Tiếng Anh: champion, first prize, second prize, third prize, honourable
   mention. Tiếng Anh gọi kỳ thi là “competition”, không viết “HSG”.
-- `date`: `"2027"`, `"2027-03"` hoặc `"2027-03-15"`, luôn trong dấu ngoặc kép.
+- `date`: `"2027"`, `"2027-03"` hoặc `"2027-03-15"`, luôn trong dấu ngoặc kép. Giải HSG cấp tỉnh ghi cả
+  tháng: web xếp các giải này theo năm học (tháng 9 đến tháng 8).
 - English Challenge là cuộc thi trên truyền hình **tỉnh Nghệ An**, không phải cấp quốc gia: tên kết quả
   ghi mùa và tỉnh, ví dụ `English Challenge mùa 9 · Nghệ An, Quán quân`.
 - Chứng chỉ Cambridge (`exam: cambridge`): tên kết quả ghi trình độ và tên kỳ thi, ví dụ
   `Cambridge C1 Advanced`; không ghi điểm hay xếp hạng (Grade) trên chứng chỉ.
 - `overall` (IELTS): luôn có số sau dấu chấm, trong dấu ngoặc kép: `"7.5"`, `"8.0"` (không viết `"8"`).
-- Giải HSG cấp tỉnh: tên tiếng Việt (`label.vi`) phải có đúng chữ “cấp tỉnh”, nếu không giải đó không
-  được đếm vào tổng. Website coi mọi giải cấp tỉnh là của tỉnh Nghệ An; giải cấp tỉnh của tỉnh khác thì
-  chưa tạo tệp, báo anh Trí.
+- Giải HSG cấp tỉnh: tên tiếng Việt (`label.vi`) phải có đúng chữ “cấp tỉnh”, nếu không giải đó nằm ở
+  một nhóm riêng, dưới các giải cấp tỉnh. Website coi mọi giải cấp tỉnh là của tỉnh Nghệ An; giải cấp tỉnh
+  của tỉnh khác thì chưa tạo tệp, báo anh Trí.
 - `sourceUrl`: link **đến đúng bài đăng** (mở bài trên Facebook, bấm vào thời gian đăng, chép link có
   `/posts/`). Khi đó thẻ hiện “Xem bài đăng gốc”.
 - `featured: true` cho kết quả được chọn trước trong nhóm kỳ thi của nó trên trang chủ và các trang
   chương trình (lấy lần lượt HSG Toán, IELTS, HSG Tiếng Anh, thi chuyên, English Challenge, Cambridge).
-  Chỉ để 2–3 kết quả nổi bật; hỏi người nhờ trước khi đổi.
+  Chỉ bật cho 2–3 kết quả; hỏi người nhờ trước khi đổi.
 - `start` (không bắt buộc): trình độ khi con bắt đầu học, ví dụ `{ vi: "B1 (9/2025)" }`; dưới tên học
   sinh hiện “Đầu vào: …” (trên thẻ IELTS và trong bảng giải HSG). Chỉ ghi khi người nhờ nói rõ.
-- Trang Thành tích tự xếp theo kỳ thi (Toán trước) và tự đếm số giải từng nhóm; mỗi kết quả có link
+- Trang Thành tích nổi bật tự xếp theo kỳ thi (Toán trước) và không đếm số kết quả; mỗi kết quả có link
   riêng `linglot.vn/thanh-tich#ket-qua-<tên tệp>` để dán vào bài Facebook.
 - `teacher`: tên tệp của giáo viên (ví dụ `co-ha`), chỉ khi hồ sơ giáo viên đó đã công khai. Giáo viên
   có `publicSchool: true` (đang dạy ở trường công lập) không bao giờ hiện tên trên thành tích. Chỉ
@@ -158,7 +160,7 @@ Làm việc này trước mọi việc khác:
 1. **Xóa hẳn tệp** của thành tích đó trong `src/content/results/`, và ảnh liên quan trong
    `src/assets/uploads/` nếu có. (Đổi `consent: false` không đủ: tên và trường vẫn nằm trong kho mã
    công khai trên GitHub, và `npm run verify` báo lỗi khi có tệp `consent: false`.)
-2. Cập nhật các con số tổng (mục 5), chạy `npm run verify`, đăng ngay.
+2. Chạy `npm run verify`, đăng ngay. Con số tổng giữ nguyên (mục 5).
 3. Báo anh Trí: lịch sử của kho mã vẫn còn bản cũ; anh Trí quyết định có cần xóa cả lịch sử không.
 
 Thành tích **chưa** được gia đình đồng ý thì **chưa tạo tệp**, kể cả để giữ chỗ: ghi lại yêu cầu và
@@ -259,7 +261,8 @@ lời được ghi vào đúng một chỗ dưới đây. Ghi đúng lời cô, 
 | Bố mẹ nhận được gì sau buổi học, bao lâu một lần (câu 7) | `src/content/faq/parent-updates.yaml` | `a` (đang ghi: sau mỗi buổi, thầy cô gửi nhận xét trong nhóm Zalo; cập nhật hằng tuần; trường hợp cần thì nhắn riêng bố mẹ); tin nhắn mẫu ở trang chủ viết trong mã, xem dưới |
 | Sĩ số, hình thức lớp | `src/content/faq/class-size.yaml` | `a`; `groupSize` của chương trình để trống trừ khi mọi lớp của chương trình cùng sĩ số (D-053); câu `CLASS_FORMATS` viết trong mã, xem dưới |
 | Giáo viên: vai trò, môn, bằng cấp, số năm, lời giáo viên, ảnh | `src/content/teachers/<tên>.md` | `role`, `subjects`, `credentials`, `yearsTeaching`, `voice`, `photo`; `draft: false` chỉ khi có **văn bản** đồng ý của chính giáo viên; giáo viên dạy trường công lập: `publicSchool: true` và hỏi anh Trí trước (mục 4) |
-| Thành tích: giáo viên dạy, đầu vào | `src/content/results/<tệp>.yaml` | `teacher`, `start`; sau đó sửa các con số tổng (mục 5) |
+| Thành tích: giáo viên dạy, đầu vào | `src/content/results/<tệp>.yaml` | `teacher`, `start` |
+| Số giải trung tâm công bố cho một năm học | `src/content/stats/stats.yaml` | `value`, `period`, `detail` (mục 5) |
 | Câu trả lời nhắc lại các điều trên | `src/content/faq/` | `level-check.yaml`, `trial-lesson.yaml`, `class-size.yaml`, `lessons-per-week.yaml`, `exam-classes.yaml`, `location.yaml`, `online-lessons.yaml`, `online-setup.yaml`, `make-up-lessons.yaml`, `fees.yaml`, `parent-updates.yaml`, `sit-in.yaml`: sửa `a` cho khớp |
 
 Những điều sau đang **viết trong mã**, không có ô trong CMS. Nếu câu trả lời của cô khác, không tự sửa:
@@ -290,34 +293,40 @@ báo anh Trí, kèm câu trả lời của cô.
 - **Nhận xét mẫu trong nhóm Zalo sau buổi học** ở trang chủ và trang Học online (`src/components/ParentNote.astro`, chữ trong `src/i18n/ui.ts`).
 - Hộp thư nhận email báo đăng ký và email tuần (`ALERT_TO` và `send_email` trong `wrangler.jsonc`).
 
-## 5. Con số tổng: sửa ở đâu khi thêm hoặc gỡ thành tích
+## 5. Con số tổng: con số trung tâm đã công bố
 
-Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, các nhóm kết
-quả và chữ mô tả ảnh chia sẻ **tự đếm** từ các tệp thành tích, theo năm của số liệu tương ứng trong `stats.yaml` (trường `key`). Riêng khối giải ở đầu trang Toán và trang thi chuyên/HSG, và thẻ
-IELTS ở đầu trang IELTS, lấy **năm mới nhất có kết quả**: thành tích đầu tiên của năm mới (ví dụ một giải
-năm 2027) thay ngay khối đó bằng con số của năm mới, trong khi `stats.yaml` viết tay vẫn nói năm cũ.
-Khi thêm kết quả đầu tiên của một năm mới, báo người nhờ điều này, và sửa `stats.yaml` khi trung tâm
-chuyển số liệu sang năm mới. Chỗ viết tay sau thì phải sửa khi số thành tích thay đổi
-(lệnh `npm run verify` báo lỗi và chỉ ra trang nào còn ghi số cũ):
+Website chỉ đăng **thành tích nổi bật**, không phải toàn bộ thành tích của học sinh Linglot (D-058). Vì vậy
+các con số tổng (“12 giải HSG Toán tỉnh Nghệ An”) là con số Linglot đã công bố, **không đếm từ các tệp
+thành tích**. Thêm hoặc gỡ một thành tích thì con số giữ nguyên.
 
-- `src/content/stats/stats.yaml`: con số, diễn giải và dòng phụ `detail` (ví dụ “6 giải Nhì · 4 giải Ba · 2 giải Khuyến
-  khích”, “3 học sinh đạt IELTS 8.0”, “1 bạn đạt 9.0 kỹ năng Đọc”).
+- Mọi con số tổng nằm ở một chỗ: `src/content/stats/stats.yaml`. Đầu trang chủ, trang Toán, trang thi
+  chuyên/HSG, trang Thành tích nổi bật, mô tả trang và chữ mô tả ảnh chia sẻ đều lấy từ đó theo trường
+  `key` (không sửa `key`).
+- Chỉ sửa khi trung tâm công bố con số mới. Hỏi người nhờ con số, năm học và số giải từng loại; không tự
+  cộng từ danh sách trên web. Sửa cùng lúc `value`, `period` và `detail`, ở cả hai ngôn ngữ.
+- `period`: giải HSG ghi năm học của kỳ thi (`"2026–2027"`), IELTS ghi năm (`"2026"`). Giải của năm học
+  khác vẫn hiện trên trang Thành tích nổi bật, thành nhóm riêng không có con số.
+- `detail` của giải HSG: số giải từng loại, cộng lại bằng `value` (“6 giải Nhì · 4 giải Ba · 2 giải Khuyến
+  khích”).
+- Web không đăng nhiều giải hơn con số đã công bố của cùng năm học. Khi có thêm giải, hỏi trung tâm con số
+  mới trước.
+- Điểm IELTS và điểm kỹ năng Đọc trong `stats.yaml` phải là điểm của một thành tích đang đăng trong năm đó,
+  và không thành tích nào đang đăng của năm đó cao hơn.
+- Không viết số lượng thành tích đang đăng (“9 chứng chỉ Cambridge”, “3 học sinh đạt IELTS 8.0”), không
+  viết “tất cả” hay “toàn bộ thành tích”.
 
 Phần giới thiệu của các chương trình (`src/content/programmes/*.md`) không ghi con số tổng (D-054): khối
-giải hoặc thẻ IELTS ở đầu trang đã nói. Nếu thêm lại một câu “Năm 2026, …”, `npm run verify` kiểm tra con số.
+giải hoặc thẻ IELTS ở đầu trang đã nói. Nếu thêm lại một câu “Năm học 2026–2027, …”, `npm run verify` kiểm tra con số.
 
 Sĩ số: không chương trình nào ghi `groupSize` (D-053). Mọi con số sĩ số trên web (“3–5”, “10–25”) phải là
 `groupSize` của một chương trình hoặc một hình thức lớp trong `CLASS_FORMAT_SIZES` (`src/lib/classes.ts`);
 `npm run verify` báo khi lệch, và báo khi một trang ghi “mỗi lớp 3–5”. Đổi sĩ số là việc của anh Trí.
 
-Chỉ đếm giải **cấp tỉnh** (có chữ “cấp tỉnh” trong tên kết quả; trên trang hiện là “tỉnh Nghệ An”). Khi bắt đầu một năm mới, đổi `period`
-của số liệu sang năm mới cùng lúc với con số và diễn giải; các câu tự đếm sẽ theo năm đó.
-
-Ảnh chia sẻ trang Thành tích (`public/og/results-*.png`) vẽ các con số từ `stats.yaml`. Sau khi đổi số
+Ảnh chia sẻ trang Thành tích nổi bật (`public/og/results-*.png`) vẽ các con số từ `stats.yaml`. Sau khi đổi số
 liệu, nhắc anh Trí chạy lại `node scripts/make-brand-assets.mjs`.
 
-Một con số tổng luôn đi kèm phạm vi và năm (“12 giải HSG Toán tỉnh Nghệ An, năm 2026”), không bao giờ cộng
-dồn nhiều năm mà không nói rõ.
+Một con số tổng luôn đi kèm phạm vi và năm (“12 giải HSG Toán tỉnh Nghệ An, năm học 2026–2027”), không bao
+giờ cộng dồn nhiều năm mà không nói rõ.
 
 ## 6. Quy tắc nội dung (bắt buộc)
 
@@ -344,8 +353,11 @@ dồn nhiều năm mà không nói rõ.
 | Thông báo | Nguyên nhân thường gặp | Cách sửa |
 |---|---|---|
 | `line(s) with banned claims` kèm tên tệp và từ | dùng từ cấm ở mục 6.1 | viết lại câu bằng sự thật cụ thể (chữ “Nhất” trong tên học sinh hay tên trường của một tệp thành tích không bị tính) |
-| `every page states the … total` hoặc `prize breakdowns`, kèm trang và số đúng trong ngoặc | thêm/gỡ thành tích nhưng chưa sửa con số tổng | sửa các chỗ ở mục 5 thành số trong ngoặc |
-| `the stats strip matches the result files` | `stats.yaml` lệch với số tệp thành tích | sửa `stats.yaml` |
+| `every page states the announced … total` hoặc `a breakdown written in a sentence`, kèm trang và số đúng trong ngoặc | một câu viết tay ghi con số khác `stats.yaml`, hoặc thiếu năm học | sửa câu đó thành con số trong ngoặc |
+| `the … prizes add up to the total` | `detail` cộng lại không bằng `value`, hoặc hai ngôn ngữ khác nhau | sửa `stats.yaml` (mục 5) |
+| `the site does not list more … prizes than the centre announced` | đăng nhiều giải hơn con số đã công bố của năm học đó | xem lại `date` của giải vừa thêm; nếu đúng, hỏi trung tâm con số mới rồi sửa `stats.yaml` |
+| `the IELTS score in the stats strip` hoặc `every Reading score` | điểm trong `stats.yaml` không có ở thành tích nào đang đăng của năm đó, hoặc có thành tích cao hơn | sửa `stats.yaml` (mục 5) |
+| `no page counts the results it lists`, kèm câu bị lỗi | viết số lượng thành tích đang đăng, hoặc “tất cả”, “toàn bộ” | bỏ con số hoặc chữ đó |
 | lỗi schema (`Expected …`, `Required`) | thiếu trường bắt buộc, sai kiểu (`date` không có ngoặc kép, `exam` lạ) | so lại với mẫu ở mục 4 |
 | `consent` | thiếu dòng `consent:`, hoặc `consent: false` | thêm `consent: true` khi đã có đồng ý; chưa có thì xóa tệp |
 | `đ/tháng`, `VND` | ghi giá tiền | bỏ giá |

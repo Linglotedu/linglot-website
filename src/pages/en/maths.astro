@@ -1,16 +1,16 @@
 ---
-import { getTotals } from '../../lib/totals';
+import { getTotal } from '../../lib/totals';
 import { prizeNoun } from '../../lib/results';
 import ProgrammeView from '../../views/ProgrammeView.astro';
 import Tracks from '../../components/Tracks.astro';
-const t = await getTotals();
+const total = await getTotal('hsg-toan');
 ---
 <ProgrammeView
   lang="en"
   pageId="maths"
   programme="toan"
   title="Maths for grades 6–12, online and in Vinh"
-  description={`Maths for grades 6–12: foundations, grade 10 entrance, the high school graduation exam and competitions.${t.hsgToan.count ? ` ${t.hsgToan.count} ${prizeNoun('hsg-toan', 'en', t.hsgToan.count)} in ${t.hsgToan.year}.` : ''}`}
+  description={`Maths for grades 6–12: foundations, grade 10 entrance, the high school graduation exam and competitions.${total ? ` ${total.value} ${prizeNoun('hsg-toan', 'en', Number(total.value))} in ${total.period}.` : ''}`}
   eyebrow="Programme"
   placement="By school grade and placement test result."
   exams={['hsg-toan']}

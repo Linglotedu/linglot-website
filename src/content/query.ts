@@ -1,4 +1,5 @@
-import { EXAMS, levelRank } from '../lib/results';
+import { EXAMS, isProvincial, levelRank } from '../lib/results';
+import { schoolYear } from './totals';
 
 type Row<D> = { data: D };
 
@@ -71,33 +72,31 @@ export function previewResults<D extends Pickable, T extends Entry<D>>(entries: 
 
 /** Group order on the results page: Maths first (critique item 5). */
 export const GROUP_ORDER: readonly string[] = EXAMS;
-const PRIZE_ORDER = ['Quán quân', 'Giải Nhất', 'Giải Nhì', 'Giải Ba', 'Giải Khuyến khích'];
 
 export interface ResultGroup<T> {
-  /** Anchor id: exam and year, with "-khac" for results that are not provincial prizes. */
+  /** Anchor id: exam and year, with "-khac" for HSG results that are not provincial prizes. */
   id: string;
   exam: string;
+  /** "2026", or for provincial prizes the school year of the competition, "2026–2027" (D-058). */
   year: string;
   /** Every result in the group is a provincial prize ("cấp tỉnh" in its label). */
   provincial: boolean;
   items: T[];
-  /** Prizes in rank order with their counts, e.g. [["Giải Nhì", 6], ["Giải Ba", 4]]. */
-  prizes: Array<[string, number]>;
-  /** IELTS overall bands, highest first, with their counts. */
-  bands: Array<[string, number]>;
 }
 
 /**
- * The results page groups (critique item 5): by exam in GROUP_ORDER, then by calendar year (newest
- * first), provincial prizes apart from any other HSG result, each group in wall order.
+ * The results page groups (critique item 5): by exam in GROUP_ORDER, then by year (newest first),
+ * provincial prizes apart from any other HSG result, each group in wall order. Provincial prizes go
+ * by school year, as the centre announces their total: a prize of March 2026 never stands under the
+ * total of 2026–2027 (D-058).
  */
 export function groupResults<D extends Pickable, T extends Entry<D>>(entries: T[]): ResultGroup<T>[] {
   const groups = new Map<string, ResultGroup<T>>();
   for (const e of entries) {
-    const year = e.data.date.slice(0, 4);
-    const provincial = e.data.exam.startsWith('hsg') && !!e.data.label?.vi.includes('cấp tỉnh');
-    const id = `${e.data.exam}-${year}${e.data.exam.startsWith('hsg') && !provincial ? '-khac' : ''}`;
-    const g = groups.get(id) ?? { id, exam: e.data.exam, year, provincial, items: [], prizes: [], bands: [] };
+    const provincial = !!e.data.label && isProvincial({ exam: e.data.exam, label: e.data.label });
+    const year = (provincial && schoolYear(e.data.date)) || e.data.date.slice(0, 4);
+    const id = `${e.data.exam}-${year.replace('–', '-')}${e.data.exam.startsWith('hsg') && !provincial ? '-khac' : ''}`;
+    const g = groups.get(id) ?? { id, exam: e.data.exam, year, provincial, items: [] };
     g.items.push(e);
     groups.set(id, g);
   }
@@ -109,16 +108,7 @@ export function groupResults<D extends Pickable, T extends Entry<D>>(entries: T[
       const items = [...g.items].sort(
         (a, b) => scoreOf(b.data) - scoreOf(a.data) || topSkill(b.data) - topSkill(a.data) || b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id),
       );
-      const count = (pick: (d: D) => string | undefined, order?: string[]) => {
-        const m = new Map<string, number>();
-        for (const e of items) {
-          const k = pick(e.data);
-          if (k) m.set(k, (m.get(k) ?? 0) + 1);
-        }
-        const keys = [...m.keys()].sort((a, b) => (order ? order.indexOf(a) - order.indexOf(b) : Number(b) - Number(a)));
-        return keys.map((k) => [k, m.get(k)!] as [string, number]);
-      };
-      return { ...g, items, prizes: count((d) => d.prize, PRIZE_ORDER), bands: count((d) => d.overall) };
+      return { ...g, items };
     });
 }
 

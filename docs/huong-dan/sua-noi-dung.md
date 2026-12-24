@@ -16,9 +16,9 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
   đồng ý thì **chưa tạo**, kể cả để giữ chỗ: kho mã là công khai, tắt ô đồng ý vẫn để lộ tên và
   trường trên GitHub (và website không cập nhật cho tới khi gỡ tệp đó). Gia đình xin gỡ: **xóa hẳn**
   thành tích đó (mở thành tích → nút **Xóa**), rồi báo anh Trí.
-- **Mỗi con số có năm**, và cùng một con số ở mọi chỗ (ví dụ “12 giải HSG Toán cấp tỉnh năm 2026”).
-  Khi thêm hoặc gỡ một giải làm đổi con số tổng, sửa cả “Số liệu nổi bật”. Nếu quên, website sẽ
-  **không cập nhật** cho đến khi sửa xong (xem “Khi website không cập nhật”).
+- **Con số tổng là con số Linglot đã công bố**, kèm năm học hoặc năm (ví dụ “12 giải HSG Toán tỉnh Nghệ
+  An, 2026–2027”). Website chỉ đăng thành tích nổi bật, nên con số này không đếm từ danh sách trên web: thêm
+  hay gỡ một thành tích thì con số giữ nguyên. Khi Linglot công bố con số mới, sửa ở “Số liệu nổi bật”.
 - **Không dùng từ tuyệt đối, không ghi giá tiền.** Không “nhất”, “số 1”, “hàng đầu”, “cam kết”, “100%”
   (được ghi “Giải Nhất” vì đó là tên giải). Không ghi học phí bằng tiền. Website cũng không cập nhật
   khi có ba cách viết sau: “học viên” (viết “học sinh”), “báo phí”/“báo giá” (viết “nhắn Zalo để biết
@@ -51,7 +51,7 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
    - **Tên kết quả hiển thị**, tiếng Việt và tiếng Anh, ví dụ “HSG Toán cấp tỉnh, Giải Ba” /
      “Provincial Maths competition, third prize”. Giải học sinh giỏi cấp tỉnh **phải có đúng chữ “cấp tỉnh”**
      trong tên tiếng Việt (không viết “tỉnh Nghệ An”: website tự đổi thành như vậy khi hiện); thiếu
-     chữ này thì giải không được đếm vào tổng và nằm ở nhóm riêng. Website coi mọi giải cấp tỉnh là của
+     chữ này thì giải nằm ở nhóm riêng. Website coi mọi giải cấp tỉnh là của
      **tỉnh Nghệ An**: giải cấp tỉnh của tỉnh khác (ví dụ Hà Tĩnh) thì **chưa đăng**, báo anh Trí trước;
    - với IELTS: **Điểm IELTS tổng**, luôn có số sau dấu chấm (7.5, 8.0, không viết 8), và bấm thêm
      **Điểm từng kỹ năng**;
@@ -59,29 +59,28 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
      điểm hay xếp hạng trên chứng chỉ;
    - với HSG và English Challenge: **Giải**. English Challenge là cuộc thi của tỉnh Nghệ An, tên kết
      quả ghi mùa và tỉnh, ví dụ “English Challenge mùa 9 · Nghệ An, Quán quân”;
-   - **Thời gian**: `2027`, `2027-03` hoặc `2027-03-15`;
+   - **Thời gian**: `2027`, `2027-03` hoặc `2027-03-15`. Giải học sinh giỏi cấp tỉnh ghi cả tháng, để website
+     xếp đúng năm học;
    - **Link bài đăng gốc**: mở bài đăng trên Facebook, bấm vào dòng thời gian đăng bài, chép đường
      link trên thanh địa chỉ (có chữ `/posts/`);
    - **Đầu vào** (không bắt buộc): trình độ khi con bắt đầu học ở Linglot, ví dụ “B1 (9/2025)”. Chỉ
      điền khi biết chắc; dưới tên học sinh hiện “Đầu vào: …” (trên thẻ IELTS và trong bảng giải HSG);
    - bật **Đã có sự đồng ý của gia đình**.
 3. Bấm **Lưu**.
-4. Nếu con số tổng thay đổi (chỉ tính giải **cấp tỉnh**, hoặc điểm IELTS đúng mức trong số liệu nổi
-   bật của năm đó): thành tích mới **chưa** lên website cho tới khi sửa xong chỗ dưới đây, vì
-   website kiểm tra mọi con số trước khi cập nhật. Vào **Thông tin chung** → **Số liệu nổi
-   bật**, sửa con số, diễn giải và **Dòng phụ** (phần chia giải, ví dụ “6 giải Nhì · 4 giải Ba · 2 giải Khuyến
-   khích”, hoặc “1 bạn đạt 9.0 kỹ năng Đọc”), ở cả hai ô tiếng Việt và tiếng Anh. Các câu khác trên
-   website tự đếm lại, không cần sửa. Báo anh Trí vẽ lại ảnh chia sẻ của trang Thành tích để ảnh hiện
-   số mới.
+4. Không cần sửa con số tổng, trừ khi thành tích mới vượt con số đó: số giải cấp tỉnh đang đăng của một năm
+   học nhiều hơn con số Linglot đã công bố, hoặc điểm IELTS cao hơn điểm ở đầu trang chủ của năm đó. Khi ấy
+   thành tích mới **chưa** lên website cho tới khi sửa con số: vào **Thông tin chung** → **Số liệu nổi bật**,
+   sửa con số, năm học và **Dòng phụ** (số giải từng loại, cộng lại phải bằng con số), ở cả hai ô tiếng Việt và
+   tiếng Anh, rồi báo anh Trí vẽ lại ảnh chia sẻ của trang Thành tích nổi bật.
 5. Sau lần lưu cuối khoảng 5 phút, mở `https://linglot.vn/thanh-tich` để xem. Mỗi kết quả có link
    riêng để dán vào bài Facebook:
    `https://linglot.vn/thanh-tich?utm_source=facebook&utm_medium=post#ket-qua-<tên tệp>`; tên tệp là
    phần cuối địa chỉ khi mở thành tích đó trong CMS (ví dụ `ielts-nguyen-chuong`).
 
-“Nổi bật” chỉ đổi thứ tự trên **trang chủ** và **các trang chương trình**: ở đó website lấy lần lượt HSG
-Toán, IELTS, HSG Tiếng Anh, thi chuyên, English Challenge, Cambridge, và kết quả nổi bật được chọn
-trước trong nhóm kỳ thi của nó. Trang Thành tích không đổi thứ tự theo ô này (xếp theo giải, điểm và
-ngày thi). Chỉ để 2–3 kết quả nổi bật, hỏi anh Trí trước khi đổi.
+“Ưu tiên lên trang chủ” chỉ đổi thứ tự trên **trang chủ** và **các trang chương trình**: ở đó website lấy lần
+lượt HSG Toán, IELTS, HSG Tiếng Anh, thi chuyên, English Challenge, Cambridge, và kết quả được ưu tiên đứng
+trước trong nhóm kỳ thi của nó. Trang Thành tích nổi bật không đổi thứ tự theo ô này (xếp theo giải, điểm và
+ngày thi). Chỉ bật cho 2–3 kết quả, hỏi anh Trí trước khi đổi.
 
 ## Sửa giáo viên
 
@@ -125,8 +124,8 @@ thẻ trong danh sách hiện 3 bằng cấp đầu, trang hồ sơ hiện đủ
 
 **Lời phụ huynh** → **Tạo mới**: chép đúng lời phụ huynh (chỗ lược bớt ghi dấu “…”), ghi người nói bằng
 tên gọi của con (“Mẹ của Thùy Dương”, không ghi họ tên phụ huynh), dán link bài đăng gốc và bật ô đồng
-ý của gia đình. Lời phụ huynh hiện ở trang chủ và trang Thành tích; khi chưa có câu tiếng Anh thì
-trang tiếng Anh không hiện.
+ý của gia đình. Lời phụ huynh hiện ở trang chủ và trang Thành tích nổi bật; khi chưa có câu tiếng Anh
+thì trang tiếng Anh không hiện.
 
 ## Ảnh
 
@@ -137,8 +136,8 @@ Khi có phần hiện ảnh, ảnh giấy chứng nhận phải **che ngày sinh
 
 ## Khi website không cập nhật sau 10 phút
 
-Website chỉ cập nhật khi mọi kiểm tra đều đạt. Nguyên nhân thường gặp: con số tổng chưa sửa đủ chỗ,
-có từ bị cấm, hoặc thiếu một ô bắt buộc. Cách xử lý: nhờ trợ lý AI “kiểm tra vì sao website chưa cập
+Website chỉ cập nhật khi mọi kiểm tra đều đạt. Nguyên nhân thường gặp: có từ bị cấm, thiếu
+một ô bắt buộc, hoặc đăng nhiều giải hơn con số đã công bố. Cách xử lý: nhờ trợ lý AI “kiểm tra vì sao website chưa cập
 nhật và sửa giúp”, hoặc báo anh Trí. Bản cũ vẫn chạy bình thường trong lúc chờ, phụ huynh không thấy
 lỗi.
 

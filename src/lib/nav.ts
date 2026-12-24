@@ -1,6 +1,6 @@
 /**
  * The main navigation (spec §6, critique item 11): Chương trình (Tiếng Anh, Toán, Học online) ·
- * Giới thiệu · Thành tích · Lịch học & đăng ký · Liên hệ. "Giáo viên" takes the place of
+ * Giới thiệu · Thành tích nổi bật · Lịch học & đăng ký · Liên hệ. "Giáo viên" takes the place of
  * "Giới thiệu" once a teacher's profile is published (D-057): until then that page has no one to
  * show, and the footer still links it. The English menu lists only pages written in English, so it
  * has no "Lịch học và đăng ký": the class information and the form are on the English home page.

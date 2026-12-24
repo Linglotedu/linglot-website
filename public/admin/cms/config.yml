@@ -90,7 +90,7 @@ collections:
       - name: label
         label: Tên kết quả hiển thị
         widget: object
-        hint: 'Ví dụ: "HSG Toán cấp tỉnh, Giải Nhì" hoặc "IELTS 8.0". Giải học sinh giỏi cấp tỉnh phải có đúng chữ "cấp tỉnh" trong tên tiếng Việt, nếu không website không đếm giải đó vào tổng.'
+        hint: 'Ví dụ: "HSG Toán cấp tỉnh, Giải Nhì" hoặc "IELTS 8.0". Giải học sinh giỏi cấp tỉnh phải có đúng chữ "cấp tỉnh" trong tên tiếng Việt, nếu không giải đó sẽ nằm ở một nhóm riêng, dưới các giải cấp tỉnh.'
         fields:
           - { name: vi, label: Tiếng Việt, widget: string }
           - { name: en, label: Tiếng Anh, widget: string, required: false, hint: 'Ví dụ: Provincial Maths competition, second prize' }
@@ -106,7 +106,7 @@ collections:
           - { name: S, label: Speaking, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
       - { name: overall, label: Điểm IELTS tổng (Overall), widget: string, required: false, hint: 'Ví dụ: 8.0', pattern: ['^\d\.[05]$', 'Viết như 7.5 hoặc 8.0 (luôn có số sau dấu chấm)'] }
       - { name: prize, label: Giải, widget: select, required: false, options: [Quán quân, Giải Nhất, Giải Nhì, Giải Ba, Giải Khuyến khích] }
-      - { name: date, label: Thời gian, widget: string, hint: 'Năm (2026), năm-tháng (2026-12) hoặc ngày thi (2026-08-08).', pattern: ['^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$', 'Viết như 2026, 2026-12 hoặc 2026-08-08 (tháng 01–12, ngày 01–31)'] }
+      - { name: date, label: Thời gian, widget: string, hint: 'Năm (2026), năm-tháng (2026-12) hoặc ngày thi (2026-08-08). Giải HSG cấp tỉnh ghi cả tháng, để website xếp đúng năm học.', pattern: ['^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$', 'Viết như 2026, 2026-12 hoặc 2026-08-08 (tháng 01–12, ngày 01–31)'] }
       - { name: teacher, label: Giáo viên dạy, widget: relation, collection: teachers, value_field: '{{slug}}', search_fields: [name], display_fields: [name], filters: [{ field: draft, values: [false] }], required: false, hint: 'Chỉ hiện giáo viên đã công khai hồ sơ. Thầy cô đang dạy ở trường công lập không bao giờ được ghi tên trên thành tích, kể cả khi chọn ở đây.' }
       - name: start
         label: Đầu vào (trình độ khi bắt đầu học ở Linglot)
@@ -118,13 +118,13 @@ collections:
           - { name: en, label: Tiếng Anh, widget: string, required: false }
       - { name: sourceUrl, label: Link bài đăng gốc trên Facebook, widget: string, required: false, hint: 'Mở bài đăng, bấm vào thời gian đăng, rồi chép đường link (có /posts/...).', pattern: ['^https://', 'Link phải bắt đầu bằng https://'] }
       - { name: consent, label: Đã có sự đồng ý của gia đình, widget: boolean, required: true, default: false, hint: 'Chỉ tạo thành tích khi phụ huynh và học sinh đã đồng ý đăng, rồi bật ô này. Chưa có đồng ý thì chưa tạo: kho mã là công khai, tắt ô này vẫn để lộ tên và trường. Gia đình xin gỡ: xóa hẳn thành tích này (xem hướng dẫn).' }
-      - { name: featured, label: Nổi bật (ưu tiên lên trang chủ trong nhóm kỳ thi của mình), widget: boolean, required: false, default: false, hint: 'Trang chủ lấy lần lượt Toán, IELTS, HSG Tiếng Anh, English Challenge, Cambridge; kết quả nổi bật được chọn trước trong nhóm của nó. Chỉ chọn 2–3 kết quả.' }
+      - { name: featured, label: Ưu tiên lên trang chủ (trong nhóm kỳ thi của mình), widget: boolean, required: false, default: false, hint: 'Trang chủ lấy lần lượt Toán, IELTS, HSG Tiếng Anh, English Challenge, Cambridge; kết quả được ưu tiên đứng trước trong nhóm của nó. Chỉ chọn 2–3 kết quả.' }
 
   - name: quotes
     label: Lời phụ huynh
     label_singular: lời phụ huynh
     description: >-
-      Lời của phụ huynh hoặc học sinh, hiện ở trang chủ và trang Thành tích. Chỉ dùng đúng lời họ đã viết,
+      Lời của phụ huynh hoặc học sinh, hiện ở trang chủ và trang Thành tích nổi bật. Chỉ dùng đúng lời họ đã viết,
       chỉ cắt bớt bằng dấu "…", không sửa chữ. Chỉ đăng khi người viết đã đồng ý. Gia đình xin gỡ: xóa hẳn tệp này.
     folder: src/content/quotes
     extension: yaml
@@ -420,13 +420,13 @@ collections:
             label: Số liệu
             widget: list
             summary: '{{fields.value}} {{fields.label.vi}} ({{fields.period}})'
-            hint: 'Mỗi số liệu phải có năm. Con số phải khớp với bảng vàng.'
+            hint: 'Con số trung tâm đã công bố, kèm năm hoặc năm học. Không đếm từ các thành tích trên web, vì web chỉ đăng một phần.'
             fields:
               - { name: value, label: Con số, widget: string, hint: 'Ví dụ: 12 hoặc 8.0' }
               - name: label
                 label: Diễn giải (dòng đậm dưới con số)
                 widget: object
-                hint: 'Ví dụ: giải HSG Toán tỉnh Nghệ An; 3 học sinh đạt IELTS 8.0'
+                hint: 'Ví dụ: giải HSG Toán tỉnh Nghệ An'
                 fields:
                   - { name: vi, label: Tiếng Việt, widget: string }
                   - { name: en, label: Tiếng Anh, widget: string, required: false }
@@ -434,17 +434,17 @@ collections:
                 label: Dòng phụ (sau năm, chữ nhỏ)
                 widget: object
                 required: false
-                hint: 'Ví dụ: 6 giải Nhì · 4 giải Ba · 2 giải Khuyến khích. Số giải phải khớp với bảng vàng.'
+                hint: 'Ví dụ: 6 giải Nhì · 4 giải Ba · 2 giải Khuyến khích. Cộng lại phải bằng con số ở trên.'
                 fields:
                   - { name: vi, label: Tiếng Việt, widget: string, required: false }
                   - { name: en, label: Tiếng Anh, widget: string, required: false }
-              - { name: period, label: Năm hoặc năm học, widget: string, hint: 'Ví dụ: 2026. Với số liệu có mục “Dùng cho câu chữ tự đếm”, ghi năm dương lịch của kỳ thi (2026), không ghi năm học.' }
+              - { name: period, label: Năm hoặc năm học, widget: string, hint: 'Năm học của kỳ thi (2026–2027), hoặc năm (2026).', pattern: ['^\d{4}(\s*[-–]\s*\d{4})?$', 'Viết như 2026–2027 hoặc 2026'] }
               - { name: subject, label: Môn, widget: select, options: [{ label: Tiếng Anh, value: english }, { label: Toán, value: maths }, { label: Cả hai, value: both }] }
               - name: key
-                label: Dùng cho câu chữ tự đếm (không sửa)
+                label: Kỳ thi (không sửa)
                 widget: select
                 required: false
-                hint: 'Các câu như “Năm 2026, … đạt 12 giải” trên trang tự đếm từ bảng vàng theo năm của số liệu này.'
+                hint: 'Trang Toán, trang luyện thi và trang Thành tích nổi bật lấy con số của kỳ thi này từ đây.'
                 options:
                   - { label: Giải HSG Toán cấp tỉnh, value: hsg-toan }
                   - { label: Giải HSG Tiếng Anh cấp tỉnh, value: hsg-anh }

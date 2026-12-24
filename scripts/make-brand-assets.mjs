@@ -15,6 +15,7 @@ import opentype from 'opentype.js';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { periodText } from '../src/content/totals.ts';
 
 const root = process.cwd();
 const out = (p) => join(root, p);
@@ -199,18 +200,17 @@ const cards = {
     h: 'English and Maths for grades 6–12, online and in Vinh',
     sub: 'linglot.vn',
   },
-  'results-vi': { lang: 'vi', results: true, eyebrow: 'Thành tích học sinh Linglot', sub: 'linglot.vn/thanh-tich' },
-  'results-en': { lang: 'en', results: true, eyebrow: 'Linglot student results', sub: 'linglot.vn/en/results' },
+  'results-vi': { lang: 'vi', results: true, eyebrow: 'Thành tích nổi bật của học sinh Linglot', sub: 'linglot.vn/thanh-tich' },
+  'results-en': { lang: 'en', results: true, eyebrow: 'Notable Linglot student results', sub: 'linglot.vn/en/results' },
 };
 
 function cardHtml(c, lockupWhite) {
-  const year = [...new Set(stats.map((s) => s.period))].join(', ');
   const body = c.results
-    ? `<p class="eyebrow">${c.eyebrow} · ${year}</p>
+    ? `<p class="eyebrow">${c.eyebrow}</p>
        <ul class="stats">${statOrder
          .map((k) => stats.find((s) => s.key === k))
          .filter(Boolean)
-         .map((s) => `<li><span class="num"><mark>${s.value}</mark></span><span class="lab">${short(s.label[c.lang])}</span></li>`)
+         .map((s) => `<li><span class="num"><mark>${s.value}</mark></span><span class="lab">${short(s.label[c.lang])}</span><span class="per">${periodText(s.period)}</span></li>`)
          .join('')}</ul>`
     : `<h1>${c.h}</h1>`;
   return `<!doctype html><html lang="${c.lang}"><meta charset="utf-8"><style>${faces}
@@ -223,11 +223,12 @@ function cardHtml(c, lockupWhite) {
       -webkit-box-decoration-break:clone;box-decoration-break:clone}
     p.sub{font-size:28px;font-weight:400;color:${C.onBlueSoft}}
     .eyebrow{font-size:30px;font-weight:600;color:${C.onBlueSoft};margin-bottom:22px}
-    .stats{list-style:none;display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:80px}
+    .stats{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);column-gap:40px}
     .stats li{display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:300px}
     .num{font-size:128px;font-weight:800;line-height:1.1;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
     .num mark{display:inline-block;background-size:100% 0.2em;padding:0 0.05em 0.14em;margin:0 -0.05em}
     .lab{font-size:28px;font-weight:600;line-height:1.3}
+    .per{font-size:24px;font-weight:400;color:${C.onBlueSoft};margin-top:-8px;font-variant-numeric:tabular-nums}
   </style><div class="logo">${lockupWhite}</div><div>${body}</div><p class="sub">${c.sub}</p></html>`;
 }
 

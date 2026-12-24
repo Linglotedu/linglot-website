@@ -1,38 +1,38 @@
 ---
 /**
- * A programme page's own proof for the hero's right column (critique item 6): the provincial prize
- * count of one results group with its scope, year and breakdown, optionally the prize winners in
- * short rows, and a link down to the full list. Figures come from the result files (groupResults),
- * and the scope line carries data-breakdown and data-year, so tests/dist/numbers.test.ts checks it.
+ * A programme page's own proof for the hero's right column (critique item 6): the provincial prizes
+ * the centre announced, with their scope, period and breakdown (stats.yaml, D-058), optionally the
+ * winners on the site in short rows, and a link: down to the list of winners, or to the results page
+ * for more when the winners are already listed here.
  */
-import type { ResultGroup } from '../content/query';
-import { bindNames, prizeBreakdown, prizeNoun, prizeShort } from '../lib/results';
+import type { TotalKey } from '../content/totals';
+import { bindItems, bindNames, prizeNoun, prizeShort } from '../lib/results';
 import type { Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
 
 type Row = { id: string; data: { student: string; school?: string; prize?: string } };
 
 interface Props {
   lang: Lang;
-  group: ResultGroup<Row>;
-  /** List the winners (fits four rows; twelve would push the buttons' companion too far down). */
-  rows?: boolean;
+  exam: TotalKey;
+  total: { value: string; period: string; detail?: { vi: string; en?: string } };
+  /** Winners to list (fits four rows; twelve would push the buttons' companion too far down). */
+  winners?: Row[];
   href: string;
 }
 
-const { lang, group: g, rows = false, href } = Astro.props;
+const { lang, exam, total, winners = [], href } = Astro.props;
 const vi = lang === 'vi';
-const subject = g.exam === 'hsg-toan' ? 'maths' : 'english';
+const prizes = (vi ? total.detail?.vi : total.detail?.en)?.trim();
 ---
-<figure class:list={['prizes', subject]}>
-  <div class="head" data-year={g.year}>
-    <p class="fig"><span class="n">{g.items.length}</span> <span class="noun">{bindNames(prizeNoun(g.exam, lang, g.items.length))}</span></p>
-    {g.prizes.length > 0
-      ? <p class="scope" data-breakdown={g.exam} data-year={g.year}>{g.year} · {prizeBreakdown(g.prizes, lang)}</p>
-      : <p class="scope">{g.year}</p>}
+<figure class:list={['prizes', exam === 'hsg-toan' ? 'maths' : 'english']}>
+  <div class="head">
+    <p class="fig"><span class="n">{total.value}</span> <span class="noun">{bindNames(prizeNoun(exam, lang, Number(total.value)))}</span></p>
+    <p class="scope">{total.period}{prizes && ` · ${bindItems(prizes)}`}</p>
   </div>
-  {rows && (
+  {winners.length > 0 && (
     <ul class="rows">
-      {g.items.map((e) => (
+      {winners.map((e) => (
         <li>
           <span class="p">{e.data.prize ? prizeShort(e.data.prize, lang) : ''}</span>
           <span class="who">{e.data.student}{e.data.school && <span class="school">{e.data.school}</span>}</span>
@@ -40,9 +40,7 @@ const subject = g.exam === 'hsg-toan' ? 'maths' : 'english';
       ))}
     </ul>
   )}
-  <a class="more" href={href}>{rows
-    ? (vi ? 'Xem trên trang Thành tích' : 'See them on the results page')
-    : (vi ? `Xem danh sách ${g.items.length} giải` : (g.items.length === 1 ? 'See the prize' : `See all ${g.items.length} prizes`))}</a>
+  <a class="more" href={href}>{winners.length > 0 ? t(lang, 'results.more') : vi ? 'Xem học sinh đạt giải' : 'See the prize winners'}</a>
 </figure>
 
 <style>

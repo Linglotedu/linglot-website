@@ -12,10 +12,10 @@ import { describe, expect, it } from 'vitest';
 import { routes, type PageId } from '../../src/i18n/routes';
 import { lessonFacts } from '../../src/lib/lesson';
 import { groupResults, previewResults, published } from '../../src/content/query';
-import { prizeBreakdown } from '../../src/lib/results';
+import { totalFor } from '../../src/content/totals';
 import { CLASS_FORMATS } from '../../src/lib/classes';
 import { classInfo } from '../../src/lib/class-info';
-import { loadFaq, loadQuotes, loadResults, loadTeachers } from '../content';
+import { loadFaq, loadQuotes, loadResults, loadStats, loadTeachers } from '../content';
 
 const DIST = join(process.cwd(), 'dist');
 const fileFor = (path: string) => (path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`));
@@ -42,7 +42,7 @@ describe('main navigation (item 11)', () => {
       const en = /<html[^>]*lang="en"/.test(h);
       const labels = en
         ? ['Programmes', 'English', 'Maths', 'Online classes', hasTeachers ? 'Teachers' : 'About us', 'Results', 'Contact']
-        : ['Chương trình', 'Tiếng Anh', 'Toán', 'Học online', hasTeachers ? 'Giáo viên' : 'Giới thiệu', 'Thành tích', 'Lịch học và đăng ký', 'Liên hệ'];
+        : ['Chương trình', 'Tiếng Anh', 'Toán', 'Học online', hasTeachers ? 'Giáo viên' : 'Giới thiệu', 'Thành tích nổi bật', 'Lịch học và đăng ký', 'Liên hệ'];
       let at = 0;
       const t = text(nav);
       for (const l of labels) {
@@ -77,16 +77,15 @@ describe('subpage heroes (item 6)', () => {
   });
 
   it('puts each page’s own proof there', () => {
-    // Expected figures come from the result files (CONTENT-2-2): adding or removing a prize, or a
-    // family's takedown, changes the hero and this test alike.
+    // The total is the one the centre announced (stats.yaml, D-058), not a count of the names listed.
     const groups = (exams: string[]) => groupResults(loadResults().filter((r) => exams.includes(r.data.exam)));
     for (const [p, exam, subject] of [[routes.maths.vi, 'hsg-toan', 'Toán'], [routes['english-exams'].vi, 'hsg-anh', 'Tiếng Anh']] as const) {
-      const g = groups(exam === 'hsg-toan' ? ['hsg-toan'] : ['hsg-anh', 'chuyen']).find((x) => x.provincial);
-      if (!g) {
+      const total = totalFor(loadStats(), exam);
+      if (!total) {
         expect(aside(p), p).not.toContain('class="prizes');
         continue;
       }
-      expect(flat(text(aside(p))), p).toContain(flat(`${g.items.length} giải HSG ${subject} tỉnh Nghệ An ${g.year} · ${prizeBreakdown(g.prizes, 'vi')}`));
+      expect(flat(text(aside(p))), p).toContain(flat(`${total.value} giải HSG ${subject} tỉnh Nghệ An ${[total.period, total.detail?.vi].filter(Boolean).join(' · ')}`));
     }
     const top = groups(['ielts']).find((g) => g.exam === 'ielts')?.items[0]?.data;
     if (top) {
@@ -97,19 +96,21 @@ describe('subpage heroes (item 6)', () => {
     expect(text(aside(routes.online.vi))).toContain('Hôm nay lớp luyện nghe');
   });
 
-  it('the results hero tiles say what the group headings say, with the year on its own line (visual-2-V6)', () => {
+  it('the results hero tiles state an announced total in the words of the group heading, and count nothing else (visual-2-V6, D-058)', () => {
+    const groups = new Map(groupResults(loadResults()).map((g) => [g.id, g]));
     for (const p of [routes.results.vi, routes.results.en!]) {
       const h = html(p);
       const tiles = [...part(h, /<nav[^>]*class="groups-nav[\s\S]*?<\/nav>/).matchAll(/<a class="group-link[^"]*" href="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-      expect(tiles.length, p).toBeGreaterThan(1);
+      expect(tiles.map((m) => m[1]), p).toEqual([...groups.keys()]);
       for (const [, id, inner] of tiles) {
         const heading = text(part(h, new RegExp(`<h2 id="${id}-h"[\\s\\S]*?</h2>`)));
-        // Groups whose heading is a count (prizes, one IELTS band) have the same words in the tile.
-        if (!/^\d/.test(heading)) continue;
         const year = text(part(inner, /<span class="g-y"[^>]*>[\s\S]*?<\/span>/));
-        expect(year, `${p} ${id}`).toMatch(/^\d{4}$/);
+        expect(year, `${p} ${id}`).toMatch(/^\d{4}(–\d{4})?$/);
         const tile = text(inner.replace(/<span class="g-y"[^>]*>[\s\S]*?<\/span>/, ''));
-        expect(heading, `${p} ${id}`).toBe(`${tile} · ${year}`);
+        const g = groups.get(id)!;
+        if (g.provincial && totalFor(loadStats(), g.exam, g.year)) expect(heading, `${p} ${id}`).toBe(`${tile} · ${year}`);
+        // The rest is a selection: "8.0 IELTS" and "C1 Chứng chỉ Cambridge", never "8 kết quả IELTS".
+        else for (const words of [heading, tile]) expect(words, `${p} ${id}`).not.toMatch(/^\d+ /);
       }
     }
   });
@@ -123,8 +124,8 @@ describe('subpage heroes (item 6)', () => {
     if (!g) return;
     const rest = text(h.slice(h.indexOf('</section>', h.indexOf('data-hero-aside'))));
     for (const n of names) expect(rest, n).not.toContain(n);
-    // The hero's link goes to that group on the results page, not to a list the parent just read.
-    expect(hero).toMatch(/<a class="more" href="\/thanh-tich#hsg-anh-\d{4}"/);
+    // The hero's link goes to the results page for more, not to the list the parent has just read (D-058).
+    expect(hero).toMatch(/<a class="more" href="\/thanh-tich"[^>]*>Xem thêm thành tích</);
   });
 
   it('the page with the roster in its hero has a results section only for the groups the hero does not list (code-3-T2)', () => {
@@ -133,16 +134,16 @@ describe('subpage heroes (item 6)', () => {
     const groups = groupResults(loadResults().filter((r) => ['hsg-anh', 'chuyen'].includes(r.data.exam)));
     const others = groups.filter((g) => !g.provincial);
     if (groups.some((g) => g.provincial) && others.length === 0) {
-      // The hero links to the group on the results page; a section with only that link would repeat it.
+      // The hero links to the results page; a section with only that link would repeat it.
       expect(below).not.toMatch(/aria-labelledby="results-title"/);
-      expect(aside(routes['english-exams'].vi)).toMatch(/href="\/thanh-tich#/);
+      expect(aside(routes['english-exams'].vi)).toMatch(/href="\/thanh-tich"/);
       return;
     }
     const start = below.search(/<section[^>]*aria-labelledby="results-title"/);
     const section = start < 0 ? '' : below.slice(start, below.indexOf('</section>', below.indexOf('<p class="more"', start)));
     expect(section).toMatch(/<h2 id="results-title"/);
     expect(section).toMatch(/<a class="btn btn--secondary" href="\/thanh-tich"[ >]/);
-    expect(text(section)).toContain('Xem tất cả thành tích');
+    expect(text(section)).toContain('Xem thêm thành tích');
   });
 
   it('a hero that shows its own result drops the stats strip that would repeat it', () => {

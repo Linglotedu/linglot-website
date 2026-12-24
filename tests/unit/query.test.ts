@@ -75,23 +75,32 @@ describe('groupResults (results page)', () => {
     e('i2', 'ielts', '2026-11', { overall: '7.5' }),
     e('i3', 'ielts', '2026-08', { overall: '8.0', scores: { L: 8.5, R: 9, W: 7, S: 7 } }),
     e('i4', 'ielts', '2026-11', { overall: '8.0', scores: { L: 8, R: 8.5, W: 7, S: 7.5 } }),
-    e('a1', 'hsg-anh', '2026', { prize: 'Giải Ba' }),
+    e('a1', 'hsg-anh', '2026-12', { prize: 'Giải Ba' }),
     e('t1', 'hsg-toan', '2026-12', { prize: 'Giải Ba' }),
     e('t2', 'hsg-toan', '2026-12', { prize: 'Giải Nhì' }),
     e('t3', 'hsg-toan', '2026-12', { prize: 'Giải Khuyến khích' }),
-    e('t0', 'hsg-toan', '2025', { prize: 'Giải Nhì' }),
+    e('t4', 'hsg-toan', '2027-03', { prize: 'Giải Khuyến khích' }),
+    e('t0', 'hsg-toan', '2026-03', { prize: 'Giải Nhì' }),
+    e('ty', 'hsg-toan', '2026', { prize: 'Giải Ba' }),
     e('tc', 'hsg-toan', '2026', { prize: 'Giải Nhất', label: { vi: 'HSG Toán cấp thành phố, Giải Nhất' } }),
   ]);
 
-  it('puts Maths first, newest year first, provincial prizes before other HSG results', () => {
-    expect(groups.map((g) => g.id)).toEqual(['hsg-toan-2026', 'hsg-toan-2026-khac', 'hsg-toan-2025', 'hsg-anh-2026', 'ielts-2026']);
-    expect(groups.map((g) => g.provincial)).toEqual([true, false, true, true, false]);
+  it('puts Maths first, newest first, provincial prizes by school year and before other HSG results of a year', () => {
+    expect(groups.map((g) => g.id)).toEqual(['hsg-toan-2026-2027', 'hsg-toan-2026', 'hsg-toan-2026-khac', 'hsg-toan-2025-2026', 'hsg-anh-2026-2027', 'ielts-2026']);
+    expect(groups.map((g) => g.year)).toEqual(['2026–2027', '2026', '2026', '2025–2026', '2026–2027', '2026']);
+    expect(groups.map((g) => g.provincial)).toEqual([true, true, false, true, true, false]);
   });
 
-  it('orders a group by prize and counts prizes and IELTS bands', () => {
-    expect(groups[0].items.map((x) => x.id)).toEqual(['t2', 't1', 't3']);
-    expect(groups[0].prizes).toEqual([['Giải Nhì', 1], ['Giải Ba', 1], ['Giải Khuyến khích', 1]]);
-    expect(groups.at(-1)!.bands).toEqual([['8.0', 3], ['7.5', 1]]);
+  it('keeps the prizes of one competition together and those of an earlier school year apart, so no total stands over the wrong ones (D-058)', () => {
+    const ids = (id: string) => groups.find((g) => g.id === id)!.items.map((x) => x.id);
+    expect(ids('hsg-toan-2026-2027')).toEqual(['t2', 't1', 't4', 't3']);
+    expect(ids('hsg-toan-2025-2026')).toEqual(['t0']);
+    // A date without a month does not say which school year: a group of its own, with no total.
+    expect(ids('hsg-toan-2026')).toEqual(['ty']);
+  });
+
+  it('orders a group by prize, score and best skill', () => {
+    expect(groups[0].items.map((x) => x.id)).toEqual(['t2', 't1', 't4', 't3']);
     // The 8.0 with Reading 9.0 leads its group, then the newer 8.0.
     expect(groups.at(-1)!.items.map((x) => x.id)).toEqual(['i3', 'i4', 'i1', 'i2']);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cambridgeLevel, EXAMS, examShort, figureOf, groupNoun, groupTitle, kickerOf, levelRank, prizeNoun, prizeShort, resultsOfTeacher, whenOf } from '../../src/lib/results';
+import { bindItems, cambridgeLevel, EXAMS, examShort, figureOf, groupTile, groupTitle, inPeriodVi, kickerOf, levelRank, prizeNoun, prizeShort, resultsOfTeacher, whenOf } from '../../src/lib/results';
 
 const toan = { exam: 'hsg-toan', date: '2026-12', prize: 'Giải Nhì', label: { vi: 'HSG Toán cấp tỉnh, Giải Nhì', en: 'Provincial Maths competition, second prize' } };
 const ielts = { exam: 'ielts', date: '2026-08-08', overall: '8.0', label: { vi: 'IELTS 8.0', en: 'IELTS 8.0' } };
@@ -77,29 +77,47 @@ describe('the English Challenge champion (D-057)', () => {
   });
 });
 
-describe('groupNoun: the words after a count, on a group heading and on its tile (D-057)', () => {
-  const g = (exam: string, n: number, extra: Partial<{ provincial: boolean; prizes: Array<[string, number]>; bands: Array<[string, number]> }> = {}) =>
-    ({ exam, provincial: false, prizes: [], bands: [], items: Array.from({ length: n }), ...extra });
-  it('names each kind of result, in both languages', () => {
-    expect(groupNoun(g('hsg-toan', 12, { provincial: true }), 'vi')).toBe('giải HSG Toán tỉnh Nghệ An');
-    expect(groupNoun(g('hsg-anh', 4, { provincial: true }), 'en')).toBe('Nghệ An provincial English prizes');
-    expect(groupNoun(g('hsg-anh', 2), 'vi')).toBe('giải HSG Tiếng Anh khác');
-    expect(groupNoun(g('ielts', 3, { bands: [['8.0', 3]] }), 'vi')).toBe('học sinh đạt IELTS 8.0');
-    expect(groupNoun(g('ielts', 3, { bands: [['8.0', 3]] }), 'en')).toBe('students with IELTS 8.0');
-    expect(groupNoun(g('ielts', 8, { bands: [['8.0', 3], ['7.0', 5]] }), 'vi')).toBe('kết quả IELTS');
-    expect(groupNoun(g('cambridge', 9), 'vi')).toBe('chứng chỉ Cambridge');
-    expect(groupNoun(g('cambridge', 1), 'en')).toBe('Cambridge certificate');
+describe('groupTile: what a group shows at the top of the results page (D-058)', () => {
+  const toanPrize = { data: toan };
+  const score = (overall: string) => ({ data: { ...ielts, overall, label: { vi: `IELTS ${overall}` } } });
+  const level = (name: string) => ({ data: { exam: 'cambridge', date: '2026-09-12', label: { vi: `Cambridge ${name}` } } });
+  const contest = (prize: string) => ({ data: { exam: 'english-challenge', date: '2026-08-13', prize, label: { vi: `English Challenge mùa 9 · Nghệ An, ${prize}` } } });
+
+  it('prints the total the centre announced, whatever the site lists', () => {
+    const g = { exam: 'hsg-toan', provincial: true, year: '2026', items: [toanPrize, toanPrize] };
+    const total = { value: '12', period: '2026–2027' };
+    expect(groupTile(g, 'vi', total)).toEqual({ figure: '12', text: 'giải HSG Toán tỉnh Nghệ An', period: '2026–2027' });
+    expect(groupTile(g, 'en', total)).toEqual({ figure: '12', text: 'Nghệ An provincial Maths prizes', period: '2026–2027' });
   });
-  it('says "quán quân" only when every result in the group is one', () => {
-    expect(groupNoun(g('english-challenge', 1, { prizes: [['Quán quân', 1]] }), 'vi')).toBe('quán quân English Challenge');
-    expect(groupNoun(g('english-challenge', 1, { prizes: [['Quán quân', 1]] }), 'en')).toBe('English Challenge champion');
-    expect(groupNoun(g('english-challenge', 2, { prizes: [['Quán quân', 1], ['Giải Nhì', 1]] }), 'vi')).toBe('giải English Challenge');
+  it('gives prizes with no announced total no number', () => {
+    const g = { exam: 'hsg-toan', provincial: true, year: '2025', items: [toanPrize] };
+    expect(groupTile(g, 'vi')).toEqual({ text: 'HSG Toán tỉnh Nghệ An', period: '2025' });
+  });
+  it('shows the leading score or level of any other group, never how many results it lists', () => {
+    expect(groupTile({ exam: 'ielts', provincial: false, year: '2026', items: [score('8.0'), score('7.5'), score('7.0')] }, 'vi')).toEqual({ figure: '8.0', text: 'IELTS', period: '2026' });
+    expect(groupTile({ exam: 'cambridge', provincial: false, year: '2026', items: [level('C1 Advanced'), level('B1 Preliminary')] }, 'vi')).toEqual({ figure: 'C1', text: 'Chứng chỉ Cambridge', period: '2026' });
+    expect(groupTile({ exam: 'cambridge', provincial: false, year: '2026', items: [level('C1 Advanced')] }, 'en')).toEqual({ figure: 'C1', text: 'Cambridge certificates', period: '2026' });
+  });
+  it('names the champion of English Challenge, and otherwise only the contest', () => {
+    const g = (prize: string) => ({ exam: 'english-challenge', provincial: false, year: '2026', items: [contest(prize)] });
+    expect(groupTile(g('Quán quân'), 'vi')).toEqual({ text: 'Quán quân English Challenge', period: '2026' });
+    expect(groupTile(g('Quán quân'), 'en')).toEqual({ text: 'English Challenge champion', period: '2026' });
+    expect(groupTile(g('Giải Nhì'), 'vi')).toEqual({ text: 'English Challenge', period: '2026' });
+  });
+  it('breaks a list of prizes only between its items', () => {
+    expect(bindItems('6 giải Nhì · 2 giải Khuyến khích')).toBe('6\u00a0giải\u00a0Nhì · 2\u00a0giải\u00a0Khuyến\u00a0khích');
+    expect(bindItems('2 honourable mentions')).toBe('2\u00a0honourable\u00a0mentions');
+    // A longer note may wrap: at 320 px it does not fit on one line.
+    expect(bindItems('có bạn đạt 9.0 kỹ năng Đọc')).toBe('có bạn đạt 9.0 kỹ năng Đọc');
+  });
+  it('opens a sentence with the year or the school year of a total', () => {
+    expect(inPeriodVi('2026–2027')).toBe('Năm học 2026–2027');
+    expect(inPeriodVi('2026')).toBe('Năm 2026');
   });
   it('gives every exam a title and a short name in both languages', () => {
     for (const exam of EXAMS) for (const lang of ['vi', 'en'] as const) {
       expect(groupTitle(exam, false, lang), exam).toBeTruthy();
       expect(examShort(exam, lang), exam).toBeTruthy();
-      expect(groupNoun(g(exam, 1), lang), exam).toBeTruthy();
       if (exam !== 'other') expect(examShort(exam, lang), exam).not.toMatch(/Khác|Other/);
     }
   });

@@ -203,7 +203,8 @@ strong, b { font-weight: var(--w-semibold); }
 .btn--secondary { background: var(--white); color: var(--blue); }
 .btn--secondary:hover { background: var(--blue-tint); }
 .btn--small { min-height: 48px; padding: var(--space-2) var(--space-4); font-size: var(--step-n1); }
-.btn svg { flex: none; }
+/* An icon keeps its size when the row it stands in is full. */
+.icon { flex: none; }
 
 /* Leave room for the mobile sticky bar so it never covers the last lines. */
 @media (max-width: 63.99rem) {

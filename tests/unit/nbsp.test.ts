@@ -64,9 +64,18 @@ describe('binding Vietnamese words in headings (critique item 17)', () => {
 
   it('keeps a count with its noun, and leaves years and scores alone', () => {
     const html = '<body><p>2026 · 4 third prizes · 2 honourable mentions</p><p>Miễn phí · 60 phút, 3 học sinh đạt IELTS 8.0 năm 2026</p></body>';
-    const out = `<body><p>2026 · 4${NBSP}third prizes · 2${NBSP}honourable mentions</p><p>Miễn phí · 60${NBSP}phút, 3${NBSP}học${NBSP}sinh đạt IELTS 8.0 năm 2026</p></body>`;
+    const out = `<body><p>2026${NBSP}· 4${NBSP}third prizes${NBSP}· 2${NBSP}honourable mentions</p><p>Miễn phí${NBSP}· 60${NBSP}phút, 3${NBSP}học${NBSP}sinh đạt IELTS 8.0 năm 2026</p></body>`;
     expect(bindNumbers(html)).toBe(out);
     expect(bindNumbers(out)).toBe(out);
+  });
+
+  it('never starts a line with a separator dot, in headings and text, also after a tag (D-058)', () => {
+    expect(bindCompounds('HSG Toán tỉnh Nghệ An · 2026')).toBe(`HSG Toán tỉnh Nghệ${NBSP}An${NBSP}· 2026`);
+    const out = `<body><p><b>IELTS</b>${NBSP}· 2026</p></body>`;
+    expect(bindNumbers('<body><p><b>IELTS</b> · 2026</p></body>')).toBe(out);
+    expect(bindNumbers(out)).toBe(out);
+    // Already bound to what follows it (a teacher's certificate and its year): left as it is.
+    expect(bindNumbers(`<body>IELTS 8.5 ·${NBSP}2024</body>`)).toBe(`<body>IELTS 8.5 ·${NBSP}2024</body>`);
   });
 
   it('joins words broken over source lines too', () => {

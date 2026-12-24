@@ -1,8 +1,8 @@
 /**
  * Words used around results (critique items 5, 8, 25): the scope of a provincial prize names the
  * province, IELTS results show the month of the test when the date has one, and the results page
- * groups have one title per exam. Provincial prizes are the ones with "cấp tỉnh" in their label,
- * the same rule src/content/totals.ts counts by. Linglot's HSG prizes are all Nghệ An's
+ * groups have one title per exam. Provincial prizes are the ones with "cấp tỉnh" in their label.
+ * Linglot's HSG prizes are all Nghệ An's
  * (orchestrator ruling, 18 Dec 2026), so "cấp tỉnh" reads "tỉnh Nghệ An" on screen.
  */
 import type { Lang } from '../i18n/routes';
@@ -129,55 +129,40 @@ export function prizeNoun(exam: string, lang: Lang, n: number): string {
   return vi ? `giải HSG ${subject} tỉnh ${PROVINCE}` : `${PROVINCE} provincial ${subject} ${n === 1 ? 'prize' : 'prizes'}`;
 }
 
-/** The one IELTS overall band every result in a group shares ("8.0"), or undefined. */
-export function soleBand(g: { exam: string; bands: Array<[string, number]>; items: unknown[] }): string | undefined {
-  return g.exam === 'ielts' && g.bands.length === 1 && g.bands[0][1] === g.items.length ? g.bands[0][0] : undefined;
-}
-
-interface GroupLike {
-  exam: string;
-  provincial: boolean;
-  items: unknown[];
-  prizes: Array<[string, number]>;
-  bands: Array<[string, number]>;
-}
-
 /**
- * The words after a group's count, the same on its heading and on its tile at the top of the
- * results page: "giải HSG Toán tỉnh Nghệ An", "học sinh đạt IELTS 8.0", "chứng chỉ Cambridge",
- * "quán quân English Challenge".
+ * A group's tile at the top of the results page (D-058): the `total` the centre announced for these
+ * prizes, otherwise the leading score or level ("8.0", "C1") or the prize in words. The results on
+ * the page are a selection, so they are never counted.
  */
-export function groupNoun(g: GroupLike, lang: Lang): string {
-  const vi = lang === 'vi';
-  const n = g.items.length;
-  const count = (word: string) => (n === 1 ? word : `${word}s`);
-  if (g.provincial) return prizeNoun(g.exam, lang, n);
-  const band = soleBand(g);
-  if (band) return vi ? `học sinh đạt IELTS ${band}` : `${count('student')} with IELTS ${band}`;
-  const subject = g.exam === 'hsg-toan' ? (vi ? 'Toán' : 'Maths') : vi ? 'Tiếng Anh' : 'English';
-  switch (g.exam) {
-    case 'hsg-toan':
-    case 'hsg-anh':
-      return vi ? `giải HSG ${subject} khác` : `other ${subject} ${count('prize')}`;
-    case 'ielts':
-      return vi ? 'kết quả IELTS' : `IELTS ${count('result')}`;
-    case 'cambridge':
-      return vi ? 'chứng chỉ Cambridge' : `Cambridge ${count('certificate')}`;
-    case 'chuyen':
-      return vi ? 'kết quả thi vào lớp 10 chuyên' : `specialised high school ${count('result')}`;
-    case 'english-challenge': {
-      const champions = g.prizes.length === 1 && g.prizes[0][1] === n && g.prizes[0][0].toLowerCase() === 'quán quân';
-      if (champions) return vi ? 'quán quân English Challenge' : `English Challenge ${count('champion')}`;
-      return vi ? 'giải English Challenge' : `English Challenge ${count('prize')}`;
-    }
-    default:
-      return vi ? 'kết quả khác' : `other ${count('result')}`;
-  }
+export function groupTile(
+  g: { exam: string; provincial: boolean; year: string; items: Array<{ data: ResultLike }> },
+  lang: Lang,
+  total?: { value: string; period: string },
+): { figure?: string; text: string; period: string } {
+  if (total) return { figure: total.value, text: prizeNoun(g.exam, lang, Number(total.value)), period: total.period };
+  const first = g.items[0].data;
+  const champion = g.exam === 'english-challenge' && first.prize?.toLowerCase() === 'quán quân';
+  return {
+    figure: first.overall ?? cambridgeLevel(first),
+    text: champion ? (lang === 'vi' ? 'Quán quân English Challenge' : 'English Challenge champion') : groupTitle(g.exam, g.provincial, lang),
+    period: g.year,
+  };
 }
+
+/** Opens a Vietnamese sentence with the period of a total: "Năm học 2026–2027", "Năm 2026". */
+export const inPeriodVi = (period: string) => `${period.includes('–') ? 'Năm học' : 'Năm'} ${period}`;
 
 /** Keeps "Nghệ An" and "Khuyến khích" on one line. */
 export function bindNames(text: string): string {
   return text.replace(/Nghệ An/g, 'Nghệ\u00a0An').replace(/Khuyến khích/g, 'Khuyến\u00a0khích');
+}
+
+/** Lets a breakdown break only between its short items: "6 giải Nhì · 4 giải Ba", never "4 giải / Ba". */
+export function bindItems(text: string): string {
+  return text
+    .split(' · ')
+    .map((item) => (item.length <= 22 ? item.replace(/ /g, '\u00a0') : bindNames(item)))
+    .join(' · ');
 }
 
 /** The exam in a few words, for the short rows on a phone: "HSG Toán", "HSG Tiếng Anh", "IELTS". */
@@ -193,20 +178,6 @@ export function examShort(exam: string, lang: Lang): string {
     other: ['Khác', 'Other'],
   };
   return (names[exam] ?? names.other)[vi ? 0 : 1];
-}
-
-/** The prize breakdown as the stats strip words it: "6 giải Nhì · 4 giải Ba" / "6 second prizes · 2 honourable mentions". */
-export function prizeBreakdown(prizes: Array<[string, number]>, lang: Lang): string {
-  return bindNames(
-    prizes
-      .map(([prize, n]) => {
-        const p = prizeShort(prize, lang);
-        if (lang === 'vi') return `${n} giải ${p}`;
-        const noun = /mention$/i.test(p) ? p.toLowerCase() : `${p.toLowerCase()} prize`;
-        return `${n} ${noun}${n > 1 ? 's' : ''}`;
-      })
-      .join(' · '),
-  );
 }
 
 /**

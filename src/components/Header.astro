@@ -154,11 +154,14 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')all().forEach(funct
   .group-label { display: block; padding-top: var(--space-4); font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--ink-soft); }
   .menu-sub { padding-left: var(--space-4); }
 
-  @media (max-width: 389px) {
+  /* On a phone the Menu button is its icon: the word beside it left the icon no room at 390–430 px. */
+  @media (max-width: 449px) {
+    .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  @media (max-width: 399px) {
     .bar :global(.brand) { --logo-h: 32px; }
     .bar { gap: var(--space-1); }
     .zalo { padding-inline: var(--space-3); }
-    .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
   /* The narrowest phones (320 px): "Nhắn Zalo" pushed the Menu button past the edge. */
   @media (max-width: 349px) {
@@ -187,7 +190,7 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')all().forEach(funct
       align-items: center;
       gap: var(--space-1);
       min-height: var(--tap);
-      padding-inline: var(--space-3);
+      padding-inline: 0.625rem;
       border-radius: var(--radius-pill);
       color: var(--ink);
       font-weight: var(--w-semibold);
@@ -215,7 +218,7 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')all().forEach(funct
     }
     .sub-panel :global(a) { display: flex; width: 100%; border-radius: var(--radius-sm); }
     .sub-panel :global(a[aria-current='page']) { color: var(--blue); background: var(--blue-tint); }
-    .actions { gap: var(--space-4); }
+    .actions { gap: var(--space-3); }
     .menu { display: none; }
   }
   /* Nav items are tighter until 1280 px so they fit beside the phone. */

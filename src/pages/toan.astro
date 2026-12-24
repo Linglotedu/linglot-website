@@ -1,15 +1,16 @@
 ---
-import { getTotals } from '../lib/totals';
+import { inPeriodVi } from '../lib/results';
+import { getTotal } from '../lib/totals';
 import ProgrammeView from '../views/ProgrammeView.astro';
 import Tracks from '../components/Tracks.astro';
-const t = await getTotals();
+const total = await getTotal('hsg-toan');
 ---
 <ProgrammeView
   lang="vi"
   pageId="maths"
   programme="toan"
   title="Toán lớp 6–12, online và tại Vinh"
-  description={`Toán lớp 6–12: lớp nền, lớp chuyên, ôn thi vào lớp 10, thi tốt nghiệp THPT, thi học sinh giỏi.${t.hsgToan.count ? ` Năm ${t.hsgToan.year}, học sinh Linglot đạt ${t.hsgToan.count} giải HSG Toán tỉnh Nghệ An.` : ''}`}
+  description={`Toán lớp 6–12: lớp nền, lớp chuyên, ôn thi vào lớp 10, thi tốt nghiệp THPT, thi học sinh giỏi.${total ? ` ${inPeriodVi(total.period)}, học sinh Linglot đạt ${total.value} giải HSG Toán tỉnh Nghệ An.` : ''}`}
   eyebrow="Chương trình"
   placement="Theo khối lớp và kết quả kiểm tra của con."
   exams={['hsg-toan']}

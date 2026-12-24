@@ -11,6 +11,7 @@ import { PAGE_IDS, hreflangs, routes, type Lang, type PageId } from '../../src/i
 import { findClaims, properNames } from '../../scripts/check-claims';
 import { isPostUrl } from '../../src/lib/contact';
 import { groupResults, previewResults, published } from '../../src/content/query';
+import { totalFor } from '../../src/content/totals';
 import { whenOf } from '../../src/lib/results';
 import { loadResults, loadStats, loadTeachers } from '../content';
 import { rasterKind } from '../../scripts/raster';
@@ -353,20 +354,28 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
       expect(groups[0], path).toMatch(/^hsg-toan-/);
       // The jump chips are plain links to the groups.
       for (const g of groups) expect(hrefs(html), path).toContain(`#${g}`);
-      // At most one highlighter stroke per group (always on a provincial count), and none in the
-      // hero, whose lead is plain text since D-054. A school-level prize roster or a card without
-      // a figure has none (CONTENT-4-2).
-      const provincial = new Map(groupResults(loadResults()).map((g) => [g.id, g.provincial]));
+      // At most one highlighter stroke per group (always on an announced total), and none in the
+      // hero, whose lead is plain text since D-054. A prize roster with no announced total or a
+      // card without a figure has none (CONTENT-4-2, D-058).
+      const counted = new Map(groupResults(loadResults()).map((g) => [g.id, g.provincial && !!totalFor(loadStats(), g.exam, g.year)]));
       let inGroups = 0;
       for (const g of groups) {
         const section = sectionOf(html, g);
         const marks = (section.match(/<mark\b/g) ?? []).length;
         expect(marks, `${path} #${g}`).toBeLessThanOrEqual(1);
-        if (provincial.get(g)) expect(marks, `${path} #${g}`).toBe(1);
+        if (counted.get(g)) expect(marks, `${path} #${g}`).toBe(1);
         inGroups += marks;
       }
       expect((html.match(/<mark\b/g) ?? []).length - inGroups, path).toBe(0);
     }
+  });
+
+  it('calls the results highlights in Vietnamese: in the page title, its heading and every results section (D-058)', () => {
+    const page = read(routes.results.vi);
+    expect(visible(/<title>([\s\S]*?)<\/title>/.exec(page)![1]).trim()).toBe('Thành tích nổi bật của học sinh Linglot');
+    expect(visible(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(page)![1]).trim()).toBe('Thành tích nổi bật');
+    for (const path of [routes.home.vi, routes.english.vi, routes.maths.vi, routes.ielts.vi])
+      expect(visible(/<h2 id="results-title"[^>]*>([\s\S]*?)<\/h2>/.exec(read(path))![1]).trim(), path).toBe('Thành tích nổi bật');
   });
 
   it('the privacy pages say when results are published and how to have one removed, and the results pages do not (D-057)', () => {

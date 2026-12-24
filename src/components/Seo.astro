@@ -1,5 +1,6 @@
 ---
 /** Title, description, canonical, hreflang, Open Graph and robots for one page. */
+import { totalFor } from '../content/totals';
 import { hreflangs, pairHreflangs, routes, SITE_ORIGIN, type Lang, type PageId } from '../i18n/routes';
 import { getStats } from '../lib/totals';
 import { prizeNoun } from '../lib/results';
@@ -9,21 +10,23 @@ import { prizeNoun } from '../lib/results';
  * Served as they are, at stable URLs, so Facebook and Zalo can cache them.
  */
 // The results card shows the stats strip (scripts/make-brand-assets.mjs draws it from stats.yaml),
-// so its alt text is written from the same items.
-const statItems = await getStats();
-const stat = (key: string) => statItems.find((x) => x.key === key);
-const [toan, anh, ielts] = [stat('hsg-toan'), stat('hsg-anh'), stat('ielts')];
-const period = toan?.period ?? anh?.period ?? ielts?.period ?? '';
-const altVi = [ielts && `IELTS ${ielts.value}`, toan && `${toan.value} giải HSG Toán tỉnh Nghệ An`, anh && `${anh.value} giải HSG Tiếng Anh tỉnh Nghệ An`].filter(Boolean).join(', ');
-const altEn = [ielts && `IELTS ${ielts.value}`, toan && `${toan.value} ${prizeNoun('hsg-toan', 'en', Number(toan.value))}`, anh && `${anh.value} ${prizeNoun('hsg-anh', 'en', Number(anh.value))}`].filter(Boolean).join(', ');
+// so its alt text is written from the same items, in the order of the card.
+const stats = await getStats();
+const figures = (l: Lang) =>
+  (['ielts', 'hsg-toan', 'hsg-anh'] as const)
+    .flatMap((exam) => {
+      const s = totalFor(stats, exam);
+      return s ? [`${exam === 'ielts' ? `IELTS ${s.value}` : `${s.value} ${prizeNoun(exam, l, Number(s.value))}`} (${s.period})`] : [];
+    })
+    .join(', ');
 const OG = {
   home: {
     vi: { src: '/og/linglot-vi.png', alt: 'Linglot Academy: Tiếng Anh và Toán lớp 6–12, online và tại Vinh.' },
     en: { src: '/og/linglot-en.png', alt: 'Linglot Academy: English and Maths for grades 6–12, online and in Vinh.' },
   },
   results: {
-    vi: { src: '/og/results-vi.png', alt: `Thành tích học sinh Linglot ${period}: ${altVi}.` },
-    en: { src: '/og/results-en.png', alt: `Linglot student results ${period}: ${altEn}.` },
+    vi: { src: '/og/results-vi.png', alt: `Thành tích nổi bật của học sinh Linglot: ${figures('vi')}.` },
+    en: { src: '/og/results-en.png', alt: `Notable Linglot student results: ${figures('en')}.` },
   },
 } as const;
 export type OgImage = { src: string; alt: string };

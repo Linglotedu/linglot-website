@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 import { PAGE_IDS } from '../i18n/routes';
 import { EXAMS } from '../lib/results';
+import { periodText } from './totals';
 
 /** A user-visible text: Vietnamese is required, English is optional until translated. */
 export const l10n = z.object({ vi: z.string(), en: z.string().optional() });
@@ -173,9 +174,9 @@ export const statsSchema = z.object({
       label: l10n,
       /** Second, smaller line after the year: the prize breakdown or a note ("6 Nhì · 4 Ba · 2 Khuyến khích"). */
       detail: z.object({ vi: z.string().default(''), en: z.string().optional() }).optional(),
-      period: z.string().min(1, 'every statistic needs a year or school year'),
+      period: z.string().regex(/^\s*\d{4}(\s*[-–]\s*\d{4})?\s*$/, 'ghi năm (2026) hoặc năm học (2026–2027)').transform(periodText),
       subject: z.enum(['english', 'maths', 'both']),
-      /** Which counted total this item states (src/content/totals.ts); its period sets that total's year. */
+      /** The exam this figure is for: every page takes that exam's total from here (src/content/totals.ts). */
       key: z.enum(['hsg-toan', 'hsg-anh', 'ielts']).optional(),
     }),
   ),

@@ -6,7 +6,7 @@ items:
     detail:
       vi: 6 giải Nhì · 4 giải Ba · 2 giải Khuyến khích
       en: 6 second prizes · 4 third prizes · 2 honourable mentions
-    period: "2026"
+    period: "2026–2027"
     subject: maths
     key: hsg-toan
   - value: "4"
@@ -16,16 +16,16 @@ items:
     detail:
       vi: 2 giải Nhì · 2 giải Ba
       en: 2 second prizes · 2 third prizes
-    period: "2026"
+    period: "2026–2027"
     subject: english
     key: hsg-anh
   - value: "8.0"
     label:
-      vi: 3 học sinh đạt IELTS 8.0
-      en: 3 students with IELTS 8.0
+      vi: điểm IELTS
+      en: IELTS
     detail:
-      vi: 1 bạn đạt 9.0 kỹ năng Đọc
-      en: one with 9.0 in Reading
+      vi: có bạn đạt 9.0 kỹ năng Đọc
+      en: including 9.0 in Reading
     period: "2026"
     subject: english
     key: ielts

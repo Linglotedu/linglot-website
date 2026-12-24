@@ -123,8 +123,8 @@ describe('links written into an href are https only (SEC-1, D-030)', () => {
 });
 
 describe('a provincial HSG prize says "cấp tỉnh" (final review CONTENT-2-3)', () => {
-  // Only labels with the words "cấp tỉnh" are counted as provincial (src/content/totals.ts): a label
-  // written as the site shows it ("tỉnh Nghệ An") would silently drop out of the totals.
+  // Only labels with the words "cấp tỉnh" are provincial prizes (isProvincial in src/lib/results.ts): a
+  // label written as the site shows it ("tỉnh Nghệ An") would silently land in the group of other prizes.
   it('no HSG label names the province without "cấp tỉnh"', () => {
     for (const f of readdirSync(dir('results')).filter((x) => x.endsWith('.yaml'))) {
       const r = yamlFile(join(dir('results'), f));
