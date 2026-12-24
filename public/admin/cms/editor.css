@@ -50,7 +50,7 @@ button:is([aria-label^='Hiển thị tùy chọn nội dung'], [aria-label$='Con
 }
 
 /* The sign after a save is a picture only, as on a phone, where its words would run under the search box. */
-@media (width < 1210px) {
+@media (max-width: 1209px) {
   .site-status .label {
     font-size: 0;
   }
