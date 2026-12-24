@@ -48,7 +48,8 @@ ngữ** (Language).
 
 Lưu xong, góc trên bên phải hiện **Website đang cập nhật…**, rồi đổi thành **Website đã cập nhật** khi website đã có
 nội dung mới. Nếu hiện **Website chưa cập nhật** thì báo anh Trí. Trên điện thoại, bấm **←** về màn hình **Nội
-dung** để thấy dấu này: vòng xoay là đang cập nhật, dấu tích xanh là đã xong, dấu chấm than đỏ là chưa cập nhật.
+dung** để thấy dấu này. Màn hình nhỏ chỉ có hình: vòng xoay là đang cập nhật, dấu tích xanh là đã xong, dấu chấm than
+đỏ là chưa cập nhật.
 
 Muốn xem trên website, mở lại mục đó và bấm **Xem trên trang web** (trên điện thoại: trong nút **⋮**).
 
