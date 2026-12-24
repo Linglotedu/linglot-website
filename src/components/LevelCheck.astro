@@ -1,9 +1,12 @@
 ---
 /**
  * The offer (spec §8.1): the free 60-minute placement test, online or in person, set, marked and
- * commented on by a Linglot teacher, then the class and the free trial lesson (D-053, D-057).
+ * commented on by a Linglot teacher, then the class and the free trial lesson (D-053, D-057). The
+ * words are in pages/level-check.yaml; each line has its own icon, so the lines are fixed.
  */
 import Icon from './Icon.astro';
+import type { IconName } from './Icon.astro';
+import { pageText } from '../content/pages';
 import type { Lang } from '../i18n/routes';
 
 interface Props {
@@ -13,29 +16,18 @@ interface Props {
 }
 
 const { lang, as: H = 'h2' } = Astro.props;
-const vi = lang === 'vi';
+const x = pageText('level-check', lang);
+const points: Array<[IconName, string]> = [['video', x.test], ['message-circle', x.result], ['users', x.trial]];
 ---
 <div class="level">
-  <H class="title">{vi ? 'Kiểm tra trình độ' : 'Placement test'}</H>
+  <H class="title">{x.heading}</H>
   <ul class="points">
-    <li>
-      <Icon name="video" />
-      <p>{vi
-        ? 'Miễn phí, 60 phút, online hoặc trực tiếp. Thầy cô ra đề, chấm và nhận xét.'
-        : 'Free, 60 minutes, online or in person. A Linglot teacher sets it, marks it and gives feedback.'}</p>
-    </li>
-    <li>
-      <Icon name="message-circle" />
-      <p>{vi
-        ? 'Linglot báo cho bố mẹ trình độ của con, lớp phù hợp và giờ học.'
-        : 'We then tell you your child’s level, class and lesson times.'}</p>
-    </li>
-    <li>
-      <Icon name="users" />
-      <p>{vi
-        ? 'Con được học thử một buổi miễn phí.'
-        : 'Your child can try one lesson free of charge.'}</p>
-    </li>
+    {points.filter(([, line]) => line).map(([icon, line]) => (
+      <li>
+        <Icon name={icon} />
+        <p>{line}</p>
+      </li>
+    ))}
   </ul>
 </div>
 

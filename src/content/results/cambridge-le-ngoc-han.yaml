@@ -1,9 +1,7 @@
 student: Lê Ngọc Hân
-exam: cambridge
-label:
-  vi: Cambridge B1 Preliminary
-  en: Cambridge B1 Preliminary
-date: "2026-09-12"
+exam: Cambridge
+level: B1 Preliminary
+date: 12/09/2026
 sourceUrl: https://www.facebook.com/ha.nguyenthu.35912/posts/pfbid0Z19kr328G8PwsEVbmdoWm78w9wD8Vk28RjZQLBTwbXYUiXdiCjMZqDKGxNhQNrg7l
 consent: true
 featured: false

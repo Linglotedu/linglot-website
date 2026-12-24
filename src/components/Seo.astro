@@ -9,7 +9,7 @@ import { prizeNoun } from '../lib/results';
  * Open Graph cards: 1200×630 PNGs in public/og/, drawn by scripts/make-brand-assets.mjs (D-009).
  * Served as they are, at stable URLs, so Facebook and Zalo can cache them.
  */
-// The results card shows the stats strip (scripts/make-brand-assets.mjs draws it from stats.yaml),
+// The results card shows the stats strip (scripts/make-brand-assets.mjs draws it from the same totals),
 // so its alt text is written from the same items, in the order of the card.
 const stats = await getStats();
 const figures = (l: Lang) =>

@@ -65,7 +65,7 @@ jobs:
           # Files a content editor may change without review: entries of the six content
           # collections (not the .ts files in src/content), uploaded raster images (an SVG can carry
           # script, SEC2-1) and documentation. tests/unit/deploy.test.ts checks it.
-          CONTENT_PATHS: '^(src/content/(results|teachers|programmes|faq|stats|settings)/[^/]+\.(md|ya?ml)|src/assets/uploads/[^/]+\.(jpe?g|png|webp|avif)|docs/.+\.(md|png|jpe?g|webp)|AGENTS\.md|README\.md)$'
+          CONTENT_PATHS: '^(src/content/(results|teachers|quotes|faq|settings|pages)/[^/]+\.yaml|src/assets/uploads/[^/]+\.(jpe?g|png|webp|avif)|docs/.+\.(md|png|jpe?g|webp)|AGENTS\.md|README\.md)$'
         run: |
           content_only=false
           # Compare with the last commit that actually went live, not with the previous push: a code

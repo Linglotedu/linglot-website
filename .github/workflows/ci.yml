@@ -17,11 +17,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
-  # The same checks with every owner fact filled in (tests/fixtures/site.filled.yaml, D-035): the
-  # day the centre saves its facts in the CMS, the deploy must not stop on a test that pinned them.
-  verify-filled:
+  # The same checks with every field of the editor filled to its limit, and with everything optional
+  # empty (scripts/rehearse.ts, D-035, D-060): no save in the editor may stop a deploy.
+  rehearse:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        content: [full, bare]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,7 +33,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run verify:filled
+      - run: npm run rehearse ${{ matrix.content }}
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20

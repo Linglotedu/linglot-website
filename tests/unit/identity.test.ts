@@ -1,20 +1,19 @@
-import { readFileSync } from 'node:fs';
-import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { settingsSchema } from '../../src/content/schemas';
 import { CITY, companyParts, founderAndTeachers, founderOf, inPersonPlace, legalRows, mapsHref, offlineHoursOf, replierOf } from '../../src/lib/identity';
 import { qrSvg } from '../../src/lib/qr';
 import { buildVcard } from '../../src/lib/vcard';
 import { zaloHref } from '../../src/lib/contact';
+import { settingsWith } from '../settings';
 
-const site = settingsSchema.parse(parse(readFileSync('src/content/settings/site.yaml', 'utf8')));
-const empty = settingsSchema.parse({ zalo: '0961704435', phones: ['096 170 44 35'], messenger: 'https://m.me/x', facebook: 'https://facebook.com/x', replyPromise: { vi: 'x' } });
-const filled = settingsSchema.parse({
-  ...empty,
-  founder: { name: { vi: 'Cô Hà', en: 'Ms Hà' }, role: { vi: 'người sáng lập', en: 'founder' }, voice: { vi: 'Tôi dạy…' }, repliesOnZalo: true },
-  offlineAddress: { vi: '12 Lê Lợi, phường Thành Vinh' },
-  company: { name: 'Hộ kinh doanh Linglot', taxCode: '2901234567', address: '12 Lê Lợi', founded: '2019' },
+const empty = settingsWith();
+const filled = settingsWith({
+  contact: { vi: { address: '12 Lê Lợi, phường Thành Vinh' } },
+  company: {
+    vi: { name: 'Hộ kinh doanh Linglot', taxCode: '2901234567', address: '12 Lê Lợi', founded: '2019', founderName: 'Cô Hà', founderRole: 'người sáng lập', founderVoice: 'Tôi dạy…', repliesOnZalo: true },
+    en: { founderName: 'Ms Hà', founderRole: 'founder' },
+  },
 });
+const at = (vi: string, en = '') => settingsWith({ contact: { vi: { address: vi }, en: { address: en } } });
 
 describe('identity from settings (critique items 1, 2, 4)', () => {
   it('names nobody and gives the city while the fields are empty', () => {
@@ -37,22 +36,13 @@ describe('identity from settings (critique items 1, 2, 4)', () => {
   });
 
   it('adds the city to a street address that does not name it', () => {
-    const s = { ...filled, offlineAddress: { vi: '12 Lê Lợi' } };
-    expect(inPersonPlace(s, 'vi').text).toBe(`12 Lê Lợi, ${CITY.vi}`);
+    expect(inPersonPlace(at('12 Lê Lợi'), 'vi').text).toBe(`12 Lê Lợi, ${CITY.vi}`);
   });
 
   it('does not add the province twice to an unaccented address, and drops a final full stop (FE3-6)', () => {
-    const en = { ...filled, offlineAddress: { vi: '12 Lê Lợi, Vinh, Nghệ An', en: '12 Le Hong Phong, Vinh, Nghe An' } };
-    expect(inPersonPlace(en, 'en').text).toBe('12 Le Hong Phong, Vinh, Nghe An');
-    const dot = { ...filled, offlineAddress: { vi: '12 Lê Hồng Phong, Thành phố Vinh, tỉnh Nghệ An.' } };
-    expect(inPersonPlace(dot, 'vi').text).toBe('12 Lê Hồng Phong, Thành phố Vinh, tỉnh Nghệ An');
-    expect(inPersonPlace({ ...filled, offlineAddress: { vi: '12 Lê Lợi, TP VINH' } }, 'vi').text).toBe('12 Lê Lợi, TP VINH, Nghệ An');
-  });
-
-  // The owner facts may be filled at any time in the CMS, so nothing here pins them empty (D-035).
-  it('the live settings file parses, whether the owner facts are filled or not', () => {
-    expect(typeof site.founder.name.vi).toBe('string');
-    expect(site.company.founded).toMatch(/^(\d{4})?$/);
+    expect(inPersonPlace(at('12 Lê Lợi, Vinh, Nghệ An', '12 Le Hong Phong, Vinh, Nghe An'), 'en').text).toBe('12 Le Hong Phong, Vinh, Nghe An');
+    expect(inPersonPlace(at('12 Lê Hồng Phong, Thành phố Vinh, tỉnh Nghệ An.'), 'vi').text).toBe('12 Lê Hồng Phong, Thành phố Vinh, tỉnh Nghệ An');
+    expect(inPersonPlace(at('12 Lê Lợi, TP VINH'), 'vi').text).toBe('12 Lê Lợi, TP VINH, Nghệ An');
   });
 });
 
@@ -65,11 +55,9 @@ describe('education licence and in-person opening hours (D-044)', () => {
   });
 
   it('shows the filled ones: licence rows on the legal page, hours in each language', () => {
-    const s = settingsSchema.parse({
-      ...filled,
-      email: 'lienhe@example.com',
-      company: { ...filled.company, licence: { number: '123/QĐ-SGDĐT', issuedBy: 'Sở Giáo dục và Đào tạo tỉnh Nghệ An' } },
-      offlineHours: { vi: 'Thứ Hai đến thứ Bảy, 14h–21h.', en: 'Monday to Saturday, 2pm–9pm' },
+    const s = settingsWith({
+      contact: { vi: { email: 'lienhe@example.com', hours: 'Thứ Hai đến thứ Bảy, 14h–21h.' }, en: { hours: 'Monday to Saturday, 2pm–9pm' } },
+      company: { vi: { licenceNumber: '123/QĐ-SGDĐT', licenceIssuedBy: 'Sở Giáo dục và Đào tạo tỉnh Nghệ An' } },
     });
     const rows = legalRows(s);
     expect(rows).toContainEqual({ k: 'Giấy phép hoạt động giáo dục', v: '123/QĐ-SGDĐT' });
@@ -78,7 +66,7 @@ describe('education licence and in-person opening hours (D-044)', () => {
     expect(rows.at(-1)).toEqual({ k: 'Email', v: 'lienhe@example.com' });
     expect(offlineHoursOf(s, 'vi')).toBe('Thứ Hai đến thứ Bảy, 14h–21h');
     expect(offlineHoursOf(s, 'en')).toBe('Monday to Saturday, 2pm–9pm');
-    expect(offlineHoursOf({ offlineHours: { vi: 'Thứ Bảy 8h–11h' } }, 'en')).toBe('Thứ Bảy 8h–11h');
+    expect(offlineHoursOf(settingsWith({ contact: { vi: { hours: 'Thứ Bảy 8h–11h' } } }), 'en')).toBe('Thứ Bảy 8h–11h');
   });
 });
 
@@ -116,8 +104,8 @@ describe('the founder and her teacher profile on /doi-ngu (D-038)', () => {
 
 describe('Zalo QR and contact card', () => {
   it('the QR encodes the Zalo link from the settings', () => {
-    const qr = qrSvg(zaloHref(site.zalo));
-    expect(qr.text).toBe(`https://zalo.me/${site.zalo}`);
+    const qr = qrSvg(zaloHref(empty.zalo));
+    expect(qr.text).toBe('https://zalo.me/0961704435');
     expect(qr.size).toBeGreaterThanOrEqual(21 + 8);
     expect(qr.path).toMatch(/^M4 4h7v1h-7z/); // the top-left finder pattern starts the path
   });

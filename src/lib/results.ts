@@ -17,6 +17,19 @@ export const PROVINCE = 'Nghệ An';
 export const EXAMS = ['hsg-toan', 'hsg-anh', 'ielts', 'chuyen', 'english-challenge', 'cambridge', 'other'] as const;
 export type Exam = (typeof EXAMS)[number];
 
+/** An exam as the CMS saves it (its list groups results by this name) and its code everywhere else. */
+export const EXAM_NAMES = {
+  'HSG Toán': 'hsg-toan',
+  'HSG Tiếng Anh': 'hsg-anh',
+  IELTS: 'ielts',
+  Cambridge: 'cambridge',
+  'Thi chuyên': 'chuyen',
+  'English Challenge': 'english-challenge',
+  'Kỳ thi khác': 'other',
+} as const satisfies Record<string, Exam>;
+
+export const PRIZES = ['Quán quân', 'Giải Nhất', 'Giải Nhì', 'Giải Ba', 'Giải Khuyến khích'] as const;
+
 type Text = { vi: string; en?: string };
 interface ResultLike {
   exam: string;
@@ -40,6 +53,31 @@ export const isProvincial = (r: { exam: string; label: Text }) => r.exam.startsW
 /** The prize as printed: "Giải Nhì" / "Second prize". */
 export function prizeName(prize: string, lang: Lang): string {
   return lang === 'en' ? (PRIZE_EN[prize.toLowerCase()] ?? prize) : prize;
+}
+
+/**
+ * The name of a result, written from its fields so an editor never types it: "HSG Toán cấp tỉnh, Giải
+ * Nhì", "IELTS 8.0", "Cambridge C1 Advanced". Linglot's HSG prizes are all Nghệ An's; a prize from any
+ * other contest is saved as "Kỳ thi khác", with its own name.
+ */
+export function resultLabel(r: { exam: Exam; prize?: string; overall?: string; level?: string; season?: number; name?: string; nameEn?: string }): Text {
+  const prize = r.prize ?? '';
+  const prizeEn = prizeName(prize, 'en').toLowerCase();
+  const same = (s: string) => ({ vi: s, en: s });
+  switch (r.exam) {
+    case 'hsg-toan':
+      return { vi: `HSG Toán cấp tỉnh, ${prize}`, en: `Provincial Maths competition, ${prizeEn}` };
+    case 'hsg-anh':
+      return { vi: `HSG Tiếng Anh cấp tỉnh, ${prize}`, en: `Provincial English competition, ${prizeEn}` };
+    case 'ielts':
+      return same(`IELTS ${r.overall}`);
+    case 'cambridge':
+      return same(`Cambridge ${r.level}`);
+    case 'english-challenge':
+      return { vi: `English Challenge mùa ${r.season} · ${PROVINCE}, ${prize}`, en: `English Challenge season ${r.season} · ${PROVINCE}, ${prizeEn}` };
+    default:
+      return { vi: r.name ?? '', en: r.nameEn };
+  }
 }
 
 /** The prize without "Giải", for a roster column headed "Giải": "Nhì" / "Second". */
@@ -151,6 +189,13 @@ export function groupTile(
 
 /** Opens a Vietnamese sentence with the period of a total: "Năm học 2026–2027", "Năm 2026". */
 export const inPeriodVi = (period: string) => `${period.includes('–') ? 'Năm học' : 'Năm'} ${period}`;
+
+/** An announced total as the closing sentence of a page's Google description. */
+export function totalSentence(s: { key: string; value: string; period: string; detail?: Text }, lang: Lang): string {
+  const what =
+    s.key === 'ielts' ? [`IELTS ${s.value}`, s.detail?.[lang]].filter(Boolean).join(', ') : `${s.value} ${prizeNoun(s.key, lang, Number(s.value))}`;
+  return lang === 'vi' ? `${inPeriodVi(s.period)}, học sinh Linglot đạt ${what}.` : `${what} in ${s.period}.`;
+}
 
 /** Keeps "Nghệ An" and "Khuyến khích" on one line. */
 export function bindNames(text: string): string {

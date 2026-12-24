@@ -1,11 +1,12 @@
 student: Lê Mai Chi
-exam: ielts
-label:
-  vi: IELTS 7.5
-  en: IELTS 7.5
-scores: { L: 7.5, R: 8.0, W: 7.0, S: 7.0 }
-overall: "7.5"
-date: "2026-11-14"
+exam: IELTS
+overall: '7.5'
+scores:
+  L: 7.5
+  R: 8
+  W: 7
+  S: 7
+date: 14/11/2026
 sourceUrl: https://www.facebook.com/ha.nguyenthu.35912/posts/pfbid02tSy1eQkEyjmLXr4GDiRrokGfqQe26zSAefEZkuxhboRCCPVSUFdJpyZCJn2JaPp2l
 consent: true
 featured: false

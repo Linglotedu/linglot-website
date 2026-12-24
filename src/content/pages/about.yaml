@@ -1,0 +1,26 @@
+vi:
+  h1: Giới thiệu Linglot Academy
+  lead: Linglot Academy dạy Tiếng Anh và Toán cho học sinh lớp 6–12, online qua Zoom, Google Meet và trực tiếp tại [địa chỉ].
+  waysTitle: Học tại Linglot
+  ways:
+    - h: Xếp lớp
+      p: Học sinh làm bài kiểm tra trình độ trước khi vào lớp. Tiếng Anh xếp theo trình độ, Toán xếp theo khối lớp và kết quả kiểm tra.
+    - h: Nhận xét
+      p: Sau mỗi buổi, thầy cô gửi nhận xét vào nhóm Zalo. Hằng tuần, Linglot cập nhật tình hình học tập của con cho bố mẹ.
+    - h: Nghỉ học
+      p: Linglot xếp buổi kèm riêng để con học bù. Buổi học online được ghi hình để con xem lại.
+  title: Giới thiệu Linglot Academy
+  description: Linglot Academy dạy Tiếng Anh và Toán cho học sinh lớp 6–12, online qua Zoom, Google Meet và trực tiếp tại Vinh. Cách xếp lớp, hình thức lớp và nhận xét sau buổi học.
+en:
+  h1: About Linglot Academy
+  lead: Linglot Academy teaches English and Maths to grades 6–12, online on Zoom or Google Meet and in person at [address].
+  waysTitle: Studying at Linglot
+  ways:
+    - h: Placement
+      p: Every student takes a placement test before joining. English classes are set by level, Maths classes by school grade and test result.
+    - h: Feedback
+      p: The teacher posts feedback on Zalo after every lesson, and you get a progress update each week.
+    - h: Missed lessons
+      p: We arrange a one-to-one lesson so your child can catch up. Online lessons are recorded and can be watched again.
+  title: About Linglot Academy
+  description: Linglot Academy teaches English and Maths to grades 6–12, online on Zoom or Google Meet and in person in Vinh. Placement, class sizes and feedback.

@@ -1,0 +1,52 @@
+vi:
+  name: Toán
+  line: Lớp 6–12, mỗi khối có lớp nền và lớp chuyên
+  h1: Toán lớp 6–12
+  lead: Mỗi khối có lớp nền và lớp chuyên, học online hoặc trực tiếp tại Vinh.
+  who: Học sinh cần nắm chắc kiến thức trên lớp; học sinh khá, giỏi ôn thi chuyên, thi học sinh giỏi.
+  lesson: |-
+    Thầy cô xem bài làm của con, chỉ ra bước sai và chữa trong giờ.
+    Con giải thích từng bước trong lời giải của mình.
+  placement: Theo khối lớp và kết quả kiểm tra của con.
+  cardsTitle: Chương trình học
+  cards:
+    - tag: Lớp 6–12
+      h: Củng cố nền tảng
+      p: Bám sát chương trình trên lớp, ôn lại phần còn yếu và rèn cách trình bày lời giải.
+    - tag: Lớp 9
+      h: Ôn thi vào lớp 10, thi chuyên Toán
+      p: Luyện các dạng bài của đề thi vào lớp 10 và đề thi chuyên, làm đề có bấm giờ.
+    - tag: Lớp 12
+      h: Ôn thi tốt nghiệp THPT
+      p: Ôn tập theo cấu trúc đề thi tốt nghiệp, luyện tốc độ làm bài.
+    - tag: Học sinh giỏi
+      h: Ôn thi HSG Toán
+      p: Học chuyên đề nâng cao và giải đề thi học sinh giỏi các năm.
+  title: Toán lớp 6–12, online và tại Vinh
+  description: 'Toán lớp 6–12: lớp nền, lớp chuyên, ôn thi vào lớp 10, thi tốt nghiệp THPT, thi học sinh giỏi.'
+en:
+  name: Maths
+  line: Grades 6–12, foundation and advanced classes in every grade
+  h1: Maths for grades 6–12
+  lead: Every grade has a foundation class and an advanced class, online or in Vinh.
+  who: Students who want a firm grip on the school syllabus, and strong students preparing for specialised high school entrance and competitions.
+  lesson: |-
+    Teachers go through each student’s working and correct mistakes in class.
+    Students explain how they reached each answer.
+  placement: By school grade and placement test result.
+  cardsTitle: Courses
+  cards:
+    - tag: Grades 6–12
+      h: Foundations
+      p: The school syllabus, revision of weaker topics, and setting out solutions clearly.
+    - tag: Grade 9
+      h: Grade 10 entrance
+      p: Question types from state and specialised high school entrance papers, with timed practice.
+    - tag: Grade 12
+      h: High school graduation exam
+      p: Revision in the national exam format, with timed practice.
+    - tag: Competitions
+      h: Provincial Maths competition
+      p: Advanced topics and past competition papers.
+  title: Maths for grades 6–12, online and in Vinh
+  description: 'Maths for grades 6–12: foundations, grade 10 entrance, the high school graduation exam and competitions.'

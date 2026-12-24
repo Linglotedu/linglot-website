@@ -7,7 +7,8 @@
  *   - the image marked fetchpriority="high" (the hero), if any.
  * HTML, CSS and JS count at their gzip size (what Cloudflare sends); fonts and images are already
  * compressed and count as they are. It fails when:
- *   - the total is over 100 KB;
+ *   - the total is over 100 KB (200 KB for the pages that grow with every result or question added in
+ *     the editor: a save must never stop a deploy, D-060);
  *   - the page carries more than 30 KB of JavaScript (uncompressed, inline and external);
  *   - any candidate of the hero image (src and every srcset entry) is over 120 KB.
  * Prints one table row per page. Run after `npm run build` (npm run check:budget).
@@ -18,7 +19,9 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 const KB = 1024;
-export const BUDGET = { total: 100 * KB, js: 30 * KB, hero: 120 * KB };
+export const BUDGET = { total: 100 * KB, list: 200 * KB, js: 30 * KB, hero: 120 * KB };
+/** The pages that list every result or every question. */
+const LISTS = ['thanh-tich.html', 'en/results.html', 'hoi-dap.html'];
 
 export interface PageWeight {
   page: string;
@@ -116,7 +119,8 @@ export function measurePage(dist: string, page: string): PageWeight {
   }
 
   const total = html + css + js + fonts + hero;
-  if (total > BUDGET.total) problems.push(`total ${kb(total)} (max ${kb(BUDGET.total)})`);
+  const max = LISTS.includes(page) ? BUDGET.list : BUDGET.total;
+  if (total > max) problems.push(`total ${kb(total)} (max ${kb(max)})`);
   if (jsRaw > BUDGET.js) problems.push(`JavaScript ${kb(jsRaw)} (max ${kb(BUDGET.js)})`);
   return { page, html, css, js, jsRaw, fonts, hero, total, problems };
 }

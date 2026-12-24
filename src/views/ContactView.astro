@@ -7,6 +7,7 @@ import Icon from '../components/Icon.astro';
 import type { IconName } from '../components/Icon.astro';
 import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
+import { pageText } from '../content/pages';
 import type { Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { formatPhone, telHref, zaloHref } from '../lib/contact';
@@ -19,6 +20,8 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
+// The first line and the Google description state the reply hours, so they are written here.
+const page = pageText('contact', lang);
 const s = await getSettings();
 const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('contact'));
 const inPerson = inPersonPlace(s, lang);
@@ -32,7 +35,7 @@ const ways: Way[] = [
     icon: 'message-circle',
     h: 'Zalo',
     links: [{ href: zaloHref(s.zalo), text: formatPhone(s.zalo), cta: 'zalo' }],
-    note: vi ? 'Hỏi lịch học, học phí hoặc hẹn giờ kiểm tra trình độ.' : 'Ask about times and fees, or arrange a placement test.',
+    note: page.zaloNote,
   },
   {
     key: 'phone',
@@ -59,9 +62,7 @@ const ways: Way[] = [
     place: inPerson.text,
     hours: hours ? (vi ? `Giờ mở cửa: ${hours}` : `Opening hours: ${hours}`) : undefined,
     links: maps ? [{ href: maps, text: vi ? 'Xem trên Google Maps' : 'Open in Google Maps' }] : [],
-    note: vi
-      ? 'Nhắn Zalo để hỏi lịch lớp trực tiếp.'
-      : 'Message us on Zalo for class times.',
+    note: page.placeNote,
   },
   ...(s.email ? [{ key: 'email', icon: 'mail' as const, h: 'Email', links: [{ href: `mailto:${s.email}`, text: s.email }] }] : []),
 ];
@@ -69,13 +70,13 @@ const ways: Way[] = [
 <Base
   lang={lang}
   pageId="contact"
-  title={vi ? 'Liên hệ Linglot' : 'Contact Linglot'}
+  title={page.title}
   description={vi
     ? 'Liên hệ Linglot Academy qua Zalo, điện thoại hoặc Messenger. Thường trả lời trong 1–2 giờ, 8h–22h. Lớp trực tiếp tại Vinh.'
     : 'Contact Linglot Academy on Zalo, by phone or on Messenger. We usually reply within 1–2 hours, 8am–10pm. In-person classes in Vinh.'}
 >
   <PageHero lang={lang} eyebrow="Linglot Academy" note={false} asideDesktopOnly>
-    <Fragment slot="title">{vi ? 'Liên hệ Linglot' : 'Contact Linglot'}</Fragment>
+    <Fragment slot="title">{page.h1}</Fragment>
     <Fragment slot="lead">
       <p>{vi
         ? 'Linglot trực Zalo và điện thoại từ 8h đến 22h.'
@@ -112,7 +113,7 @@ const ways: Way[] = [
     </section>
   )}
 
-  <FormSection lang={lang} source="contact" aside={false} title={vi ? 'Để lại số điện thoại' : 'Leave your number'} intro={vi ? 'Linglot nhắn Zalo hẹn giờ kiểm tra trình độ miễn phí.' : 'We will message you on Zalo to arrange a free placement test.'} />
+  <FormSection lang={lang} source="contact" aside={false} title={page.formTitle} intro={page.formIntro} />
 </Base>
 
 <style>

@@ -1,8 +1,13 @@
-q:
-  vi: "Bố mẹ theo dõi việc học của con thế nào?"
-  en: "How will I know how my child is doing?"
-a:
-  vi: "Sau mỗi buổi, thầy cô gửi nhận xét vào nhóm Zalo. Hằng tuần, Linglot cập nhật tình hình học tập của con. Khi cần, thầy cô nhắn riêng cho bố mẹ."
-  en: "The teacher posts feedback on Zalo after every lesson, and you get a progress update each week. When needed, the teacher messages you directly."
-order: 11
-pages: ["english", "english-exams", "ielts", "maths"]
+vi:
+  order: 11
+  q: Bố mẹ theo dõi việc học của con thế nào?
+  a: Sau mỗi buổi, thầy cô gửi nhận xét vào nhóm Zalo. Hằng tuần, Linglot cập nhật tình hình học tập của con. Khi cần, thầy cô nhắn riêng cho bố mẹ.
+  pages:
+    - english
+    - english-exams
+    - ielts
+    - maths
+en:
+  order: 11
+  q: How will I know how my child is doing?
+  a: The teacher posts feedback on Zalo after every lesson, and you get a progress update each week. When needed, the teacher messages you directly.

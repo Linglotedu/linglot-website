@@ -1,6 +1,10 @@
 ---
-/** The closing section of a page: the lead form with Zalo and call beside it (spec §7.8). */
+/**
+ * The closing section of a page: the lead form with Zalo and call beside it (spec §7.8). Its heading
+ * and first line are the shared sign-up texts (pages/signup.yaml) unless the page has its own.
+ */
 import LeadForm from './LeadForm.astro';
+import { pageText } from '../content/pages';
 import type { Lang } from '../i18n/routes';
 
 interface Props {
@@ -13,11 +17,8 @@ interface Props {
 }
 
 const { lang, source, aside = true } = Astro.props;
-const vi = lang === 'vi';
-const title = Astro.props.title ?? (vi ? 'Đăng ký kiểm tra trình độ miễn phí' : 'Book a free placement test');
-const intro = Astro.props.intro ?? (vi
-  ? 'Để lại số điện thoại, Linglot nhắn Zalo hẹn giờ kiểm tra.'
-  : 'Leave your number and we will message you on Zalo to arrange a time.');
+const signup = pageText('signup', lang);
+const { title = signup.formTitle, intro = signup.formIntro } = Astro.props;
 ---
 <section class="section section--paper">
   <div class="container">

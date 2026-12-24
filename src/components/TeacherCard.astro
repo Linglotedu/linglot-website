@@ -1,7 +1,7 @@
 ---
 /**
- * A teacher card (spec §8.3): portrait in the speech-bubble frame, name, role, dated credentials
- * and a line in their own voice.
+ * A teacher card (spec §8.3): portrait in the speech-bubble frame, name, role, credentials and a line
+ * in their own voice.
  * Pass only published teachers; a list with none renders nothing at the call site.
  */
 import type { ImageMetadata } from 'astro';
@@ -11,18 +11,17 @@ import Icon from './Icon.astro';
 import { teacherPath, type Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
-type L10n = { vi: string; en?: string };
 interface Props {
   lang: Lang;
   teacher: {
     id: string;
     data: {
       name: string;
-      role: L10n;
+      role: Record<Lang, string>;
       subjects: string[];
-      credentials: Array<{ text: L10n; year?: number }>;
+      credentials: Record<Lang, string[]>;
       yearsTeaching?: number;
-      voice: L10n;
+      voice: Record<Lang, string>;
       /** Astro image metadata; typed loosely by the shared schema (see content/schemas.ts). */
       photo?: unknown;
     };
@@ -33,17 +32,15 @@ interface Props {
 
 const { lang, teacher, link = true } = Astro.props;
 const d = teacher.data;
-// Credentials are mostly scores and certificate names ("IELTS 8.5 (Reading 9.0)") that read the same
-// in both languages, so English falls back to the Vietnamese text. The role and the voice are
-// sentences: on English pages they show only when written in English (AGENTS.md §3, FE3-5).
-const pick = (x: { vi: string; en?: string }) => x[lang] || x.vi;
-const role = (d.role[lang] ?? '').trim();
+// The role and the voice are sentences: on English pages they show only when written in English (FE3-5).
+const role = d.role[lang];
 const voice = d.voice[lang];
-const years = typeof d.yearsTeaching === 'number' && d.yearsTeaching > 0 ? d.yearsTeaching : 0;
+const credentials = d.credentials[lang];
+const years = d.yearsTeaching ?? 0;
 const yearsWord = lang === 'en' && years === 1 ? 'year teaching' : t(lang, 'teacher.years');
 const initials = d.name.split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
 const photo = d.photo && typeof d.photo === 'object' && 'src' in d.photo ? (d.photo as ImageMetadata) : undefined;
-const maths = d.subjects.some((s) => /maths|toán/i.test(s));
+const maths = d.subjects.includes('Toán');
 ---
 <article class:list={['teacher', { maths }]}>
   <Bubble media tone="tint" class="portrait">
@@ -57,12 +54,12 @@ const maths = d.subjects.some((s) => /maths|toán/i.test(s));
     {/* On the profile page the name is already the h1 (final review FE-4). */}
     {link && <h3 class="name">{d.name}</h3>}
     {role && <p class="role">{role}</p>}
-    {(d.credentials.length > 0 || years > 0) && (
+    {(credentials.length > 0 || years > 0) && (
       <ul class="creds">
         {years > 0 && <li><Icon name="badge-check" size={18} /><span>{years} {yearsWord}</span></li>}
         {/* The card in a list shows three; the profile page (link={false}) shows every one (SPEC2-5). */}
-        {(link ? d.credentials.slice(0, 3) : d.credentials).map((c) => (
-          <li><Icon name="badge-check" size={18} /><span>{pick(c.text)}{c.year && <span class="year"> ·&nbsp;{c.year}</span>}</span></li>
+        {(link ? credentials.slice(0, 3) : credentials).map((c) => (
+          <li><Icon name="badge-check" size={18} /><span>{c}</span></li>
         ))}
       </ul>
     )}

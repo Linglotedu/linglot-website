@@ -1,8 +1,13 @@
-q:
-  vi: "Bố mẹ dự buổi học của con được không?"
-  en: "Can I sit in on a lesson?"
-a:
-  vi: "Được. Bố mẹ nhắn Linglot trước buổi học."
-  en: "Yes. Just let us know beforehand."
-order: 12
-pages: ["english", "english-exams", "ielts", "maths"]
+vi:
+  order: 12
+  q: Bố mẹ dự buổi học của con được không?
+  a: Được. Bố mẹ nhắn Linglot trước buổi học.
+  pages:
+    - english
+    - english-exams
+    - ielts
+    - maths
+en:
+  order: 12
+  q: Can I sit in on a lesson?
+  a: Yes. Just let us know beforehand.

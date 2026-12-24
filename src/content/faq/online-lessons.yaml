@@ -1,8 +1,8 @@
-q:
-  vi: "Học online như thế nào?"
-  en: "How do online lessons work?"
-a:
-  vi: "Con học với thầy cô và các bạn cùng trình độ qua Zoom hoặc Google Meet, bật camera trong giờ học. Buổi học được ghi hình để con xem lại."
-  en: "On Zoom or Google Meet, camera on, with a teacher and students at the same level. Lessons are recorded so your child can watch them again."
-order: 7
-pages: ["faq"]
+vi:
+  order: 7
+  q: Học online như thế nào?
+  a: Con học với thầy cô và các bạn cùng trình độ qua Zoom hoặc Google Meet, bật camera trong giờ học. Buổi học được ghi hình để con xem lại.
+en:
+  order: 7
+  q: How do online lessons work?
+  a: On Zoom or Google Meet, camera on, with a teacher and students at the same level. Lessons are recorded so your child can watch them again.

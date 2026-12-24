@@ -1,8 +1,10 @@
-q:
-  vi: "Một lớp có bao nhiêu học sinh?"
-  en: "How many students are in a class?"
-a:
-  vi: "Linglot có lớp kèm 1:1, nhóm 3–5 học sinh và lớp 10–25 học sinh, xếp theo nhu cầu của con."
-  en: "We offer one-to-one lessons, small groups of 3–5 and classes of 10–25, to suit your child’s needs."
-order: 3
-pages: ["contact"]
+vi:
+  order: 3
+  q: Một lớp có bao nhiêu học sinh?
+  a: Linglot có lớp kèm 1:1, nhóm 3–5 học sinh và lớp 10–25 học sinh, xếp theo nhu cầu của con.
+  pages:
+    - contact
+en:
+  order: 3
+  q: How many students are in a class?
+  a: We offer one-to-one lessons, small groups of 3–5 and classes of 10–25, to suit your child’s needs.

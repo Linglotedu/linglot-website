@@ -1,8 +1,10 @@
-q:
-  vi: "Một tuần học mấy buổi?"
-  en: "How many lessons are there each week?"
-a:
-  vi: "Mỗi tuần 1–2 buổi, mỗi buổi 120 phút. Giờ học xếp theo lịch của con, thường 14h–22h."
-  en: "One or two, each 120 minutes long. Times are set around your child’s school timetable, usually 2pm–10pm."
-order: 4
-pages: ["contact"]
+vi:
+  order: 4
+  q: Một tuần học mấy buổi?
+  a: Mỗi tuần 1–2 buổi, mỗi buổi 120 phút. Giờ học xếp theo lịch của con, thường 14h–22h.
+  pages:
+    - contact
+en:
+  order: 4
+  q: How many lessons are there each week?
+  a: One or two, each 120 minutes long. Times are set around your child’s school timetable, usually 2pm–10pm.

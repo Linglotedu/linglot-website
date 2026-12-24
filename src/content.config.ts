@@ -1,41 +1,16 @@
-import { parse } from 'yaml';
+/**
+ * The lists of entries the CMS adds to and removes from. Page texts, settings and totals are single
+ * files, read by src/content/pages.ts, src/lib/settings.ts and src/lib/totals.ts.
+ */
 import { defineCollection } from 'astro:content';
-import { file, glob } from 'astro/loaders';
-import { faqSchema, makeSchemas, quoteSchema, settingsSchema, statsSchema } from './content/schemas';
+import { glob } from 'astro/loaders';
+import { faqSchema, quoteSchema, resultSchema, teacherSchemaWith } from './content/schemas';
 
-const settings = defineCollection({
-  loader: file('src/content/settings/site.yaml', { parser: (t: string) => ({ site: parse(t) }) }),
-  schema: settingsSchema,
-});
+const entries = (name: string) => glob({ pattern: '*.yaml', base: `./src/content/${name}` });
 
-const programmes = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/programmes' }),
-  schema: makeSchemas().programme,
-});
-
-const teachers = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/teachers' }),
-  schema: ({ image }) => makeSchemas(image()).teacher,
-});
-
-const results = defineCollection({
-  loader: glob({ pattern: '*.yaml', base: './src/content/results' }),
-  schema: ({ image }) => makeSchemas(image()).result,
-});
-
-const stats = defineCollection({
-  loader: file('src/content/stats/stats.yaml', { parser: (t: string) => ({ stats: parse(t) }) }),
-  schema: statsSchema,
-});
-
-const faq = defineCollection({
-  loader: glob({ pattern: '*.yaml', base: './src/content/faq' }),
-  schema: faqSchema,
-});
-
-const quotes = defineCollection({
-  loader: glob({ pattern: '*.yaml', base: './src/content/quotes' }),
-  schema: quoteSchema,
-});
-
-export const collections = { settings, programmes, teachers, results, stats, faq, quotes };
+export const collections = {
+  results: defineCollection({ loader: entries('results'), schema: resultSchema }),
+  teachers: defineCollection({ loader: entries('teachers'), schema: ({ image }) => teacherSchemaWith(image()) }),
+  quotes: defineCollection({ loader: entries('quotes'), schema: quoteSchema }),
+  faq: defineCollection({ loader: entries('faq'), schema: faqSchema }),
+};

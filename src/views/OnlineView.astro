@@ -14,6 +14,8 @@ import Bubble from '../components/Bubble.astro';
 import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
 import ParentNote from '../components/ParentNote.astro';
+import { paragraphs } from '../content/fields';
+import { pageText } from '../content/pages';
 import { getSettings } from '../lib/settings';
 import { lessonFacts } from '../lib/lesson';
 import type { Lang } from '../i18n/routes';
@@ -24,52 +26,43 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
+const page = pageText('online', lang);
 const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('online'));
 // The timetable lines (critique item 14): only what the centre has filled in the settings.
 const lesson = lessonFacts(await getSettings(), lang);
 
-const needs: Array<{ icon: IconName; text: string }> = vi
-  ? [
-      { icon: 'video', text: 'Máy tính hoặc máy tính bảng có camera. Điện thoại cũng dùng được.' },
-      { icon: 'message-circle', text: 'Tai nghe có mic.' },
-      { icon: 'check', text: 'Wifi ổn định.' },
-      { icon: 'send', text: 'Link vào lớp: Linglot gửi trước buổi học. Học qua Zoom không cần tạo tài khoản.' },
-    ]
-  : [
-      { icon: 'video', text: 'A computer or tablet with a camera. A phone also works.' },
-      { icon: 'message-circle', text: 'A headset with a microphone.' },
-      { icon: 'check', text: 'Steady wifi.' },
-      { icon: 'send', text: 'The class link, which we send before each lesson. No account is needed for Zoom.' },
-    ];
+// Each line has its own icon, so the four are fixed; one left empty is not shown.
+const needs = (
+  [
+    ['video', page.needs.device],
+    ['message-circle', page.needs.headset],
+    ['check', page.needs.wifi],
+    ['send', page.needs.link],
+  ] satisfies Array<[IconName, string]>
+).filter(([, line]) => line);
 ---
 <Base
   lang={lang}
   pageId="online"
-  title={vi ? 'Học online qua Zoom, Google Meet' : 'Online classes on Zoom or Google Meet'}
-  description={vi
-    ? 'Lớp Tiếng Anh và Toán online của Linglot qua Zoom, Google Meet: quy trình học, lịch học, chuẩn bị thiết bị, học bù và an toàn trong lớp.'
-    : 'Linglot’s online English and Maths classes on Zoom or Google Meet: how they work, timetable, equipment, missed lessons and safety.'}
+  title={page.title}
+  description={page.description}
 >
   <PageHero lang={lang} eyebrow={vi ? 'Học online' : 'Online classes'}>
-    <Fragment slot="title">{vi ? 'Học online qua Zoom, Google Meet' : 'Classes on Zoom or Google Meet'}</Fragment>
-    <Fragment slot="lead">
-      <p>{vi
-        ? 'Lớp Tiếng Anh và Toán cho học sinh lớp 6–12. Con học tại nhà với thầy cô và các bạn cùng trình độ.'
-        : 'English and Maths classes for grades 6–12. Your child studies from home with a teacher and students at the same level.'}</p>
-    </Fragment>
+    <Fragment slot="title">{page.h1}</Fragment>
+    <Fragment slot="lead">{paragraphs(page.lead).map((x) => <p>{x}</p>)}</Fragment>
     <ParentNote slot="aside" lang={lang} />
   </PageHero>
 
   <section class="section section--tint">
     <div class="container">
-      <OnlineSteps lang={lang} note={false} />
+      <OnlineSteps lang={lang} />
     </div>
   </section>
 
   {lesson.length > 0 && (
     <section class="section" aria-labelledby="mot-buoi-hoc">
       <div class="container">
-        <h2 id="mot-buoi-hoc" class="h">{vi ? 'Lịch học' : 'Timetable'}</h2>
+        <h2 id="mot-buoi-hoc" class="h">{page.timesTitle}</h2>
         <ul class="lesson">{lesson.map((x) => <li><Icon name="check" /><span>{x}</span></li>)}</ul>
       </div>
     </section>
@@ -78,28 +71,21 @@ const needs: Array<{ icon: IconName; text: string }> = vi
   <section class="section section--paper">
     <div class="container two">
       <div>
-        <h2 class="h">{vi ? 'Chuẩn bị' : 'What your child needs'}</h2>
+        <h2 class="h">{page.needsTitle}</h2>
         <ul class="needs">
-          {needs.map((n) => (
-            <li><Icon name={n.icon} /><span>{n.text}</span></li>
+          {needs.map(([icon, line]) => (
+            <li><Icon name={icon} /><span>{line}</span></li>
           ))}
         </ul>
       </div>
       <div class="side">
         <div>
-          <h2 class="h">{vi ? 'Nghỉ học' : 'Missed lessons'}</h2>
-          <p>{vi
-            ? 'Bố mẹ nhắn Zalo báo Linglot trước buổi học. Linglot xếp buổi kèm riêng để con học bù.'
-            : 'Let us know on Zalo beforehand, and we will arrange a one-to-one lesson so your child can catch up.'}</p>
+          <h2 class="h">{page.missedTitle}</h2>
+          {paragraphs(page.missed).map((x) => <p>{x}</p>)}
         </div>
         <Bubble tone="white" tail="br" class="safe">
-          <h2 class="h">{vi ? 'An toàn trong lớp' : 'Safety'}</h2>
-          <p>{vi
-            ? 'Phòng học online chỉ dành cho học sinh của lớp, thầy cô và nhân viên Linglot.'
-            : 'Online lessons are open to the class’s students, their teacher and Linglot staff.'}</p>
-          <p>{vi
-            ? 'Bố mẹ muốn dự buổi học của con, nhắn Linglot trước.'
-            : 'Parents are also welcome to sit in. Just let us know beforehand.'}</p>
+          <h2 class="h">{page.safetyTitle}</h2>
+          {paragraphs(page.safety).map((x) => <p>{x}</p>)}
         </Bubble>
       </div>
     </div>

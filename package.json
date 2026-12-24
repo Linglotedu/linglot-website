@@ -20,7 +20,7 @@
     "test:worker": "vitest run --project worker",
     "typecheck:worker": "node scripts/worker-settings.mjs && tsc -p worker/tsconfig.json",
     "dev:worker": "npm run build && wrangler d1 migrations apply linglot-leads --local && wrangler dev",
-    "verify:filled": "node scripts/rehearse-filled.mjs verify"
+    "rehearse": "tsx scripts/rehearse.ts"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
@@ -36,7 +36,7 @@
     "@cloudflare/workers-types": "5.20261217.1",
     "@fontsource/be-vietnam-pro": "5.3.1",
     "@playwright/test": "1.66.1",
-    "@sveltia/cms": "5.11.0",
+    "@sveltia/cms": "5.21.1",
     "ajv": "8.20.0",
     "lucide-static": "1.94.0",
     "qrcode-generator": "2.0.4",

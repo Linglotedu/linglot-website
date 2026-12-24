@@ -1,180 +1,145 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
-import {
-  faqSchema, programmeSchema, quoteSchema, resultSchema, settingsSchema, statsSchema, teacherSchema,
-} from '../../src/content/schemas';
+import { contentEntries, contentProblems } from '../../scripts/check-claims';
+import { pageText, TEXT_IDS, VI_TEXT_IDS, viPageText } from '../../src/content/pages';
 import { published } from '../../src/content/query';
+import { faqSchema, quoteSchema, resultSchema, teacherSchema } from '../../src/content/schemas';
+import { getSettings } from '../../src/lib/settings';
+import { loadFaq, loadQuotes, loadResults, loadStats, loadTeachers } from '../content';
+import { settingsWith } from '../settings';
 
-const dir = (n: string) => join(process.cwd(), 'src/content', n);
-const yamlFile = (p: string) => parse(readFileSync(p, 'utf8'));
-const yamlDir = (n: string) =>
-  readdirSync(dir(n)).filter((f) => f.endsWith('.yaml')).map((f) => yamlFile(join(dir(n), f)));
-const mdDir = (n: string) =>
-  readdirSync(dir(n)).filter((f) => f.endsWith('.md')).map((f) => {
-    const raw = readFileSync(join(dir(n), f), 'utf8').replace(/\r\n/g, '\n');
-    const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/)!;
-    return { slug: f.replace(/\.md$/, ''), data: parse(m[1]), body: m[2] };
-  });
-
-describe('content passes the schemas (rules, not today\'s values: CONTENT-2-1)', () => {
+describe('the content files (rules, not today\'s values: CONTENT-2-1)', () => {
   // These tests run in `npm run verify` inside the deploy job, on content-only pushes too. They check
-  // rules every valid edit keeps, never today's counts, phone numbers or draft states: a pinned value
-  // would stop the deploy of an ordinary CMS edit (or a family's takedown), with no content-side fix.
-  // tests/unit/sample-edits.test.ts applies the edits AGENTS.md describes and runs this project.
-  it('settings', () => {
-    const s = settingsSchema.parse(yamlFile(join(dir('settings'), 'site.yaml')));
-    expect(s.phones.length, 'the first phone is the Call button').toBeGreaterThan(0);
+  // rules every valid edit keeps, never today's counts, phone numbers or names: a pinned value would
+  // stop the deploy of an ordinary CMS edit (or a family's takedown), with no content-side fix.
+  // tests/unit/sample-edits.test.ts applies the edits the staff guide describes and runs this project.
+  it.each([
+    ['results', loadResults],
+    ['teachers', loadTeachers],
+    ['parents\' words', loadQuotes],
+    ['questions', loadFaq],
+    ['totals', loadStats],
+    ['settings', getSettings],
+  ])('%s are in the shape the site reads', (_, load) => {
+    expect(load).not.toThrow();
   });
-  it('settings: fee terms are optional, one by one', () => {
-    const base = settingsSchema.parse(yamlFile(join(dir('settings'), 'site.yaml')));
-    const { fees: _omit, ...rest } = base;
-    expect(settingsSchema.parse(rest).fees).toEqual({});
-    const one = settingsSchema.parse({ ...rest, fees: { paymentModel: { vi: 'Đóng theo tháng' } } });
-    expect(one.fees.paymentModel?.vi).toBe('Đóng theo tháng');
-    expect(() => settingsSchema.parse({ ...rest, fees: { refund: { en: 'no vi' } } })).toThrow();
+
+  it.each(TEXT_IDS)('the texts of "%s" are complete', (id) => {
+    expect(() => pageText(id, 'vi')).not.toThrow();
   });
-  it('programmes: the four pages, each with a body', () => {
-    // The four programme pages are fixed in src/pages (AGENTS.md: never added or removed).
-    const items = mdDir('programmes');
-    expect(items.map((i) => i.slug).sort()).toEqual(['ielts', 'thi-chuyen-hsg-anh', 'tieng-anh-cambridge', 'toan']);
-    for (const i of items) {
-      expect(i.body.trim().length).toBeGreaterThan(0);
-      programmeSchema.parse(i.data);
-    }
+  it.each(VI_TEXT_IDS)('the texts of "%s" are complete', (id) => {
+    expect(() => viPageText(id)).not.toThrow();
   });
-  it('teachers', () => {
-    for (const i of mdDir('teachers')) expect(teacherSchema.safeParse(i.data).success, i.slug).toBe(true);
+
+  it('hold nothing the editor would refuse to save (public/admin/cms/rules.js)', () => {
+    expect(contentProblems()).toEqual([]);
   });
-  it('results', () => {
-    for (const f of readdirSync(dir('results')).filter((x) => x.endsWith('.yaml'))) {
-      expect(resultSchema.safeParse(yamlFile(join(dir('results'), f))).success, f).toBe(true);
-    }
-  });
-  it('faq', () => {
-    for (const f of readdirSync(dir('faq')).filter((x) => x.endsWith('.yaml'))) {
-      expect(faqSchema.safeParse(yamlFile(join(dir('faq'), f))).success, f).toBe(true);
-    }
-  });
-  it('every stats item has a non-empty period', () => {
-    const s = statsSchema.parse(yamlFile(join(dir('stats'), 'stats.yaml')));
-    expect(s.items.length).toBeGreaterThan(0);
-    for (const i of s.items) expect(i.period.length).toBeGreaterThan(0);
-  });
-  it('rejects a stat without a period', () => {
-    expect(() =>
-      statsSchema.parse({ items: [{ value: '1', label: { vi: 'x' }, period: '', subject: 'both' }] }),
-    ).toThrow();
+
+  it('are all files the site reads: a name ending in .yaml, in a folder it knows', () => {
+    const known = ['faq', 'pages', 'quotes', 'results', 'settings', 'teachers'];
+    const code = /^[a-z]+\.ts$/;
+    const stray = readdirSync('src/content', { recursive: true, withFileTypes: true })
+      .filter((f) => f.isFile())
+      .map((f) => `${f.parentPath}/${f.name}`.replaceAll('\\', '/').replace('src/content/', ''))
+      .filter((p) => !(p.endsWith('.yaml') && known.includes(p.split('/')[0]) && p.split('/').length === 2) && !code.test(p));
+    expect(stray).toEqual([]);
+    const pages = contentEntries().filter((e) => e.collection === 'pages').map((e) => e.slug);
+    expect(pages.sort()).toEqual([...TEXT_IDS, ...VI_TEXT_IDS].sort());
   });
 });
 
-describe('quotes (D-056)', () => {
-  const files = readdirSync(dir('quotes')).filter((x) => x.endsWith('.yaml'));
-  it('pass the schema, have consent, and name the child by first name', () => {
-    expect(files.length).toBeGreaterThan(0);
-    for (const f of files) {
-      const q = quoteSchema.parse(yamlFile(join(dir('quotes'), f)));
-      expect(q.consent, f).toBe(true);
-      // The child's first name, never a parent's surname: "Mẹ của …" or "Phụ huynh của …".
-      expect(q.who.vi, f).toMatch(/^(Mẹ|Bố|Phụ huynh) của /);
-    }
-  });
-  it('refuse a quote without consent flag, without Vietnamese text, or with a non-https link', () => {
-    const ok = { text: { vi: 'Cảm ơn thầy cô' }, who: { vi: 'Mẹ của An' }, consent: true, order: 1 };
-    expect(quoteSchema.safeParse(ok).success).toBe(true);
-    expect(quoteSchema.safeParse({ ...ok, consent: undefined }).success).toBe(false);
-    expect(quoteSchema.safeParse({ ...ok, text: { en: 'Thanks' } }).success).toBe(false);
-    expect(quoteSchema.safeParse({ ...ok, sourceUrl: 'javascript:alert(1)' }).success).toBe(false);
-    expect(quoteSchema.safeParse({ ...ok, result: 'IELTS 7.0', sourceUrl: 'https://www.facebook.com/x/posts/1' }).success).toBe(true);
-  });
-});
+const result = { student: 'A', exam: 'IELTS', overall: '8.0', date: '8/2026', consent: true };
+const quote = { vi: { order: 1, from: 'Mẹ', child: 'An', text: 'Cảm ơn thầy cô', consent: true } };
+const ok = (schema: { safeParse: (x: unknown) => { success: boolean } }, x: unknown) => schema.safeParse(x).success;
 
-describe('Cambridge results carry a level and no scale score (D-056)', () => {
-  it('every Cambridge result names its CEFR level in the Vietnamese label', () => {
-    for (const f of readdirSync(dir('results')).filter((x) => x.startsWith('cambridge-'))) {
-      const r = yamlFile(join(dir('results'), f));
-      expect(r.exam, f).toBe('cambridge');
-      expect(r.label.vi, f).toMatch(/\b(A2|B1|B2|C1|C2)\b/);
-      expect(r.overall, f).toBeUndefined();
-      expect(r.scores, f).toBeUndefined();
+describe('a family\'s consent (C5, D-030)', () => {
+  // The repository is public: a file with a name in it exists only once the family has agreed.
+  it('a result or a parent\'s words without it is refused', () => {
+    for (const consent of [false, undefined]) {
+      expect(ok(resultSchema, { ...result, consent })).toBe(false);
+      expect(ok(quoteSchema, { vi: { ...quote.vi, consent } })).toBe(false);
     }
+    expect(ok(resultSchema, result)).toBe(true);
+    expect(ok(quoteSchema, quote)).toBe(true);
   });
 });
 
 describe('links written into an href are https only (SEC-1, D-030)', () => {
-  const site = () => settingsSchema.parse(yamlFile(join(dir('settings'), 'site.yaml')));
-  const result = { student: 'A', exam: 'ielts', label: { vi: 'x' }, date: '2026-08', consent: true };
-  it.each([
-    'javascript:alert(document.domain)',
-    'JavaScript:alert(1)',
-    'data:text/html,<script>1</script>',
-    'http://www.facebook.com/linglotacademy',
-    'vbscript:x',
-    'https:/x',
-  ])('refuses %s in sourceUrl, messenger and facebook', (u) => {
-    expect(resultSchema.safeParse({ ...result, sourceUrl: u }).success).toBe(false);
-    expect(settingsSchema.safeParse({ ...site(), messenger: u }).success).toBe(false);
-    expect(settingsSchema.safeParse({ ...site(), facebook: u }).success).toBe(false);
+  it.each(['javascript:alert(document.domain)', 'JavaScript:alert(1)', 'data:text/html,<script>1</script>', 'http://www.facebook.com/linglotacademy', 'vbscript:x', 'https:/x'])('refuses %s', (u) => {
+    expect(ok(resultSchema, { ...result, sourceUrl: u })).toBe(false);
+    expect(ok(quoteSchema, { vi: { ...quote.vi, sourceUrl: u } })).toBe(false);
+    expect(() => settingsWith({ contact: { vi: { messenger: u } } })).toThrow(/messenger/);
+    expect(() => settingsWith({ contact: { vi: { facebook: u } } })).toThrow(/facebook/);
   });
   it('accepts an https link', () => {
-    expect(resultSchema.safeParse({ ...result, sourceUrl: 'https://www.facebook.com/linglotacademy/posts/pfbid1' }).success).toBe(true);
+    expect(ok(resultSchema, { ...result, sourceUrl: 'https://www.facebook.com/linglotacademy/posts/pfbid1' })).toBe(true);
   });
 });
 
-describe('a provincial HSG prize says "cấp tỉnh" (final review CONTENT-2-3)', () => {
-  // Only labels with the words "cấp tỉnh" are provincial prizes (isProvincial in src/lib/results.ts): a
-  // label written as the site shows it ("tỉnh Nghệ An") would silently land in the group of other prizes.
-  it('no HSG label names the province without "cấp tỉnh"', () => {
-    for (const f of readdirSync(dir('results')).filter((x) => x.endsWith('.yaml'))) {
-      const r = yamlFile(join(dir('results'), f));
-      if (!String(r.exam).startsWith('hsg')) continue;
-      const vi = String(r.label?.vi ?? '');
-      if (/tỉnh/i.test(vi)) expect(vi, `${f}: giải cấp tỉnh phải ghi đúng chữ "cấp tỉnh" trong tên kết quả`).toMatch(/cấp tỉnh/);
-    }
+describe('results', () => {
+  it.each([
+    ['HSG Toán', { prize: 'Giải Nhì', date: '12/2026' }],
+    ['HSG Tiếng Anh', { prize: 'Giải Ba', date: '12/2026' }],
+    ['IELTS', { overall: '7.5' }],
+    ['Cambridge', { level: 'C1 Advanced' }],
+    ['English Challenge', { season: 9, prize: 'Quán quân' }],
+    ['Thi chuyên', { name: 'Đỗ lớp 10 chuyên Toán' }],
+    ['Kỳ thi khác', { name: 'Giải Olympic' }],
+  ])('%s is refused without what gives it a name', (exam, needs) => {
+    const bare = { student: 'A', exam, date: '12/2026', consent: true };
+    expect(ok(resultSchema, { ...bare, ...needs })).toBe(true);
+    for (const k of Object.keys(needs).filter((x) => x !== 'date')) expect(ok(resultSchema, { ...bare, ...needs, [k]: undefined }), k).toBe(false);
+  });
+  it('an HSG prize needs its month: the site groups them by school year (D-058)', () => {
+    expect(ok(resultSchema, { ...result, exam: 'HSG Toán', prize: 'Giải Nhì', date: '2026' })).toBe(false);
+    expect(ok(resultSchema, { ...result, date: '2026' })).toBe(true);
+  });
+  // "8" would not count in the 8.0 total and would form its own band next to 8.0 (final review FE2-7).
+  it.each(['8', '8.3', '8,0', '10.0', ' 8.0'])('an IELTS overall is not written %s', (overall) => expect(ok(resultSchema, { ...result, overall })).toBe(false));
+  it.each(['8.0', '7.5', '9.0'])('an IELTS overall may be %s', (overall) => expect(ok(resultSchema, { ...result, overall })).toBe(true));
+});
+
+describe('a teacher', () => {
+  const vi = { order: 1, name: 'Trần Thị Mai' };
+  it('is not on the site until "Hiện trên website" is on', () => {
+    expect(teacherSchema.parse({ vi }).draft).toBe(true);
+    expect(teacherSchema.parse({ vi: { ...vi, shown: true } }).draft).toBe(false);
+  });
+  it('has the Vietnamese certificates on the English page until there are English ones; empty lines are dropped', () => {
+    const t = { vi: { ...vi, credentials: ['IELTS 8.5 (2024)', ' '] } };
+    expect(teacherSchema.parse(t).credentials).toEqual({ vi: ['IELTS 8.5 (2024)'], en: ['IELTS 8.5 (2024)'] });
+    expect(teacherSchema.parse({ ...t, en: { credentials: ['IELTS 8.5 in 2024'] } }).credentials.en).toEqual(['IELTS 8.5 in 2024']);
   });
 });
 
-describe('an IELTS overall is written with its decimal (final review FE2-7)', () => {
-  const r = { student: 'A', exam: 'ielts', label: { vi: 'IELTS' }, date: '2026-08', consent: true };
-  it.each(['8.0', '7.5', '9.0'])('accepts %s', (o) => expect(resultSchema.safeParse({ ...r, overall: o }).success).toBe(true));
-  // "8" would not count in the 8.0 total and would form its own band next to 8.0.
-  it.each(['8', '8.3', '8,0', '10.0', ' 8.0'])('refuses %s', (o) => expect(resultSchema.safeParse({ ...r, overall: o }).success).toBe(false));
+describe('a question or a parent\'s words with no English', () => {
+  it('has none, so the English site leaves it out', () => {
+    expect(quoteSchema.parse(quote).text.en).toBeUndefined();
+    expect(quoteSchema.parse({ ...quote, en: { text: ' ' } }).text.en).toBeUndefined();
+    const q = faqSchema.parse({ vi: { order: 1, q: 'Hỏi?', a: 'Đáp.' }, en: { order: 1 } });
+    expect([q.q.en, q.a.en, q.pages]).toEqual([undefined, undefined, []]);
+  });
+  it('names the child, never the parent (D-056)', () => {
+    expect(quoteSchema.parse(quote).who).toEqual({ vi: 'Mẹ của An', en: 'An’s mother' });
+    expect(quoteSchema.parse({ vi: { ...quote.vi, from: 'Phụ huynh' } }).who.en).toBe('An’s parent');
+  });
 });
 
-describe('Markdown bodies carry no raw HTML (SEC-1, D-030)', () => {
-  // Astro passes raw HTML in Markdown through to the page, so a <script> or an on…= attribute in a
-  // programme or teacher body would run on linglot.vn from a content-only edit that deploys unreviewed.
-  for (const n of ['programmes', 'teachers']) {
-    it(n, () => {
-      for (const i of mdDir(n)) {
-        const fields = [i.body, typeof i.data.bodyEn === 'string' ? i.data.bodyEn : ''];
-        for (const f of fields) expect(f, `${n}/${i.slug}`).not.toMatch(/<\/?[a-z!?][^>]*>|<[a-z]/i);
-      }
-    });
-  }
-});
-
-describe('result files exist only with consent (C5, D-030)', () => {
-  it('no result file in the public repository has consent: false', () => {
-    for (const f of readdirSync(dir('results')).filter((x) => x.endsWith('.yaml'))) {
-      expect(yamlFile(join(dir('results'), f)).consent, `${f}: chưa có đồng ý thì chưa tạo tệp`).toBe(true);
-    }
+describe('settings', () => {
+  it('need one phone number: it is the "Gọi" button', () => {
+    expect(settingsWith({ contact: { vi: { phones: ['096 170 44 35', ''] } } }).phones).toEqual(['096 170 44 35']);
+    expect(() => settingsWith({ contact: { vi: { phones: [''] } } })).toThrow(/số điện thoại/);
+  });
+  it('leave out what the centre has not filled in', () => {
+    const s = settingsWith();
+    expect([s.email, s.company.name, s.founder.name.vi, s.lesson.minutes, s.fees.payment.vi]).toEqual(['', '', '', '', '']);
+    expect(s.founder.repliesOnZalo).toBe(false);
   });
 });
 
 describe('published()', () => {
-  const base = {
-    student: 'A', exam: 'ielts', label: { vi: 'x' }, date: '2026-08', featured: false,
-  } as const;
-  it('drops results without consent', () => {
-    const rows = [
-      { data: resultSchema.parse({ ...base, consent: true }) },
-      { data: resultSchema.parse({ ...base, student: 'B', consent: false }) },
-    ];
-    expect(published(rows).map((r) => r.data.student)).toEqual(['A']);
-  });
-  it('drops drafts', () => {
-    expect(published([{ data: { draft: true } }, { data: { draft: false } }])).toHaveLength(1);
+  it('drops drafts and what has no consent', () => {
+    const rows = [{ data: { draft: true } }, { data: { draft: false } }, { data: { consent: false } }, { data: { consent: true } }];
+    expect(published(rows)).toEqual([rows[1], rows[3]]);
   });
 });

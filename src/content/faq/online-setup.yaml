@@ -1,8 +1,8 @@
-q:
-  vi: "Học online cần chuẩn bị gì?"
-  en: "What does my child need for online lessons?"
-a:
-  vi: "Máy tính hoặc máy tính bảng có camera, tai nghe có mic và wifi ổn định. Điện thoại cũng dùng được. Linglot gửi link vào lớp trước buổi học. Học qua Zoom không cần tạo tài khoản."
-  en: "A computer or tablet with a camera, a headset with a microphone and steady wifi. A phone also works. We send the class link before each lesson. No account is needed for Zoom."
-order: 8
-pages: ["faq"]
+vi:
+  order: 8
+  q: Học online cần chuẩn bị gì?
+  a: Máy tính hoặc máy tính bảng có camera, tai nghe có mic và wifi ổn định. Điện thoại cũng dùng được. Linglot gửi link vào lớp trước buổi học. Học qua Zoom không cần tạo tài khoản.
+en:
+  order: 8
+  q: What does my child need for online lessons?
+  a: A computer or tablet with a camera, a headset with a microphone and steady wifi. A phone also works. We send the class link before each lesson. No account is needed for Zoom.

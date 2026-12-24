@@ -5,18 +5,21 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
+import { paragraphs } from '../content/fields';
+import { viPageText } from '../content/pages';
 
+const page = viPageText('faq');
 const faq = await getCollection('faq');
 ---
 <Base
   lang="vi"
   pageId="faq"
-  title="Câu hỏi thường gặp"
-  description="Câu hỏi thường gặp về kiểm tra trình độ, học thử, sĩ số, lịch học, địa chỉ, học online, học phí và học bù tại Linglot Academy."
+  title={page.title}
+  description={page.description}
 >
   <PageHero lang="vi" eyebrow="Linglot Academy" note={false}>
-    <Fragment slot="title">Câu hỏi thường gặp</Fragment>
-    <Fragment slot="lead"><p>Bố mẹ có câu hỏi khác, nhắn Zalo cho Linglot.</p></Fragment>
+    <Fragment slot="title">{page.h1}</Fragment>
+    <Fragment slot="lead">{paragraphs(page.lead).map((x) => <p>{x}</p>)}</Fragment>
   </PageHero>
   <section class="section section--paper">
     <div class="container"><div class="narrow"><Faq lang="vi" items={faq} title={false} /></div></div>

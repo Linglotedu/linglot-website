@@ -9,6 +9,7 @@
  * result is inside the first phone screen (critique item 12).
  */
 import Icon from './Icon.astro';
+import { pageText } from '../content/pages';
 import { t } from '../i18n/ui';
 import type { Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
@@ -41,8 +42,8 @@ interface Props {
 }
 
 const { lang, eyebrow, formHref = '#dang-ky', actions = true, tone = 'white', size = 'normal', tight = false, asideDesktopOnly = false } = Astro.props;
-const primary = Astro.props.primary ?? t(lang, 'cta.levelCheck');
-const showNote = (Astro.props.note ?? true) && primary === t(lang, 'cta.levelCheck');
+const { button, buttonNote } = pageText('signup', lang);
+const { primary = button, note = primary === button } = Astro.props;
 const s = await getSettings();
 const hasAside = Astro.slots.has('aside');
 const hasProof = Astro.slots.has('proof');
@@ -61,7 +62,7 @@ const hasProof = Astro.slots.has('proof');
               <Icon name="message-circle" size={20} />{t(lang, 'contact.zalo')}
             </a>
           </div>
-          {showNote && <p class="note"><Icon name="check" size={18} />{t(lang, 'cta.levelCheckNote')}</p>}
+          {note && buttonNote && <p class="note"><Icon name="check" size={18} />{buttonNote}</p>}
         </>
       )}
     </div>

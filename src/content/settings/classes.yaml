@@ -1,0 +1,22 @@
+vi:
+  formats: Kèm 1:1, nhóm 3–5 hoặc lớp 10–25 học sinh.
+  minutes: '120'
+  perWeek: 1–2
+  hours: Giờ học xếp theo lịch của con, thường 14h–22h.
+  notes:
+    - Buổi học online được ghi hình để con xem lại.
+  missed: Linglot xếp buổi kèm riêng để con học bù.
+  feeIntro: Học phí tính theo chương trình và hình thức lớp. Bố mẹ nhắn Zalo, Linglot gửi thông tin học phí trong ngày.
+  payment: Theo khóa, mỗi khóa 20 buổi.
+  refund: Học phí đã đóng không hoàn lại.
+  free: Kiểm tra trình độ và một buổi học thử.
+en:
+  formats: One-to-one, small groups of 3–5, or classes of 10–25.
+  hours: Times are set around your child’s school timetable, usually 2pm–10pm.
+  notes:
+    - Online lessons are recorded so your child can watch them again.
+  missed: We arrange a one-to-one lesson so your child can catch up.
+  feeIntro: Fees depend on the programme and class size. Message us on Zalo and we will send you the details the same day.
+  payment: Per course of 20 lessons.
+  refund: Fees paid are non-refundable.
+  free: The placement test and one trial lesson.

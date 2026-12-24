@@ -18,7 +18,7 @@
   "routes": [{ "pattern": "linglot.vn", "custom_domain": true }],
   // Preview versions of a branch, uploaded only by a manual, approved run (.github/workflows/deploy.yml).
   "preview_urls": true,
-  // Writes worker/generated/settings.json (Zalo and phone numbers) from src/content/settings/site.yaml.
+  // Writes worker/generated/settings.json (Zalo and phone numbers) from src/content/settings/contact.yaml.
   "build": { "command": "node scripts/worker-settings.mjs" },
   "assets": {
     "directory": "./dist",

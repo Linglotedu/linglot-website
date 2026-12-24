@@ -1,15 +1,16 @@
 ---
 /**
  * How fees work (spec §8.6, critique item 10). Fees are not published, so this opens with the
- * shared fee sentence (src/lib/fees.ts: what a fee depends on, how to get it the same day), then
- * the fee terms the centre has filled in under `settings.fees` (each shown only once filled).
+ * centre's sentence on what a fee depends on and how to ask, then the fee terms it has filled in
+ * (both under "Lịch học và học phí" in the CMS; each term is shown only once filled).
  * `omit` leaves out the terms the page states elsewhere. No figures, ever.
  */
 import Icon from './Icon.astro';
 import type { Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { zaloHref } from '../lib/contact';
-import { FEE_INTRO, feeTerms, type FeeTermKey } from '../lib/fees';
+import { feeTerms, type FeeTermKey } from '../lib/fees';
+import { pageText } from '../content/pages';
 
 interface Props {
   lang: Lang;
@@ -24,8 +25,8 @@ const s = await getSettings();
 const terms = feeTerms(s, lang, omit);
 ---
 <div class="fees" id={id}>
-  <H class="title">{vi ? 'Học phí' : 'Fees'}</H>
-  <p class="intro" data-fee-intro>{FEE_INTRO[lang]}</p>
+  <H class="title">{pageText('headings', lang).fees}</H>
+  <p class="intro" data-fee-intro>{s.fees.intro[lang]}</p>
   {terms.length > 0 && (
     <dl class="terms">
       {terms.map((x) => <div data-fee-term><dt>{x.label}</dt><dd>{x.text}</dd></div>)}

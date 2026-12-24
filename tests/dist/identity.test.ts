@@ -7,24 +7,25 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadSettings } from '../settings';
 import { describe, expect, it } from 'vitest';
 import { routes } from '../../src/i18n/routes';
 import { formatPhone, telHref, zaloHref } from '../../src/lib/contact';
 import { companyParts, founderAndTeachers, founderOf, inPersonPlace, legalRows, mapsHref, offlineHoursOf, replierOf } from '../../src/lib/identity';
 import { teacherPath } from '../../src/i18n/routes';
+import { pageText } from '../../src/content/pages';
+import { getSettings } from '../../src/lib/settings';
+import { decode, DIST, flat, ownText } from '../built';
 import { loadTeachers } from '../content';
 
-const DIST = join(process.cwd(), 'dist');
 const fileFor = (path: string) => (path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`));
 const html = (path: string) => readFileSync(fileFor(path), 'utf8');
-const decode = (s: string) =>
-  s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'");
 const text = (h: string) =>
-  decode(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\u2060/g, '').replace(/\s+/g, ' ');
+  flat(decode(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')));
+/** The same without the texts from the editor, which may say what they like about hours. */
+const own = (h: string) => ownText(h.replace(/<head[\s\S]*?<\/head>/i, ''));
 const part = (h: string, re: RegExp) => h.match(re)?.[0] ?? '';
 
-const site = loadSettings();
+const site = getSettings();
 const zaloLink = zaloHref(site.zalo);
 const all = Object.values(routes).flatMap((r) => [r.vi, r.en]).filter((p): p is string => !!p);
 const unique = [...new Set(all)];
@@ -51,8 +52,7 @@ describe('desktop Zalo QR (item 19)', () => {
       expect(part(hero, /<div[^>]*data-hero-aside[\s\S]*$/)).toContain(`data-qr="${zaloLink}"`);
       expect(h.match(/data-qr=/g)).toHaveLength(1);
     }
-    expect(text(html(routes.contact.vi))).toContain('Để lại số điện thoại');
-    expect(text(html(routes.contact.en!))).toContain('Leave your number');
+    for (const lang of ['vi', 'en'] as const) expect(text(html(routes.contact[lang]!))).toContain(flat(pageText('contact', lang).formTitle));
   });
 });
 
@@ -95,7 +95,7 @@ describe('where Linglot is (item 2)', () => {
     }
     const hours = offlineHoursOf(site, 'vi');
     expect(text(part(html(routes.contact.vi), /<li class="way-place[\s\S]*?<\/li>/))).toContain(
-      `Lớp học trực tiếp ${inPersonPlace(site, 'vi').text} ${hours ? `Giờ mở cửa: ${hours} ` : ''}${mapsHref(site) ? 'Xem trên Google Maps ' : ''}Nhắn Zalo để hỏi lịch lớp trực tiếp.`,
+      `Lớp học trực tiếp ${inPersonPlace(site, 'vi').text} ${hours ? `Giờ mở cửa: ${hours} ` : ''}${mapsHref(site) ? 'Xem trên Google Maps ' : ''}${pageText('contact', 'vi').placeNote}`.trim(),
     );
   });
 
@@ -136,9 +136,9 @@ describe('where Linglot is (item 2)', () => {
   });
 
   it('shows the founder with her own profile once founder.teacher names a published one, and lists her once (D-038)', () => {
-    // `npm run verify:filled` publishes a founder profile with a photo (D-047), so this branch is built
+    // `npm run rehearse full` publishes a founder profile with a photo (D-047), so this branch is built
     // and checked before the real one goes live.
-    if (process.env.LINGLOT_FILLED === '1') expect(founderAndTeachers(site, loadTeachers(), 'vi').profile?.data.photo).toBeTruthy();
+    if (process.env.REHEARSAL === 'full') expect(founderAndTeachers(site, loadTeachers(), 'vi').profile?.data.photo).toBeTruthy();
     for (const lang of ['vi', 'en'] as const) {
       const { founder, profile } = founderAndTeachers(site, loadTeachers(), lang);
       for (const p of [routes.teachers[lang]!, routes.about[lang]!]) {
@@ -189,25 +189,25 @@ describe('where Linglot is (item 2)', () => {
 describe('level-check note and reply time (items 7, 21)', () => {
   const quiet = [routes.results.vi, routes.results.en!, routes.contact.vi, routes.contact.en!, routes.faq.vi, routes.about.vi, routes.about.en!];
 
-  it('ties the Zalo report note to the level-check button, and leaves it out where "kết quả" means exam results', () => {
+  it('writes the note "Miễn phí · 60 phút" only under the sign-up button of a hero, and not on the pages about something else', () => {
     for (const p of unique) {
       const hero = part(html(p), /<section[^>]*data-hero[\s\S]*?<\/section>/);
       if (!hero) continue;
-      const t = text(hero);
-      if (quiet.includes(p)) expect(t, p).not.toMatch(/gửi qua Zalo|sent on Zalo/);
-      else if (/Đăng ký kiểm tra trình độ|Book a placement test/.test(t))
-        expect(t, p).toMatch(/Miễn phí · 60 phút|Free · 60 minutes/);
+      const { button, buttonNote } = pageText('signup', p.startsWith('/en') ? 'en' : 'vi');
+      const note = text(part(hero, /<p class="note"[\s\S]*?<\/p>/));
+      if (quiet.includes(p) || !buttonNote) expect(note, p).toBe('');
+      else if (text(hero).includes(flat(button))) expect(note, p).toBe(flat(buttonNote));
       // The reply time belongs to the contact pages and the form button (item 21).
-      if (!contact.includes(p)) expect(t, p).not.toMatch(/1–2 giờ|1–2 hours/);
+      if (!contact.includes(p)) expect(own(hero), p).not.toMatch(/1–2 giờ|1–2 hours/);
     }
   });
 
   it('keeps the reply time out of the header and footer, and says "(Vietnam time)" only on /en/contact', () => {
     for (const p of unique) {
       const h = html(p);
-      expect(text(part(h, /<header[\s\S]*?<\/header>/)), p).not.toMatch(/1–2 giờ|1–2 hours/);
-      expect(text(part(h, /<footer[\s\S]*?<\/footer>/)), p).not.toMatch(/1–2 giờ|1–2 hours/);
-      if (p !== routes.contact.en) expect(text(h), p).not.toContain('Vietnam time');
+      expect(own(part(h, /<header[\s\S]*?<\/header>/)), p).not.toMatch(/1–2 giờ|1–2 hours/);
+      expect(own(part(h, /<footer[\s\S]*?<\/footer>/)), p).not.toMatch(/1–2 giờ|1–2 hours/);
+      if (p !== routes.contact.en) expect(own(h), p).not.toContain('Vietnam time');
     }
     expect(text(html(routes.contact.en!))).toContain('(Vietnam time)');
   });

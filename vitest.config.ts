@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { writeWorkerSettings } from './scripts/worker-settings.mjs';
 
-// The Worker imports worker/generated/settings.json, made from src/content/settings/site.yaml.
+// The Worker imports worker/generated/settings.json, made from src/content/settings/contact.yaml.
 writeWorkerSettings();
 
 export default defineConfig({

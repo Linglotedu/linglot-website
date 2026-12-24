@@ -19,15 +19,13 @@ interface Props {
   lang: Lang;
   /** Which page or section the form is on, stored with the lead (e.g. "home", "contact"). */
   source: string;
-  title?: string;
-  intro?: string;
+  title: string;
+  intro: string;
   /** The "talk now" column with Zalo, call and the desktop QR. Off where the page already has them (/lien-he). */
   aside?: boolean;
 }
 
-const { lang, source, aside = true } = Astro.props;
-const title = Astro.props.title ?? t(lang, 'form.title');
-const intro = Astro.props.intro ?? t(lang, 'form.intro');
+const { lang, source, title, intro, aside = true } = Astro.props;
 const s = await getSettings();
 const replier = replierOf(s, lang);
 const privacy = (lang === 'en' ? routes.privacy.en : undefined) ?? routes.privacy.vi;
@@ -129,7 +127,7 @@ ph.addEventListener('input',function(){if(!er.hidden&&ok(ph.value))show(false)})
         <Icon name="send" />
         {t(lang, 'form.submit')}
       </button>
-      <p class="reply"><Icon name="clock" size={18} />{s.replyPromise[lang] || s.replyPromise.vi}</p>
+      <p class="reply"><Icon name="clock" size={18} />{t(lang, 'reply.promise')}</p>
     </form>
     <script is:inline set:html={formScript} />
   </div>

@@ -7,11 +7,13 @@
  * simply show every goal.
  */
 import Icon from './Icon.astro';
+import { pageText } from '../content/pages';
 import { routes, type Lang, type PageId } from '../i18n/routes';
-import { t, type UiKey } from '../i18n/ui';
+import { t } from '../i18n/ui';
 
 interface Goal {
-  key: UiKey;
+  /** Its text on the home page (pages/home.yaml). */
+  key: 'english' | 'exams' | 'ielts' | 'maths' | 'unsure';
   /** A page id, or 'form' for the consultation form. */
   to: PageId | 'form';
   subject: 'english' | 'maths' | 'any';
@@ -27,17 +29,18 @@ interface Props {
 }
 
 const defaults: Goal[] = [
-  { key: 'chooser.goal.english', to: 'english', subject: 'english', grades: [6, 12] },
-  { key: 'chooser.goal.exams', to: 'english-exams', subject: 'english', grades: [8, 12] },
-  { key: 'chooser.goal.ielts', to: 'ielts', subject: 'english', grades: [8, 12] },
-  { key: 'chooser.goal.maths', to: 'maths', subject: 'maths', grades: [6, 12] },
-  { key: 'chooser.goal.unsure', to: 'form', subject: 'any', grades: [6, 12] },
+  { key: 'english', to: 'english', subject: 'english', grades: [6, 12] },
+  { key: 'exams', to: 'english-exams', subject: 'english', grades: [8, 12] },
+  { key: 'ielts', to: 'ielts', subject: 'english', grades: [8, 12] },
+  { key: 'maths', to: 'maths', subject: 'maths', grades: [6, 12] },
+  { key: 'unsure', to: 'form', subject: 'any', grades: [6, 12] },
 ];
 
 const { lang, goals = defaults } = Astro.props;
 const contact = (lang === 'en' ? routes.contact.en : undefined) ?? routes.contact.vi;
 const formHref = Astro.props.formHref ?? `${contact}#dang-ky`;
 const href = (to: Goal['to']) => (to === 'form' ? formHref : (lang === 'en' ? routes[to].en : undefined) ?? routes[to].vi);
+const text = pageText('home', lang).goals;
 const grades = [6, 7, 8, 9, 10, 11, 12];
 const fits = (g: Goal) => grades.filter((n) => n >= g.grades[0] && n <= g.grades[1]).map((n) => `g${n}`).join(' ');
 const uid = `ch-${Math.random().toString(36).slice(2, 7)}`;
@@ -62,7 +65,7 @@ const uid = `ch-${Math.random().toString(36).slice(2, 7)}`;
         {goals.map((g) => (
           <li class:list={['goal', g.subject, fits(g)]}>
             <a href={href(g.to)}>
-              <span>{t(lang, g.key)}</span>
+              <span>{text[g.key]}</span>
               <Icon name="arrow-right" size={18} />
             </a>
           </li>

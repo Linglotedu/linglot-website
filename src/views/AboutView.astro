@@ -6,11 +6,11 @@ import PageHero from '../components/PageHero.astro';
 import FormSection from '../components/FormSection.astro';
 import ProofStrip from '../components/ProofStrip.astro';
 import type { Lang } from '../i18n/routes';
+import { paragraphs } from '../content/fields';
+import { pageText } from '../content/pages';
 import { getSettings } from '../lib/settings';
 import FounderBlock from '../components/FounderBlock.astro';
-import { founderAndTeachers, inPersonPlace, placeInSentence } from '../lib/identity';
-import { published } from '../content/query';
-import { classSizeFact, commonGroupSize } from '../lib/classes';
+import { founderAndTeachers, withAddress } from '../lib/identity';
 import ProgrammeList from '../components/ProgrammeList.astro';
 
 interface Props {
@@ -19,63 +19,31 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
+const page = pageText('about', lang);
 const s = await getSettings();
-const c = s.company;
+const { founded } = s.company;
 const { founder, profile } = founderAndTeachers(s, await getCollection('teachers'), lang);
-// Class sizes come from the programmes' "Số học sinh mỗi lớp" or, while none states one, from the
-// class formats in src/lib/classes.ts; never written here (D-043, D-053).
-const programmes = published(await getCollection('programmes')).map((p) => p.data);
-const commonSize = commonGroupSize(programmes);
-const mathsSize = programmes.find((p) => p.subject === 'maths')?.groupSize?.trim();
-const sizeFact = classSizeFact(programmes, lang);
-const place = inPersonPlace(s, lang);
-const where = vi ? `trực tiếp tại ${placeInSentence(place.text)}` : `in person ${place.street ? 'at' : 'in'} ${place.text}`;
-// The hero's right column (critique item 6): the founder once she agrees to be named, otherwise
-// the facts below once one is known, otherwise the programmes.
-const facts = [
-  ...(commonSize
-    ? [{ k: vi ? 'Sĩ số' : 'Class size', v: vi ? `${commonSize} học sinh mỗi lớp` : `${commonSize} students per class` }]
-    : mathsSize
-      ? [{ k: vi ? 'Lớp Toán' : 'Maths', v: vi ? `${mathsSize} học sinh mỗi lớp` : `${mathsSize} students per class` }]
-      : []),
-  ...(c.founded ? [{ k: vi ? 'Thành lập' : 'Founded', v: c.founded }] : []),
-];
-
-const ways = vi
-  ? [
-      { h: 'Xếp lớp', p: 'Học sinh làm bài kiểm tra trình độ trước khi vào lớp. Tiếng Anh xếp theo trình độ, Toán xếp theo khối lớp và kết quả kiểm tra.' },
-      { h: 'Hình thức lớp', p: sizeFact },
-      { h: 'Nhận xét', p: 'Sau mỗi buổi, thầy cô gửi nhận xét vào nhóm Zalo. Hằng tuần, Linglot cập nhật tình hình học tập của con cho bố mẹ.' },
-      { h: 'Nghỉ học', p: 'Linglot xếp buổi kèm riêng để con học bù. Buổi học online được ghi hình để con xem lại.' },
-    ]
-  : [
-      { h: 'Placement', p: 'Every student takes a placement test before joining. English classes are set by level, Maths classes by school grade and test result.' },
-      { h: 'Class size', p: sizeFact },
-      { h: 'Feedback', p: 'The teacher posts feedback on Zalo after every lesson, and you get a progress update each week.' },
-      { h: 'Missed lessons', p: 'We arrange a one-to-one lesson so your child can catch up. Online lessons are recorded and can be watched again.' },
-    ];
+// How classes are run, in the page's own words; the class formats come from the settings and stand second.
+const [first, ...rest] = page.ways;
+const ways = [first, { h: vi ? 'Hình thức lớp' : 'Class size', p: s.formats[lang] }, ...rest];
 ---
 <Base
   lang={lang}
   pageId="about"
-  title={vi ? 'Giới thiệu Linglot Academy' : 'About Linglot Academy'}
-  description={vi
-    ? 'Linglot Academy dạy Tiếng Anh và Toán cho học sinh lớp 6–12, online qua Zoom, Google Meet và trực tiếp tại Vinh. Cách xếp lớp, hình thức lớp và nhận xét sau buổi học.'
-    : 'Linglot Academy teaches English and Maths to grades 6–12, online on Zoom or Google Meet and in person in Vinh. Placement, class sizes and feedback.'}
+  title={page.title}
+  description={page.description}
 >
   <PageHero lang={lang} eyebrow="Linglot Academy" note={false}>
-    <Fragment slot="title">{vi ? 'Giới thiệu Linglot Academy' : 'About Linglot Academy'}</Fragment>
-    <Fragment slot="lead">
-      <p>{vi
-        ? `Linglot Academy dạy Tiếng Anh và Toán cho học sinh lớp 6–12, online qua Zoom, Google Meet và ${where}.`
-        : `Linglot Academy teaches English and Maths to grades 6–12, online on Zoom or Google Meet and ${where}.`}</p>
-    </Fragment>
+    <Fragment slot="title">{page.h1}</Fragment>
+    <Fragment slot="lead">{paragraphs(withAddress(page.lead, s, lang)).map((x) => <p>{x}</p>)}</Fragment>
+    {/* The right column (critique item 6): the founder once she agrees to be named, otherwise the
+        year the centre was founded once it is filled in, otherwise the programmes. */}
     {founder ? (
       <FounderBlock slot="aside" lang={lang} founder={founder} profile={profile} inHero />
-    ) : facts.length > 0 ? (
+    ) : founded ? (
       <div slot="aside" class="facts-card">
         <dl class="facts">
-          {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+          <div><dt>{vi ? 'Thành lập' : 'Founded'}</dt><dd>{founded}</dd></div>
         </dl>
       </div>
     ) : (
@@ -87,7 +55,7 @@ const ways = vi
 
   <section class="section">
     <div class="container">
-      <div class="section-head"><h2>{vi ? 'Học tại Linglot' : 'Studying at Linglot'}</h2></div>
+      <div class="section-head"><h2>{page.waysTitle}</h2></div>
       <ul class="ways">
         {ways.map((w) => <li><strong>{w.h}.</strong> {w.p}</li>)}
       </ul>

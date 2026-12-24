@@ -1,10 +1,11 @@
-text:
-  vi: "… Gia đình và cháu xin cảm ơn quý Thầy, Cô đã nhiệt tình giảng dạy và hỗ trợ cháu trong thời gian vừa qua."
-  en: "… Our family thanks the teachers for their dedicated teaching and support."
-who:
-  vi: Phụ huynh của Mai Chi
-  en: Mai Chi’s parent
-result: IELTS
-sourceUrl: https://www.facebook.com/ha.nguyenthu.35912/posts/pfbid02RbQhUYsuY69FowkgXJxyShJnnHcrDQqoYBfMbr38cmi6dxFBbetThPVqvVsAgrE8l
-consent: true
-order: 3
+vi:
+  order: 3
+  from: Phụ huynh
+  child: Mai Chi
+  text: … Gia đình và cháu xin cảm ơn quý Thầy, Cô đã nhiệt tình giảng dạy và hỗ trợ cháu trong thời gian vừa qua.
+  result: IELTS
+  sourceUrl: https://www.facebook.com/ha.nguyenthu.35912/posts/pfbid02RbQhUYsuY69FowkgXJxyShJnnHcrDQqoYBfMbr38cmi6dxFBbetThPVqvVsAgrE8l
+  consent: true
+en:
+  order: 3
+  text: … Our family thanks the teachers for their dedicated teaching and support.

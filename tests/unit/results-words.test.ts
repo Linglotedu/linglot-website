@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bindItems, cambridgeLevel, EXAMS, examShort, figureOf, groupTile, groupTitle, inPeriodVi, kickerOf, levelRank, prizeNoun, prizeShort, resultsOfTeacher, whenOf } from '../../src/lib/results';
+import { bindItems, cambridgeLevel, EXAMS, examShort, figureOf, groupTile, groupTitle, inPeriodVi, kickerOf, levelRank, prizeNoun, prizeShort, resultLabel, resultsOfTeacher, whenOf } from '../../src/lib/results';
 
 const toan = { exam: 'hsg-toan', date: '2026-12', prize: 'Giải Nhì', label: { vi: 'HSG Toán cấp tỉnh, Giải Nhì', en: 'Provincial Maths competition, second prize' } };
 const ielts = { exam: 'ielts', date: '2026-08-08', overall: '8.0', label: { vi: 'IELTS 8.0', en: 'IELTS 8.0' } };
@@ -38,6 +38,20 @@ describe('result wording', () => {
     // One prize in a new year's group (final review FE-5).
     expect(prizeNoun('hsg-toan', 'en', 1)).toBe('Nghệ An provincial Maths prize');
     expect(prizeNoun('hsg-toan', 'vi', 1)).toBe('giải HSG Toán tỉnh Nghệ An');
+  });
+});
+
+describe('the name of a result, written from its fields (D-060)', () => {
+  it.each([
+    [{ exam: 'hsg-toan', prize: 'Giải Nhì' }, 'HSG Toán cấp tỉnh, Giải Nhì', 'Provincial Maths competition, second prize'],
+    [{ exam: 'hsg-anh', prize: 'Giải Khuyến khích' }, 'HSG Tiếng Anh cấp tỉnh, Giải Khuyến khích', 'Provincial English competition, honourable mention'],
+    [{ exam: 'ielts', overall: '7.5' }, 'IELTS 7.5', 'IELTS 7.5'],
+    [{ exam: 'cambridge', level: 'C1 Advanced' }, 'Cambridge C1 Advanced', 'Cambridge C1 Advanced'],
+    [{ exam: 'english-challenge', season: 9, prize: 'Quán quân' }, 'English Challenge mùa 9 · Nghệ An, Quán quân', 'English Challenge season 9 · Nghệ An, champion'],
+    [{ exam: 'chuyen', name: 'Đỗ lớp 10 chuyên Toán', nameEn: 'Admitted to a specialised Maths class' }, 'Đỗ lớp 10 chuyên Toán', 'Admitted to a specialised Maths class'],
+    [{ exam: 'other', name: 'Giải Olympic' }, 'Giải Olympic', undefined],
+  ] as const)('%o', (r, vi, en) => {
+    expect(resultLabel(r)).toEqual({ vi, en });
   });
 });
 

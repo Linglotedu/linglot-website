@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
+import { forms } from '../cms';
 
 const deployText = readFileSync('.github/workflows/deploy.yml', 'utf8');
 const deploy = parse(deployText);
@@ -49,12 +50,19 @@ describe('deploy workflow', () => {
     const re = new RegExp(step.env!.CONTENT_PATHS);
     it.each([
       'src/content/results/hsg-toan-nguyen-van-a.yaml',
-      'src/content/teachers/co-ha.md',
-      'src/content/settings/site.yaml',
+      'src/content/teachers/co-ha.yaml',
+      'src/content/quotes/mai-chi.yaml',
+      'src/content/settings/contact.yaml',
+      'src/content/pages/home.yaml',
       'src/assets/uploads/anh-lop.webp',
       'docs/huong-dan/sua-noi-dung.md',
       'AGENTS.md',
     ])('treats %s as content', (p) => expect(re.test(p)).toBe(true));
+    it('treats every file the editor can save as content, so no save waits for an approval (D-060)', () => {
+      const saved = forms.map((f) => (/\.yaml$/.test(f.path) ? f.path : `${f.path}/a-new-one.yaml`));
+      expect(saved.length).toBeGreaterThan(20);
+      expect(saved.filter((p) => !re.test(p))).toEqual([]);
+    });
     it.each([
       'src/content/totals.ts',
       'src/content/schemas.ts',
@@ -67,7 +75,8 @@ describe('deploy workflow', () => {
       'src/pages/index.astro',
       'wrangler.jsonc',
       'src/content/results/../../../worker/x.yaml',
-      'src/content/junk/x.md',
+      'src/content/junk/x.yaml',
+      'src/content/faq/x.md',
       // Only raster images deploy unreviewed: an SVG can carry script (final review SEC2-1).
       'src/assets/uploads/anh.svg',
       'src/assets/uploads/anh.svgz',

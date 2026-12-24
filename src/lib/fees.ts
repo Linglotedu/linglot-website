@@ -1,22 +1,12 @@
 /**
- * How fees are explained, in one place (spec §8.6, critique item 10). Every block that talks
- * about fees (the fee explainer on the programme pages and /lich-hoc, and the home "Học phí" cell)
- * opens with `FEE_INTRO`, then lists the fee terms the centre has filled in under `settings.fees`.
- * What a fee depends on follows the centre's own table: the programme and the class format (D-057).
- * The FAQ fee answer is content: it starts the same way today, but the centre may reword it. An
- * empty term is not shown; English shows only terms written in English. No figures, ever.
+ * The fee terms the centre has filled in under "Lịch học và học phí", in one place (spec §8.6,
+ * critique item 10). Every block that talks about fees (the fee explainer on the programme pages and
+ * /lich-hoc, and the home "Học phí" cell) opens with `settings.fees.intro`, then lists these. The FAQ
+ * fee answer is a question of its own, which the centre may word as it likes. An empty term is not
+ * shown; English shows only terms written in English. No figures, ever.
  */
+import type { Settings } from '../content/settings';
 import type { Lang } from '../i18n/routes';
-
-type Text = { vi: string; en?: string };
-export interface FeeSettings {
-  fees: { paymentModel?: Text; makeup?: Text; refund?: Text; neverCharged?: Text };
-}
-
-export const FEE_INTRO = {
-  vi: 'Học phí tính theo chương trình và hình thức lớp. Bố mẹ nhắn Zalo, Linglot gửi thông tin học phí trong ngày.',
-  en: 'Fees depend on the programme and class size. Message us on Zalo and we will send you the details the same day.',
-} as const;
 
 export interface FeeTerm {
   label: string;
@@ -25,19 +15,20 @@ export interface FeeTerm {
 
 export type FeeTermKey = 'payment' | 'makeup' | 'refund' | 'free';
 
+const LABELS: Record<FeeTermKey, Record<Lang, string>> = {
+  payment: { vi: 'Đóng học phí', en: 'Payment' },
+  makeup: { vi: 'Nghỉ học', en: 'Missed lessons' },
+  refund: { vi: 'Hoàn học phí', en: 'Refunds' },
+  free: { vi: 'Miễn phí', en: 'Free' },
+};
+
 /**
  * Up to four lines: how fees are paid; missed lessons; refunds; what is free. `omit` leaves out
  * lines the page already states elsewhere (the placement-test block says what is free, the class
  * facts say what happens to a missed lesson), so no page says a fact twice.
  */
-export function feeTerms(s: FeeSettings, lang: Lang, omit: FeeTermKey[] = []): FeeTerm[] {
-  const vi = lang === 'vi';
-  const pick = (x?: Text) => ((vi ? x?.vi : x?.en) ?? '').trim();
-  const lines = [
-    { key: 'payment' as const, label: vi ? 'Đóng học phí' : 'Payment', text: pick(s.fees.paymentModel) },
-    { key: 'makeup' as const, label: vi ? 'Nghỉ học' : 'Missed lessons', text: pick(s.fees.makeup) },
-    { key: 'refund' as const, label: vi ? 'Hoàn học phí' : 'Refunds', text: pick(s.fees.refund) },
-    { key: 'free' as const, label: vi ? 'Miễn phí' : 'Free', text: pick(s.fees.neverCharged) },
-  ];
-  return lines.filter((x) => x.text && !omit.includes(x.key)).map(({ label, text }) => ({ label, text }));
+export function feeTerms(s: Pick<Settings, 'fees'>, lang: Lang, omit: FeeTermKey[] = []): FeeTerm[] {
+  return (['payment', 'makeup', 'refund', 'free'] as const)
+    .filter((k) => s.fees[k][lang] && !omit.includes(k))
+    .map((k) => ({ label: LABELS[k][lang], text: s.fees[k][lang] }));
 }

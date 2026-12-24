@@ -5,6 +5,7 @@
  * src/lib/class-info.ts, so nothing here has to be kept in step by hand.
  */
 import { classInfo } from '../lib/class-info';
+import { pageText } from '../content/pages';
 import { getSettings } from '../lib/settings';
 import type { Lang } from '../i18n/routes';
 
@@ -12,16 +13,14 @@ interface Props {
   lang: Lang;
   /** How this programme places students: "Theo trình độ, dựa trên bài kiểm tra của con." */
   placement: string;
-  /** The class-size sentence: the class formats, or the programme's own size. */
-  formats: string;
 }
 
-const { lang, placement, formats } = Astro.props;
+const { lang, placement } = Astro.props;
 const vi = lang === 'vi';
-const rows = [{ key: 'placement', h: vi ? 'Xếp lớp' : 'Placement', lines: [placement] }, ...classInfo(await getSettings(), formats, lang)];
+const rows = [{ key: 'placement', h: vi ? 'Xếp lớp' : 'Placement', lines: [placement] }, ...classInfo(await getSettings(), lang)];
 ---
 <div class="info">
-  <h2 class="title">{vi ? 'Thông tin lớp học' : 'Class information'}</h2>
+  <h2 class="title">{pageText('headings', lang).info}</h2>
   <dl>
     {rows.map((r) => (
       <div class="row" data-class-info={r.key}>

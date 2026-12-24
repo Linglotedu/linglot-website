@@ -1,53 +1,16 @@
+/**
+ * `npm run lint:claims`: what linglot.vn may not say, looked for in the content files (every rule the
+ * editor checks before it saves) and in the page templates (the banned claims). Copy that lives in
+ * src/views, src/components and src/i18n is checked where it matters, in the built HTML:
+ * tests/dist/pages.test.ts runs findClaims over every page's visible text.
+ */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { findClaims, namesIn, problems } from '../public/admin/cms/rules.js';
 
-// Vietnamese phrases: matched as case-insensitive substrings.
-const VI = [
-  'duy nhất', 'tốt nhất', 'hàng đầu', 'uy tín nhất', 'cam kết', 'đảm bảo đầu ra',
-  'bao đậu', 'bao đỗ', '100%', 'nhất',
-];
-// English: whole words only, so "stop" and "laptop" are not "top".
-const EN = ['best', 'top', 'guarantee', 'guarantees', 'guaranteed'];
-const SYMBOLS = ['#1'];
-
-const norm = (s: string) => s.normalize('NFC').toLowerCase();
-
-const isWordChar = (c: string | undefined) => !!c && /[\p{L}\p{N}_]/u.test(c);
-
-function hasWord(text: string, word: string): boolean {
-  let i = text.indexOf(word);
-  while (i !== -1) {
-    if (!isWordChar(text[i - 1]) && !isWordChar(text[i + word.length])) return true;
-    i = text.indexOf(word, i + 1);
-  }
-  return false;
-}
-
-/**
- * Returns the banned phrases found in the text (each once). `names`: proper nouns from the content
- * (students, schools, teachers, the company, its representative, the addresses, the founder; see
- * properNames): the bare word "nhất" and "số 1" inside one of them are part of a name or a street
- * number ("THCS Thống Nhất", "Số 1 Lê Lợi"), not a claim (final review C7, FE2-3). Every other
- * phrase is still checked inside names.
- */
-export function findClaims(text: string, names: readonly string[] = []): string[] {
-  // "Giải Nhất" is the official name of a first prize, not a claim (it is what the certificate says).
-  const t = norm(text).replace(/giải nhất/g, 'giải ');
-  let unnamed = t;
-  for (const n of names.map(norm).filter((n) => n.trim()).sort((a, b) => b.length - a.length)) unnamed = unnamed.split(n).join(' ');
-  const found: string[] = [];
-  for (const p of VI) {
-    // "nhất" is only a claim as its own word; longer phrases above already cover compounds.
-    if (p === 'nhất' ? hasWord(unnamed, p) : t.includes(norm(p))) found.push(p);
-  }
-  if (/số 1(?!\d)/u.test(unnamed)) found.push('số 1');
-  for (const w of EN) if (hasWord(t, w)) found.push(w);
-  for (const s of SYMBOLS) if (t.includes(s)) found.push(s);
-  // Drop "nhất" when a longer phrase containing it already matched.
-  return found.filter((p) => p !== 'nhất' || !found.some((q) => q !== p && q.includes('nhất')));
-}
+export { findClaims };
 
 /** Blank out a span but keep its line breaks, so line numbers stay true. */
 const blank = (s: string) => s.replace(/[^\n]/g, '');
@@ -86,13 +49,11 @@ function stripTags(src: string): string {
 }
 
 /**
- * The text of a source file a visitor can see or hear (ruling R6). For .astro files this drops the
- * frontmatter, <style> and <script> blocks, comments, tag names and attribute values, keeping
- * alt, aria-label, title and placeholder text. Other files are returned whole. Line breaks are
- * kept, so a hit still points at its line.
+ * The text of an .astro file a visitor can see or hear (ruling R6): without the frontmatter, <style> and
+ * <script> blocks, comments, tag names and attribute values, but with alt, aria-label, title and
+ * placeholder text. Line breaks are kept, so a hit still points at its line.
  */
-export function visibleText(source: string, ext: string): string {
-  if (ext !== '.astro') return source;
+export function visibleText(source: string): string {
   return stripTags(
     source
       .replace(/^---\r?\n[\s\S]*?\r?\n---/, blank)
@@ -101,85 +62,56 @@ export function visibleText(source: string, ext: string): string {
   );
 }
 
-function* walk(dir: string): Generator<string> {
-  let names: string[];
-  try { names = readdirSync(dir); } catch { return; }
-  for (const n of names) {
+function* walk(dir: string, ext: string): Generator<string> {
+  for (const n of readdirSync(dir)) {
     const p = join(dir, n);
-    if (statSync(p).isDirectory()) yield* walk(p);
-    else if (/\.(md|mdx|ya?ml|astro|json|txt)$/.test(n)) yield p;
+    if (statSync(p).isDirectory()) yield* walk(p, ext);
+    else if (n.endsWith(ext)) yield p;
   }
 }
+
+/** One content file as the editor sees it. `vi` is the whole of a file that has no language halves. */
+export interface Entry {
+  path: string;
+  collection: string;
+  slug: string;
+  /** Whatever the file holds: the schemas in src/content say what it must be. */
+  vi: any;
+  en?: any;
+}
+
+export const contentEntries = (root = 'src/content'): Entry[] =>
+  [...walk(root, '.yaml')].map((path) => {
+    const data = parse(readFileSync(path, 'utf8')) ?? {};
+    const halves = data.vi && typeof data.vi === 'object';
+    return { path, collection: basename(dirname(path)), slug: basename(path, '.yaml'), vi: halves ? data.vi : data, en: halves ? data.en : undefined };
+  });
 
 /**
- * Lints the content files staff edit (src/content) and the page templates (src/pages). Copy that
- * lives in src/views, src/components and src/i18n is checked where it matters, in the built HTML:
- * tests/dist/pages.test.ts runs findClaims over every page's visible text, so that is the gate.
+ * Every proper noun typed into a name or address field (final review FE2-3): a legal address "Số 1 Lê
+ * Lợi" or a teacher "Nguyễn Nhất Linh" cannot be reworded, so these never count as "số 1" or "nhất".
  */
-/** The `student` and `school` values of every result file: names, exempt from the bare "nhất" rule. */
-export function resultNames(dir = 'src/content/results'): string[] {
-  const out: string[] = [];
-  let files: string[];
-  try { files = readdirSync(dir); } catch { return out; }
-  for (const f of files.filter((x) => /\.ya?ml$/.test(x))) {
-    for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/^(?:student|school):[ \t]*["']?(.*?)["']?[ \t]*$/gm)) {
-      if (m[1]) out.push(m[1]);
-    }
-  }
-  return out;
-}
+export const properNames = (root = 'src/content'): string[] =>
+  contentEntries(root).flatMap(({ collection, slug, vi, en }) => {
+    const kind = collection === 'settings' ? slug : collection;
+    return [...namesIn(kind, vi), ...namesIn(kind, en)];
+  });
 
-const texts = (v: unknown): string[] =>
-  typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).filter((x): x is string => typeof x === 'string') : [];
-const readYaml = (p: string): Record<string, unknown> => {
-  try {
-    const raw = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
-    const front = p.endsWith('.md') ? raw.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '' : raw;
-    return (parse(front) as Record<string, unknown>) ?? {};
-  } catch {
-    return {};
-  }
-};
-
-/**
- * Every proper noun an editor types into a name or address field: results' `student` and `school`,
- * teachers' `name`, and in site.yaml `company.name`, `company.address`, `company.representative`,
- * `offlineAddress` and `founder.name` (final review FE2-3). A legal address "Số 1 Lê Lợi" or a
- * teacher "Nguyễn Nhất Linh" cannot be reworded, so these never count as "số 1" or "nhất".
- */
-export function properNames(root = 'src/content'): string[] {
-  const out = resultNames(join(root, 'results'));
-  let teachers: string[] = [];
-  try { teachers = readdirSync(join(root, 'teachers')).filter((f) => f.endsWith('.md')); } catch { /* none */ }
-  for (const f of teachers) out.push(...texts(readYaml(join(root, 'teachers', f)).name));
-  const s = readYaml(join(root, 'settings', 'site.yaml')) as {
-    company?: Record<string, unknown>;
-    offlineAddress?: unknown;
-    founder?: { name?: unknown };
-  };
-  for (const k of ['name', 'address', 'representative']) out.push(...texts(s.company?.[k]));
-  out.push(...texts(s.offlineAddress), ...texts(s.founder?.name));
-  return out.map((x) => x.trim()).filter(Boolean);
-}
+/** What the editor would refuse in the content files, as "file: what to change". */
+export const contentProblems = (root = 'src/content'): string[] => contentEntries(root).flatMap((e) => problems(e).map((p) => `${e.path}: ${p.vi}`));
 
 function main(): number {
-  let bad = 0;
+  const bad = contentProblems();
   const names = properNames();
-  for (const root of ['src/content', 'src/pages']) {
-    for (const file of walk(root)) {
-      const lines = visibleText(readFileSync(file, 'utf8'), extname(file)).split(/\r?\n/);
-      lines.forEach((line, i) => {
-        const hits = findClaims(line, names);
-        if (hits.length) {
-          bad++;
-          console.error(`${file}:${i + 1}: ${hits.join(', ')}`);
-        }
-      });
-    }
+  for (const file of walk('src/pages', '.astro')) {
+    visibleText(readFileSync(file, 'utf8')).split(/\r?\n/).forEach((line, i) => {
+      const hits = findClaims(line, names);
+      if (hits.length) bad.push(`${file}:${i + 1}: ${hits.join(', ')}`);
+    });
   }
-  if (bad) console.error(`${bad} line(s) with banned claims.`);
-  else console.log('No banned claims found.');
-  return bad ? 1 : 0;
+  for (const b of bad) console.error(b);
+  console.log(bad.length ? `${bad.length} place(s) to change.` : 'No banned claims found.');
+  return bad.length ? 1 : 0;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exit(main());

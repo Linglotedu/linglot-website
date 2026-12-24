@@ -1,10 +1,8 @@
 student: Ngô Phạm Hà An
 school: THCS Hồ Xuân Hương
-exam: cambridge
-label:
-  vi: Cambridge C1 Advanced
-  en: Cambridge C1 Advanced
-date: "2026-08-29"
+exam: Cambridge
+level: C1 Advanced
+date: 29/08/2026
 sourceUrl: https://www.facebook.com/ha.nguyenthu.35912/posts/pfbid0xauH8toG3LsThbXktKthSBijX66dCARLVAZYgCukyjwXCowTFYqgnD15BFsRuoZjl
 consent: true
 featured: false

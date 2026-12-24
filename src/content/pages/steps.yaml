@@ -1,0 +1,22 @@
+vi:
+  heading: Quy trình học tại Linglot
+  steps:
+    - h: Kiểm tra trình độ
+      p: Miễn phí, 60 phút, online hoặc trực tiếp. Thầy cô ra đề, chấm và nhận xét.
+    - h: Xếp lớp
+      p: Linglot xếp lớp theo trình độ và lịch học của con. Con được học thử một buổi miễn phí.
+    - h: Vào học
+      p: Con phát biểu và làm bài trong giờ. Thầy cô chữa bài và giao bài tập về nhà.
+    - h: Theo dõi tiến độ
+      p: Sau mỗi buổi, thầy cô gửi nhận xét vào nhóm Zalo. Hằng tuần, Linglot cập nhật tình hình học tập của con cho bố mẹ.
+en:
+  heading: How it works
+  steps:
+    - h: Placement test
+      p: Free, 60 minutes, online or in person. A Linglot teacher sets it, marks it and gives feedback.
+    - h: Class placement
+      p: We choose a class to suit your child’s level and timetable, with one trial lesson free of charge.
+    - h: Lessons
+      p: Teachers get students speaking, correct their work in class and set homework.
+    - h: Progress reports
+      p: The teacher posts feedback on Zalo after every lesson, and you get a progress update each week.

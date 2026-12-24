@@ -1,10 +1,11 @@
-text:
-  vi: "Có điểm rồi Cô ơi… Mừng quá, đạt aim. Cảm ơn Cô và các Thầy, Cô nhiều lắm ạ!"
-  en: "The results are in… So happy, she hit her target. Thank you so much to all the teachers!"
-who:
-  vi: Mẹ của Thùy Dương
-  en: Thùy Dương’s mother
-result: IELTS 7.0
-sourceUrl: https://www.facebook.com/ha.nguyenthu.35912/posts/pfbid02TeSwJDu9cm35xbKVPGEB9tBCA7Yeo7Hfnz3uJkcVBQgq4VK8actDLT3mtcpKG6uyl
-consent: true
-order: 1
+vi:
+  order: 1
+  from: Mẹ
+  child: Thùy Dương
+  text: Có điểm rồi Cô ơi… Mừng quá, đạt aim. Cảm ơn Cô và các Thầy, Cô nhiều lắm ạ!
+  result: IELTS 7.0
+  sourceUrl: https://www.facebook.com/ha.nguyenthu.35912/posts/pfbid02TeSwJDu9cm35xbKVPGEB9tBCA7Yeo7Hfnz3uJkcVBQgq4VK8actDLT3mtcpKG6uyl
+  consent: true
+en:
+  order: 1
+  text: The results are in… So happy, she hit her target. Thank you so much to all the teachers!

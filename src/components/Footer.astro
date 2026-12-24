@@ -3,6 +3,7 @@
 import Logo from './Logo.astro';
 import LangLink from './LangLink.astro';
 import { routes, type Lang, type PageId } from '../i18n/routes';
+import { pageText } from '../content/pages';
 import { t, type UiKey } from '../i18n/ui';
 import { getSettings } from '../lib/settings';
 import { formatPhone, telHref, zaloHref } from '../lib/contact';
@@ -41,7 +42,7 @@ const inPerson = inPersonPlace(s, lang);
   <div class="container grid">
     <div class="about">
       <Logo lang={lang} tone="white" class="footer-logo" />
-      <p>{t(lang, 'footer.about')}</p>
+      <p>{pageText('headings', lang).footer}</p>
       <p class="place">{lang === 'vi' ? `Lớp trực tiếp: ${inPerson.text}` : `In-person classes ${inPerson.street ? 'at' : 'in'} ${inPerson.text}`}</p>
     </div>
 

@@ -12,10 +12,11 @@
 // Commit the outputs. The site build never runs this script (D-008, D-009).
 import { chromium } from 'playwright';
 import opentype from 'opentype.js';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { periodText } from '../src/content/totals.ts';
+import { resultSchema, totalsSchema } from '../src/content/schemas.ts';
+import { statsFrom } from '../src/content/totals.ts';
 
 const root = process.cwd();
 const out = (p) => join(root, p);
@@ -183,10 +184,10 @@ const faces = ['latin', 'vietnamese']
 const tokens = readFileSync(out('src/styles/tokens.css'), 'utf8');
 const stroke = tokens.match(/--hl-stroke:\s*(url\("[^"]+"\))/)[1];
 
-const stats = parse(readFileSync(out('src/content/stats/stats.yaml'), 'utf8')).items;
-// The first part of a label, with "IELTS 8.0" kept on one line.
-const short = (s) => s.split(' · ')[0].replace(/\s*\(.*\)$/, '').replace(/IELTS (?=\d)/g, 'IELTS\u00a0');
-// Card order, by the stats item's key (src/content/stats/stats.yaml), so a changed figure is still drawn.
+const yaml = (p) => parse(readFileSync(out(p), 'utf8'));
+const results = readdirSync(out('src/content/results')).map((f) => resultSchema.parse(yaml(`src/content/results/${f}`)));
+// The same figures as the site's own strip (src/lib/totals.ts), in the order of the card.
+const stats = statsFrom(totalsSchema.parse(yaml('src/content/settings/totals.yaml')), results);
 const statOrder = ['ielts', 'hsg-toan', 'hsg-anh'];
 
 const cards = {
@@ -210,7 +211,7 @@ function cardHtml(c, lockupWhite) {
        <ul class="stats">${statOrder
          .map((k) => stats.find((s) => s.key === k))
          .filter(Boolean)
-         .map((s) => `<li><span class="num"><mark>${s.value}</mark></span><span class="lab">${short(s.label[c.lang])}</span><span class="per">${periodText(s.period)}</span></li>`)
+         .map((s) => `<li><span class="num"><mark>${s.value}</mark></span><span class="lab">${s.label[c.lang]}</span><span class="per">${s.period}</span></li>`)
          .join('')}</ul>`
     : `<h1>${c.h}</h1>`;
   return `<!doctype html><html lang="${c.lang}"><meta charset="utf-8"><style>${faces}

@@ -1,8 +1,10 @@
-q:
-  vi: "Học phí tính thế nào?"
-  en: "How are fees set?"
-a:
-  vi: "Học phí tính theo chương trình và hình thức lớp. Bố mẹ nhắn Zalo, Linglot gửi thông tin học phí trong ngày."
-  en: "Fees depend on the programme and class size. Message us on Zalo and we will send you the details the same day."
-order: 10
-pages: ["contact"]
+vi:
+  order: 10
+  q: Học phí tính thế nào?
+  a: Học phí tính theo chương trình và hình thức lớp. Bố mẹ nhắn Zalo, Linglot gửi thông tin học phí trong ngày.
+  pages:
+    - contact
+en:
+  order: 10
+  q: How are fees set?
+  a: Fees depend on the programme and class size. Message us on Zalo and we will send you the details the same day.

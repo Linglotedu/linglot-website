@@ -1,10 +1,8 @@
 student: Đức Anh
-exam: english-challenge
-label:
-  vi: English Challenge mùa 9 · Nghệ An, Quán quân
-  en: English Challenge season 9 · Nghệ An, champion
+exam: English Challenge
+season: 9
 prize: Quán quân
-date: "2026-08-13"
+date: 13/08/2026
 sourceUrl: https://www.facebook.com/ha.nguyenthu.35912/posts/pfbid0LLArcj8bDDxBxcGmgnmq1U4kS4D1dHnZzSpHEeGeiX1sBKuJfK169D9TW7R2YcR8l
 consent: true
 featured: false

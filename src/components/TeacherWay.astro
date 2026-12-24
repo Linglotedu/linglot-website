@@ -1,61 +1,22 @@
 ---
 /**
- * How Linglot's teachers work (ruling R3): shown on the teachers pages whatever the number of
+ * How Linglot's teachers work (ruling R3): shown on the teachers page whatever the number of
  * published profiles, so the page says something true even before profiles are approved.
  * Principles, not steps: one column with bold lead-ins, no icon columns (critique items 11, 18).
  */
+import { pageText } from '../content/pages';
 import type { Lang } from '../i18n/routes';
 
 interface Props {
   lang: Lang;
-  title?: string;
 }
 
-const { lang } = Astro.props;
-const vi = lang === 'vi';
-const title = Astro.props.title ?? (vi ? 'Cách thầy cô làm việc' : 'How teachers work');
-const points: Array<{ h: string; p: string }> = vi
-  ? [
-      {
-        h: 'Kiểm tra trình độ',
-        p: 'Thầy cô ra đề, chấm và nhận xét bài của từng học sinh.',
-      },
-      {
-        h: 'Trong giờ học',
-        p: 'Thầy cô mời học sinh phát biểu, chữa bài và giao bài tập về nhà.',
-      },
-      {
-        h: 'Sau mỗi buổi',
-        p: 'Thầy cô gửi nhận xét vào nhóm Zalo: nội dung đã học, phần làm tốt và phần cần ôn.',
-      },
-      {
-        h: 'Trao đổi riêng',
-        p: 'Khi cần, thầy cô nhắn riêng cho bố mẹ.',
-      },
-    ]
-  : [
-      {
-        h: 'Placement test',
-        p: 'Teachers set the test, mark it and comment on each student’s paper.',
-      },
-      {
-        h: 'In class',
-        p: 'Teachers get students speaking, correct their work and set homework.',
-      },
-      {
-        h: 'After every lesson',
-        p: 'The teacher posts feedback on Zalo: what was covered, what went well and what to revise.',
-      },
-      {
-        h: 'Private messages',
-        p: 'When needed, the teacher messages you directly.',
-      },
-    ];
+const { waysTitle, ways } = pageText('teachers', Astro.props.lang);
 ---
 <div class="way">
-  <h2 class="title">{title}</h2>
+  <h2 class="title">{waysTitle}</h2>
   <ul class="points">
-    {points.map((x) => <li><strong>{x.h}.</strong> {x.p}</li>)}
+    {ways.map((x) => <li><strong>{x.h}.</strong> {x.p}</li>)}
   </ul>
 </div>
 

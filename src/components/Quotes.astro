@@ -8,6 +8,7 @@
  */
 import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
+import { pageText } from '../content/pages';
 import { published } from '../content/query';
 import { isPostUrl } from '../lib/contact';
 import { t } from '../i18n/ui';
@@ -20,14 +21,14 @@ interface Props {
 const { lang } = Astro.props;
 const vi = lang === 'vi';
 const quotes = published(await getCollection('quotes'))
-  .filter((q) => vi || q.data.text.en?.trim())
+  .filter((q) => vi || q.data.text.en)
   .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
 ---
 {quotes.length > 0 && (
   <section class="section quotes" aria-labelledby="quotes-title" data-nosnippet>
     <div class="container">
       <div class="section-head">
-        <h2 id="quotes-title">{vi ? 'Cảm nhận của phụ huynh' : 'What parents say'}</h2>
+        <h2 id="quotes-title">{pageText('headings', lang).quotes}</h2>
       </div>
       <ul class="quote-list">
         {quotes.map((q) => (
@@ -38,7 +39,7 @@ const quotes = published(await getCollection('quotes'))
                 {!vi && <p class="gloss">{q.data.text.en}</p>}
               </blockquote>
               <figcaption>
-                <span class="who">{(vi ? q.data.who.vi : q.data.who.en) || q.data.who.vi}</span>
+                <span class="who">{q.data.who[lang]}</span>
                 {q.data.result && <span class="res">{q.data.result}</span>}
                 {q.data.sourceUrl && (
                   <a class="source" href={q.data.sourceUrl} rel="noopener">

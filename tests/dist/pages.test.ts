@@ -1,22 +1,22 @@
 /**
  * Checks the built site in dist/ (run `npm run build` first; `npm run verify` does both).
  * Every page in the route map, both languages: it exists, has the right <html lang>, one <h1>,
- * the right hreflang set, no broken internal links, no prices, a way to the lead form, and no
- * banned claims in the text a visitor sees or hears.
+ * the right hreflang set, no broken internal links and a way to the lead form. The wording rules are
+ * in copy.test.ts.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PAGE_IDS, hreflangs, routes, type Lang, type PageId } from '../../src/i18n/routes';
-import { findClaims, properNames } from '../../scripts/check-claims';
 import { isPostUrl } from '../../src/lib/contact';
 import { groupResults, previewResults, published } from '../../src/content/query';
 import { totalFor } from '../../src/content/totals';
 import { whenOf } from '../../src/lib/results';
+import { decode, DIST, ownText, textOf } from '../built';
+import type { Entry } from '../cms';
 import { loadResults, loadStats, loadTeachers } from '../content';
 import { rasterKind } from '../../scripts/raster';
 
-const DIST = join(process.cwd(), 'dist');
 const SITE = 'https://linglot.vn';
 
 /** "/" -> dist/index.html, "/en" -> dist/en.html, "/a/b" -> dist/a/b.html (build.format 'file'). */
@@ -43,22 +43,8 @@ for (const id of PAGE_IDS) {
 }
 const routePaths = [...owned.keys()];
 
-const decode = (s: string) =>
-  s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));
-
-/** What a visitor sees or hears: text nodes plus alt and aria-label values, without head, scripts or styles. */
-function visible(html: string): string {
-  const body = html.replace(/<head[\s\S]*?<\/head>/i, '');
-  const spoken = [...body.matchAll(/\b(?:alt|aria-label|placeholder)="([^"]*)"/g)].map((m) => m[1]);
-  const text = body
-    .replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<[^>]+>/g, ' ');
-  const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? '';
-  return decode([title, text, ...spoken].join(' ')).replace(/\u2060/g, '').replace(/\s+/g, ' ');
-}
+/** What a visitor sees or hears of a page or a part of it, without the head. */
+const visible = (html: string) => textOf(html.replace(/<head[\s\S]*?<\/head>/i, ''));
 
 const hrefs = (html: string) => [...html.matchAll(/\bhref="([^"]*)"/g)].map((m) => decode(m[1]));
 const ids = (html: string) => new Set([...html.matchAll(/\bid="([^"]*)"/g)].map((m) => m[1]));
@@ -140,13 +126,6 @@ describe('every built page', () => {
     expect(broken).toEqual([]);
   });
 
-  it('shows no prices', () => {
-    for (const [f, html] of pages) {
-      const text = visible(html);
-      expect(text, label(f)).not.toMatch(/đ\/tháng|VNĐ|\bVND\b|000đ|000 ?đ\b/);
-    }
-  });
-
   it('offers the lead form, or links to a page that has it (except thanks, 404, privacy, legal)', () => {
     const hasForm = (html: string) => /<form[^>]*action="\/api\/lead"/.test(html);
     const exempt = new Set(
@@ -161,20 +140,6 @@ describe('every built page', () => {
         .map((h) => fileFor(h.split('#')[0].split('?')[0]));
       const ok = hasForm(html) || linked.some((t) => hasForm(pages.get(t) ?? ''));
       expect(ok, label(f)).toBe(true);
-    }
-  });
-
-  it('makes no banned claims in visible text', () => {
-    const names = properNames();
-    for (const [f, html] of pages) expect(findClaims(visible(html), names), label(f)).toEqual([]);
-  });
-
-  it('never shows placeholder wording or the wrong forms of address', () => {
-    for (const [f, html] of pages) {
-      const text = visible(html);
-      expect(text, label(f)).not.toMatch(/\bTBD\b|đang cập nhật|lorem|kitchen sink/i);
-      expect(text, label(f)).not.toMatch(/(^|[^\p{L}])(bé|ba mẹ)([^\p{L}]|$)/iu);
-      expect(text, label(f)).not.toMatch(/\bkids?\b/i);
     }
   });
 
@@ -253,17 +218,10 @@ describe('the note field (final review FE-7)', () => {
 });
 
 describe('home pages', () => {
-  it('do not claim 3–5 students for every subject in the hero headline', () => {
-    for (const path of [routes.home.vi, routes.home.en!]) {
-      const h1 = read(path).match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? '';
-      expect(visible(h1)).not.toMatch(/3\s*[–-]\s*5/);
-    }
-  });
-
   it('show every statistic with its year', () => {
     for (const path of [routes.home.vi, routes.home.en!]) {
       const facts = [...read(path).matchAll(/<li class="fact[\s\S]*?<\/li>/g)].map((m) => visible(m[0]));
-      expect(facts.length).toBeGreaterThan(0);
+      expect(facts).toHaveLength(loadStats().length);
       for (const fact of facts) expect(fact).toMatch(/20\d\d/);
     }
   });
@@ -282,16 +240,18 @@ describe('students’ names (D-059)', () => {
       expect(depth, 'a marked element is closed').toBe(0);
       out = out.slice(0, m.index) + out.slice(tags.lastIndex);
     }
-    return decode(out).replace(/[\u00a0\u2060]/g, ' ');
+    return out;
   }
 
   it('stay out of search snippets and AI summaries: every one is inside data-nosnippet', () => {
     const names = loadResults().map((r) => r.data.student);
+    const notResults = (e: Entry) => e.form.name !== 'results';
     expect(names.length).toBeGreaterThan(0);
     let shown = 0;
     for (const path of routePaths) {
       const html = read(path);
-      const rest = quotable(html);
+      // A teacher, or a text from the editor, may well name an "Đức Anh": that is not the list of results.
+      const rest = ownText(quotable(html), notResults);
       for (const name of names) {
         if (visible(html).includes(name)) shown++;
         // The whole page, head and structured data included.
@@ -349,17 +309,7 @@ describe('noindex pages', () => {
   });
 });
 
-describe('honest wording', () => {
-  it('states the reply time as "usually", never as a guarantee', () => {
-    for (const [f, html] of pages) {
-      const text = visible(html);
-      for (const m of text.matchAll(/trong 1–2 giờ/g))
-        expect(text.slice(Math.max(0, m.index! - 40), m.index), label(f)).toMatch(/thường/i);
-      for (const m of text.matchAll(/within 1–2 hours/g))
-        expect(text.slice(Math.max(0, m.index! - 60), m.index), label(f)).toMatch(/usually/i);
-    }
-  });
-
+describe('links', () => {
   it('calls a result link "the original post" only when it points at a post', () => {
     for (const [f, html] of pages) {
       for (const m of html.matchAll(/<a class="source"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
@@ -376,16 +326,14 @@ describe('honest wording', () => {
 });
 
 describe('results (critique items 3, 5, 20, 22, 25)', () => {
-  const resultFiles = readdirSync('src/content/results').filter((f) => f.endsWith('.yaml'));
-  const consented = resultFiles.filter((f) => /^consent: true$/m.test(readFileSync(join('src/content/results', f), 'utf8'))).map((f) => f.replace(/\.yaml$/, ''));
-
   it('the results pages give every published result its own anchor, grouped with Maths first', () => {
     for (const path of [routes.results.vi, routes.results.en!]) {
       const html = read(path);
       const pageIds = ids(html);
-      for (const id of consented) expect(pageIds, `${path}: #ket-qua-${id}`).toContain(`ket-qua-${id}`);
+      for (const { id } of loadResults()) expect(pageIds, `${path}: #ket-qua-${id}`).toContain(`ket-qua-${id}`);
       const groups = [...html.matchAll(/<section class="group[^"]*"[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
-      expect(groups[0], path).toMatch(/^hsg-toan-/);
+      expect(groups, path).toEqual(groupResults(loadResults()).map((g) => g.id));
+      if (loadResults().some((r) => r.data.exam === 'hsg-toan')) expect(groups[0], path).toMatch(/^hsg-toan-/);
       // The jump chips are plain links to the groups.
       for (const g of groups) expect(hrefs(html), path).toContain(`#${g}`);
       // At most one highlighter stroke per group (always on an announced total), and none in the
@@ -404,18 +352,9 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
     }
   });
 
-  it('calls the results highlights in Vietnamese: in the page title, its heading and every results section (D-058)', () => {
-    const page = read(routes.results.vi);
-    expect(visible(/<title>([\s\S]*?)<\/title>/.exec(page)![1]).trim()).toBe('Thành tích nổi bật của học sinh Linglot');
-    expect(visible(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(page)![1]).trim()).toBe('Thành tích nổi bật');
-    for (const path of [routes.home.vi, routes.english.vi, routes.maths.vi, routes.ielts.vi])
-      expect(visible(/<h2 id="results-title"[^>]*>([\s\S]*?)<\/h2>/.exec(read(path))![1]).trim(), path).toBe('Thành tích nổi bật');
-  });
-
-  it('the privacy pages say when results are published and how to have one removed, and the results pages do not (D-057)', () => {
+  it('the privacy pages say when results are published and how to have one removed (D-057)', () => {
     expect(visible(read(routes.privacy.vi))).toMatch(/khi học sinh và gia đình đồng ý\. Muốn sửa hoặc gỡ, anh\/chị nhắn Zalo cho Linglot/);
     expect(visible(read(routes.privacy.en!))).toMatch(/with the consent of the student and family\. To correct or remove any of these, message us on Zalo/);
-    for (const path of [routes.results.vi, routes.results.en!]) expect(visible(read(path)), path).not.toMatch(/Chỉ đăng khi|Published only|Muốn gỡ|To remove a result/);
   });
 
   it('HSG prize groups are a roster table, not cards, while every result in them has a prize (CONTENT-4-2)', () => {
@@ -428,11 +367,6 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
         expect(/class="result /.test(section), `${path} #${g.id}`).toBe(!roster);
       }
     }
-  });
-
-  it('does not describe the results above the list: each card shows its own post link (CONTENT-4-1)', () => {
-    expect(visible(read(routes.results.vi))).not.toContain('Mỗi kết quả có link bài đăng gốc');
-    expect(visible(read(routes.results.en!))).not.toContain('Each result links to the original');
   });
 
   it('the home preview shows six results in turn by exam, with their skill scores, and strokes one figure', () => {

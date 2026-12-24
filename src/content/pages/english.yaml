@@ -1,0 +1,45 @@
+vi:
+  name: Tiếng Anh theo trình độ
+  line: Lớp 6–12, trình độ A2 đến C1
+  h1: Tiếng Anh theo trình độ, A2 đến C1
+  lead: Học sinh lớp 6–12 rèn luyện bốn kỹ năng nghe, nói, đọc, viết, cùng ngữ pháp và từ vựng.
+  who: Học sinh cần củng cố nền tảng; học sinh khá muốn đạt trình độ B2, C1 hoặc thi chứng chỉ Cambridge.
+  lesson: |-
+    Con phát biểu, làm bài và được thầy cô chữa ngay trong giờ.
+    Cuối buổi, thầy cô giao bài tập về nhà.
+  placement: Theo trình độ, dựa trên kết quả kiểm tra của con.
+  cardsTitle: Luyện thi
+  cards:
+    - tag: Lớp 10 chuyên, học sinh giỏi
+      h: Luyện thi chuyên Anh và HSG Tiếng Anh
+      p: Luyện đề thi vào lớp 10 chuyên Anh và đề thi học sinh giỏi cấp tỉnh.
+      page: english-exams
+    - tag: IELTS
+      h: Luyện thi IELTS
+      p: Luyện bốn kỹ năng theo dạng bài của đề thi IELTS.
+      page: ielts
+  title: Tiếng Anh theo trình độ, A2 đến C1
+  description: Tiếng Anh lớp 6–12 theo trình độ Cambridge, từ A2 đến C1. Học online qua Zoom, Google Meet hoặc trực tiếp tại Vinh. Kiểm tra trình độ miễn phí.
+en:
+  name: General English
+  line: Grades 6–12, levels A2 to C1
+  h1: English for grades 6–12, A2 to C1
+  lead: General English, IELTS, and preparation for specialised high school entrance and competitions.
+  who: Students who need firmer foundations, and strong students aiming for B2, C1 or a Cambridge certificate.
+  lesson: |-
+    Teachers get students speaking and correct their work during the lesson.
+    Homework is set at the end of each lesson.
+  placement: By level, based on the placement test.
+  cardsTitle: Courses
+  cards:
+    - tag: Levels A2 to C1
+      h: General English
+      p: Listening, speaking, reading, writing, grammar and vocabulary, in classes set by level.
+    - tag: Specialised high schools
+      h: English for entrance exams and competitions
+      p: Practice papers for specialised high school entrance and the provincial gifted-student competition (HSG).
+    - tag: IELTS
+      h: IELTS preparation
+      p: All four skills, practised with IELTS task types.
+  title: English for grades 6–12, A2 to C1
+  description: English classes for grades 6–12, A2 to C1, with IELTS, specialised high school entrance and competition preparation. Online or in Vinh, Vietnam.

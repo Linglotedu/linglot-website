@@ -1,14 +1,13 @@
 student: Nguyễn Thảo Nguyên
-exam: ielts
-label:
-  vi: IELTS 7.0
-  en: IELTS 7.0
-scores: { L: 7.5, R: 7.5, W: 7.0, S: 6.0 }
-overall: "7.0"
-date: "2026-08-28"
-start:
-  vi: IELTS 5.5
-  en: IELTS 5.5
+exam: IELTS
+overall: '7.0'
+scores:
+  L: 7.5
+  R: 7.5
+  W: 7
+  S: 6
+date: 28/08/2026
+start: IELTS 5.5
 sourceUrl: https://www.facebook.com/ha.nguyenthu.35912/posts/pfbid0W427RgzPM4qDBHQsGwGdUCQYs6yjN8pcAytpBCecgSuzCzqJacC7Q1sJhZ4DjLKQl
 consent: true
 featured: false

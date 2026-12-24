@@ -175,7 +175,7 @@ ${errLine('consent_contact')}
 ${hidden}
 <div class="hp" aria-hidden="true"><label>${tr('form.honeypot')} <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <button class="btn primary" type="submit">${tr('form.submit')}</button>
-<p class="reply">${esc(settings.replyPromise[lang] || settings.replyPromise.vi)}</p>
+<p class="reply">${tr('reply.promise')}</p>
 </form>
 <div class="direct">
 <p><strong>${tr('form.direct')}</strong> ${tr('form.directBody')}</p>

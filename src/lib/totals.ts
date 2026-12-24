@@ -1,9 +1,13 @@
-import { getEntry } from 'astro:content';
-import { totalFor, type TotalKey } from '../content/totals';
+import { getCollection } from 'astro:content';
+import { readContent } from '../content/files';
+import { totalsSchema } from '../content/schemas';
+import { statsFrom, totalFor, type TotalKey } from '../content/totals';
+
+const totals = totalsSchema.parse(readContent('settings/totals'));
 
 /** The stats strip items: the totals and scores the centre announced (src/content/totals.ts). */
 export async function getStats() {
-  return (await getEntry('stats', 'stats'))?.data.items ?? [];
+  return statsFrom(totals, (await getCollection('results')).map((e) => e.data));
 }
 
 /** The announced total of one exam, for a sentence. */

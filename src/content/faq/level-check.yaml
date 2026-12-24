@@ -1,8 +1,10 @@
-q:
-  vi: "Con có phải kiểm tra trình độ trước khi vào lớp không?"
-  en: "Does my child need to take a placement test?"
-a:
-  vi: "Có. Học sinh làm bài kiểm tra 60 phút, miễn phí, online hoặc trực tiếp. Thầy cô ra đề, chấm và nhận xét, sau đó Linglot xếp lớp phù hợp."
-  en: "Yes. It is free and takes 60 minutes, online or in person. A Linglot teacher sets it, marks it and gives feedback, and we then place your child in the right class."
-order: 1
-pages: ["contact"]
+vi:
+  order: 1
+  q: Con có phải kiểm tra trình độ trước khi vào lớp không?
+  a: Có. Học sinh làm bài kiểm tra 60 phút, miễn phí, online hoặc trực tiếp. Thầy cô ra đề, chấm và nhận xét, sau đó Linglot xếp lớp phù hợp.
+  pages:
+    - contact
+en:
+  order: 1
+  q: Does my child need to take a placement test?
+  a: Yes. It is free and takes 60 minutes, online or in person. A Linglot teacher sets it, marks it and gives feedback, and we then place your child in the right class.

@@ -9,34 +9,30 @@ import PageHero from '../components/PageHero.astro';
 import FeeExplainer from '../components/FeeExplainer.astro';
 import FormSection from '../components/FormSection.astro';
 import ProgrammeList from '../components/ProgrammeList.astro';
-import { CLASS_FORMATS } from '../lib/classes';
+import { paragraphs } from '../content/fields';
+import { pageText, viPageText } from '../content/pages';
 import { classInfo } from '../lib/class-info';
 import { getSettings } from '../lib/settings';
 
-const steps = [
-  { h: 'Liên hệ', p: 'Bố mẹ nhắn Zalo, gọi điện hoặc để lại số điện thoại, cho Linglot biết con học lớp mấy và cần học môn gì.' },
-  { h: 'Kiểm tra trình độ', p: 'Miễn phí, 60 phút, online hoặc trực tiếp. Thầy cô ra đề, chấm và nhận xét.' },
-  { h: 'Xếp lớp', p: 'Linglot báo trình độ của con, lớp phù hợp, giờ học và học phí.' },
-  { h: 'Vào lớp', p: 'Con học thử một buổi miễn phí, sau đó vào học chính thức.' },
-];
-const info = classInfo(await getSettings(), CLASS_FORMATS.vi, 'vi');
+const page = viPageText('schedule');
+const info = classInfo(await getSettings(), 'vi');
 ---
 <Base
   lang="vi"
   pageId="schedule"
-  title="Lịch học và đăng ký"
-  description="Các bước đăng ký học tại Linglot: liên hệ, kiểm tra trình độ miễn phí, xếp lớp, học thử. Lịch học, địa điểm, chương trình và quy định học phí."
+  title={page.title}
+  description={page.description}
 >
   <PageHero lang="vi" eyebrow="Linglot Academy">
-    <Fragment slot="title">Lịch học và đăng ký</Fragment>
-    <Fragment slot="lead"><p>Sau khi con kiểm tra trình độ, Linglot xếp lớp và gửi lịch học qua Zalo.</p></Fragment>
+    <Fragment slot="title">{page.h1}</Fragment>
+    <Fragment slot="lead">{paragraphs(page.lead).map((x) => <p>{x}</p>)}</Fragment>
   </PageHero>
 
   <section class="section section--paper">
     <div class="container">
-      <div class="section-head"><h2>Các bước đăng ký</h2></div>
-      <ol class="steps">
-        {steps.map((x, i) => (
+      <div class="section-head"><h2>{page.stepsTitle}</h2></div>
+      <ol class="steps" style={`--n: ${page.steps.length}`}>
+        {page.steps.map((x, i) => (
           <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{x.h}</h3><p>{x.p}</p></div></li>
         ))}
       </ol>
@@ -46,11 +42,11 @@ const info = classInfo(await getSettings(), CLASS_FORMATS.vi, 'vi');
   <section class="section">
     <div class="container two">
       <div>
-        <h2 class="h">Chương trình học</h2>
+        <h2 class="h">{page.programmesTitle}</h2>
         <ProgrammeList lang="vi" as="h3" />
       </div>
       <div>
-        <h2 class="h">Thông tin lớp học</h2>
+        <h2 class="h">{pageText('headings', 'vi').info}</h2>
         <dl class="info">
           {info.map((r) => (
             <div data-class-info={r.key}><dt>{r.h}</dt><dd>{r.lines.map((x) => <p>{x}</p>)}</dd></div>
@@ -86,7 +82,7 @@ const info = classInfo(await getSettings(), CLASS_FORMATS.vi, 'vi');
   dd { margin: var(--space-1) 0 0; color: var(--ink-soft); }
   dd p + p { margin-top: var(--space-1); }
   @media (min-width: 64rem) {
-    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .steps { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
     .two { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
   }
 </style>

@@ -3,39 +3,6 @@
  * The one English page on the English site: it covers General English, specialised-school and
  * competition preparation, and IELTS, which have three separate pages in Vietnamese.
  */
-import { getEntry } from 'astro:content';
 import ProgrammeView from '../../views/ProgrammeView.astro';
-import Tracks from '../../components/Tracks.astro';
-
-const exams = await getEntry('programmes', 'thi-chuyen-hsg-anh');
-const ielts = await getEntry('programmes', 'ielts');
-const tracks = [
-  { tag: 'Levels A2 to C1', h: 'General English', p: 'Listening, speaking, reading, writing, grammar and vocabulary, in classes set by level.' },
-  ...(exams && !exams.data.draft
-    ? [{ tag: 'Specialised high schools', h: exams.data.title.en ?? exams.data.title.vi, p: exams.data.bodyEn ?? '' }]
-    : []),
-  ...(ielts && !ielts.data.draft ? [{ tag: 'IELTS', h: ielts.data.title.en ?? ielts.data.title.vi, p: ielts.data.bodyEn ?? '' }] : []),
-];
 ---
-<ProgrammeView
-  lang="en"
-  pageId="english"
-  programme="tieng-anh-cambridge"
-  title="English for grades 6–12, A2 to C1"
-  description="English classes for grades 6–12, A2 to C1, with IELTS, specialised high school entrance and competition preparation. Online or in Vinh, Vietnam."
-  eyebrow="Programme"
-  placement="By level, based on the placement test."
-  exams={['ielts', 'hsg-anh', 'chuyen', 'english-challenge', 'cambridge']}
-  preview={6}
-  hero="levels"
->
-  <Fragment slot="h1">English for grades 6–12, A2 to C1</Fragment>
-  <Fragment slot="who">
-    <p>Students who need firmer foundations, and strong students aiming for B2, C1 or a Cambridge certificate.</p>
-  </Fragment>
-  <Fragment slot="lesson">
-    <p>Teachers get students speaking and correct their work during the lesson.</p>
-    <p>Homework is set at the end of each lesson.</p>
-  </Fragment>
-  <Tracks slot="extra" title="Courses" subject="english" items={tracks} />
-</ProgrammeView>
+<ProgrammeView lang="en" pageId="english" exams={['ielts', 'hsg-anh', 'chuyen', 'english-challenge', 'cambridge']} preview={6} hero="levels" />

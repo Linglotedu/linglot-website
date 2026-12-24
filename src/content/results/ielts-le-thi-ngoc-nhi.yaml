@@ -1,12 +1,13 @@
 student: Lê Thị Ngọc Nhi
 school: THPT Phan Đăng Lưu
-exam: ielts
-label:
-  vi: IELTS 6.5
-  en: IELTS 6.5
-scores: { L: 6.0, R: 6.5, W: 6.5, S: 6.0 }
-overall: "6.5"
-date: "2026-11-21"
+exam: IELTS
+overall: '6.5'
+scores:
+  L: 6
+  R: 6.5
+  W: 6.5
+  S: 6
+date: 21/11/2026
 sourceUrl: https://www.facebook.com/ha.nguyenthu.35912/posts/pfbid02WSqtxpq7wo61QCCABnUGFEqmW2sT35J2FnDtjpVfRZtTknGLgXSHHe2k2QwxgvV2l
 consent: true
 featured: false

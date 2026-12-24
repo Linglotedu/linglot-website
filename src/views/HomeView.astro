@@ -6,7 +6,6 @@
  * example after-lesson note: there is no real class photo yet, and the note is the thing no
  * competitor shows.
  */
-import { FEE_INTRO } from '../lib/fees';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
@@ -19,12 +18,13 @@ import TeacherCard from '../components/TeacherCard.astro';
 import OnlineSteps from '../components/OnlineSteps.astro';
 import Icon from '../components/Icon.astro';
 import FormSection from '../components/FormSection.astro';
+import { paragraphs } from '../content/fields';
+import { pageText } from '../content/pages';
 import { published } from '../content/query';
 import { pagePath, type Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { zaloHref } from '../lib/contact';
 import { founderOf } from '../lib/identity';
-import { classSizeFact } from '../lib/classes';
 import { classInfo, type InfoKey } from '../lib/class-info';
 import type { IconName } from '../components/Icon.astro';
 
@@ -34,10 +34,11 @@ interface Props {
 
 const { lang } = Astro.props;
 const vi = lang === 'vi';
+const page = pageText('home', lang);
+const headings = pageText('headings', lang);
 const s = await getSettings();
 const results = await getCollection('results');
 const teachers = published(await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
-const programmes = published(await getCollection('programmes'));
 const founder = founderOf(s, lang);
 // One line under the hero note naming the founder, only once she has agreed (critique item 1).
 const founderLine = founder
@@ -47,11 +48,11 @@ const founderLine = founder
 
 const icons: Record<InfoKey, IconName> = { formats: 'users', timetable: 'calendar', place: 'map-pin', makeup: 'badge-check' };
 const facts: Array<{ icon: IconName; h: string; p: string; href?: string; link?: string }> = [
-  ...classInfo(s, classSizeFact(programmes.map((p) => p.data), lang), lang).map((r) => ({ icon: icons[r.key], h: r.h, p: r.lines.join(' ') })),
+  ...classInfo(s, lang).map((r) => ({ icon: icons[r.key], h: r.h, p: r.lines.join(' ') })),
   {
     icon: 'square-pen',
-    h: vi ? 'Học phí' : 'Fees',
-    p: FEE_INTRO[lang],
+    h: headings.fees,
+    p: s.fees.intro[lang],
     href: vi ? `${pagePath('schedule', 'vi')}#hoc-phi` : `${pagePath('english', 'en')}#fees`,
     link: vi ? 'Quy định học phí' : 'Payment and refunds',
   },
@@ -60,22 +61,12 @@ const facts: Array<{ icon: IconName; h: string; p: string; href?: string; link?:
 <Base
   lang={lang}
   pageId="home"
-  title={vi ? 'Linglot Academy · Tiếng Anh và Toán lớp 6–12' : 'Linglot Academy · English and Maths, grades 6–12'}
-  description={vi
-    ? 'Linglot Academy dạy Tiếng Anh và Toán lớp 6–12, luyện thi IELTS, thi vào lớp 10, thi chuyên, thi học sinh giỏi. Online và tại Vinh. Kiểm tra trình độ miễn phí.'
-    : 'Linglot Academy teaches English and Maths to grades 6–12: IELTS, high school entrance exams and provincial competitions. Online and in Vinh.'}
+  title={page.title}
+  description={page.description}
 >
   <PageHero lang={lang} size="large" eyebrow="Linglot Academy">
-    <Fragment slot="title">
-      {vi
-        ? 'Tiếng Anh và Toán lớp 6–12, online và tại Vinh'
-        : 'English and Maths for grades 6–12, online and in Vinh'}
-    </Fragment>
-    <Fragment slot="lead">
-      <p>{vi
-        ? 'Củng cố nền tảng, ôn thi vào lớp 10, thi chuyên, thi tốt nghiệp THPT, thi học sinh giỏi và luyện thi IELTS.'
-        : 'From core skills to IELTS, high school entrance exams and provincial competitions.'}</p>
-    </Fragment>
+    <Fragment slot="title">{page.h1}</Fragment>
+    <Fragment slot="lead">{paragraphs(page.lead).map((x) => <p>{x}</p>)}</Fragment>
     <ProofStrip slot="proof" lang={lang} inset />
     <div slot="aside">
       <ParentNote lang={lang} />
@@ -86,7 +77,7 @@ const facts: Array<{ icon: IconName; h: string; p: string; href?: string; link?:
   <section class="section">
     <div class="container">
       <div class="section-head chooser-head">
-        <h2>{vi ? 'Chọn chương trình' : 'Choose a programme'}</h2>
+        <h2>{page.chooserTitle}</h2>
       </div>
       <Chooser lang={lang} formHref="#dang-ky" />
     </div>
@@ -104,7 +95,7 @@ const facts: Array<{ icon: IconName; h: string; p: string; href?: string; link?:
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <h2>{vi ? 'Giáo viên' : 'Teachers'}</h2>
+          <h2>{headings.teachers}</h2>
         </div>
         <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
         <p class="more"><a href={pagePath('teachers', lang)}>{vi ? 'Xem đội ngũ' : 'All teachers'}</a></p>
@@ -114,7 +105,7 @@ const facts: Array<{ icon: IconName; h: string; p: string; href?: string; link?:
 
   <section class="section section--tint">
     <div class="container">
-      <OnlineSteps lang={lang} note={false} />
+      <OnlineSteps lang={lang} />
       <p class="more">
         <a href={pagePath('online', lang)}>
           {vi ? 'Xem thêm về lớp học online' : 'More about online classes'}
@@ -127,7 +118,7 @@ const facts: Array<{ icon: IconName; h: string; p: string; href?: string; link?:
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <h2>{vi ? 'Thông tin lớp học' : 'Class information'}</h2>
+        <h2>{headings.info}</h2>
       </div>
       <dl class="facts">
         {facts.map((f) => (

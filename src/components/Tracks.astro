@@ -1,5 +1,5 @@
 ---
-/** A row of cards under one heading: the goals of the Maths programme, the exam programmes of English. */
+/** A row of cards under one heading on a programme page: its courses, or the exam programmes of English. */
 interface Track {
   tag: string;
   h: string;
@@ -20,9 +20,9 @@ const { title, items, subject } = Astro.props;
     <ul class:list={['tracks', subject]} style={`--n: ${items.length}`}>
       {items.map((x) => (
         <li>
-          <p class="tag">{x.tag}</p>
+          {x.tag && <p class="tag">{x.tag}</p>}
           <h3>{x.href ? <a href={x.href}>{x.h}</a> : x.h}</h3>
-          {x.p.trim() && <p class="text">{x.p}</p>}
+          {x.p && <p class="text">{x.p}</p>}
         </li>
       ))}
     </ul>

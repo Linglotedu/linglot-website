@@ -1,8 +1,10 @@
-q:
-  vi: "Con có được học thử không?"
-  en: "Can my child try a lesson first?"
-a:
-  vi: "Có. Con được học thử một buổi miễn phí."
-  en: "Yes. Your child can take one trial lesson free of charge."
-order: 2
-pages: ["contact"]
+vi:
+  order: 2
+  q: Con có được học thử không?
+  a: Có. Con được học thử một buổi miễn phí.
+  pages:
+    - contact
+en:
+  order: 2
+  q: Can my child try a lesson first?
+  a: Yes. Your child can take one trial lesson free of charge.

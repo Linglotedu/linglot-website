@@ -15,6 +15,8 @@ import ProgrammeList from '../components/ProgrammeList.astro';
 import FounderBlock from '../components/FounderBlock.astro';
 import { getSettings } from '../lib/settings';
 import { founderAndTeachers } from '../lib/identity';
+import { paragraphs } from '../content/fields';
+import { pageText } from '../content/pages';
 import { published } from '../content/query';
 import type { Lang } from '../i18n/routes';
 
@@ -23,7 +25,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const vi = lang === 'vi';
+const page = pageText('teachers', lang);
 // Her own profile, when the settings name it, goes with the founder block instead of the list (D-038).
 const { founder, profile, others: teachers } = founderAndTeachers(
   await getSettings(),
@@ -34,18 +36,12 @@ const { founder, profile, others: teachers } = founderAndTeachers(
 <Base
   lang={lang}
   pageId="teachers"
-  title={vi ? 'Giáo viên Linglot' : 'Our teachers'}
-  description={vi
-    ? 'Giáo viên Tiếng Anh và Toán lớp 6–12 của Linglot. Thầy cô ra đề, chấm bài kiểm tra trình độ và gửi nhận xét qua Zalo sau mỗi buổi học.'
-    : 'Linglot’s English and Maths teachers for grades 6–12. They set and mark the placement test and post feedback on Zalo after every lesson.'}
+  title={page.title}
+  description={page.description}
 >
   <PageHero lang={lang} eyebrow="Linglot Academy" tight>
-    <Fragment slot="title">{vi ? 'Giáo viên Linglot' : 'Our teachers'}</Fragment>
-    <Fragment slot="lead">
-      <p>{vi
-        ? 'Thầy cô Linglot dạy Tiếng Anh và Toán cho học sinh lớp 6–12, online và tại Vinh.'
-        : 'English and Maths teachers for grades 6–12, online and in Vinh.'}</p>
-    </Fragment>
+    <Fragment slot="title">{page.h1}</Fragment>
+    <Fragment slot="lead">{paragraphs(page.lead).map((x) => <p>{x}</p>)}</Fragment>
     <div slot="aside" class="teaches"><ProgrammeList lang={lang} /></div>
   </PageHero>
 
@@ -61,7 +57,7 @@ const { founder, profile, others: teachers } = founderAndTeachers(
     <section class="section section--paper" aria-labelledby="teachers-list">
       <div class="container">
         {/* The cards' names are h3: the list has its own h2 (final review FE2-4). */}
-        <h2 class="h" id="teachers-list">{vi ? 'Giáo viên' : 'Teachers'}</h2>
+        <h2 class="h" id="teachers-list">{pageText('headings', lang).teachers}</h2>
         <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
       </div>
     </section>

@@ -11,11 +11,12 @@ import { t } from '../i18n/ui';
 import { getSettings } from '../lib/settings';
 import { feeTerms, type FeeTerm } from '../lib/fees';
 import { bindCompounds } from '../lib/nbsp';
+import { paragraphs } from '../content/fields';
 
 type L10n = { vi: string; en?: string };
 interface Props {
   lang: Lang;
-  items: Array<{ id?: string; data: { q: L10n; a: L10n; order: number; draft?: boolean } }>;
+  items: Array<{ id?: string; data: { q: L10n; a: L10n; order: number } }>;
   title?: string | false;
 }
 
@@ -23,8 +24,7 @@ const { lang, items } = Astro.props;
 const title = Astro.props.title ?? t(lang, 'faq.title');
 // What happens to a missed lesson is a question of its own, not a fee term.
 const terms = feeTerms(await getSettings(), lang, ['makeup']);
-const qa = items
-  .filter((i) => i.data.draft !== true)
+const qa = [...items]
   .sort((a, b) => a.data.order - b.data.order)
   .map((i) => ({ q: i.data.q[lang], a: i.data.a[lang], terms: i.id === 'fees' ? terms : ([] as FeeTerm[]) }))
   .filter((x): x is { q: string; a: string; terms: FeeTerm[] } => !!x.q && !!x.a);
@@ -39,7 +39,7 @@ const qa = items
           <Icon name="chevron-down" size={22} class="chev" />
         </summary>
         <div class="answer">
-          <p>{x.a}</p>
+          {paragraphs(x.a).map((p) => <p>{p}</p>)}
           {x.terms.length > 0 && <ul class="terms">{x.terms.map((f) => <li><strong>{f.label}:</strong> {f.text}</li>)}</ul>}
         </div>
       </details>

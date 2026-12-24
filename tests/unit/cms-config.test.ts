@@ -1,395 +1,210 @@
 /**
- * The CMS configuration (public/admin/cms/config.yml) must match the content model: every
- * collection points at a folder or file that exists, every field the zod schema requires has a CMS
- * field of the same name, every CMS field is one the schema knows, and results cannot be saved
- * without the consent flag. The file is also checked against Sveltia's own JSON schema.
+ * The editor (public/admin/cms, D-018, D-060) must fit the site: every form asks for exactly what the
+ * site reads, insists on what the site needs, and can save every file there is. Then a save in the
+ * editor is a save that deploys. tests/e2e/cms.spec.ts does the same in the editor itself.
  */
 import Ajv from 'ajv';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
-import { readdirSync } from 'node:fs';
-import { faqSchema, makeSchemas, quoteSchema, settingsSchema, statsSchema } from '../../src/content/schemas';
-import { lessonFacts } from '../../src/lib/lesson';
-import { companyParts, founderOf, inPersonPlace, mapsHref, replierOf } from '../../src/lib/identity';
-import { loadSettings } from '../settings';
+import { problems } from '../../public/admin/cms/rules.js';
+import { contentEntries } from '../../scripts/check-claims';
+import { PAGE_SCHEMAS } from '../../src/content/pages';
+import { faqSchema, quoteSchema, resultSchema, teacherSchema, totalsSchema } from '../../src/content/schemas';
+import { SETTINGS_SCHEMAS } from '../../src/content/settings';
+import { collections, config, entries, fieldsFor, formOf, forms, isRequired, isShown, optionValues, valuesOf, valuesOfEntry, type Data, type Field, type Side } from '../cms';
 
-interface Field {
-  name: string;
-  widget?: string;
-  required?: boolean;
-  fields?: Field[];
-  field?: Field;
-  options?: Array<string | { value: string }>;
-  multiple?: boolean;
-  [k: string]: unknown;
-}
-interface Collection {
-  name: string;
-  folder?: string;
-  extension?: string;
-  format?: string;
-  fields?: Field[];
-  files?: Array<{ name: string; file: string; fields: Field[] }>;
-  [k: string]: unknown;
-}
+/** By folder: a page may have the name of a list ("teachers") or of a settings file ("contact"). */
+const SCHEMAS: Record<string, Record<string, z.ZodType>> = {
+  content: { results: resultSchema, teachers: teacherSchema, quotes: quoteSchema, faq: faqSchema },
+  settings: { ...SETTINGS_SCHEMAS, totals: totalsSchema },
+  pages: PAGE_SCHEMAS,
+};
+const schemaOf = (f: { name: string; path: string }) => SCHEMAS[f.path.split('/').at(-2)!][f.name];
 
-const config = parse(readFileSync('public/admin/cms/config.yml', 'utf8'));
-const collections: Collection[] = config.collections;
-const byName = (n: string) => collections.find((c) => c.name === n)!;
-const schemas = makeSchemas();
+interface Shape {
+  properties?: Record<string, Shape>;
+  required?: string[];
+  items?: Shape;
+  enum?: unknown[];
+  pattern?: string;
+}
+/** What a schema reads from the file, before it turns it into the shape of the pages. */
+const shapeOf = (s: z.ZodType) => z.toJSONSchema(s, { io: 'input', unrepresentable: 'any' }) as Shape;
 
-/** The object shape behind optional/default/effects wrappers. */
-function shapeOf(s: z.ZodTypeAny): Record<string, z.ZodTypeAny> | null {
-  let t: z.ZodTypeAny = s;
-  for (let i = 0; i < 5; i++) {
-    const def = (t as unknown as { _def: Record<string, unknown> })._def;
-    if (t instanceof z.ZodObject) return t.shape;
-    // A union such as `l10n | ''`: the CMS edits its object form.
-    const objectOption = (def.options as z.ZodTypeAny[] | undefined)?.find((o) => o instanceof z.ZodObject);
-    if (objectOption) return (objectOption as z.ZodObject<z.ZodRawShape>).shape as Record<string, z.ZodTypeAny>;
-    const inner = (def.innerType ?? def.schema ?? def.in) as z.ZodTypeAny | undefined;
-    if (!inner) return null;
-    t = inner;
-  }
-  return null;
-}
-const isOptional = (s: z.ZodTypeAny) => s.safeParse(undefined).success;
-
-/** Checks one level of fields against a zod object shape, recursing into objects and lists. */
-function compare(fields: Field[], shape: Record<string, z.ZodTypeAny>, path: string, problems: string[]) {
-  const names = new Set(fields.map((f) => f.name));
-  for (const [key, s] of Object.entries(shape)) {
-    if (!isOptional(s) && !names.has(key)) problems.push(`${path}.${key}: required by the schema, missing in the CMS`);
-  }
-  for (const f of fields) {
-    if (f.name === 'body') continue; // the Markdown body, not a frontmatter field
-    const s = shape[f.name];
-    if (!s) {
-      problems.push(`${path}.${f.name}: not in the schema`);
-      continue;
-    }
-    if (f.fields) {
-      // object, or list of objects
-      const inner = shapeOf(s) ?? shapeOf(((s as unknown as { _def: { type?: z.ZodTypeAny; innerType?: z.ZodTypeAny } })._def.innerType ?? s) as z.ZodTypeAny);
-      const elem = listElement(s);
-      const target = inner ?? (elem ? shapeOf(elem) : null);
-      if (target) compare(f.fields, target, `${path}.${f.name}`, problems);
-      else problems.push(`${path}.${f.name}: CMS has sub-fields but the schema is not an object`);
-    }
-  }
-}
-function listElement(s: z.ZodTypeAny): z.ZodTypeAny | null {
-  let t: z.ZodTypeAny = s;
-  for (let i = 0; i < 5; i++) {
-    if (t instanceof z.ZodArray) return t.element as z.ZodTypeAny;
-    const def = (t as unknown as { _def: Record<string, unknown> })._def;
-    const inner = (def.innerType ?? def.schema) as z.ZodTypeAny | undefined;
-    if (!inner) return null;
-    t = inner;
-  }
-  return null;
-}
-function check(fields: Field[], shape: Record<string, z.ZodTypeAny>, path: string) {
-  const problems: string[] = [];
-  compare(fields, shape, path, problems);
-  expect(problems).toEqual([]);
+/** Where a form and the site differ, for one language side. */
+function differences(fields: Field[], shape: Shape, side: Side, path: string): string[] {
+  const props = shape.properties ?? {};
+  // "Sắp xếp lại" writes the order itself; there is no field for it.
+  const missing = Object.keys(props).filter((k) => k !== 'order' && !fields.some((f) => f.name === k)).map((k) => `${path}.${k}: the site reads it, the form does not ask for it`);
+  return missing.concat(
+    fields.flatMap((f) => {
+      const at = `${path}.${f.name}`;
+      const s = props[f.name];
+      if (!s) return [`${at}: the form asks for it, the site does not read it`];
+      const out: string[] = [];
+      // A number typed as text ("120") may be empty when its pattern says so.
+      const mayBeEmpty = s.pattern !== undefined && new RegExp(s.pattern).test('');
+      if (shape.required?.includes(f.name) && !mayBeEmpty && (!isRequired(f, side) || f.condition)) out.push(`${at}: the site needs it, the form does not insist`);
+      const choices = s.enum ?? s.items?.enum;
+      if (choices && JSON.stringify([...optionValues(f)].sort()) !== JSON.stringify([...choices].sort())) out.push(`${at}: other choices than the site knows`);
+      if (f.fields) out.push(...differences(fieldsFor(f.fields, f.i18n ? side : 'vi'), f.widget === 'list' ? (s.items ?? {}) : s, side, at));
+      return out;
+    }),
+  );
 }
 
-describe('CMS config', () => {
-  it('is valid against the Sveltia CMS JSON schema', () => {
+describe('the editor and the site', () => {
+  it('the configuration is valid for this version of Sveltia CMS', () => {
     const schema = JSON.parse(readFileSync('node_modules/@sveltia/cms/schema/sveltia-cms.json', 'utf8'));
-    const ajv = new Ajv({ strict: false, allErrors: true, validateFormats: false });
-    const validate = ajv.compile(schema);
-    const valid = validate(config);
-    expect(valid ? [] : validate.errors!.slice(0, 5).map((e) => `${e.instancePath} ${e.message}`)).toEqual([]);
+    const validate = new Ajv({ strict: false, allErrors: true, validateFormats: false }).compile(schema);
+    expect(validate(config) ? [] : validate.errors!.slice(0, 5).map((e) => `${e.instancePath} ${e.message}`)).toEqual([]);
     // Self-check: a misspelt key is caught.
     const typo = structuredClone(config);
     typo.collections[0].folderr = typo.collections[0].folder;
     expect(validate(typo)).toBe(false);
-  }, 30_000); // Compiling the CMS schema is slow when the suite runs in parallel.
+  }, 30_000); // Compiling the schema is slow when the suite runs in parallel.
 
-  it('saves to main of the Linglot repository, signs in with GitHub through this site, Additions prepared', () => {
+  it('there is one form for every content file, and one file or folder for every form', () => {
+    const paths = forms.map((f) => f.path);
+    expect(paths.filter((p) => !existsSync(p))).toEqual([]);
+    expect(new Set(paths).size).toBe(paths.length);
+    expect(entries().length).toBe(contentEntries().length);
+  });
+
+  it.each(forms)('"$name" asks for what the site reads, and insists on what it needs', (form) => {
+    const shape = shapeOf(schemaOf(form));
+    if (!form.i18n) return expect(differences(form.fields, shape, 'vi', form.name)).toEqual([]);
+    for (const side of ['vi', 'en'] as const) expect(differences(fieldsFor(form.fields, side), shape.properties![side], side, `${form.name} ${side}`)).toEqual([]);
+  });
+  it('that comparison sees a field, a choice and a requirement that do not fit', () => {
+    const shape = shapeOf(z.object({ a: z.string(), b: z.enum(['x', 'y']).optional(), c: z.string() }));
+    const fields: Field[] = [{ name: 'a', required: false }, { name: 'b', options: ['x', 'z'], required: false }, { name: 'd' }];
+    expect(differences(fields, shape, 'vi', 'f').map((d) => d.split(':')[0])).toEqual(['f.c', 'f.a', 'f.b', 'f.d']);
+  });
+
+  it('a result with only the fields the form insists on has everything its exam needs', () => {
+    const { fields } = formOf('results');
+    const sample: Data = { student: 'Trần Văn Bình', prize: 'Giải Nhì', overall: '7.0', level: 'B2 First', season: 10, name: 'Đỗ lớp 10 chuyên Toán', date: '12/2026', consent: true };
+    for (const exam of optionValues(fields.find((f) => f.name === 'exam')!)) {
+      const data: Data = { exam };
+      for (const f of fields.filter((f) => f.name !== 'exam' && isRequired(f, 'vi') && isShown(f, data))) data[f.name] = sample[f.name];
+      expect(resultSchema.safeParse(data).error?.issues ?? [], String(exam)).toEqual([]);
+    }
+  });
+
+  it('a date the form lets through is a date for the site, or refused by the rules before the save', () => {
+    const date = new RegExp(formOf('results').fields.find((f) => f.name === 'date')!.pattern![0]);
+    const accepted = (d: string) => resultSchema.safeParse({ student: 'A', exam: 'IELTS', overall: '7.0', date: d, consent: true }).success;
+    const refused = (d: string) => problems({ collection: 'results', slug: 'a', vi: { student: 'A', exam: 'IELTS', overall: '7.0', date: d, consent: true } }).length > 0;
+    for (const good of ['2026', '8/2026', '08/2026', '8/8/2026', '29/2/2024', '31/10/2026']) expect([date.test(good), accepted(good)], good).toEqual([true, true]);
+    for (const bad of ['26', '13/2026', '0/2026', '32/1/2026', '31/2/2026', '29/2/2026', 'tháng 8', '8/26', '2026/8/8/1']) expect(accepted(bad) || (date.test(bad) && !refused(bad)), bad).toBe(false);
+  });
+
+  it('a school year the form lets through is one for the site', () => {
+    const year = new RegExp(formOf('totals').fields[0].fields!.find((f) => f.name === 'year')!.pattern![0]);
+    const accepted = (y: string) => totalsSchema.safeParse({ maths: { year: y } }).success;
+    for (const good of ['2026–2027', '2026-2027', '2026 - 2027']) expect([year.test(good), accepted(good)], good).toEqual([true, true]);
+    for (const bad of ['', '2026', 'Năm học 2026–2027', '26–27', '2026–27']) expect([year.test(bad), accepted(bad)], bad).toEqual([false, false]);
+  });
+});
+
+const present = entries();
+const everyValue = present.flatMap((e) => valuesOfEntry(e).map((v) => ({ ...v, entry: `${e.form.name}/${e.slug}` })));
+
+describe('the editor can save every file there is', () => {
+  it('a file in two languages has both halves: without "en:" the editor turns its English side off', () => {
+    expect(present.filter((e) => e.form.i18n !== (e.en !== undefined)).map((e) => e.path)).toEqual([]);
+  });
+
+  it('no field the editor insists on is empty', () => {
+    const empty = everyValue.filter(({ field, side, value, data }) => isRequired(field, side) && isShown(field, data) && field.widget !== 'boolean' && (value === undefined || value === null || value === ''));
+    expect(empty.map((v) => `${v.entry} ${v.side}.${v.path}`)).toEqual([]);
+  });
+
+  it('every text fits the length its field allows, and every list the number of items', () => {
+    const long = everyValue.filter(({ field, value }) =>
+      Array.isArray(value)
+        ? value.length < (field.min ?? 0) || value.length > (field.max ?? Infinity) || value.some((x) => typeof x === 'string' && x.length > (field.field?.maxlength ?? Infinity))
+        : typeof value === 'string' && value.length > (field.maxlength ?? Infinity),
+    );
+    expect(long.map((v) => `${v.entry} ${v.side}.${v.path}: ${Array.isArray(v.value) ? v.value.length : (v.value as string).length} of ${v.field.maxlength ?? v.field.max}`)).toEqual([]);
+  });
+
+  it('an entry still works with any of its optional fields emptied: the editor leaves an empty field out', () => {
+    expect(config.output?.omit_empty_optional_fields).toBe(true);
+    const without = (data: Data, path: string[]): Data => {
+      const [k, ...rest] = path;
+      if (!rest.length) return Object.fromEntries(Object.entries(data).filter(([x]) => x !== k));
+      const v = data[k];
+      return { ...data, [k]: Array.isArray(v) ? v.map((x) => without(x, rest)) : without(v as Data, rest) };
+    };
+    const broken = present.flatMap((e) => {
+      const optional = (side: Side) => [...valuesOf(e.form.fields, side === 'vi' ? e.vi : e.en, side)].filter((v) => v.value !== undefined && !isRequired(v.field, side)).map((v) => v.path.split('.'));
+      const schema = schemaOf(e.form);
+      const saves = e.form.i18n
+        ? [...optional('vi').map((p) => [p, { vi: without(e.vi, p), en: e.en }]), ...optional('en').map((p) => [p, { vi: e.vi, en: without(e.en!, p) }])]
+        : optional('vi').map((p) => [p, without(e.vi, p)]);
+      return saves.filter(([, data]) => !schema.safeParse(data).success).map(([p]) => `${e.path}: ${(p as string[]).join('.')}`);
+    });
+    expect(broken).toEqual([]);
+  });
+});
+
+describe('how the editor is set up', () => {
+  it('saves to main of the Linglot repository and signs in with GitHub through this site', () => {
     expect(config.backend).toMatchObject({ name: 'github', repo: 'Linglotedu/linglot-website', branch: 'main' });
     // The GitHub button opens worker/cms-auth.ts (D-055), not api.netlify.com.
     expect(config.backend).toMatchObject({ base_url: 'https://linglot.vn/api/cms-auth', auth_endpoint: 'auth' });
-    expect(config.backend.auth_type).toBeUndefined();
-    const raw = readFileSync('public/admin/cms/config.yml', 'utf8');
-    expect(raw).toMatch(/# auth_type: additions/);
-    expect(config.media_folder).toBe('src/assets/uploads');
   });
 
-  it('saves uploads where the build can resolve them, from every field that can take an image (FE5-1, CONTENT-5-5)', () => {
-    // Sveltia writes public_folder into the Markdown and image fields. Astro resolves a path relative
-    // to the content file; "~/..." has no alias and "/..." is left as a plain, missing URL. So every
-    // collection with an image or Markdown field sets the pair relative to src/content/<collection>/.
-    const takesImage = (fs: Field[] | undefined): boolean =>
-      (fs ?? []).some((f) => f.widget === 'image' || f.widget === 'markdown' || takesImage(f.fields) || takesImage(f.field ? [f.field] : undefined));
-    expect(String(config.public_folder ?? '')).not.toMatch(/^~/);
-    for (const c of collections) {
-      const fields = [...(c.fields ?? []), ...(c.files ?? []).flatMap((f) => f.fields)];
-      if (!takesImage(fields)) continue;
-      expect(c.folder, c.name).toMatch(/^src\/content\/[^/]+$/);
-      expect(c.media_folder, c.name).toBe('/src/assets/uploads');
-      expect(c.public_folder, c.name).toBe('../../assets/uploads');
-    }
-    // A programme's introduction is the page hero's lead: text only, no image button.
-    const body = byName('programmes').fields!.find((f) => f.name === 'body')!;
-    expect(body.editor_components, 'programmes.body').toEqual([]);
+  it('shows Vietnamese and English side by side, with only the Vietnamese insisted on where a page can do without English', () => {
+    expect(config.i18n).toMatchObject({ structure: 'single_file', locales: ['vi', 'en'], default_locale: 'vi' });
   });
 
-  it('a result date has a real month and day, in the schema and in the CMS (FE5-4)', () => {
-    const field = byName('results').fields!.find((f) => f.name === 'date')!;
-    const cms = new RegExp((field.pattern as string[])[0]);
-    const dateOk = (d: string) => schemas.result.shape.date.safeParse(d).success;
-    for (const ok of ['2026', '2026-01', '2026-12', '2026-08-08', '2026-02-29', '2026-10-31']) {
-      expect(dateOk(ok), ok).toBe(true);
-      expect(cms.test(ok), ok).toBe(true);
-    }
-    for (const bad of ['2026-13', '2026-00', '2026-00-10', '2026-12-32', '2026-12-00', '2026-1', '26']) {
-      expect(dateOk(bad), bad).toBe(false);
-      expect(cms.test(bad), bad).toBe(false);
+  it('gives every label and hint of an English field in English too', () => {
+    const untranslated = (fields: Field[], path: string): string[] =>
+      fields.filter((f) => f.i18n).flatMap((f) => [
+        ...(['label', 'hint', 'label_singular'] as const).filter((k) => f[k] && !(f[`${k}_localized`] as Data | undefined)?.en).map((k) => `${path}.${f.name}: ${k}`),
+        ...untranslated(f.fields ?? [], `${path}.${f.name}`),
+      ]);
+    expect(forms.filter((f) => f.i18n).flatMap((f) => untranslated(f.fields, f.name))).toEqual([]);
+  });
+
+  it('a result and a parent\'s words cannot be saved until someone says the family has agreed', () => {
+    for (const name of ['results', 'quotes']) {
+      const consent = formOf(name).fields.find((f) => f.name === 'consent')!;
+      // One choice and no default: a switch would save "no" for someone who overlooked it.
+      expect([consent.widget, optionValues(consent), isRequired(consent, 'vi'), consent.default], name).toEqual(['select', [true], true, undefined]);
     }
   });
 
-  it('a figure in the stats strip has a year or a school year, in the schema and in the CMS (D-058)', () => {
-    const items = byName('site').files!.find((f) => f.name === 'stats')!.fields[0].fields!;
-    const cms = new RegExp((items.find((f) => f.name === 'period')!.pattern as string[])[0]);
-    const period = (p: string) => statsSchema.safeParse({ items: [{ value: '12', label: { vi: 'x' }, period: p, subject: 'maths' }] });
-    for (const [typed, shown] of [['2026', '2026'], ['2026–2027', '2026–2027'], ['2026-2027', '2026–2027'], ['2026 - 2027', '2026–2027']]) {
-      expect(cms.test(typed), typed).toBe(true);
-      expect(period(typed).data?.items[0].period, typed).toBe(shown);
-    }
-    for (const bad of ['', 'Năm học 2026–2027', '26–27', '2026–27', '12/2026']) {
-      expect(cms.test(bad), bad).toBe(false);
-      expect(period(bad).success, bad).toBe(false);
-    }
+  it('offers no machine writing, stock photo or template, and keeps the address of an entry (D-060)', () => {
+    expect(config.editor).toEqual({ preview: false, assistant: false });
+    expect([config.media_libraries.stock_assets, config.media_libraries.image_creation]).toEqual([false, false]);
+    for (const c of collections.filter((c) => c.folder)) expect([(c.slug as Data).editable, c.duplicate], c.name).toEqual([false, false]);
   });
 
-  it('points every folder collection at a folder that exists, and every file at a file that exists', () => {
-    for (const c of collections) {
-      if (c.folder) expect(existsSync(c.folder), c.folder).toBe(true);
-      for (const f of c.files ?? []) expect(existsSync(f.file), f.file).toBe(true);
-    }
-    expect(collections.map((c) => c.name).sort()).toEqual(['faq', 'programmes', 'quotes', 'results', 'site', 'teachers']);
-  });
-
-  it('mirrors the programme, teacher, result and FAQ schemas field by field', () => {
-    // Self-check: a field the schema does not know is reported.
-    const p: string[] = [];
-    compare([...byName('faq').fields!, { name: 'bogus', widget: 'string' }], faqSchema.shape, 'faq', p);
-    expect(p).toEqual(['faq.bogus: not in the schema']);
-    check(byName('programmes').fields!, schemas.programme.shape, 'programmes');
-    check(byName('teachers').fields!, schemas.teacher.shape, 'teachers');
-    check(byName('results').fields!, schemas.result.shape, 'results');
-    check(byName('faq').fields!, faqSchema.shape, 'faq');
-    check(byName('quotes').fields!, quoteSchema.shape, 'quotes');
-    // Without consent a quote cannot be saved (the repository is public).
-    expect(byName('quotes').fields!.find((f) => f.name === 'consent')).toMatchObject({ widget: 'boolean', required: true });
-  });
-
-  it('mirrors the settings and stats files', () => {
-    const site = byName('site').files!;
-    check(site.find((f) => f.name === 'settings')!.fields, settingsSchema.shape, 'settings');
-    check(site.find((f) => f.name === 'stats')!.fields, statsSchema.shape, 'stats');
-  });
-
-  it('cannot save a result without the consent flag', () => {
-    const consent = byName('results').fields!.find((f) => f.name === 'consent')!;
-    expect(consent.widget).toBe('boolean');
-    expect(consent.required).toBe(true);
-    expect(consent.label).toBe('Đã có sự đồng ý của gia đình');
-  });
-
-  it('offers exactly the exam types, subjects and page ids the schema accepts', () => {
-    const opts = (f: Field) => (f.options ?? []).map((o) => (typeof o === 'string' ? o : o.value)).sort();
-    const field = (c: string, n: string) => byName(c).fields!.find((f) => f.name === n)!;
-    expect(opts(field('results', 'exam'))).toEqual([...schemas.result.shape.exam.options].sort());
-    expect(opts(field('programmes', 'subject'))).toEqual([...schemas.programme.shape.subject.options].sort());
-    expect(opts(field('programmes', 'pageId'))).toEqual([...schemas.programme.shape.pageId.options].sort());
-    expect(opts(field('faq', 'pages'))).toEqual([...(listElement(faqSchema.shape.pages) as unknown as { options: string[] }).options].sort());
-  });
-
-  it('writes YAML files for results and FAQ, and Markdown with front matter for programmes and teachers', () => {
-    expect(byName('results')).toMatchObject({ extension: 'yaml', format: 'yaml' });
-    expect(byName('faq')).toMatchObject({ extension: 'yaml', format: 'yaml' });
-    expect(byName('programmes')).toMatchObject({ extension: 'md', format: 'frontmatter' });
-    expect(byName('teachers')).toMatchObject({ extension: 'md', format: 'frontmatter' });
-  });
-
-  it('resizes uploaded images and caps their size', () => {
-    const lib = config.media_libraries?.default?.config;
+  it('puts uploads where the build finds them, as raster images of a sensible size (SEC2-1, FE5-1)', () => {
+    // Astro resolves a photo relative to its content file: "~/…" has no alias, "/…" is a missing URL.
+    const teachers = collections.find((c) => c.name === 'teachers')!;
+    expect(teachers).toMatchObject({ media_folder: '/src/assets/uploads', public_folder: '../../assets/uploads' });
+    const images = forms.flatMap((f) => f.fields.filter((x) => x.widget === 'image').map((x) => [f.name, x.accept, x.choose_url]));
+    expect(images).toEqual([['teachers', 'image/jpeg,image/png,image/webp,image/avif', false]]);
+    const lib = config.media_libraries.default.config;
+    // Only the folder of the collection: another one would write a path the build cannot read.
+    expect(lib.folders).toEqual(['collection']);
     expect(lib.max_file_size).toBeLessThanOrEqual(5 * 1024 * 1024);
     expect(lib.transformations.raster_image.width).toBe(1600);
   });
 
-  it('is served by an admin page that loads the pinned CMS from this site, not a CDN', () => {
+  it('is served by a page that loads the pinned editor, the checks and the small stylesheet from this site', () => {
     const html = readFileSync('public/admin/cms/index.html', 'utf8');
-    expect(html).toMatch(/<script src="\/admin\/cms\/sveltia-cms\.js"><\/script>/);
+    const at = ['/admin/cms/editor.css', 'src="/admin/cms/sveltia-cms.js"', 'type="module" src="/admin/cms/checks.js"'].map((x) => html.indexOf(x));
+    // checks.js registers itself with the editor, so it comes after it.
+    expect(at.every((x) => x > 0) && at[1] < at[2]).toBe(true);
     expect(html).not.toMatch(/unpkg|jsdelivr|cdn\./i);
     expect(html).toMatch(/noindex/);
-    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-    expect(pkg.devDependencies['@sveltia/cms']).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(existsSync(join('scripts', 'copy-cms.mjs'))).toBe(true);
-  });
-});
-
-/** Every way of leaving out one optional field (Sveltia's omit_empty_optional_fields), recursively. */
-const VI_FIRST = 'Viết tiếng Việt trước khi viết tiếng Anh';
-
-function* omissions(data: unknown, fields: Field[], path = ''): Generator<{ path: string; data: unknown }> {
-  if (!data || typeof data !== 'object') return;
-  const obj = data as Record<string, unknown>;
-  for (const f of fields) {
-    if (!(f.name in obj)) continue;
-    if (f.required === false) {
-      const copy = structuredClone(obj);
-      delete copy[f.name];
-      yield { path: `${path}${f.name}`, data: copy };
-    }
-    const v = obj[f.name];
-    if (f.fields && v && typeof v === 'object') {
-      const items = Array.isArray(v) ? v : [v];
-      for (let i = 0; i < items.length; i++) {
-        for (const o of omissions(items[i], f.fields, `${path}${f.name}${Array.isArray(v) ? `[${i}]` : ''}.`)) {
-          const copy = structuredClone(obj);
-          if (Array.isArray(v)) (copy[f.name] as unknown[])[i] = o.data;
-          else copy[f.name] = o.data;
-          yield { path: o.path, data: copy };
-        }
-      }
-    }
-  }
-}
-
-function frontmatter(text: string): unknown {
-  return parse(text.match(/^---\r?\n([\s\S]*?)\r?\n---/)![1]);
-}
-
-describe('saving from the CMS with empty optional fields left out', () => {
-  const cases: Array<[string, z.ZodTypeAny, (f: string) => unknown]> = [
-    ['results', schemas.result, (f) => parse(readFileSync(f, 'utf8'))],
-    ['faq', faqSchema, (f) => parse(readFileSync(f, 'utf8'))],
-    ['teachers', schemas.teacher, (f) => frontmatter(readFileSync(f, 'utf8'))],
-    ['programmes', schemas.programme, (f) => frontmatter(readFileSync(f, 'utf8'))],
-  ];
-  for (const [name, schema, load] of cases) {
-    it(`${name}: every entry still passes the schema with any one optional field left out`, () => {
-      const c = byName(name);
-      const bad: string[] = [];
-      for (const file of readdirSync(c.folder!).filter((f) => f.endsWith(`.${c.extension}`))) {
-        const data = load(join(c.folder!, file));
-        for (const o of omissions(data, c.fields!)) {
-          const r = schema.safeParse(o.data);
-          // Clearing the Vietnamese text while the English one stays is refused on purpose (vi first),
-          // and the CMS shows that message; a filled text is never left out by a save (CONTENT-2-1).
-          if (!r.success && !r.error.issues.every((i) => i.message === VI_FIRST)) bad.push(`${file}: ${o.path}`);
-        }
-      }
-      expect(bad).toEqual([]);
-    });
-  }
-
-  it('settings and stats: still valid with any one optional field left out', () => {
-    const site = byName('site').files!;
-    const bad: string[] = [];
-    for (const [fname, schema] of [['settings', settingsSchema], ['stats', statsSchema]] as const) {
-      const f = site.find((x) => x.name === fname)!;
-      for (const o of omissions(parse(readFileSync(f.file, 'utf8')), f.fields)) {
-        const r = schema.safeParse(o.data);
-        if (!r.success && !r.error.issues.every((i) => i.message === VI_FIRST)) bad.push(`${fname}: ${o.path}`);
-      }
-    }
-    expect(bad).toEqual([]);
-  });
-
-  // What the CMS writes on a save: every optional field that is empty ("", [], {}) is left out.
-  function dropEmpty(data: unknown, fields: Field[]): unknown {
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return data;
-    const out: Record<string, unknown> = { ...(data as Record<string, unknown>) };
-    for (const f of fields) {
-      if (!(f.name in out)) continue;
-      let v = out[f.name];
-      if (f.fields && v && typeof v === 'object') v = Array.isArray(v) ? v.map((x) => dropEmpty(x, f.fields!)) : dropEmpty(v, f.fields);
-      out[f.name] = v;
-      const empty = v === '' || (Array.isArray(v) && !v.length) || (v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
-      if (f.required === false && empty) delete out[f.name];
-    }
-    return out;
-  }
-
-  it('settings: the page helpers work on what a CMS save leaves, raw or through the schema (code-2-T1)', () => {
-    // The dist checks in `npm run verify` call these helpers on site.yaml; an ordinary save in the
-    // CMS ("Liên hệ, công ty, học phí") must never make them throw and stop the deploy.
-    const f = byName('site').files!.find((x) => x.name === 'settings')!;
-    const raw = parse(readFileSync(f.file, 'utf8'));
-    const variants = [...omissions(raw, f.fields), { path: 'all empty fields', data: dropEmpty(raw, f.fields) }];
-    const bad: string[] = [];
-    for (const o of variants) {
-      // Leaving out a Vietnamese text whose English one is filled is refused on purpose (vi first):
-      // the CMS shows the message and never saves it, so there is no page to build (D-035).
-      const parsed = settingsSchema.safeParse(o.data);
-      if (!parsed.success && parsed.error.issues.every((i) => i.message === VI_FIRST)) continue;
-      for (const [how, data] of [['raw', o.data], ['schema', settingsSchema.parse(o.data)]] as const) {
-        try {
-          for (const lang of ['vi', 'en'] as const) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const s = data as any;
-            lessonFacts(s, lang); founderOf(s, lang); replierOf(s, lang); companyParts(s, lang); inPersonPlace(s, lang); mapsHref(s);
-          }
-        } catch (e) {
-          bad.push(`${how} without ${o.path}: ${(e as Error).message}`);
-        }
-      }
-    }
-    expect(bad).toEqual([]);
-  });
-
-  it('the dist checks read the settings through the schema, as the site does', () => {
-    expect(loadSettings()).toEqual(settingsSchema.parse(parse(readFileSync('src/content/settings/site.yaml', 'utf8'))));
-    for (const t of readdirSync('tests/dist')) {
-      const src = readFileSync(join('tests/dist', t), 'utf8');
-      expect(src, t).not.toMatch(/parse\(readFileSync\(['"]src\/content\/settings\/site\.yaml/);
-    }
-  });
-
-  it('a teacher saved with only a name and the draft switch is valid', () => {
-    expect(schemas.teacher.safeParse({ name: 'Nguyễn Văn A', order: 10, draft: true }).success).toBe(true);
-  });
-
-  it('turns empty optional fields off in the CMS output', () => {
-    expect(config.output?.omit_empty_optional_fields).toBe(true);
-  });
-});
-
-describe('the CMS can save every current entry as it is (final review C2)', () => {
-  /** Fields Sveltia treats as required (no `required: false`) that hold an empty string or nothing. */
-  function emptyRequired(data: unknown, fields: Field[], path: string, out: string[]) {
-    if (!data || typeof data !== 'object') return;
-    const obj = data as Record<string, unknown>;
-    for (const f of fields) {
-      if (f.name === 'body') continue;
-      const v = obj[f.name];
-      const missing = v === undefined || v === null || v === '';
-      if (f.required !== false && missing && f.widget !== 'boolean') out.push(`${path}.${f.name}`);
-      if (f.fields && v && typeof v === 'object') {
-        for (const [i, item] of (Array.isArray(v) ? v : [v]).entries()) emptyRequired(item, f.fields, `${path}.${f.name}${Array.isArray(v) ? `[${i}]` : ''}`, out);
-      }
-    }
-  }
-  it('no entry has an empty value in a field the CMS requires', () => {
-    const bad: string[] = [];
-    for (const c of collections) {
-      if (c.folder && c.fields) {
-        for (const file of readdirSync(c.folder).filter((f) => f.endsWith(`.${c.extension}`))) {
-          const text = readFileSync(join(c.folder, file), 'utf8');
-          emptyRequired(c.format === 'frontmatter' ? frontmatter(text) : parse(text), c.fields, file, bad);
-        }
-      }
-      for (const f of c.files ?? []) emptyRequired(parse(readFileSync(f.file, 'utf8')), f.fields, f.name, bad);
-    }
-    expect(bad).toEqual([]);
+    expect(JSON.parse(readFileSync('package.json', 'utf8')).devDependencies['@sveltia/cms']).toMatch(/^\d+\.\d+\.\d+$/);
   });
 });

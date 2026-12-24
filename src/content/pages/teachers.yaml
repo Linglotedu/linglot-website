@@ -1,0 +1,30 @@
+vi:
+  h1: Giáo viên Linglot
+  lead: Thầy cô Linglot dạy Tiếng Anh và Toán cho học sinh lớp 6–12, online và tại Vinh.
+  waysTitle: Cách thầy cô làm việc
+  ways:
+    - h: Kiểm tra trình độ
+      p: Thầy cô ra đề, chấm và nhận xét bài của từng học sinh.
+    - h: Trong giờ học
+      p: Thầy cô mời học sinh phát biểu, chữa bài và giao bài tập về nhà.
+    - h: Sau mỗi buổi
+      p: 'Thầy cô gửi nhận xét vào nhóm Zalo: nội dung đã học, phần làm tốt và phần cần ôn.'
+    - h: Trao đổi riêng
+      p: Khi cần, thầy cô nhắn riêng cho bố mẹ.
+  title: Giáo viên Linglot
+  description: Giáo viên Tiếng Anh và Toán lớp 6–12 của Linglot. Thầy cô ra đề, chấm bài kiểm tra trình độ và gửi nhận xét qua Zalo sau mỗi buổi học.
+en:
+  h1: Our teachers
+  lead: English and Maths teachers for grades 6–12, online and in Vinh.
+  waysTitle: How teachers work
+  ways:
+    - h: Placement test
+      p: Teachers set the test, mark it and comment on each student’s paper.
+    - h: In class
+      p: Teachers get students speaking, correct their work and set homework.
+    - h: After every lesson
+      p: 'The teacher posts feedback on Zalo: what was covered, what went well and what to revise.'
+    - h: Private messages
+      p: When needed, the teacher messages you directly.
+  title: Our teachers
+  description: Linglot’s English and Maths teachers for grades 6–12. They set and mark the placement test and post feedback on Zalo after every lesson.

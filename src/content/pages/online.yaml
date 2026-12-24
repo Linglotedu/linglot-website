@@ -1,0 +1,36 @@
+vi:
+  h1: Học online qua Zoom, Google Meet
+  lead: Lớp Tiếng Anh và Toán cho học sinh lớp 6–12. Con học tại nhà với thầy cô và các bạn cùng trình độ.
+  timesTitle: Lịch học
+  needsTitle: Chuẩn bị
+  needs:
+    device: Máy tính hoặc máy tính bảng có camera. Điện thoại cũng dùng được.
+    headset: Tai nghe có mic.
+    wifi: Wifi ổn định.
+    link: 'Link vào lớp: Linglot gửi trước buổi học. Học qua Zoom không cần tạo tài khoản.'
+  missedTitle: Nghỉ học
+  missed: Bố mẹ nhắn Zalo báo Linglot trước buổi học. Linglot xếp buổi kèm riêng để con học bù.
+  safetyTitle: An toàn trong lớp
+  safety: |-
+    Phòng học online chỉ dành cho học sinh của lớp, thầy cô và nhân viên Linglot.
+    Bố mẹ muốn dự buổi học của con, nhắn Linglot trước.
+  title: Học online qua Zoom, Google Meet
+  description: 'Lớp Tiếng Anh và Toán online của Linglot qua Zoom, Google Meet: quy trình học, lịch học, chuẩn bị thiết bị, học bù và an toàn trong lớp.'
+en:
+  h1: Classes on Zoom or Google Meet
+  lead: English and Maths classes for grades 6–12. Your child studies from home with a teacher and students at the same level.
+  timesTitle: Timetable
+  needsTitle: What your child needs
+  needs:
+    device: A computer or tablet with a camera. A phone also works.
+    headset: A headset with a microphone.
+    wifi: Steady wifi.
+    link: The class link, which we send before each lesson. No account is needed for Zoom.
+  missedTitle: Missed lessons
+  missed: Let us know on Zalo beforehand, and we will arrange a one-to-one lesson so your child can catch up.
+  safetyTitle: Safety
+  safety: |-
+    Online lessons are open to the class’s students, their teacher and Linglot staff.
+    Parents are also welcome to sit in. Just let us know beforehand.
+  title: Online classes on Zoom or Google Meet
+  description: 'Linglot’s online English and Maths classes on Zoom or Google Meet: how they work, timetable, equipment, missed lessons and safety.'

@@ -1,12 +1,11 @@
 ---
 /**
  * One programme page (D-057): what it is with its own proof in the hero, who it is for and what
- * happens in class beside a fact sheet of the class, the page's own exam goals (slot "extra"), the
+ * happens in class beside a fact sheet of the class, the page's own cards (exam goals, courses), the
  * placement test and fees, results, teachers of the subject, the page's FAQ, and the form. Blocks
- * without data are left out. The hero lead is the programme's own Markdown body, so staff edit it
- * in the CMS.
+ * without data are left out. Every sentence is in the page's file in src/content/pages.
  */
-import { getCollection, getEntry, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CambridgeLevels from '../components/CambridgeLevels.astro';
@@ -19,27 +18,22 @@ import ResultGroup from '../components/ResultGroup.astro';
 import ResultsWall from '../components/ResultsWall.astro';
 import Icon from '../components/Icon.astro';
 import TeacherCard from '../components/TeacherCard.astro';
+import Tracks from '../components/Tracks.astro';
 import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
 import ProofStrip from '../components/ProofStrip.astro';
+import { paragraphs } from '../content/fields';
+import { pageText } from '../content/pages';
 import { groupResults, published, resultTeacherNames } from '../content/query';
 import { totalFor } from '../content/totals';
-import { CLASS_FORMATS } from '../lib/classes';
-import type { Exam } from '../lib/results';
+import { totalSentence, type Exam } from '../lib/results';
 import { getStats } from '../lib/totals';
 import { t } from '../i18n/ui';
-import { pagePath, type Lang, type PageId } from '../i18n/routes';
+import { pagePath, type Lang } from '../i18n/routes';
 
 interface Props {
   lang: Lang;
-  pageId: PageId;
-  /** Programme entry id in src/content/programmes. */
-  programme: string;
-  title: string;
-  description: string;
-  eyebrow: string;
-  /** How students are placed in this programme, for the fact sheet. */
-  placement: string;
+  pageId: 'english' | 'english-exams' | 'ielts' | 'maths';
   /** Exams whose results appear on this page. */
   exams: Exam[];
   /**
@@ -52,26 +46,27 @@ interface Props {
    * provincial prizes announced (with the winners listed: `prizes-rows`), or the top IELTS card. A page
    * whose hero shows its own result drops the stats strip, which would repeat it.
    */
-  hero?: 'levels' | 'prizes' | 'prizes-rows' | 'ielts';
+  hero: 'levels' | 'prizes' | 'prizes-rows' | 'ielts';
 }
 
-const { lang, pageId, title, description, eyebrow, placement, exams, preview, hero } = Astro.props;
+const { lang, pageId, exams, preview, hero } = Astro.props;
 const vi = lang === 'vi';
-const entry = await getEntry('programmes', Astro.props.programme);
-if (!entry) throw new Error(`programme ${Astro.props.programme} is missing`);
-const p = entry.data;
-const { Content } = await render(entry);
+const page = pageText(pageId, lang);
+if (!('h1' in page)) throw new Error(`${pageId} has no page in ${lang}`);
+const headings = pageText('headings', lang);
+const subject = pageId === 'maths' ? 'maths' : 'english';
+/** What the sign-up form records as the page it was sent from; past enquiries carry these names. */
+const source = { english: 'tieng-anh-cambridge', 'english-exams': 'thi-chuyen-hsg-anh', ielts: 'ielts', maths: 'toan' }[pageId];
 
 // The programme's results, grouped as on the results page: a prize roster for HSG, cards for IELTS.
 const results = published((await getCollection('results')).filter((r) => exams.includes(r.data.exam)));
 const groups = groupResults(results);
 const teacherNames = resultTeacherNames(await getCollection('teachers'));
 const teachers = published(await getCollection('teachers'))
-  .filter((x) => x.data.subjects.some((s) => (p.subject === 'maths' ? /maths|toán/i : /english|anh|ielts/i).test(s)))
+  .filter((x) => x.data.subjects.includes(subject === 'maths' ? 'Toán' : 'Tiếng Anh'))
   .sort((a, b) => a.data.order - b.data.order);
-const faq = (await getCollection('faq')).filter((f) => (f.data.pages as string[]).includes(pageId));
-const stats = (await getStats()).filter((s) => s.subject === p.subject || s.subject === 'both');
-const source = Astro.props.programme;
+const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes(pageId));
+const stats = (await getStats()).filter((s) => s.subject === subject);
 // The hero of an HSG page is the total the centre announced; its winners are the group of that year.
 const prizeExam = hero === 'prizes' || hero === 'prizes-rows' ? (['hsg-toan', 'hsg-anh'] as const).find((x) => exams.includes(x)) : undefined;
 const total = prizeExam && totalFor(stats, prizeExam);
@@ -80,18 +75,22 @@ const prizeGroup = total && groups.find((g) => g.provincial && totalFor([total],
 const topIelts = hero === 'ielts' ? groups.find((g) => g.exam === 'ielts')?.items[0] : undefined;
 const moreIelts = (groups.find((g) => g.exam === 'ielts')?.items.length ?? 0) > 1;
 const showStrip = !total && !topIelts;
+// A page about one exam ends its Google description with that exam's announced total.
+const announced = total ?? (hero === 'ielts' ? totalFor(stats, 'ielts') : undefined);
+const description = [page.description, announced && totalSentence(announced, lang)].filter(Boolean).join(' ');
 // A roster already listed in the hero is not listed again below (visual-2-V5); the hero then links
 // to the results page, and the section below shows only the other groups. When the hero roster is
 // the only group, the section is left out: the hero already links to the results.
 const heroRows = hero === 'prizes-rows' && !!prizeGroup;
 const listed = heroRows ? groups.filter((g) => g !== prizeGroup) : groups;
 const prizeHref = heroRows || !listed.length ? pagePath('results', lang) : '#results-title';
-const formats = p.groupSize ? (vi ? `${p.groupSize} học sinh mỗi lớp.` : `${p.groupSize} students per class.`) : CLASS_FORMATS[lang];
+// On the English site the exam programmes have no page of their own, so their cards are not links.
+const cards = 'cards' in page ? page.cards.map((c) => ({ ...c, href: 'page' in c && c.page ? pagePath(c.page, 'vi') : undefined })) : [];
 ---
-<Base lang={lang} pageId={pageId} title={title} description={description}>
-  <PageHero lang={lang} eyebrow={eyebrow} tight={!showStrip}>
-    <Fragment slot="title"><slot name="h1" /></Fragment>
-    <Fragment slot="lead">{vi ? <Content /> : p.bodyEn?.trim() && <p>{p.bodyEn}</p>}</Fragment>
+<Base lang={lang} pageId={pageId} title={page.title} description={description}>
+  <PageHero lang={lang} eyebrow={vi ? 'Chương trình' : 'Programme'} tight={!showStrip}>
+    <Fragment slot="title">{page.h1}</Fragment>
+    <Fragment slot="lead">{paragraphs(page.lead).map((x) => <p>{x}</p>)}</Fragment>
     {hero === 'levels' && <CambridgeLevels slot="aside" lang={lang} />}
     {prizeExam && total && <HeroPrizes slot="aside" lang={lang} exam={prizeExam} total={total} winners={heroRows ? prizeGroup?.items : []} href={prizeHref} />}
     {topIelts && (
@@ -107,22 +106,22 @@ const formats = p.groupSize ? (vi ? `${p.groupSize} học sinh mỗi lớp.` : `
   <section class="section">
     <div class="container two">
       <div class="about">
-        {Astro.slots.has('who') && (
+        {page.who && (
           <div>
-            <h2 class="h">{vi ? 'Đối tượng' : 'Who it is for'}</h2>
-            <div class="prose body"><slot name="who" /></div>
+            <h2 class="h">{headings.who}</h2>
+            <div class="prose body">{paragraphs(page.who).map((x) => <p>{x}</p>)}</div>
           </div>
         )}
         <div>
-          <h2 class="h">{vi ? 'Trong giờ học' : 'In class'}</h2>
-          <div class="prose body"><slot name="lesson" /></div>
+          <h2 class="h">{headings.lesson}</h2>
+          <div class="prose body">{paragraphs(page.lesson).map((x) => <p>{x}</p>)}</div>
         </div>
       </div>
-      <ClassFacts lang={lang} placement={placement} formats={formats} />
+      <ClassFacts lang={lang} placement={page.placement} />
     </div>
   </section>
 
-  <slot name="extra" />
+  {'cardsTitle' in page && <Tracks title={page.cardsTitle} subject={subject} items={cards} />}
 
   <section class="section section--tint">
     <div class="container two">
@@ -138,7 +137,7 @@ const formats = p.groupSize ? (vi ? `${p.groupSize} học sinh mỗi lớp.` : `
     <section class="section section--paper" aria-labelledby="results-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="results-title">{t(lang, 'results.title')}</h2>
+          <h2 id="results-title">{headings.results}</h2>
         </div>
         {listed.map((g) => <ResultGroup lang={lang} group={g} teachers={teacherNames} level={3} />)}
         <p class="more">
@@ -154,7 +153,7 @@ const formats = p.groupSize ? (vi ? `${p.groupSize} học sinh mỗi lớp.` : `
   {teachers.length > 0 && (
     <section class="section">
       <div class="container">
-        <h2 class="h">{vi ? 'Giáo viên' : 'Teachers'}</h2>
+        <h2 class="h">{headings.teachers}</h2>
         <div class="cards">{teachers.map((x) => <TeacherCard lang={lang} teacher={x} />)}</div>
       </div>
     </section>
