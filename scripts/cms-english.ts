@@ -22,7 +22,7 @@ export const WORDS: Record<string, string> = {
   'Thành tích nổi bật': 'Notable results',
   'thành tích': 'result',
   'Website tự viết tên kết quả bằng tiếng Việt, tiếng Anh và xếp theo kỳ thi. Dấu ★ là thành tích được ưu tiên lên trang chủ.':
-    'The site writes the name of each result in both languages and sorts them by exam. ★ marks the ones shown first on the home page.',
+    'The website writes the name of each result in both languages and sorts them by exam. ★ marks the ones shown first on the home page.',
   'Kỳ thi': 'Exam',
   // Stored in Vietnamese and shown so in the lists; the English is an explanation.
   'HSG Toán': 'HSG Toán',
@@ -66,12 +66,12 @@ export const WORDS: Record<string, string> = {
 
   'Thông tin chung': 'General information',
   'thông tin': 'information',
-  'Ô nào để trống thì website bỏ dòng đó.': 'Where a box is empty, the site leaves that line out.',
+  'Ô nào để trống thì website bỏ dòng đó.': 'Where a box is empty, the website leaves that line out.',
   'Chỉ ghi chữ số, ví dụ 0961704435.': 'Digits only, for example 0961704435.',
   'Lịch học và học phí': 'Lessons and fees',
   'Chỉ ghi số phút, ví dụ 90.': 'Minutes only, for example 90.',
   'Chỉ ghi số phút, ví dụ 5.': 'Minutes only, for example 5.',
-  'Ví dụ 2 hoặc 1–2.': 'For example 2 or 1–2.',
+  'Viết số buổi, ví dụ 2 hoặc 1–2.': 'Write a number or a range, for example 2 or 1–2.',
   'Số liệu thành tích': 'Totals',
   'Viết như 2026–2027.': 'Write it like 2026–2027.',
   'Viết như 2026.': 'Write it like 2026.',
@@ -86,7 +86,7 @@ export const WORDS: Record<string, string> = {
 
   'Chữ trên các trang': 'Page texts',
   trang: 'page',
-  'Mỗi mục là một trang của website. Các ô xếp theo thứ tự trên trang.': 'One entry for each page of the site. The boxes follow the order of the page.',
+  'Mỗi mục là một trang của website. Các ô xếp theo thứ tự trên trang.': 'One entry for each page of the website. The boxes follow the order of the page.',
   'Trang chủ': 'Home',
   'Nội dung': 'Text',
   'Trong danh sách': 'In lists',

@@ -61,16 +61,17 @@ npm run verify
 
 Build and type check, unit and Worker tests, built-page tests (routes, hreflang, links, headers,
 totals that must agree, no prices), the claims linter (no superlatives or guarantees) and the
-page-weight budget (≤ 100 KB critical weight, 200 KB for the results and questions pages, ≤ 30 KB
-JavaScript, hero ≤ 120 KB).
+page-weight budget (critical weight ≤ 100 KB, or ≤ 200 KB for the results and questions pages;
+JavaScript ≤ 30 KB; hero ≤ 120 KB).
 
 ```bash
 npm run rehearse full
+npm run rehearse bare
 ```
 
-The same checks on invented content: `full` fills every field to its limit, `bare` leaves everything
-optional empty, so nothing the CMS can save stops a deploy. It needs a clean `src/content` and puts it
-back afterwards; run `npm run build` before using `dist/` again. CI runs both on every push.
+The same checks on invented content, to prove that nothing the CMS can save stops a deploy: `full`
+fills every field to its limit, `bare` leaves everything optional empty. It needs a clean `src/content`
+and puts it back afterwards; run `npm run build` before using `dist/` again. CI runs both on every push.
 
 ```bash
 npm run e2e

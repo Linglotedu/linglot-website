@@ -8,8 +8,8 @@ Những phần này không sửa ở đây, muốn đổi thì báo anh Trí: m�
 đăng ký, giờ trả lời tin nhắn (8h–22h), trang Chính sách bảo mật.
 
 Không muốn tự sửa thì nhờ trợ lý AI bằng tiếng Việt, ví dụ: “thêm thành tích IELTS 7.5 của em Nguyễn Minh
-Anh, trường Phan Bội Châu, thi tháng 12/2026, gia đình đã đồng ý”. Trợ lý làm theo tệp `AGENTS.md`; cô đọc
-bản tóm tắt nó gửi rồi trả lời “đồng ý”.
+Anh, trường Phan Bội Châu, thi tháng 12/2026, gia đình đã đồng ý”. Trợ lý tóm tắt những gì sắp đổi, cô đọc rồi
+trả lời “đồng ý”.
 
 ## Đăng nhập
 
@@ -19,11 +19,11 @@ bản tóm tắt nó gửi rồi trả lời “đồng ý”.
 2. Bấm **Đăng nhập bằng GitHub** rồi đăng nhập tài khoản GitHub của mình. Lần đầu, bấm **Authorize** cho
    “Linglot website editor”. Cửa sổ nhỏ tự đóng.
 
-Tài khoản cần được anh Trí cấp quyền trước (`trien-khai.md`, bước 7).
+Tài khoản cần được anh Trí cấp quyền trước.
 
-**Tiếng Việt hoặc tiếng Anh:** trang này theo ngôn ngữ của trình duyệt. Muốn đổi, bấm hình tài khoản ở góc
-trên bên phải (trên điện thoại: nút **☰** ở góc dưới bên phải) → **Cài đặt** (Settings) → **Ngôn ngữ**
-(Language).
+**Tiếng Việt hoặc tiếng Anh:** màn hình sửa nội dung hiện theo ngôn ngữ của trình duyệt. Muốn đổi, bấm hình tài
+khoản ở góc trên bên phải (trên điện thoại: nút **☰** ở góc dưới bên phải) → **Cài đặt** (Settings) → **Ngôn
+ngữ** (Language).
 
 ## Sửa gì, ở đâu
 
@@ -34,7 +34,7 @@ trên bên phải (trên điện thoại: nút **☰** ở góc dưới bên ph�
 | **Cảm nhận phụ huynh** | Lời phụ huynh ở trang chủ và trang Thành tích nổi bật |
 | **Câu hỏi thường gặp** | Câu hỏi, câu trả lời và thứ tự |
 | **Thông tin chung** → Liên hệ | Số Zalo, số điện thoại, link Facebook, email, địa chỉ, giờ mở cửa |
-| **Thông tin chung** → Lịch học và học phí | Hình thức lớp, số phút, số buổi, giờ học, học bù, cách tính học phí |
+| **Thông tin chung** → Lịch học và học phí | Hình thức lớp, số phút, số buổi, giờ học, nghỉ học và học bù, cách tính học phí |
 | **Thông tin chung** → Số liệu thành tích | Số giải HSG và điểm IELTS ở đầu trang chủ |
 | **Thông tin chung** → Công ty | Tên công ty, mã số thuế, giấy phép |
 | **Chữ trên các trang** | Tiêu đề, các đoạn chữ của từng trang và dòng hiện trên Google |
@@ -42,7 +42,7 @@ trên bên phải (trên điện thoại: nút **☰** ở góc dưới bên ph�
 
 ## Cách sửa
 
-1. Chọn mục ở bên trái, rồi bấm vào dòng cần sửa.
+1. Chọn mục (trên máy tính: ở bên trái), rồi bấm vào dòng cần sửa.
 2. Sửa chữ trong ô. Ô có dấu **\*** phải điền. Ô khác để trống thì website bỏ dòng đó.
 3. Bấm **Lưu**.
 
@@ -58,6 +58,9 @@ chọn **Tất cả nội dung** để thấy mọi chỗ cần sửa.
 Bên trái là tiếng Việt, bên phải là tiếng Anh. Trên điện thoại, chọn ngôn ngữ ở ô phía trên. Đổi một ý bên
 tiếng Việt thì sửa cả bên tiếng Anh. Câu hỏi và cảm nhận chưa có tiếng Anh thì trang tiếng Anh chưa hiện.
 
+Thành tích và những trang chỉ có tiếng Việt (Luyện thi IELTS, Luyện thi chuyên Anh, Lịch học, Câu hỏi thường gặp)
+thì form chỉ có một bên; ô nào cần tiếng Anh thì tên ô ghi rõ.
+
 ### Khi máy báo “Chưa lưu”
 
 ![Hộp báo: Chưa lưu. Hãy sửa chỗ sau rồi bấm Lưu lại](anh/cms-bao-loi.png)
@@ -67,14 +70,15 @@ lại. Chữ đã gõ vẫn còn nguyên.
 
 Website không dùng:
 
-- “nhất”, “số 1”, “hàng đầu”, “cam kết”, “100%” (tên giải “Giải Nhất” thì được);
+- “nhất”, “số 1”, “hàng đầu”, “cam kết”, “100%” (tên giải “Giải Nhất” thì được); bên tiếng Anh: “best”, “top”,
+  “guarantee”;
 - số tiền học phí;
 - mã lớp (B1.7, Toán 9.1): viết trình độ Cambridge hoặc khối lớp;
 - “học viên” (viết “học sinh”), “báo phí” (viết “nhắn Zalo để biết học phí”), “đang cập nhật” (để trống ô).
 
 ### Xóa, đổi thứ tự, lấy lại bản cũ
 
-- **Xóa:** mở mục cần xóa → **⋮** → **Xóa**.
+- **Xóa:** mở mục cần xóa → **⋮** → **Xóa**. Xóa nhầm thì báo anh Trí để lấy lại.
 - **Đổi thứ tự** giáo viên, cảm nhận, câu hỏi: **Sắp xếp lại** → bấm mũi tên lên hoặc xuống → **Xong**.
 - **Lấy lại bản cũ:** mở mục đó → **Lịch sử** (hình đồng hồ) → chọn bản cũ → **Khôi phục bản sửa đổi này** →
   **Lưu**.
@@ -95,19 +99,19 @@ các ô của kỳ thi đó. Website tự viết tên kết quả bằng tiếng
 
 Các con số ở đầu trang chủ là con số Linglot đã công bố, không phải số thành tích đang đăng. Khi Linglot công bố
 con số mới, vào **Thông tin chung** → **Số liệu thành tích** và điền số giải từng loại; website tự cộng. Sau đó
-nhắc anh Trí vẽ lại ảnh chia sẻ của trang Thành tích nổi bật.
+nhắc anh Trí làm lại ảnh hiện ra khi gửi link trang Thành tích nổi bật, vì ảnh có in các con số này.
 
 ## Thêm một giáo viên
 
-**Giáo viên**: thầy cô đã có tên trong danh sách thì mở ra điền tiếp, người mới thì bấm **Tạo mới**. Bật **Hiện
-trên website** khi hồ sơ đã đủ.
+**Giáo viên**: thầy cô đã có tên trong danh sách thì mở ra điền tiếp, người mới thì bấm **Tạo mới**. Muốn hiện
+thầy cô trên website, điền ít nhất **Môn dạy** và **Vai trò** rồi bật **Hiện trên website**.
 
 - **Chỉ nhập sau khi thầy cô đã đọc và đồng ý bằng văn bản.** Những gì đã lưu đều nằm trong kho công khai trên
   GitHub, kể cả khi chưa bật **Hiện trên website**.
 - Thầy cô **đang dạy ở trường công lập**: chờ anh Trí đồng ý rồi mới nhập, và bật ô **Đang dạy ở trường công
   lập**.
-- **Ảnh chân dung:** tệp .jpg, .png hoặc .webp dưới 4 MB. Nên chụp mọi người cùng một buổi, cùng một nền. Không
-  dùng ảnh mạng hay ảnh do AI vẽ.
+- **Ảnh chân dung:** chụp bằng điện thoại là được, máy tự thu nhỏ ảnh. Nên chụp mọi người cùng một buổi, cùng một
+  nền. Không dùng ảnh mạng hay ảnh do AI vẽ.
 - Thầy cô nghỉ dạy: tắt **Hiện trên website**.
 
 ## Thêm cảm nhận của phụ huynh
@@ -120,12 +124,15 @@ gọi của con, không ghi họ và không ghi tên phụ huynh. Chỉ thêm kh
 Website cũ vẫn chạy bình thường. Báo anh Trí, hoặc nhờ trợ lý AI “kiểm tra vì sao website chưa cập nhật và sửa
 giúp”.
 
-## Sau khi đổi tiêu đề trang: làm mới bản xem trước trên Facebook và Zalo
+## Khi gửi link mà Facebook, Zalo vẫn hiện chữ cũ
 
-Facebook và Zalo nhớ ảnh và tiêu đề của mỗi đường link.
+Facebook và Zalo lấy chữ ở phần **Trên Google** của trang và nhớ lại bản cũ. Muốn hiện chữ mới:
 
-- Facebook: mở `https://developers.facebook.com/tools/debug/`, dán link trang, bấm **Gỡ lỗi**, rồi **Cào lại**.
+- Facebook: mở `https://developers.facebook.com/tools/debug/`, dán link trang, bấm **Gỡ lỗi**, rồi **Cào lại**. Không
+  quen thì nhờ anh Trí.
 - Zalo: gửi link kèm `?v=2` ở cuối, ví dụ `https://linglot.vn/thanh-tich?v=2`.
+
+Ảnh hiện ra khi gửi link trang chủ có in tiêu đề lớn của trang. Đổi tiêu đề lớn thì nhắc anh Trí làm lại ảnh.
 
 ## Kiểm tra mỗi quý (ghi vào lịch)
 
@@ -134,4 +141,4 @@ Facebook và Zalo nhớ ảnh và tiêu đề của mỗi đường link.
 - Giáo viên đã nghỉ thì tắt **Hiện trên website**.
 - Câu hỏi thường gặp có câu nào lỗi thời không.
 - Học sinh đã nghỉ học hẳn ở Linglot: chuyển đăng ký của gia đình đó từ **Đã đăng ký học** sang **Đã đóng** trên
-  trang xem đăng ký (`xem-dang-ky.md`).
+  trang xem đăng ký ([cách xem](xem-dang-ky.md)).

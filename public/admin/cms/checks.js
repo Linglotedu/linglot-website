@@ -16,7 +16,7 @@ window.CMS.registerEventListener({
     // editor.css shows such a message on its own, without Sveltia's words for a failed connection.
     page.toggleAttribute('data-refused', found.length > 0);
     if (found.length) {
-      const first = { vi: 'Chưa lưu. Hãy sửa chỗ sau rồi bấm Lưu lại.', en: 'Not saved. Please fix this, then press Save again.' }[lang];
+      const first = { vi: 'Chưa lưu. Hãy sửa chỗ sau rồi bấm Lưu lại.', en: 'Not saved. Please fix the following, then press Save again.' }[lang];
       throw new Error([first, ...found.slice(0, 3)].join('\n\n'));
     }
   },

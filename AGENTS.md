@@ -259,7 +259,8 @@ Không ghi tên phụ huynh, không sửa lời của họ. Lời có từ bị 
 
 ### Sửa chữ trên một trang
 
-Mở tệp của trang trong `src/content/pages/`, sửa đúng câu cần sửa ở cả `vi:` và `en:`, giữ nguyên tên các ô.
+Mở tệp của trang trong `src/content/pages/`, sửa đúng câu cần sửa, giữ nguyên tên các ô. Tệp có hai phần thì sửa cả
+`vi:` và `en:`; `ielts.yaml` và `english-exams.yaml` không chia phần, tiếng Anh nằm ở `nameEn` và `lineEn`.
 `h1` là tiêu đề lớn, `lead` là đoạn mở đầu, `title` và `description` là hai dòng hiện trên Google; chữ của các
 phần dùng chung nằm ở năm tệp riêng (mục 3). `[địa chỉ]` và `[address]` trong `about.yaml` là chỗ web tự điền địa
 chỉ: giữ nguyên. Đổi tiêu đề trang chủ thì nhắc anh Trí vẽ lại ảnh chia sẻ, vì ảnh có in câu đó.
@@ -269,8 +270,8 @@ chỉ: giữ nguyên. Đổi tiêu đề trang chủ thì nhắc anh Trí vẽ l
 - `contact.yaml`: `zalo` chỉ gồm chữ số. Số đầu tiên trong `phones` là số ở nút “Gọi”. `email` là **CÔNG KHAI**,
   hiện ở chân mọi trang, trang Liên hệ, Thông tin pháp lý và Chính sách bảo mật; chỉ ghi email cô muốn phụ
   huynh thấy.
-- `classes.yaml`: `minutes`, `breakMinutes` và `perWeek` chỉ ghi số (`'120'`, `1–2`). Linglot có kèm 1:1, nhóm 3–5,
-  nhóm 10–15 và lớp 15–25, chọn theo nhu cầu của con (D-053): không viết “mỗi lớp 3–5”. `feeIntro`, `payment`,
+- `classes.yaml`: `minutes`, `breakMinutes` và `perWeek` chỉ ghi số (`'120'`, `1–2`). Linglot có kèm 1:1, nhóm 3–5 và
+  lớp 10–25, chọn theo nhu cầu của con (D-053): không viết “mỗi lớp 3–5”. `feeIntro`, `payment`,
   `refund`, `free` nói cách tính học phí, **không bao giờ ghi số tiền**. `notes` chỉ hiện ở trang Học online.
 - `company.yaml`: chỉ điền điều trung tâm đã xác nhận, không điền số mẫu. Ô trống là đúng: web không hiện dòng
   đó và vẫn triển khai bình thường.
@@ -297,10 +298,10 @@ cô chưa nói.
 | Học bù | `settings/classes.yaml` (`missed`), `faq/make-up-lessons.yaml`, `pages/online.yaml`, `pages/about.yaml` |
 | Ghi hình buổi học online | `settings/classes.yaml` (`notes`), `faq/online-lessons.yaml`, `pages/about.yaml` |
 | Cách tính học phí | `settings/classes.yaml` (`feeIntro`, `payment`, `refund`, `free`), `faq/fees.yaml` |
-| Kiểm tra trình độ (miễn phí, 60 phút, online hoặc trực tiếp, thầy cô ra đề, chấm và nhận xét) | `pages/level-check.yaml`, `pages/steps.yaml`, `pages/schedule.yaml`, `pages/signup.yaml`, `pages/contact.yaml`, `pages/english.yaml` và `pages/home.yaml` (`description`), `faq/level-check.yaml`, `settings/classes.yaml` (`free`) |
+| Kiểm tra trình độ (miễn phí, 60 phút, online hoặc trực tiếp, thầy cô ra đề, chấm và nhận xét) | `pages/level-check.yaml`, `pages/steps.yaml`, `pages/schedule.yaml`, `pages/teachers.yaml`, `pages/signup.yaml`, `pages/contact.yaml`, `pages/english.yaml` và `pages/home.yaml` (`description`), `faq/level-check.yaml`, `settings/classes.yaml` (`free`) |
 | Học thử một buổi miễn phí | `pages/level-check.yaml` (`trial`), `pages/steps.yaml`, `pages/schedule.yaml`, `faq/trial-lesson.yaml`, `settings/classes.yaml` (`free`) |
 | Zoom, Google Meet | `pages/online.yaml`, `pages/about.yaml`, `pages/english.yaml`, `faq/online-lessons.yaml`, `faq/online-setup.yaml`, `faq/location.yaml` |
-| Nhận xét trong nhóm Zalo sau buổi học, cập nhật tình hình học tập | `pages/steps.yaml`, `pages/about.yaml`, `pages/teachers.yaml`, `pages/sample-note.yaml`, `faq/parent-updates.yaml` |
+| Nhận xét trong nhóm Zalo sau buổi học, cập nhật tình hình học tập | `pages/steps.yaml`, `pages/about.yaml`, `pages/teachers.yaml`, `faq/parent-updates.yaml`; tin nhắn mẫu ở `pages/sample-note.yaml` |
 | Giáo viên: vai trò, môn, bằng cấp, số năm, lời giáo viên, ảnh | `teachers/<tên>.yaml` (chỉ sau khi giáo viên đồng ý bằng văn bản, xem trên) |
 | Thành tích: giáo viên dạy, đầu vào | `results/<tệp>.yaml` (`teacher`, `start`) |
 | Số giải trung tâm công bố cho một năm học | `settings/totals.yaml` (mục 5) |

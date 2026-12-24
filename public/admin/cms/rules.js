@@ -127,8 +127,8 @@ function wordingProblems(s, { quote, bio, name }) {
     const at = excerpt(s, Math.max(0, norm(s).indexOf(claim)));
     out.push(
       quote
-        ? { vi: `“${at}”: website không dùng chữ “${claim}”, kể cả trong lời phụ huynh. Hãy bỏ đoạn đó và thay bằng dấu …`, en: `“${at}”: the site does not use “${claim}”, even in a parent’s words. Leave that part out and put … in its place.` }
-        : { vi: `“${at}”: website không dùng chữ “${claim}”. Hãy viết lại bằng một sự thật cụ thể.`, en: `“${at}”: the site does not use “${claim}”. Give a plain fact instead.` },
+        ? { vi: `“${at}”: website không dùng chữ “${claim}”, kể cả trong lời phụ huynh. Hãy bỏ đoạn đó và thay bằng dấu …`, en: `“${at}”: the website does not use “${claim}”, even in a parent’s words. Leave that part out and put … in its place.` }
+        : { vi: `“${at}”: website không dùng chữ “${claim}”. Hãy viết lại bằng một sự thật cụ thể.`, en: `“${at}”: the website does not use “${claim}”. Give a plain fact instead.` },
     );
   }
   /** @param {RegExp} re @param {string} vi @param {string} en */
@@ -136,16 +136,16 @@ function wordingProblems(s, { quote, bio, name }) {
     const m = re.exec(s);
     if (m) out.push({ vi: `“${excerpt(s, m.index)}”: ${vi}`, en: `“${excerpt(s, m.index)}”: ${en}` });
   };
-  refuse(WORDING.blank, 'chỗ này chưa viết xong. Chưa có thông tin thì để trống ô.', 'this is not finished. If the information is missing, leave the field empty.');
+  refuse(WORDING.blank, 'chỗ này chưa viết xong. Chưa có thông tin thì để trống ô.', 'this is not finished. If you do not have the information yet, leave the box empty.');
   if (name) return out;
-  refuse(WORDING.price, 'website không ghi số tiền. Hãy mời bố mẹ nhắn Zalo để hỏi học phí.', 'the site gives no amounts of money. Invite parents to ask about fees on Zalo.');
-  refuse(WORDING.classCode, 'website không ghi mã lớp. Hãy viết trình độ (B1, B2…) hoặc khối lớp.', 'the site shows no class codes. Give the level (B1, B2…) or the grade.');
+  refuse(WORDING.price, 'website không ghi số tiền. Hãy mời bố mẹ nhắn Zalo để hỏi học phí.', 'the website gives no amounts of money. Invite parents to ask about fees on Zalo.');
+  refuse(WORDING.classCode, 'website không ghi mã lớp. Hãy viết trình độ (B1, B2…) hoặc khối lớp.', 'the website shows no class codes. Give the level (B1, B2…) or the grade.');
   if (quote) return out;
-  refuse(WORDING.feeQuote, 'hãy viết “nhắn Zalo để biết học phí”.', 'write “nhắn Zalo để biết học phí”.');
-  refuse(WORDING.student, 'hãy viết “học sinh” thay cho “học viên”.', 'write “học sinh”, not “học viên”.');
+  refuse(WORDING.feeQuote, 'hãy viết “nhắn Zalo để biết học phí”.', 'do not use “báo phí” or “báo giá”. Write “nhắn Zalo để biết học phí” (message us on Zalo about fees).');
+  refuse(WORDING.student, 'hãy viết “học sinh” thay cho “học viên”.', 'write “học sinh” (school student), not “học viên” (course member).');
   if (bio) return out;
-  refuse(WORDING.prizeCount, 'số giải do website tự ghi, lấy từ mục Thông tin chung, Số liệu thành tích. Hãy bỏ con số ở đây.', 'the site writes the number of prizes itself, from General information, Totals. Take the number out here.');
-  refuse(WORDING.allResults, 'website chỉ đăng một phần thành tích. Hãy viết “thành tích nổi bật”.', 'the site lists only some of the results. Write “highlights” or “results”.');
+  refuse(WORDING.prizeCount, 'số giải do website tự ghi, lấy từ mục Thông tin chung, Số liệu thành tích. Hãy bỏ con số ở đây.', 'the website adds the number of prizes itself, from Totals in General information. Remove the number from this text.');
+  refuse(WORDING.allResults, 'website chỉ đăng một phần thành tích. Hãy viết “thành tích nổi bật”.', 'the website lists only some of the results. Write “highlights” or “results”.');
   return out;
 }
 
@@ -186,11 +186,11 @@ function factProblems(kind, d, today) {
     return [SURNAME.test(String(d.child ?? '').trim()) && { vi: `“${d.child}”: chỉ ghi tên gọi của con, không ghi họ.`, en: `“${d.child}”: write the child’s first name only.` }];
   }
   if (kind === 'teachers') {
-    return [d.shown === true && !(d.role?.trim() && d.subjects?.length) && { vi: 'Muốn hiện thầy cô trên website, hãy điền Môn dạy và Vai trò.', en: 'To show the teacher on the site, fill in Subjects and Role.' }];
+    return [d.shown === true && !(d.role?.trim() && d.subjects?.length) && { vi: 'Muốn hiện thầy cô trên website, hãy điền Môn dạy và Vai trò.', en: 'To show the teacher on the website, fill in Subjects and Role.' }];
   }
   if (kind === 'contact') {
     const bad = (d.phones ?? []).find((/** @type {string} */ p) => !/^(?:\+?84|0)(?:[35789]\d{8}|2\d{9})$/.test(String(p).replace(/[\s.()-]/g, '')));
-    return [bad !== undefined && { vi: `“${bad}” chưa đúng số điện thoại. Hãy viết đủ số, ví dụ 0961704435.`, en: `“${bad}” is not a phone number. Write it in full, for example 0961704435.` }];
+    return [bad !== undefined && { vi: `Số “${bad}” chưa đủ hoặc chưa đúng. Hãy viết đủ số, ví dụ 0961704435.`, en: `“${bad}” is not a phone number. Write it in full, for example 0961704435.` }];
   }
   if (kind === 'totals') {
     return ['maths', 'english'].map((k) => {
@@ -217,8 +217,8 @@ export function problems({ collection, slug, vi, en }, today) {
       // The one blank that is meant: the site puts the address there (withAddress, src/lib/identity.ts).
       const s = slug === 'about' && path === 'lead' ? typed.replace(/\[(địa chỉ|address)\]/giu, '$1') : typed;
       const is = { quote: kind === 'quotes', bio: kind === 'teachers', name: !!NAME_FIELDS[kind]?.includes(path) };
-      const here = s && !s.trim() ? [{ vi: 'Có ô chỉ gồm dấu cách. Hãy viết nội dung hoặc xóa trống ô đó.', en: 'A field holds only spaces. Write something in it or empty it.' }] : wordingProblems(s, is);
-      found.push(...(side ? here.map((m) => ({ vi: `Phần tiếng Anh, ${m.vi}`, en: `In the English text, ${m.en}` })) : here));
+      const here = s && !s.trim() ? [{ vi: 'Có ô chỉ gồm dấu cách. Hãy viết nội dung hoặc xóa trống ô đó.', en: 'A box contains only spaces. Type something in it or clear it.' }] : wordingProblems(s, is);
+      found.push(...(side ? here.map((m) => ({ vi: `Phần tiếng Anh – ${m.vi}`, en: `English text – ${m.en}` })) : here));
     }
   }
   for (const p of factProblems(kind, vi ?? {}, today)) if (p) found.push(p);

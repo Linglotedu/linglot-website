@@ -124,6 +124,8 @@ collections:
         label_localized: { en: Prize }
         widget: select
         options: [Quán quân, Giải Nhất, Giải Nhì, Giải Ba, Giải Khuyến khích]
+        hint: Quán quân chỉ có ở English Challenge.
+        hint_localized: { en: Quán quân (champion) is only for English Challenge. }
         condition: { field: exam, in: [HSG Toán, HSG Tiếng Anh, English Challenge] }
       - name: overall
         label: Điểm IELTS
@@ -212,8 +214,8 @@ collections:
         widget: boolean
         required: false
         default: false
-        hint: Đứng trước các kết quả khác của cùng kỳ thi. Chọn 2–3 thành tích là vừa.
-        hint_localized: { en: Placed before other results of the same exam. Two or three in all is enough. }
+        hint: Đứng trước các kết quả khác của cùng kỳ thi. Cả website chỉ nên chọn 2–3 thành tích.
+        hint_localized: { en: Placed before other results of the same exam. Choose only two or three in all. }
       - name: consent
         label: Gia đình đã đồng ý cho đăng chưa?
         label_localized: { en: Has the family agreed? }
@@ -278,7 +280,7 @@ collections:
         i18n: true
         required: false
         hint: Mỗi ô một bằng cấp kèm năm, ví dụ IELTS 8.5 (2024).
-        hint_localized: { en: Leave empty to use the Vietnamese lines. }
+        hint_localized: { en: Leave empty to show the Vietnamese qualifications. }
       - name: yearsTeaching
         label: Số năm dạy học sinh cấp 2, cấp 3
         label_localized: { en: Years teaching secondary students }
@@ -345,7 +347,7 @@ collections:
         i18n: true
         required: [vi]
         hint: Chép đúng lời phụ huynh. Bỏ bớt đoạn nào thì thay bằng dấu …
-        hint_localized: { en: 'A short translation. While this is empty, the English site leaves the quote out.' }
+        hint_localized: { en: 'A short translation. While this is empty, the English pages leave the quote out.' }
       - name: result
         label: Kết quả của con
         label_localized: { en: Child’s result }
@@ -393,7 +395,7 @@ collections:
         i18n: true
         required: [vi]
         hint: Xuống dòng để tách đoạn.
-        hint_localized: { en: 'Start a new line for a new paragraph. While this is empty, the English site leaves the question out.' }
+        hint_localized: { en: 'Start a new line for a new paragraph. While this is empty, the English pages leave the question out.' }
       - name: pages
         label: Hiện thêm ở trang
         label_localized: { en: Also show on }
@@ -440,7 +442,7 @@ collections:
             min: 1
             max: 4
             hint: Số đầu tiên là số ở nút Gọi.
-            hint_localized: { en: The first one is the number of the Call button. }
+            hint_localized: { en: The Call button rings the first number. }
           - { name: messenger, label: Link Messenger, label_localized: { en: Messenger link }, widget: string, pattern: *link }
           - { name: facebook, label: Link trang Facebook, label_localized: { en: Facebook page }, widget: string, pattern: *link }
           - name: email
@@ -457,7 +459,7 @@ collections:
             i18n: true
             required: false
             hint: 'Số nhà, đường, phường. Để trống thì website ghi: Vinh, Nghệ An.'
-            hint_localized: { en: 'Number, street, ward. If empty, the site says: Vinh, Nghệ An.' }
+            hint_localized: { en: 'Number, street, ward. If empty, the website says: Vinh, Nghệ An.' }
           - name: hours
             label: Giờ mở cửa
             label_localized: { en: Opening hours }
@@ -477,7 +479,7 @@ collections:
           - { name: formats, label: Hình thức lớp, label_localized: { en: Class size }, widget: string, i18n: true, maxlength: 120 }
           - { name: minutes, label: Mỗi buổi bao nhiêu phút, label_localized: { en: Minutes per lesson }, widget: string, required: false, pattern: ['^\s*\d{2,3}\s*$', 'Chỉ ghi số phút, ví dụ 90.'] }
           - { name: breakMinutes, label: Nghỉ giữa giờ bao nhiêu phút, label_localized: { en: Break in minutes }, widget: string, required: false, pattern: ['^\s*\d{1,2}\s*$', 'Chỉ ghi số phút, ví dụ 5.'] }
-          - { name: perWeek, label: Số buổi mỗi tuần, label_localized: { en: Lessons per week }, widget: string, required: false, pattern: ['^\s*\d([-–]\d)?\s*$', 'Ví dụ 2 hoặc 1–2.'] }
+          - { name: perWeek, label: Số buổi mỗi tuần, label_localized: { en: Lessons per week }, widget: string, required: false, pattern: ['^\s*\d([-–]\d)?\s*$', 'Viết số buổi, ví dụ 2 hoặc 1–2.'] }
           - { name: hours, label: Giờ học, label_localized: { en: Lesson times }, widget: string, i18n: true, required: false, maxlength: 120 }
           - name: notes
             label: Ghi chú ở trang Học online
@@ -486,7 +488,7 @@ collections:
             widget: list
             i18n: true
             required: false
-          - { name: missed, label: Nghỉ học, label_localized: { en: Missed lessons }, widget: string, i18n: true, required: false, maxlength: 160 }
+          - { name: missed, label: 'Nghỉ học, học bù', label_localized: { en: Missed lessons }, widget: string, i18n: true, required: false, maxlength: 160 }
           - name: feeIntro
             label: Học phí
             label_localized: { en: Fees }
@@ -496,7 +498,7 @@ collections:
             hint_localized: { en: 'What fees depend on and how to ask. No amounts.' }
           - { name: payment, label: Đóng học phí, label_localized: { en: Payment }, widget: string, i18n: true, required: false, maxlength: 160 }
           - { name: refund, label: Hoàn học phí, label_localized: { en: Refunds }, widget: string, i18n: true, required: false, maxlength: 160 }
-          - { name: free, label: Miễn phí, label_localized: { en: Free }, widget: string, i18n: true, required: false, maxlength: 160 }
+          - { name: free, label: Miễn phí, label_localized: { en: What is free }, widget: string, i18n: true, required: false, maxlength: 160 }
 
       - name: totals
         label: Số liệu thành tích
@@ -509,7 +511,7 @@ collections:
             label_localized: { en: Nghệ An provincial Maths prizes }
             widget: object
             hint: Số giải Linglot đã công bố trong năm học. Website tự cộng tổng.
-            hint_localized: { en: 'The prizes Linglot has announced for the school year. The site adds them up.' }
+            hint_localized: { en: 'The prizes Linglot has announced for the school year. The website adds them up.' }
             fields: &prizes
               - { name: year, label: Năm học, label_localized: { en: School year }, widget: string, pattern: ['^\s*20\d{2}\s*[-–]\s*20\d{2}\s*$', 'Viết như 2026–2027.'] }
               - { name: first, label: Giải Nhất, label_localized: { en: First prizes }, widget: number, value_type: int, min: 0, required: false }
@@ -523,7 +525,7 @@ collections:
             fields: *prizes
           - name: ielts
             label: Điểm IELTS cao trong năm
-            label_localized: { en: IELTS score of the year }
+            label_localized: { en: Highest IELTS score of the year }
             widget: object
             fields:
               - { name: year, label: Năm, label_localized: { en: Year }, widget: string, pattern: ['^\s*20\d{2}\s*$', 'Viết như 2026.'] }
@@ -585,11 +587,11 @@ collections:
                 widget: object
                 i18n: true
                 fields:
-                  - { name: english, label: Mở trang Tiếng Anh, label_localized: { en: Opens the English page }, widget: string, i18n: true, maxlength: 50 }
-                  - { name: exams, label: Mở trang Luyện thi chuyên Anh, label_localized: { en: Entrance exams and competitions }, widget: string, i18n: true, maxlength: 50 }
-                  - { name: ielts, label: Mở trang Luyện thi IELTS, label_localized: { en: IELTS preparation }, widget: string, i18n: true, maxlength: 50 }
-                  - { name: maths, label: Mở trang Toán, label_localized: { en: Opens the Maths page }, widget: string, i18n: true, maxlength: 50 }
-                  - { name: unsure, label: Mở form đăng ký, label_localized: { en: Opens the sign-up form }, widget: string, i18n: true, maxlength: 50 }
+                  - { name: english, label: Dòng mở trang Tiếng Anh, label_localized: { en: Choice for the English page }, widget: string, i18n: true, maxlength: 50 }
+                  - { name: exams, label: Dòng mở trang Luyện thi chuyên Anh, label_localized: { en: Choice for the entrance exams page }, widget: string, i18n: true, maxlength: 50 }
+                  - { name: ielts, label: Dòng mở trang Luyện thi IELTS, label_localized: { en: Choice for the IELTS page }, widget: string, i18n: true, maxlength: 50 }
+                  - { name: maths, label: Dòng mở trang Toán, label_localized: { en: Choice for the Maths page }, widget: string, i18n: true, maxlength: 50 }
+                  - { name: unsure, label: Dòng mở form đăng ký, label_localized: { en: Choice for the sign-up form }, widget: string, i18n: true, maxlength: 50 }
           - &google
             name: google
             label: Trên Google
@@ -633,7 +635,7 @@ collections:
                 hint: Xuống dòng để tách đoạn.
                 hint_localized: { en: Start a new line for a new paragraph. }
               - &placement { name: placement, label: Xếp lớp, label_localized: { en: Placement }, widget: string, i18n: true, maxlength: 120 }
-              - { name: cardsTitle, label: Tiêu đề các khóa học, label_localized: { en: Heading of the courses }, widget: string, i18n: true, maxlength: 40 }
+              - { name: cardsTitle, label: Tiêu đề mục khóa học, label_localized: { en: Heading above the courses }, widget: string, i18n: true, maxlength: 40 }
               - name: cards
                 label: Các khóa học
                 label_localized: { en: Courses }
@@ -645,12 +647,12 @@ collections:
                 summary: '{{fields.h}}'
                 collapsed: true
                 fields:
-                  - &cardTag { name: tag, label: Dòng nhỏ phía trên, label_localized: { en: Small line above }, widget: string, i18n: true, required: false, maxlength: 40 }
+                  - &cardTag { name: tag, label: Dòng nhỏ trên tên khóa học, label_localized: { en: Small line above the course name }, widget: string, i18n: true, required: false, maxlength: 40 }
                   - &cardName { name: h, label: Tên khóa học, label_localized: { en: Course name }, widget: string, i18n: true, maxlength: 60 }
                   - &cardText { name: p, label: Mô tả, label_localized: { en: Description }, widget: text, i18n: true, required: false, maxlength: 200 }
                   - name: page
                     label: Bấm vào thì mở trang
-                    label_localized: { en: Opens the page }
+                    label_localized: { en: Links to the page }
                     widget: select
                     required: false
                     options:
@@ -682,7 +684,12 @@ collections:
           - &programmeText
             name: main
             label: Nội dung
-            fields: [*h1, *lead, *who, *lesson, *placement]
+            fields:
+              - &h1vi { name: h1, label: Tiêu đề lớn, label_localized: { en: Main heading }, widget: string, maxlength: 60, hint: Trang này chỉ có tiếng Việt., hint_localized: { en: This page is in Vietnamese only. Write in Vietnamese. } }
+              - *lead
+              - *who
+              - *lesson
+              - *placement
           - &programmeNames
             name: lists
             label: Trong danh sách
@@ -714,7 +721,7 @@ collections:
               - *who
               - *lesson
               - *placement
-              - { name: cardsTitle, label: Tiêu đề các khóa học, label_localized: { en: Heading of the courses }, widget: string, i18n: true, maxlength: 40 }
+              - { name: cardsTitle, label: Tiêu đề mục khóa học, label_localized: { en: Heading above the courses }, widget: string, i18n: true, maxlength: 40 }
               - name: cards
                 label: Các khóa học
                 label_localized: { en: Courses }
@@ -754,9 +761,9 @@ collections:
                   - { name: wifi, label: Mạng, label_localized: { en: Internet }, widget: string, i18n: true, required: false, maxlength: 120 }
                   - { name: link, label: Link vào lớp, label_localized: { en: Class link }, widget: string, i18n: true, required: false, maxlength: 120 }
               - { name: missedTitle, label: Tiêu đề mục nghỉ học, label_localized: { en: Heading for missed lessons }, widget: string, i18n: true, maxlength: 40 }
-              - { name: missed, label: Khi con nghỉ học, label_localized: { en: Missed lessons }, widget: text, i18n: true }
+              - { name: missed, label: Khi con nghỉ học, label_localized: { en: Text about missed lessons }, widget: text, i18n: true }
               - { name: safetyTitle, label: Tiêu đề mục an toàn, label_localized: { en: Heading for safety }, widget: string, i18n: true, maxlength: 40 }
-              - { name: safety, label: An toàn trong lớp, label_localized: { en: Safety }, widget: text, i18n: true, hint: Xuống dòng để tách đoạn., hint_localized: { en: Start a new line for a new paragraph. } }
+              - { name: safety, label: An toàn trong lớp, label_localized: { en: Text about safety }, widget: text, i18n: true, hint: Xuống dòng để tách đoạn., hint_localized: { en: Start a new line for a new paragraph. } }
           - *google
 
       - name: results
@@ -766,7 +773,7 @@ collections:
         i18n: true
         preview_path: thanh-tich
         field_groups:
-          - &headOnly { name: main, label: Nội dung, fields: [*h1, *lead] }
+          - { name: main, label: Nội dung, fields: [*h1, *lead] }
           - *google
 
       - name: teachers
@@ -781,7 +788,7 @@ collections:
             fields:
               - *h1
               - *lead
-              - { name: waysTitle, label: Tiêu đề phần dưới, label_localized: { en: Heading of the next part }, widget: string, i18n: true, maxlength: 40 }
+              - { name: waysTitle, label: Tiêu đề phần dưới, label_localized: { en: Heading above the points }, widget: string, i18n: true, maxlength: 40 }
               - &ways
                 name: ways
                 label: Các mục
@@ -794,7 +801,7 @@ collections:
                 summary: '{{fields.h}}'
                 collapsed: true
                 fields:
-                  - &pointName { name: h, label: Tên mục, label_localized: { en: Name }, widget: string, i18n: true, maxlength: 40 }
+                  - &pointName { name: h, label: Tên mục, label_localized: { en: Heading }, widget: string, i18n: true, maxlength: 40 }
                   - &pointText { name: p, label: Nội dung, label_localized: { en: Text }, widget: text, i18n: true, maxlength: 240 }
           - *google
 
@@ -815,9 +822,9 @@ collections:
                 widget: text
                 i18n: true
                 maxlength: 200
-                hint: 'Website thay [địa chỉ] bằng địa chỉ trong mục Thông tin chung.'
-                hint_localized: { en: 'The site replaces [address] with the address of the in-person classes.' }
-              - { name: waysTitle, label: Tiêu đề phần dưới, label_localized: { en: Heading of the next part }, widget: string, i18n: true, maxlength: 40 }
+                hint: 'Giữ nguyên chữ [địa chỉ]: website tự thay bằng địa chỉ trong mục Thông tin chung.'
+                hint_localized: { en: 'Keep [address] as it is: the website puts in the address from General information.' }
+              - { name: waysTitle, label: Tiêu đề phần dưới, label_localized: { en: Heading above the points }, widget: string, i18n: true, maxlength: 40 }
               - name: ways
                 label: Các mục
                 label_localized: { en: Points }
@@ -828,8 +835,8 @@ collections:
                 max: 6
                 summary: '{{fields.h}}'
                 collapsed: true
-                hint: 'Mục Hình thức lớp lấy từ Thông tin chung và đứng thứ hai.'
-                hint_localized: { en: 'The site adds class size itself, as the second point.' }
+                hint: 'Website tự thêm mục Hình thức lớp, lấy từ Thông tin chung, ở vị trí thứ hai.'
+                hint_localized: { en: 'The website adds “Class size” from General information as the second point.' }
                 fields: [*pointName, *pointText]
           - *google
 
@@ -842,9 +849,9 @@ collections:
           - name: main
             label: Nội dung
             fields:
-              - *h1
+              - *h1vi
               - *lead
-              - { name: stepsTitle, label: Tiêu đề các bước, label_localized: { en: Heading of the steps }, widget: string, maxlength: 40 }
+              - { name: stepsTitle, label: Tiêu đề các bước, label_localized: { en: Heading above the steps }, widget: string, maxlength: 40 }
               - &steps
                 name: steps
                 label: Các bước
@@ -856,8 +863,10 @@ collections:
                 max: 5
                 summary: '{{fields.h}}'
                 collapsed: true
-                fields: [*pointName, *pointText]
-              - { name: programmesTitle, label: Tiêu đề danh sách chương trình, label_localized: { en: Heading of the programmes }, widget: string, maxlength: 40 }
+                fields:
+                  - { name: h, label: Tên bước, label_localized: { en: Heading }, widget: string, i18n: true, maxlength: 40 }
+                  - *pointText
+              - { name: programmesTitle, label: Tiêu đề danh sách chương trình, label_localized: { en: Heading above the programme list }, widget: string, maxlength: 40 }
           - *google
 
       - name: faq
@@ -865,7 +874,9 @@ collections:
         icon: help
         file: src/content/pages/faq.yaml
         preview_path: hoi-dap
-        field_groups: [*headOnly, *google]
+        field_groups:
+          - { name: main, label: Nội dung, fields: [*h1vi, *lead] }
+          - *google
 
       - name: contact
         label: Liên hệ
@@ -877,7 +888,7 @@ collections:
           - *h1
           - { name: zaloNote, label: Dòng dưới số Zalo, label_localized: { en: Line under the Zalo number }, widget: string, i18n: true, required: false, maxlength: 100 }
           - { name: placeNote, label: Dòng dưới địa chỉ, label_localized: { en: Line under the address }, widget: string, i18n: true, required: false, maxlength: 100 }
-          - &formTitle { name: formTitle, label: Tiêu đề form đăng ký, label_localized: { en: Heading of the sign-up form }, widget: string, i18n: true, maxlength: 60 }
+          - { name: formTitle, label: Tiêu đề form đăng ký, label_localized: { en: Heading of the sign-up form }, widget: string, i18n: true, maxlength: 60 }
           - &formIntro { name: formIntro, label: Câu dưới tiêu đề form, label_localized: { en: Line under that heading }, widget: string, i18n: true, maxlength: 120 }
           - { name: title, label: Tiêu đề trên Google, label_localized: { en: Title on Google }, widget: string, i18n: true, maxlength: 60 }
 
@@ -897,7 +908,7 @@ collections:
         fields:
           - { name: button, label: Chữ trên nút đăng ký, label_localized: { en: Sign-up button }, widget: string, i18n: true, maxlength: 30 }
           - { name: buttonNote, label: Dòng nhỏ dưới nút, label_localized: { en: Small line under the button }, widget: string, i18n: true, required: false, maxlength: 40 }
-          - *formTitle
+          - { name: formTitle, label: Tiêu đề form đăng ký, label_localized: { en: Heading of the sign-up form }, widget: string, i18n: true, maxlength: 60, hint: 'Trang Liên hệ có tiêu đề và câu riêng.', hint_localized: { en: The contact page has its own heading and line. } }
           - *formIntro
       - name: level-check
         label: Kiểm tra trình độ
@@ -937,8 +948,8 @@ collections:
         i18n: true
         preview_path: /
         fields:
-          - { name: results, label: Mục thành tích, label_localized: { en: Results }, widget: string, i18n: true, maxlength: 40 }
-          - { name: quotes, label: Mục cảm nhận của phụ huynh, label_localized: { en: Parents’ words }, widget: string, i18n: true, maxlength: 40 }
+          - { name: results, label: Mục thành tích, label_localized: { en: Notable results }, widget: string, i18n: true, maxlength: 40 }
+          - { name: quotes, label: Mục cảm nhận của phụ huynh, label_localized: { en: What parents say }, widget: string, i18n: true, maxlength: 40 }
           - { name: teachers, label: Mục giáo viên, label_localized: { en: Teachers }, widget: string, i18n: true, maxlength: 40 }
           - { name: info, label: Mục thông tin lớp học, label_localized: { en: Class information }, widget: string, i18n: true, maxlength: 40 }
           - { name: who, label: Mục đối tượng, label_localized: { en: Who it is for }, widget: string, i18n: true, maxlength: 40 }

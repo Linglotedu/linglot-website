@@ -51,8 +51,9 @@ describe('wording', () => {
 
   it('quotes the words around the mistake, and says when it is in the English text', () => {
     expect(page('Linglot dạy Tiếng Anh và Toán cho học sinh lớp 6 đến lớp 12, học phí 500k một buổi, học online hoặc trực tiếp.')[0]).toMatch(/^“….*500k.*…”: website/);
-    expect(page('Lớp nhỏ', 'Top teachers')).toEqual([expect.stringMatching(/^Phần tiếng Anh, “Top teachers”/)]);
-    expect(problems({ collection: 'pages', slug: 'home', vi: {}, en: { lead: 'Top teachers' } })[0].en).toMatch(/^In the English text, “Top teachers”: the site does not use “top”/);
+    expect(page('Lớp nhỏ', 'Top teachers')).toEqual([expect.stringMatching(/^Phần tiếng Anh – “Top teachers”: website/)]);
+    expect(page('Lớp nhỏ', '  ')).toEqual([expect.stringMatching(/^Phần tiếng Anh – Có ô chỉ gồm dấu cách/)]);
+    expect(problems({ collection: 'pages', slug: 'home', vi: {}, en: { lead: 'Top teachers' } })[0].en).toMatch(/^English text – “Top teachers”: the website does not use “top”/);
   });
 
   it('knows the one place where the site fills in the address itself', () => {
@@ -133,7 +134,7 @@ describe('facts that do not fit together', () => {
   it('a phone number has all its digits', () => {
     const phones = (...x: string[]) => vi('settings', 'contact', { phones: x });
     expect(phones('096 170 44 35', '0869.026.403', '+84 961 704 435', '02383 123 456')).toEqual([]);
-    for (const bad of ['096170443', '961704435', 'Zalo', '0961 704 435 6', '0238 312 345', '0161 704 435']) expect(phones(bad), bad).toEqual([expect.stringContaining('chưa đúng số điện thoại')]);
+    for (const bad of ['096170443', '961704435', 'Zalo', '0961 704 435 6', '0238 312 345', '0161 704 435']) expect(phones(bad), bad).toEqual([expect.stringContaining('chưa đủ hoặc chưa đúng')]);
   });
 
   it('a school year is two years in a row', () => {
