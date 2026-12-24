@@ -3,7 +3,7 @@ import { FEE_INTRO, feeTerms } from '../../src/lib/fees';
 
 describe('the shared fee text (critique item 10)', () => {
   it('opens with what the fee depends on and how to get it, with no figure and no "báo phí"', () => {
-    expect(FEE_INTRO.vi).toContain('Linglot gửi học phí trong ngày');
+    expect(FEE_INTRO.vi).toContain('Linglot gửi thông tin học phí trong ngày');
     for (const t of Object.values(FEE_INTRO)) {
       expect(t).not.toMatch(/\d/);
       expect(t).not.toMatch(/báo phí|quote/i);
@@ -22,9 +22,9 @@ describe('the shared fee text (critique item 10)', () => {
       refund: { vi: 'Nghỉ giữa khóa: hoàn phí các buổi chưa học.' },
     };
     expect(feeTerms({ fees }, 'vi')).toEqual([
-      { label: 'Đóng phí', text: 'Đóng theo tháng.' },
+      { label: 'Đóng học phí', text: 'Đóng theo tháng.' },
       { label: 'Nghỉ học', text: 'Con nghỉ có báo trước được học bù.' },
-      { label: 'Hoàn phí', text: 'Nghỉ giữa khóa: hoàn phí các buổi chưa học.' },
+      { label: 'Hoàn học phí', text: 'Nghỉ giữa khóa: hoàn phí các buổi chưa học.' },
     ]);
     // English shows only what is written in English.
     expect(feeTerms({ fees }, 'en')).toEqual([{ label: 'Missed lessons', text: 'A lesson missed with notice is made up.' }]);

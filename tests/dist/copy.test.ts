@@ -25,7 +25,7 @@ const pages = htmlFiles('dist').map((f) => {
   const html = readFileSync(f, 'utf8');
   const body = html.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ');
   const attrs = [...html.matchAll(/\s(?:content|alt|aria-label|title|placeholder)="([^"]*)"/g)].map((m) => m[1]).join(' . ');
-  const text = decode(`${body.replace(/<[^>]+>/g, ' ')} . ${attrs}`).replace(/\s+/g, ' ');
+  const text = decode(`${body.replace(/<[^>]+>/g, ' ')} . ${attrs}`).replace(/\u2060/g, '').replace(/\s+/g, ' ');
   return { page: relative('dist', f).replace(/\\/g, '/'), html, text, en: /<html[^>]*lang="en"/.test(html) };
 });
 const site = loadSettings();
@@ -96,11 +96,34 @@ describe('no placeholders on screen (orchestrator ruling)', () => {
   });
 });
 
+describe('no class codes (D-057)', () => {
+  it('no page shows the code of a running class: the codes are not levels, and nobody signs up for one', () => {
+    // "B1.7", "C1.1", "Toán 9.1". Levels ("B2"), scores ("IELTS 8.0") and exam names stay.
+    const code = /(?<![\p{L}\d.])[A-C][12]\.\d{1,2}(?!\d)|Toán \d{1,2}\.\d|Maths \d{1,2}\.\d|mã lớp|class codes?/iu;
+    for (const p of pages) expect(p.text.match(code)?.[0], p.page).toBeUndefined();
+  });
+});
+
+describe('plain, confident wording (D-057)', () => {
+  it('no page hedges about places, or says what Linglot does not promise', () => {
+    const hedges = /nếu lớp còn chỗ|còn chỗ|nếu có thể|không hứa|chưa hài lòng|if (?:the class|there) (?:has|is) a place|if you can\b|does not promise|no promise/i;
+    for (const p of pages) expect(p.text.match(hedges)?.[0], p.page).toBeUndefined();
+  });
+
+  it('the English pages say "placement test" for the entrance test, and explain HSG where they use it', () => {
+    for (const p of pages.filter((x) => x.en)) {
+      expect(p.text, p.page).not.toMatch(/level check|selective/i);
+      // "HSG" is Vietnamese shorthand: in English it appears only in brackets after its meaning.
+      for (const m of p.text.matchAll(/HSG/g)) expect(p.text.slice(m.index - 13, m.index + 4), p.page).toMatch(/competition \(HSG\)/);
+    }
+  });
+});
+
 describe('no one-teacher promise (D-054)', () => {
   it('no page promises the same teacher for the whole course, or mentions a teacher changing', () => {
     const banned = /suốt\s+khóa|cả\s+khóa|same\s+teacher|one\s+teacher|whole\s+course|start\s+to\s+finish|đổi\s+(?:thầy\s+cô|giáo\s+viên|người\s+dạy)|không\s+cố\s+định|teachers?\s+(?:can\s+)?chang/i;
     // Visible text and attributes (meta description, Open Graph alt), with no-break spaces as spaces.
-    for (const p of pages) expect(p.text.replace(/\u2060/g, ''), p.page).not.toMatch(banned);
+    for (const p of pages) expect(p.text, p.page).not.toMatch(banned);
   });
 });
 

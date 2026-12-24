@@ -1,0 +1,48 @@
+---
+/**
+ * "Thông tin lớp học" on a programme page (D-057): how students are placed, then class formats,
+ * lesson length and times, where, and missed lessons, as a plain fact sheet. The rows come from
+ * src/lib/class-info.ts, so nothing here has to be kept in step by hand.
+ */
+import { classInfo } from '../lib/class-info';
+import { getSettings } from '../lib/settings';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  /** How this programme places students: "Theo trình độ, dựa trên bài kiểm tra của con." */
+  placement: string;
+  /** The class-size sentence: the class formats, or the programme's own size. */
+  formats: string;
+}
+
+const { lang, placement, formats } = Astro.props;
+const vi = lang === 'vi';
+const rows = [{ key: 'placement', h: vi ? 'Xếp lớp' : 'Placement', lines: [placement] }, ...classInfo(await getSettings(), formats, lang)];
+---
+<div class="info">
+  <h2 class="title">{vi ? 'Thông tin lớp học' : 'Class information'}</h2>
+  <dl>
+    {rows.map((r) => (
+      <div class="row" data-class-info={r.key}>
+        <dt>{r.h}</dt>
+        <dd>{r.lines.map((x) => <p>{x}</p>)}</dd>
+      </div>
+    ))}
+  </dl>
+</div>
+
+<style>
+  .info { padding: var(--space-6); border-radius: var(--radius-card); background: var(--blue-tint); align-self: start; }
+  .title { font-size: var(--step-2); }
+  dl { margin: var(--space-4) 0 0; }
+  .row { display: grid; gap: var(--space-1); padding-block: var(--space-3); border-top: 1px solid var(--white); }
+  .row:last-child { padding-bottom: 0; }
+  dt { font-weight: var(--w-semibold); }
+  dd { margin: 0; }
+  dd p + p { margin-top: var(--space-1); }
+  @media (min-width: 40rem) {
+    .info { padding: var(--space-8); }
+    .row { grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-4); }
+  }
+</style>

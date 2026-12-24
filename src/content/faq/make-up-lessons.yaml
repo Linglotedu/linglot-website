@@ -1,8 +1,8 @@
 q:
-  vi: "Con nghỉ một buổi thì sao?"
-  en: "What if my child misses a lesson?"
+  vi: "Con nghỉ học thì học bù thế nào?"
+  en: "What happens if my child misses a lesson?"
 a:
-  vi: "Linglot xếp một buổi kèm riêng để con học bù. Bố mẹ nhắn Zalo báo trước nếu có thể."
-  en: "We arrange a one-to-one session to catch up. Let us know on Zalo in advance if you can."
-order: 4
+  vi: "Linglot xếp buổi kèm riêng để con học bù. Bố mẹ nhắn Zalo báo Linglot trước buổi học."
+  en: "We arrange a one-to-one lesson so your child can catch up. Please let us know on Zalo beforehand."
+order: 9
 pages: ["faq"]

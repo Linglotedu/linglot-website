@@ -1,0 +1,8 @@
+q:
+  vi: "Có lớp ôn thi vào trường chuyên không?"
+  en: "Do you prepare students for specialised high schools?"
+a:
+  vi: "Có. Linglot có lớp ôn thi vào lớp 10 chuyên Toán, chuyên Anh và lớp ôn thi học sinh giỏi cấp tỉnh hai môn này."
+  en: "Yes, for the entrance exams in Maths and English, and for provincial competitions in both subjects."
+order: 5
+pages: ["faq"]

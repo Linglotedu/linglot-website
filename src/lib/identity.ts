@@ -73,6 +73,9 @@ export function inPersonPlace(s: IdentitySettings, lang: Lang): { text: string; 
   return { text, street: true };
 }
 
+/** The address inside a Vietnamese sentence: "tại số 137 Đại lộ Lê Nin", not "tại Số 137". */
+export const placeInSentence = (text: string): string => text.replace(/^Số(?=\s)/, 'số');
+
 /** A plain Google Maps search link for the street address (no embed), or null without one. */
 export function mapsHref(s: IdentitySettings): string | null {
   const p = inPersonPlace(s, 'vi');

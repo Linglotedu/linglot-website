@@ -183,7 +183,8 @@ const tokens = readFileSync(out('src/styles/tokens.css'), 'utf8');
 const stroke = tokens.match(/--hl-stroke:\s*(url\("[^"]+"\))/)[1];
 
 const stats = parse(readFileSync(out('src/content/stats/stats.yaml'), 'utf8')).items;
-const short = (s) => s.split(' · ')[0].replace(/\s*\(.*\)$/, '');
+// The first part of a label, with "IELTS 8.0" kept on one line.
+const short = (s) => s.split(' · ')[0].replace(/\s*\(.*\)$/, '').replace(/IELTS (?=\d)/g, 'IELTS\u00a0');
 // Card order, by the stats item's key (src/content/stats/stats.yaml), so a changed figure is still drawn.
 const statOrder = ['ielts', 'hsg-toan', 'hsg-anh'];
 

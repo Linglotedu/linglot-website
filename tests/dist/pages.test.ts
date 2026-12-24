@@ -56,7 +56,7 @@ function visible(html: string): string {
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<[^>]+>/g, ' ');
   const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? '';
-  return decode([title, text, ...spoken].join(' ')).replace(/\s+/g, ' ');
+  return decode([title, text, ...spoken].join(' ')).replace(/\u2060/g, '').replace(/\s+/g, ' ');
 }
 
 const hrefs = (html: string) => [...html.matchAll(/\bhref="([^"]*)"/g)].map((m) => decode(m[1]));
@@ -369,10 +369,10 @@ describe('results (critique items 3, 5, 20, 22, 25)', () => {
     }
   });
 
-  it('states consent and the way to remove a result in the hero, with no separate policy section (D-054)', () => {
-    expect(visible(read(routes.results.vi))).toContain('Chỉ đăng khi gia đình đồng ý. Muốn gỡ, bố mẹ nhắn Zalo cho Linglot.');
-    expect(visible(read(routes.results.en!))).toContain('To remove a result, message us on Zalo');
-    expect(visible(read(routes.results.vi))).not.toContain('Cách đăng kết quả');
+  it('the privacy pages say when results are published and how to have one removed, and the results pages do not (D-057)', () => {
+    expect(visible(read(routes.privacy.vi))).toMatch(/khi học sinh và gia đình đồng ý\. Muốn sửa hoặc gỡ, anh\/chị nhắn Zalo cho Linglot/);
+    expect(visible(read(routes.privacy.en!))).toMatch(/with the consent of the student and family\. To correct or remove any of these, message us on Zalo/);
+    for (const path of [routes.results.vi, routes.results.en!]) expect(visible(read(path)), path).not.toMatch(/Chỉ đăng khi|Published only|Muốn gỡ|To remove a result/);
   });
 
   it('HSG prize groups are a roster table, not cards, while every result in them has a prize (CONTENT-4-2)', () => {

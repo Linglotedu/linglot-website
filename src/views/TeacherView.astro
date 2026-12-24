@@ -31,12 +31,12 @@ const Intro = vi && teacher.body?.trim() ? (await render(teacher as Parameters<t
   title={[d.name, role].filter(Boolean).join(', ')}
   translation={{ vi: teacherPath(teacher.id, 'vi'), en: teacherPath(teacher.id, 'en') }}
   description={vi
-    ? `Hồ sơ của ${d.name} tại Linglot Academy: lớp đang dạy${d.publicSchool ? ' và bằng cấp' : ', bằng cấp và kết quả của học sinh'}.`
-    : `${d.name} at Linglot Academy: classes taught${d.publicSchool ? ' and qualifications' : ', qualifications and students’ results'}.`}
+    ? `Hồ sơ của ${d.name} tại Linglot Academy: môn dạy${d.publicSchool ? ' và bằng cấp' : ', bằng cấp và kết quả của học sinh'}.`
+    : `${d.name} at Linglot Academy: subjects${d.publicSchool ? ' and qualifications' : ', qualifications and students’ results'}.`}
 >
   <section class="section">
     <div class="container narrow">
-      <p class="eyebrow"><a href={pagePath('teachers', lang)}>{vi ? 'Đội ngũ Linglot' : 'Linglot teachers'}</a></p>
+      <p class="eyebrow"><a href={pagePath('teachers', lang)}>{vi ? 'Giáo viên Linglot' : 'Our teachers'}</a></p>
       <h1>{d.name}</h1>
       <div class="card"><TeacherCard lang={lang} teacher={teacher} link={false} /></div>
       {Intro && <div class="prose intro"><Intro /></div>}

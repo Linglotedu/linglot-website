@@ -5,7 +5,6 @@ role:
   en: Founder of Linglot, English teacher
 subjects:
   - Tiếng Anh
-classes: []
 credentials: []
 voice:
   vi: Tôi mở Linglot để mỗi lớp đủ nhỏ, thầy cô nghe được từng con nói.

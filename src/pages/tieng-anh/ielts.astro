@@ -8,17 +8,18 @@ const t = await getTotals();
   pageId="ielts"
   programme="ielts"
   title="Luyện thi IELTS cho học sinh THCS, THPT"
-  description={`Luyện bốn kỹ năng IELTS cho học sinh THCS, THPT, online hoặc tại Vinh.${t.ielts.count ? ` Năm ${t.ielts.year}, ${t.ielts.count} học sinh Linglot đạt IELTS ${t.ielts.band}${t.ielts.topReading ? `, có bạn đạt ${t.ielts.topReading} kỹ năng Đọc` : ''}.` : ''}`}
+  description={`Luyện thi IELTS bốn kỹ năng cho học sinh THCS, THPT, online hoặc tại Vinh.${t.ielts.count ? ` Năm ${t.ielts.year}, ${t.ielts.count} học sinh Linglot đạt IELTS ${t.ielts.band}${t.ielts.topReading ? `, trong đó ${t.ielts.topReadingCount} bạn đạt ${t.ielts.topReading} kỹ năng Đọc` : ''}.` : ''}`}
   eyebrow="Chương trình"
+  placement="Theo trình độ, dựa trên kết quả kiểm tra của con."
   exams={['ielts']}
   hero="ielts"
 >
   <Fragment slot="h1">Luyện thi IELTS</Fragment>
   <Fragment slot="who">
-    <p>Học sinh cần IELTS để xét tuyển đại học hoặc miễn thi ngoại ngữ tốt nghiệp THPT.</p>
+    <p>Học sinh THCS, THPT cần chứng chỉ IELTS để xét tuyển đại học hoặc miễn thi Ngoại ngữ trong kỳ thi tốt nghiệp THPT.</p>
   </Fragment>
   <Fragment slot="lesson">
-    <p>Phần Nói: con nói trước lớp, thầy cô góp ý.</p>
+    <p>Phần Nói: con luyện nói trong giờ, thầy cô góp ý.</p>
     <p>Phần Viết: thầy cô chữa bài, chỉ ra chỗ mất điểm.</p>
   </Fragment>
 </ProgrammeView>

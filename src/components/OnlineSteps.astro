@@ -1,7 +1,8 @@
 ---
 /**
- * "How online learning works" (spec §7.6): three numbered steps, each with a real screenshot
- * when one is supplied, then an example of the note parents receive on Zalo after a lesson.
+ * "Quy trình học tại Linglot" (spec §7.6, D-057): four numbered steps from the placement test to the
+ * weekly progress update, each with a real screenshot when one is supplied, then an example of the
+ * note parents receive on Zalo after a lesson.
  * Steps without an image show text only: never a placeholder.
  */
 import type { ImageMetadata } from 'astro';
@@ -30,6 +31,7 @@ const steps: Step[] = Astro.props.steps ?? [
   { title: t(lang, 'online.step1.title'), body: t(lang, 'online.step1.body') },
   { title: t(lang, 'online.step2.title'), body: t(lang, 'online.step2.body') },
   { title: t(lang, 'online.step3.title'), body: t(lang, 'online.step3.body') },
+  { title: t(lang, 'online.step4.title'), body: t(lang, 'online.step4.body') },
 ];
 const note = Astro.props.note === undefined
   ? { from: t(lang, 'online.noteFrom'), body: t(lang, 'online.noteBody'), label: t(lang, 'online.noteLabel') }
@@ -39,7 +41,7 @@ const note = Astro.props.note === undefined
   <div class="online">
     <h2 class="online-title">{title}</h2>
     <div class:list={['layout', { single: !note }]}>
-      <ol class="steps">
+      <ol class="steps" style={`--n: ${steps.length}`}>
         {steps.map((s, i) => (
           <li class="step">
             <span class="n" aria-hidden="true">{i + 1}</span>
@@ -94,10 +96,10 @@ const note = Astro.props.note === undefined
   @media (min-width: 64rem) {
     .layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-16); }
     .note-wrap { position: sticky; top: 110px; padding-top: var(--space-2); }
-    /* Without the note, the three steps are a horizontal timeline: the numbers on one line,
+    /* Without the note, the steps are a horizontal timeline: the numbers on one line,
        joined by a rule, the text under each (critique item 18: numbers only for this real process). */
     .single { grid-template-columns: minmax(0, 1fr); }
-    .single .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+    .single .steps { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-8); }
     .single .step { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); padding-bottom: 0; }
     .single .step:not(:last-child)::before { left: 60px; right: calc(-1 * var(--space-8) + 12px); top: 23px; bottom: auto; width: auto; height: 2px; }
     .single .step h3 { padding-top: 0; }

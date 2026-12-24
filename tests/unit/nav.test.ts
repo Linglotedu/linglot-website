@@ -7,18 +7,20 @@ const label = (x: ReturnType<typeof mainNav>[number]) => x.label;
 describe('main navigation (spec §6, critique item 11)', () => {
   it('has the five §6 items, with Chương trình holding Tiếng Anh, Toán and Học online', () => {
     const nav = mainNav('vi', 'home');
-    expect(nav.map(label)).toEqual(['Chương trình', 'Giáo viên', 'Thành tích', 'Lịch học và đăng ký', 'Liên hệ']);
+    expect(nav.map(label)).toEqual(['Chương trình', 'Giới thiệu', 'Thành tích', 'Lịch học và đăng ký', 'Liên hệ']);
     const group = nav[0];
     expect('items' in group && group.items.map((i) => i.label)).toEqual(['Tiếng Anh', 'Toán', 'Học online']);
   });
 
-  it('reads the same in English, and the Vietnamese-only schedule links to the Vietnamese page, marked as such', () => {
+  it('lists only pages written in English on the English site, so no link leads to a Vietnamese page (D-057)', () => {
     const nav = mainNav('en', 'home');
-    expect(nav.map(label)).toEqual(['Programmes', 'Teachers', 'Results', 'Timetable & sign-up', 'Contact']);
-    const schedule = nav[3];
-    expect('href' in schedule && schedule.href).toBe(routes.schedule.vi);
-    expect('viOnly' in schedule && schedule.viOnly).toBe(true);
-    expect(nav.filter((x) => 'viOnly' in x && x.viOnly)).toHaveLength(1);
+    expect(nav.map(label)).toEqual(['Programmes', 'About us', 'Results', 'Contact']);
+    for (const x of nav) for (const l of 'items' in x ? x.items : [x]) expect(l.href, l.label).toMatch(/^\/en\//);
+  });
+
+  it('lists the teachers in place of "Giới thiệu" once a profile is published (D-057)', () => {
+    expect(mainNav('vi', 'home', true).map(label)).toEqual(['Chương trình', 'Giáo viên', 'Thành tích', 'Lịch học và đăng ký', 'Liên hệ']);
+    expect(mainNav('en', 'home', true).map(label)[1]).toBe('Teachers');
   });
 
   it('marks the group current on any programme page, including the English sub-pages', () => {

@@ -1,7 +1,7 @@
 ---
 /**
  * The top of every content page: eyebrow, the page's one <h1>, a lead paragraph, and the two
- * first actions (free level check, Zalo). The buttons are marked [data-hero-cta] so the mobile
+ * first actions (placement test, Zalo). The buttons are marked [data-hero-cta] so the mobile
  * sticky bar stays hidden while they are on screen (spec §8.1); [data-hero] on the section is for
  * the image budget check (scripts/check-budget.ts). An optional aside (slot "aside") sits beside the
  * text on desktop and below it on phones (each subpage puts its own proof there, critique item 6). An optional "proof" slot (the home page's stats strip)
@@ -19,14 +19,14 @@ interface Props {
   eyebrow?: string;
   /** Where the primary button goes; defaults to the form on this page. */
   formHref?: string;
-  /** Label of the primary button; defaults to the free level check. */
+  /** Label of the primary button; defaults to the placement test. */
   primary?: string;
   /** Hide both buttons (privacy, legal, thank-you pages). */
   actions?: boolean;
   tone?: 'white' | 'paper' | 'tint';
   size?: 'large' | 'normal';
   /**
-   * The "free · report on Zalo" line under the level-check button. It belongs to that button only
+   * The "Miễn phí · 60 phút" line under the placement-test button. It belongs to that button only
    * (critique item 7), so it is left out when the button says something else, and on pages where
    * "kết quả" would read as exam results or the hero is not about booking (results, contact, FAQ, about).
    */

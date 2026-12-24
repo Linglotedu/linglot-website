@@ -10,20 +10,21 @@ Dành cho cô Hà và nhân viên Linglot. Có hai cách sửa, chọn cách nà
 
 Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 
-## Ba quy tắc luôn nhớ
+## Bốn quy tắc luôn nhớ
 
 - **Chỉ tạo thành tích khi gia đình đã đồng ý**, rồi bật ô “Đã có sự đồng ý của gia đình”. Chưa có
   đồng ý thì **chưa tạo**, kể cả để giữ chỗ: kho mã là công khai, tắt ô đồng ý vẫn để lộ tên và
   trường trên GitHub (và website không cập nhật cho tới khi gỡ tệp đó). Gia đình xin gỡ: **xóa hẳn**
   thành tích đó (mở thành tích → nút **Xóa**), rồi báo anh Trí.
 - **Mỗi con số có năm**, và cùng một con số ở mọi chỗ (ví dụ “12 giải HSG Toán cấp tỉnh năm 2026”).
-  Khi thêm hoặc gỡ một giải làm đổi con số tổng, sửa cả “Số liệu nổi bật” và câu giới thiệu chương
-  trình có con số đó. Nếu quên, website sẽ **không cập nhật** cho đến khi sửa xong (xem “Khi website
-  không cập nhật”).
+  Khi thêm hoặc gỡ một giải làm đổi con số tổng, sửa cả “Số liệu nổi bật”. Nếu quên, website sẽ
+  **không cập nhật** cho đến khi sửa xong (xem “Khi website không cập nhật”).
 - **Không dùng từ tuyệt đối, không ghi giá tiền.** Không “nhất”, “số 1”, “hàng đầu”, “cam kết”, “100%”
   (được ghi “Giải Nhất” vì đó là tên giải). Không ghi học phí bằng tiền. Website cũng không cập nhật
   khi có ba cách viết sau: “học viên” (viết “học sinh”), “báo phí”/“báo giá” (viết “nhắn Zalo để biết
   học phí”), và “đang cập nhật” (để trống ô đó: website tự ẩn).
+- **Không ghi mã lớp** (B1.7, B2.10, Toán 9.1…): đó là tên các lớp đang chạy trong trung tâm, không phải
+  trình độ và không phải lớp để đăng ký. Website chỉ nói trình độ Cambridge (A2 đến C1) và khối lớp.
 
 ## Đăng nhập CMS
 
@@ -46,16 +47,18 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
 2. Điền:
    - **Tên học sinh** (họ tên đầy đủ, hoặc tên và chữ cái đầu nếu gia đình muốn);
    - **Trường** (ví dụ “THCS Đặng Thai Mai”);
-   - **Kỳ thi** (IELTS, HSG Tiếng Anh, HSG Toán…);
+   - **Kỳ thi** (IELTS, HSG Tiếng Anh, HSG Toán, thi vào 10 chuyên, Cambridge, English Challenge);
    - **Tên kết quả hiển thị**, tiếng Việt và tiếng Anh, ví dụ “HSG Toán cấp tỉnh, Giải Ba” /
-     “Provincial Maths HSG, third prize”. Giải học sinh giỏi cấp tỉnh **phải có đúng chữ “cấp tỉnh”**
+     “Provincial Maths competition, third prize”. Giải học sinh giỏi cấp tỉnh **phải có đúng chữ “cấp tỉnh”**
      trong tên tiếng Việt (không viết “tỉnh Nghệ An”: website tự đổi thành như vậy khi hiện); thiếu
      chữ này thì giải không được đếm vào tổng và nằm ở nhóm riêng. Website coi mọi giải cấp tỉnh là của
      **tỉnh Nghệ An**: giải cấp tỉnh của tỉnh khác (ví dụ Hà Tĩnh) thì **chưa đăng**, báo anh Trí trước;
    - với IELTS: **Điểm IELTS tổng**, luôn có số sau dấu chấm (7.5, 8.0, không viết 8), và bấm thêm
-     **Điểm từng kỹ năng** (khi một kết quả IELTS thiếu điểm từng kỹ năng hoặc thiếu tháng thi, trang
-     IELTS tự bỏ lời giới thiệu “đủ từng kỹ năng”, “kèm tháng thi”);
-   - với HSG: **Giải**;
+     **Điểm từng kỹ năng**;
+   - với Cambridge: tên kết quả ghi trình độ và tên kỳ thi, ví dụ “Cambridge C1 Advanced”; không ghi
+     điểm hay xếp hạng trên chứng chỉ;
+   - với HSG và English Challenge: **Giải**. English Challenge là cuộc thi của tỉnh Nghệ An, tên kết
+     quả ghi mùa và tỉnh, ví dụ “English Challenge mùa 9 · Nghệ An, Quán quân”;
    - **Thời gian**: `2027`, `2027-03` hoặc `2027-03-15`;
    - **Link bài đăng gốc**: mở bài đăng trên Facebook, bấm vào dòng thời gian đăng bài, chép đường
      link trên thanh địa chỉ (có chữ `/posts/`);
@@ -64,21 +67,21 @@ Dù chọn cách nào, website tự cập nhật sau khoảng **5 phút**.
    - bật **Đã có sự đồng ý của gia đình**.
 3. Bấm **Lưu**.
 4. Nếu con số tổng thay đổi (chỉ tính giải **cấp tỉnh**, hoặc điểm IELTS đúng mức trong số liệu nổi
-   bật của năm đó): thành tích mới **chưa** lên website cho tới khi sửa xong các chỗ dưới đây, vì
+   bật của năm đó): thành tích mới **chưa** lên website cho tới khi sửa xong chỗ dưới đây, vì
    website kiểm tra mọi con số trước khi cập nhật. Vào **Thông tin chung** → **Số liệu nổi
    bật**, sửa con số, diễn giải và **Dòng phụ** (phần chia giải, ví dụ “6 giải Nhì · 4 giải Ba · 2 giải Khuyến
-   khích”, hoặc “1 bạn đạt 9.0 kỹ năng Đọc”); vào **Chương trình học**, sửa câu “Năm …, học sinh
-   Linglot đạt …” (ví dụ “… đạt giải HSG Tiếng Anh tỉnh Nghệ An”), kể cả phần chia giải, ở cả hai ô
-   tiếng Việt và tiếng Anh. Các câu khác trên website tự đếm lại, không cần sửa. Báo anh Trí vẽ lại
-   ảnh chia sẻ của trang Thành tích để ảnh hiện số mới.
+   khích”, hoặc “1 bạn đạt 9.0 kỹ năng Đọc”), ở cả hai ô tiếng Việt và tiếng Anh. Các câu khác trên
+   website tự đếm lại, không cần sửa. Báo anh Trí vẽ lại ảnh chia sẻ của trang Thành tích để ảnh hiện
+   số mới.
 5. Sau lần lưu cuối khoảng 5 phút, mở `https://linglot.vn/thanh-tich` để xem. Mỗi kết quả có link
    riêng để dán vào bài Facebook:
    `https://linglot.vn/thanh-tich?utm_source=facebook&utm_medium=post#ket-qua-<tên tệp>`; tên tệp là
    phần cuối địa chỉ khi mở thành tích đó trong CMS (ví dụ `ielts-nguyen-chuong`).
 
-“Nổi bật” chỉ đổi thứ tự trên **trang chủ**: trang chủ lấy lần lượt Toán, IELTS, HSG Tiếng Anh, và kết
-quả nổi bật được chọn trước trong nhóm kỳ thi của nó. Trang Thành tích không đổi thứ tự theo ô này
-(xếp theo giải, điểm và ngày thi). Chỉ để 2–3 kết quả nổi bật, hỏi anh Trí trước khi đổi.
+“Nổi bật” chỉ đổi thứ tự trên **trang chủ** và **các trang chương trình**: ở đó website lấy lần lượt HSG
+Toán, IELTS, HSG Tiếng Anh, thi chuyên, English Challenge, Cambridge, và kết quả nổi bật được chọn
+trước trong nhóm kỳ thi của nó. Trang Thành tích không đổi thứ tự theo ô này (xếp theo giải, điểm và
+ngày thi). Chỉ để 2–3 kết quả nổi bật, hỏi anh Trí trước khi đổi.
 
 ## Sửa giáo viên
 
@@ -98,25 +101,32 @@ thẻ trong danh sách hiện 3 bằng cấp đầu, trang hồ sơ hiện đủ
 ## Câu hỏi thường gặp, liên hệ, học phí
 
 - **Câu hỏi thường gặp** → **Tạo mới**: viết câu hỏi và trả lời, chọn thêm trang hiện câu hỏi nếu muốn
-  (Học online, bốn trang chương trình, Liên hệ). Trang Hỏi đáp luôn hiện mọi câu hỏi; trang chủ không có
-  khối câu hỏi.
+  (Học online, bốn trang chương trình, Liên hệ). Trang Câu hỏi thường gặp luôn hiện mọi câu hỏi;
+  trang chủ không có khối câu hỏi.
 - **Lời hẹn trả lời** (“Thường trả lời trong 1–2 giờ, 8h–22h”) chỉ xem, không sửa ở CMS: câu này còn
   nằm trong nhiều chỗ trên website. Muốn đổi giờ trả lời, báo anh Trí.
 - **Thông tin chung** → **Liên hệ, công ty, học phí**: số Zalo (chỉ chữ số), số điện thoại (số đầu
   tiên hiện ở nút “Gọi”), tên công ty, mã số thuế, nơi cấp đăng ký kinh doanh, địa chỉ, **năm thành lập**, và cách tính học phí
-  (đóng theo tháng hay khóa, học bù, hoàn phí, những khoản không thu thêm). Ô nào để trống thì
+  (đóng theo tháng hay khóa, học bù, hoàn học phí, những khoản không thu thêm). Ô nào để trống thì
   website không hiện. Chỉ điền điều trung tâm đã chốt; không điền thử hay điền tạm.
   - **Người sáng lập**: chỉ điền khi cô đồng ý được nêu tên trên website (anh Trí ghi lại sự đồng ý
-    đó). Ô tên là cách phụ huynh gọi cô, ví dụ “Cô Hà” / “Ms Hà”. Khi có tên, trang Về Linglot hiện
+    đó). Ô tên là cách phụ huynh gọi cô, ví dụ “Cô Hà” / “Ms Hà”. Khi có tên, trang Giới thiệu hiện
     khối “Người sáng lập” và trang chủ có một dòng giới thiệu cô. Bật **Cô trực tiếp trả lời tin
     nhắn Zalo** chỉ khi đúng là cô trả lời; khi bật, trang cảm ơn và cạnh form ghi tên cô thay cho
     “Linglot”. Để trống tên thì website không nêu tên ai, trừ trang Chính sách bảo mật: trang đó
     luôn ghi cô Hà là người phụ trách các yêu cầu về dữ liệu cá nhân.
   - **Địa chỉ học trực tiếp**: số nhà, đường, phường (theo tên mới). Khi có địa chỉ, chân trang và
     trang Liên hệ ghi địa chỉ thay cho “TP Vinh, Nghệ An”, kèm link Google Maps.
-  - **Một buổi học** (trang Học online): số phút mỗi buổi, số phút nghỉ, số buổi mỗi tuần (chỉ chữ
-    số, ví dụ `90`, `5`, `2` hoặc `2-3`), và các dòng ghi chú do trung tâm viết (ví dụ cách thầy cô
-    xem bài Toán con làm qua Zoom). Khối “Lịch học” ở trang Học online hiện khi có ít nhất một ô.
+  - **Một buổi học**: số phút mỗi buổi, số phút nghỉ, số buổi mỗi tuần (chỉ chữ số, ví dụ `90`, `5`,
+    `2` hoặc `2-3`), giờ học, và các dòng ghi chú do trung tâm viết. Phần này hiện ở trang chủ, các
+    trang chương trình, Lịch học và Học online; các dòng ghi chú chỉ hiện ở trang Học online.
+
+## Lời phụ huynh
+
+**Lời phụ huynh** → **Tạo mới**: chép đúng lời phụ huynh (chỗ lược bớt ghi dấu “…”), ghi người nói bằng
+tên gọi của con (“Mẹ của Thùy Dương”, không ghi họ tên phụ huynh), dán link bài đăng gốc và bật ô đồng
+ý của gia đình. Lời phụ huynh hiện ở trang chủ và trang Thành tích; khi chưa có câu tiếng Anh thì
+trang tiếng Anh không hiện.
 
 ## Ảnh
 

@@ -1,9 +1,10 @@
 ---
 /**
  * The home page, in the order of spec §7: hero, proof strip, grade × goal chooser, results wall,
- * teachers (only when a profile is published), how online learning works, practical facts, and
- * the form with Zalo and call. The hero's picture is the example after-lesson note: there is no
- * real class photo yet, and the note is the thing no competitor shows.
+ * parents' words, teachers (only when a profile is published), how studying at Linglot goes, class
+ * information (src/lib/class-info.ts), and the form with Zalo and call. The hero's picture is the
+ * example after-lesson note: there is no real class photo yet, and the note is the thing no
+ * competitor shows.
  */
 import { FEE_INTRO } from '../lib/fees';
 import { getCollection } from 'astro:content';
@@ -24,6 +25,8 @@ import { getSettings } from '../lib/settings';
 import { zaloHref } from '../lib/contact';
 import { founderOf } from '../lib/identity';
 import { classSizeFact } from '../lib/classes';
+import { classInfo, type InfoKey } from '../lib/class-info';
+import type { IconName } from '../components/Icon.astro';
 
 interface Props {
   lang: Lang;
@@ -42,37 +45,15 @@ const founderLine = founder
     (s.founder.repliesOnZalo ? (vi ? ', trực tiếp trả lời tin nhắn Zalo của bố mẹ.' : ', answers parents’ Zalo messages herself.') : '.')
   : '';
 
-const facts = [
+const icons: Record<InfoKey, IconName> = { formats: 'users', timetable: 'calendar', place: 'map-pin', makeup: 'badge-check' };
+const facts: Array<{ icon: IconName; h: string; p: string; href?: string; link?: string }> = [
+  ...classInfo(s, classSizeFact(programmes.map((p) => p.data), lang), lang).map((r) => ({ icon: icons[r.key], h: r.h, p: r.lines.join(' ') })),
   {
-    icon: 'users' as const,
-    h: vi ? 'Sĩ số' : 'Class size',
-    p: classSizeFact(programmes.map((p) => p.data), lang),
-  },
-  {
-    icon: 'calendar' as const,
-    h: vi ? 'Lịch học' : 'Timetable',
-    p: vi
-      ? 'Linglot xếp giờ theo lịch của con. Sau khi kiểm tra trình độ, Linglot gửi các giờ còn chỗ.'
-      : 'Times fit your child’s timetable. After the level check, we send the times with places.',
-  },
-  {
-    icon: 'badge-check' as const,
-    h: vi ? 'Học thử' : 'Trial lesson',
-    p: vi ? 'Một buổi miễn phí, nếu lớp còn chỗ.' : 'One free lesson, if the class has a place.',
-  },
-  {
-    icon: 'square-pen' as const,
+    icon: 'square-pen',
     h: vi ? 'Học phí' : 'Fees',
     p: FEE_INTRO[lang],
     href: vi ? `${pagePath('schedule', 'vi')}#hoc-phi` : `${pagePath('english', 'en')}#fees`,
-    link: vi ? 'Cách tính học phí' : 'How fees work',
-  },
-  {
-    icon: 'video' as const,
-    h: vi ? 'Online và trực tiếp' : 'Online and in person',
-    p: vi
-      ? 'Online qua Zoom hoặc Google Meet. Trực tiếp tại Vinh.'
-      : 'Online on Zoom or Google Meet. In person in Vinh.',
+    link: vi ? 'Quy định học phí' : 'Payment and refunds',
   },
 ];
 ---
@@ -81,14 +62,19 @@ const facts = [
   pageId="home"
   title={vi ? 'Linglot Academy · Tiếng Anh và Toán lớp 6–12' : 'Linglot Academy · English and Maths, grades 6–12'}
   description={vi
-    ? 'Linglot Academy dạy Tiếng Anh và Toán lớp 6–12, luyện thi IELTS, thi chuyên, thi HSG. Online và tại Vinh. Kiểm tra trình độ miễn phí.'
-    : 'Linglot Academy teaches English, IELTS, selective-school and HSG prep, and Maths for grades 6–12, online and in Vinh. Free level check.'}
+    ? 'Linglot Academy dạy Tiếng Anh và Toán lớp 6–12, luyện thi IELTS, thi vào lớp 10, thi chuyên, thi học sinh giỏi. Online và tại Vinh. Kiểm tra trình độ miễn phí.'
+    : 'Linglot Academy teaches English and Maths to grades 6–12: IELTS, high school entrance exams and provincial competitions. Online and in Vinh.'}
 >
   <PageHero lang={lang} size="large" eyebrow="Linglot Academy">
     <Fragment slot="title">
       {vi
         ? 'Tiếng Anh và Toán lớp 6–12, online và tại Vinh'
         : 'English and Maths for grades 6–12, online and in Vinh'}
+    </Fragment>
+    <Fragment slot="lead">
+      <p>{vi
+        ? 'Củng cố nền tảng, ôn thi vào lớp 10, thi chuyên, thi tốt nghiệp THPT, thi học sinh giỏi và luyện thi IELTS.'
+        : 'From core skills to IELTS, high school entrance exams and provincial competitions.'}</p>
     </Fragment>
     <ProofStrip slot="proof" lang={lang} inset />
     <div slot="aside">
@@ -131,7 +117,7 @@ const facts = [
       <OnlineSteps lang={lang} note={false} />
       <p class="more">
         <a href={pagePath('online', lang)}>
-          {vi ? 'Chuẩn bị và an toàn' : 'Setup and safety'}
+          {vi ? 'Xem thêm về lớp học online' : 'More about online classes'}
           <Icon name="arrow-right" size={18} />
         </a>
       </p>
@@ -141,7 +127,7 @@ const facts = [
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <h2>{vi ? 'Thông tin chung' : 'Key facts'}</h2>
+        <h2>{vi ? 'Thông tin lớp học' : 'Class information'}</h2>
       </div>
       <dl class="facts">
         {facts.map((f) => (
@@ -153,10 +139,11 @@ const facts = [
             </dd>
           </div>
         ))}
-        {/* The sixth cell, so five facts never leave an empty slot in the 2- and 3-column grid. */}
+        {/* The last cell fills the 2- and 3-column grid. */}
         <div class="fact fact--ask">
           <dt><Icon name="messages-square" />{vi ? 'Câu hỏi khác' : 'Other questions'}</dt>
           <dd>
+            {vi && <p class="ask"><a href={pagePath('faq', 'vi')}>Câu hỏi thường gặp</a></p>}
             <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
               <Icon name="message-circle" />{vi ? 'Nhắn Zalo' : 'Message us on Zalo'}
             </a>
@@ -181,7 +168,7 @@ const facts = [
   dt { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--w-bold); font-size: var(--step-1); }
   dt :global(svg) { color: var(--blue); flex: none; }
   dd { margin: var(--space-2) 0 0; color: var(--ink-soft); max-width: calc(48 * var(--ch)); }
-  .fact--ask dd { margin-top: var(--space-4); }
+  .ask { margin-bottom: var(--space-4); }
   @media (min-width: 48rem) {
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-10); }
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

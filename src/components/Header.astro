@@ -6,6 +6,7 @@
  * of script only close them on Escape or a click elsewhere. Desktop also shows the phone number
  * (spec §8.1). Under 400 px the language link reads "EN" so "Nhắn Zalo" keeps its room (polish 6).
  */
+import { getCollection } from 'astro:content';
 import Logo from './Logo.astro';
 import LangLink from './LangLink.astro';
 import Icon from './Icon.astro';
@@ -13,6 +14,7 @@ import type { Lang, PageId } from '../i18n/routes';
 import { t } from '../i18n/ui';
 import NavA from './NavLink.astro';
 import { mainNav } from '../lib/nav';
+import { published } from '../content/query';
 import { getSettings } from '../lib/settings';
 import { formatPhone, telHref, zaloHref } from '../lib/contact';
 
@@ -25,7 +27,7 @@ interface Props {
 const { lang, pageId, translation } = Astro.props;
 const s = await getSettings();
 const phone = s.phones[0] ?? s.zalo;
-const nav = mainNav(lang, pageId);
+const nav = mainNav(lang, pageId, published(await getCollection('teachers')).length > 0);
 ---
 <header class="site-header">
   <div class="container bar">
@@ -157,6 +159,13 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')all().forEach(funct
     .bar { gap: var(--space-1); }
     .zalo { padding-inline: var(--space-3); }
     .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  /* The narrowest phones (320 px): "Nhắn Zalo" pushed the Menu button past the edge. */
+  @media (max-width: 349px) {
+    .bar { padding-inline: 12px; }
+    .bar :global(.brand) { --logo-h: 30px; }
+    .actions { gap: var(--space-1); }
+    .zalo { padding-inline: var(--space-2); }
   }
 
   /* From 1024 px the header sticks and shows the phone (spec §8.1). The five nav items need

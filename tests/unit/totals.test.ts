@@ -31,7 +31,7 @@ describe('computeTotals', () => {
     );
     expect(t.hsgToan).toEqual({ year: '2026', count: 2 });
     expect(t.hsgAnh).toEqual({ year: '2026', count: 1 });
-    expect(t.ielts).toEqual({ year: '2026', count: 2, band: '8.0', topReading: '9.0' });
+    expect(t.ielts).toEqual({ year: '2026', count: 2, band: '8.0', topReading: '9.0', topReadingCount: 1 });
   });
 
   it('follows the stats year when it moves on', () => {

@@ -24,21 +24,23 @@ const s = await getSettings();
 // The number never breaks across lines in the sentence below.
 const zalo = formatPhone(s.zalo).replace(/ /g, '\u00a0');
 const phone = s.phones[0] ?? s.zalo;
-const who = replierOf(s, lang) ?? (vi ? 'Linglot' : 'we');
-const lead = vi ? 'Linglot đã nhận số của bố mẹ.' : 'We have your number.';
-const when = vi
-  ? `${who[0].toUpperCase()}${who.slice(1)} nhắn Zalo từ số ${zalo}, thường trong 1–2 giờ (8h–22h).`
-  : `${who[0].toUpperCase()}${who.slice(1)} usually message${who === 'we' ? '' : 's'} you on Zalo within 1–2 hours, 8am–10pm, from ${zalo}.`;
+const who = replierOf(s, lang);
+const named = who && `${who[0].toUpperCase()}${who.slice(1)}`;
+const got = vi ? 'Linglot đã nhận được đăng ký' : 'We have your request';
+const next = vi
+  ? `sẽ nhắn Zalo cho bố mẹ từ số ${zalo}, thường trong 1–2 giờ (8h–22h).`
+  : `will message you on Zalo from ${zalo}, usually within 1–2 hours, 8am–10pm.`;
+const lead = named ? `${got}. ${named} ${next}` : `${got} ${vi ? 'và' : 'and'} ${next}`;
 const save = vi
   ? 'Lưu số này vào danh bạ để tin nhắn không vào mục “Tin nhắn từ người lạ”.'
   : 'Save this number so the message does not go to “Messages from strangers”.';
-const late = vi ? 'Nếu bố mẹ gửi sau 22h, Linglot nhắn sáng hôm sau.' : 'Sent after 10pm? We will message you the next morning.';
+const late = vi ? 'Nếu bố mẹ gửi đăng ký sau 22h, Linglot nhắn vào sáng hôm sau.' : 'Sent after 10pm? We will message you the next morning.';
 ---
 <Base lang={lang} pageId="thanks" title={t(lang, 'thanks.title')} description={t(lang, 'thanks.body')} noindex>
   <section class="section">
     <div class="container box">
       <h1>{t(lang, 'thanks.title')}</h1>
-      <p class="lead">{lead} {when}</p>
+      <p class="lead">{lead}</p>
       <p class="save"><Icon name="badge-check" size={20} />{save}</p>
       <p class="late">{late}</p>
 

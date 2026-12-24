@@ -2,37 +2,34 @@
 /**
  * How fees work (spec §8.6, critique item 10). Fees are not published, so this opens with the
  * shared fee sentence (src/lib/fees.ts: what a fee depends on, how to get it the same day), then
- * the fee terms the centre has filled in under `settings.fees` (each shown only once filled),
- * except what is free, which the page says beside it. No figures, ever.
+ * the fee terms the centre has filled in under `settings.fees` (each shown only once filled).
+ * `omit` leaves out the terms the page states elsewhere. No figures, ever.
  */
 import Icon from './Icon.astro';
 import type { Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { zaloHref } from '../lib/contact';
-import { FEE_INTRO, feeTerms } from '../lib/fees';
+import { FEE_INTRO, feeTerms, type FeeTermKey } from '../lib/fees';
 
 interface Props {
   lang: Lang;
   as?: 'h2' | 'h3';
   id?: string;
+  omit?: FeeTermKey[];
 }
 
-const { lang, as: H = 'h2', id } = Astro.props;
+const { lang, as: H = 'h2', id, omit = [] } = Astro.props;
 const vi = lang === 'vi';
 const s = await getSettings();
-// What is free is said beside it: the level check block (programme pages) or the steps (/lich-hoc).
-const terms = feeTerms(s, lang, ['free']);
+const terms = feeTerms(s, lang, omit);
 ---
 <div class="fees" id={id}>
   <H class="title">{vi ? 'Học phí' : 'Fees'}</H>
   <p class="intro" data-fee-intro>{FEE_INTRO[lang]}</p>
   {terms.length > 0 && (
-    <>
-      <p class="sub">{vi ? 'Quy định' : 'Terms'}</p>
-      <ul>
-        {terms.map((x) => <li data-fee-term><strong>{x.label}:</strong> {x.text}</li>)}
-      </ul>
-    </>
+    <dl class="terms">
+      {terms.map((x) => <div data-fee-term><dt>{x.label}</dt><dd>{x.text}</dd></div>)}
+    </dl>
   )}
   <p class="act">
     <a class="btn btn--secondary" href={zaloHref(s.zalo)} data-cta="zalo" data-loc="section">
@@ -44,7 +41,9 @@ const terms = feeTerms(s, lang, ['free']);
 <style>
   .title { font-size: var(--step-2); }
   .intro { margin-top: var(--space-3); max-width: calc(60 * var(--ch)); }
-  .sub { margin-top: var(--space-6); font-weight: var(--w-semibold); }
-  ul { margin: var(--space-2) 0 0; padding-left: 1.2em; display: grid; gap: var(--space-2); max-width: calc(60 * var(--ch)); }
+  .terms { margin: var(--space-6) 0 0; border-top: 1px solid var(--line); max-width: calc(60 * var(--ch)); }
+  .terms > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-3); border-bottom: 1px solid var(--line); }
+  dt { font-weight: var(--w-semibold); }
+  dd { margin: 0; }
   .act { margin-top: var(--space-6); }
 </style>

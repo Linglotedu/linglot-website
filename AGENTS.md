@@ -38,8 +38,7 @@ trên web, tệp vẫn công khai trên GitHub).
 
 1. **Hiểu yêu cầu và hỏi lại khi thiếu.** Với thành tích luôn cần: họ tên học sinh, kỳ thi, kết quả,
    năm (hoặc tháng, ngày thi), và **gia đình đã đồng ý đăng chưa**. Chưa có đồng ý thì **chưa tạo
-   tệp** (kho mã là công khai). Trường, mã lớp, link bài đăng Facebook thì có càng tốt. Không tự đoán
-   con số.
+   tệp** (kho mã là công khai). Trường, link bài đăng Facebook thì có càng tốt. Không tự đoán con số.
 2. **Sửa hoặc thêm tệp** theo mẫu ở mục 4. Mỗi thành tích, giáo viên, câu hỏi là **một tệp riêng**.
 3. **Cập nhật mọi con số tổng** liên quan (mục 5). Website phải nói cùng một con số ở mọi trang.
 4. **Kiểm tra.** Cần Node.js 24 (xem `.nvmrc`). Trên Windows, mở PowerShell ở thư mục kho mã và chạy
@@ -72,11 +71,12 @@ anh Trí kèm thông báo lỗi.
 | Giáo viên | `src/content/teachers/<ten-khong-dau>.md` | `draft: true` = chưa hiện trên web |
 | Chương trình học | `src/content/programmes/{tieng-anh-cambridge,thi-chuyen-hsg-anh,ielts,toan}.md` | chỉ có 4, không thêm hay xóa |
 | Câu hỏi thường gặp | `src/content/faq/<ten>.yaml` | một tệp mỗi câu |
+| Cảm nhận của phụ huynh | `src/content/quotes/<ten-khong-dau-cua-con>.yaml` | đúng lời phụ huynh, chỉ ghi tên gọi của con (“Mẹ của Thùy Dương”), có link bài đăng, gia đình đã đồng ý |
 | Số liệu nổi bật (đầu trang chủ) | `src/content/stats/stats.yaml` | mỗi số phải có năm |
-| Liên hệ, Zalo, công ty, cách tính học phí, một buổi học (số phút, số buổi mỗi tuần) | `src/content/settings/site.yaml` | ô trống thì web không hiện khối đó |
+| Liên hệ, Zalo, công ty, cách tính học phí, một buổi học (số phút, số buổi mỗi tuần, giờ học) | `src/content/settings/site.yaml` | ô trống thì web không hiện khối đó |
 | Người sáng lập (`founder`, cả `founder.teacher`), địa chỉ và giờ mở cửa lớp trực tiếp (`offlineAddress`, `offlineHours`), năm thành lập và giấy phép giáo dục (`company.founded`, `company.licence`) | `src/content/settings/site.yaml` | để trống tới khi trung tâm xác nhận; tên người sáng lập chỉ điền khi cô đồng ý (mục 4) |
 | Sĩ số, hình thức lớp | câu hỏi `class-size.yaml`; trường `groupSize` của từng chương trình để trống | Linglot có kèm 1:1, nhóm 3–5, nhóm 10–15 và lớp 15–25, chọn theo nhu cầu của con (D-053). Khi `groupSize` trống, web nói về hình thức lớp (câu `CLASS_FORMATS` trong `src/lib/classes.ts`, viết trong mã). Chỉ điền `groupSize` khi mọi lớp của chương trình có cùng sĩ số, và báo anh Trí |
-| Mã lớp | trường `classCodes` của từng chương trình | thang A2 → C1 trên trang Tiếng Anh tự lấy từ đây; Toán chỉ hiện mã khi có từ hai mã trở lên |
+| Mã lớp (B1.7, B2.10, Toán 9.1…) | không ghi ở đâu trên web | đây là tên các lớp đang chạy trong trung tâm, không phải trình độ và không phải lớp để đăng ký (D-057). Web chỉ nói trình độ Cambridge A2–C1 và khối lớp 6–12. `npm run verify` báo lỗi khi một trang có mã lớp |
 | Ảnh | `src/assets/uploads/` | tối đa khoảng 1600 px, dưới 4 MB |
 
 Tên tệp: chữ thường, không dấu, nối bằng gạch ngang. “Nguyễn Minh Anh” → `nguyen-minh-anh`; “Đặng” →
@@ -101,7 +101,6 @@ label:
 scores: { L: 8.0, R: 8.0, W: 6.5, S: 7.0 }
 overall: "7.5"
 date: "2027-01-15"
-classCode: C1.1
 sourceUrl: https://www.facebook.com/linglotacademy/posts/pfbid...
 consent: true
 featured: false
@@ -117,7 +116,7 @@ school: THCS Đặng Thai Mai
 exam: hsg-toan
 label:
   vi: HSG Toán cấp tỉnh, Giải Ba
-  en: Provincial Maths HSG, third prize
+  en: Provincial Maths competition, third prize
 prize: Giải Ba
 date: "2027-03"
 sourceUrl: https://www.facebook.com/linglotacademy/posts/pfbid...
@@ -125,26 +124,32 @@ consent: true
 featured: false
 ```
 
-- `exam` chỉ nhận: `ielts`, `hsg-anh`, `hsg-toan`, `chuyen` (thi vào 10 chuyên), `cambridge`, `other`.
-- `prize` viết đúng một trong: `Giải Nhất`, `Giải Nhì`, `Giải Ba`, `Giải Khuyến khích` (bảng vàng
-  xếp theo thứ tự này). Tiếng Anh: first prize, second prize, third prize, honourable mention.
+- `exam` chỉ nhận: `ielts`, `hsg-anh`, `hsg-toan`, `chuyen` (thi vào 10 chuyên), `cambridge`,
+  `english-challenge`, `other`.
+- `prize` viết đúng một trong: `Quán quân`, `Giải Nhất`, `Giải Nhì`, `Giải Ba`, `Giải Khuyến khích`
+  (web xếp theo thứ tự này). Tiếng Anh: champion, first prize, second prize, third prize, honourable
+  mention. Tiếng Anh gọi kỳ thi là “competition”, không viết “HSG”.
 - `date`: `"2027"`, `"2027-03"` hoặc `"2027-03-15"`, luôn trong dấu ngoặc kép.
+- English Challenge là cuộc thi trên truyền hình **tỉnh Nghệ An**, không phải cấp quốc gia: tên kết quả
+  ghi mùa và tỉnh, ví dụ `English Challenge mùa 9 · Nghệ An, Quán quân`.
+- Chứng chỉ Cambridge (`exam: cambridge`): tên kết quả ghi trình độ và tên kỳ thi, ví dụ
+  `Cambridge C1 Advanced`; không ghi điểm hay xếp hạng (Grade) trên chứng chỉ.
 - `overall` (IELTS): luôn có số sau dấu chấm, trong dấu ngoặc kép: `"7.5"`, `"8.0"` (không viết `"8"`).
 - Giải HSG cấp tỉnh: tên tiếng Việt (`label.vi`) phải có đúng chữ “cấp tỉnh”, nếu không giải đó không
   được đếm vào tổng. Website coi mọi giải cấp tỉnh là của tỉnh Nghệ An; giải cấp tỉnh của tỉnh khác thì
   chưa tạo tệp, báo anh Trí.
 - `sourceUrl`: link **đến đúng bài đăng** (mở bài trên Facebook, bấm vào thời gian đăng, chép link có
   `/posts/`). Khi đó thẻ hiện “Xem bài đăng gốc”.
-- `featured: true` cho kết quả được chọn trước trong nhóm kỳ thi của nó trên trang chủ (trang chủ lấy
-  lần lượt Toán, IELTS, HSG Tiếng Anh). Chỉ để 2–3 kết quả nổi bật; hỏi người nhờ trước khi đổi.
+- `featured: true` cho kết quả được chọn trước trong nhóm kỳ thi của nó trên trang chủ và các trang
+  chương trình (lấy lần lượt HSG Toán, IELTS, HSG Tiếng Anh, thi chuyên, English Challenge, Cambridge).
+  Chỉ để 2–3 kết quả nổi bật; hỏi người nhờ trước khi đổi.
 - `start` (không bắt buộc): trình độ khi con bắt đầu học, ví dụ `{ vi: "B1 (9/2025)" }`; dưới tên học
   sinh hiện “Đầu vào: …” (trên thẻ IELTS và trong bảng giải HSG). Chỉ ghi khi người nhờ nói rõ.
 - Trang Thành tích tự xếp theo kỳ thi (Toán trước) và tự đếm số giải từng nhóm; mỗi kết quả có link
   riêng `linglot.vn/thanh-tich#ket-qua-<tên tệp>` để dán vào bài Facebook.
 - `teacher`: tên tệp của giáo viên (ví dụ `co-ha`), chỉ khi hồ sơ giáo viên đó đã công khai. Giáo viên
   có `publicSchool: true` (đang dạy ở trường công lập) không bao giờ hiện tên trên thành tích. Chỉ
-  trường này quyết định thành tích nào hiện trên trang hồ sơ của giáo viên: `classCode` không tính,
-  vì thành tích chỉ gắn với giáo viên được ghi ở `teacher`.
+  trường này quyết định thành tích nào hiện trên trang hồ sơ của giáo viên.
 
 ### Gỡ một thành tích (gia đình xin gỡ)
 
@@ -174,7 +179,6 @@ role:
   vi: Giáo viên Tiếng Anh, phụ trách lớp IELTS
   en: English teacher, IELTS classes
 subjects: [Tiếng Anh]
-classes: [B2.5, C1.1]
 credentials:
   - text: { vi: "IELTS 8.5 (Reading 9.0)", en: "IELTS 8.5 (Reading 9.0)" }
     year: 2024
@@ -199,20 +203,22 @@ thiệu thêm, hiện trên trang hồ sơ tiếng Việt; không viết thẻ H
 
 ### Thêm câu hỏi thường gặp
 
-`src/content/faq/hoc-thu.yaml`:
+`src/content/faq/tai-lieu.yaml`:
 
 ```yaml
 q:
-  vi: "Con có được học thử không?"
-  en: "Can my child try a lesson?"
+  vi: "Linglot có phát tài liệu không?"
+  en: "Do you provide course materials?"
 a:
   vi: "Câu trả lời ngắn, rõ, xưng Linglot, gọi phụ huynh là bố mẹ."
   en: "A short, clear answer."
-order: 10
+order: 13
 pages: ["faq", "contact"]
 ```
 
-`order` là thứ tự trên trang Hỏi đáp: dùng một số chưa có ở câu hỏi nào khác (hiện các số 1–9 đã dùng).
+`order` là thứ tự trên trang Câu hỏi thường gặp: dùng một số chưa có ở câu hỏi nào khác (hiện các số
+1–12 đã dùng). `pages` là những trang khác cũng hiện câu hỏi; không chọn trang đã nói cùng điều đó ở phần
+khác.
 
 ### Số liệu, liên hệ, học phí
 
@@ -227,11 +233,11 @@ website; nếu người nhờ không nói rõ là cô đã đồng ý, hỏi l�
 và cạnh form ghi tên cô thay cho “Linglot”. `role` viết chữ thường ở đầu (`vi: người sáng lập Linglot, dạy
 Tiếng Anh`), vì trang chủ ghi liền sau tên: “Cô Hà, người sáng lập…”. `teacher` là tên tệp hồ sơ giáo
 viên của cô (`co-ha`): khi hồ sơ đó đã công khai, khối “Người sáng lập” hiện ảnh và link tới hồ sơ,
-và trang Đội ngũ không hiện cô lần thứ hai; để trống thì không có gì thay đổi. Địa chỉ (`offlineAddress`),
+và trang Giáo viên không hiện cô lần thứ hai; để trống thì không có gì thay đổi. Địa chỉ (`offlineAddress`),
 giờ mở cửa lớp trực tiếp (`offlineHours`, hiện ở trang Liên hệ cạnh địa chỉ), năm thành lập
 (`company.founded`), giấy phép giáo dục (`company.licence`: số, ngày cấp, cơ quan cấp; hiện ở trang
-Thông tin pháp lý) và các ô của `lesson` (số phút, số buổi mỗi tuần, ghi chú) chỉ điền điều trung tâm
-đã xác nhận; không điền số mẫu. Ô trống là đúng: web không hiện khối đó và vẫn triển khai bình thường.
+Thông tin pháp lý) và các ô của `lesson` (số phút, số buổi mỗi tuần, giờ học, ghi chú) chỉ điền điều
+trung tâm đã xác nhận; không điền số mẫu. Ô trống là đúng: web không hiện khối đó và vẫn triển khai bình thường.
 
 ### Câu trả lời của cô Hà → sửa ở đâu
 
@@ -247,15 +253,14 @@ lời được ghi vào đúng một chỗ dưới đây. Ghi đúng lời cô, 
 | Giấy phép hoạt động giáo dục | `site.yaml` | `company.licence.number`, `company.licence.date`, `company.licence.issuedBy` |
 | Cô đồng ý được nêu tên, cách gọi, vai trò, một câu của cô, có tự trả lời Zalo không | `site.yaml` | `founder.name`, `founder.role` (chữ thường ở đầu), `founder.voice`, `founder.repliesOnZalo` |
 | Hồ sơ giáo viên của cô | `site.yaml` | `founder.teacher` (`co-ha`), sau khi hồ sơ `src/content/teachers/co-ha.md` đã công khai |
-| Địa chỉ lớp học trực tiếp, giờ mở cửa | `site.yaml` | `offlineAddress`, `offlineHours` |
-| Một buổi học: số phút, nghỉ giữa giờ, số buổi mỗi tuần, cách chữa bài | `site.yaml` | `lesson.minutes`, `lesson.breakMinutes`, `lesson.perWeek`, `lesson.notes` |
-| Cách tính học phí (không bao giờ ghi giá tiền) | `site.yaml` | `fees.paymentModel`, `fees.makeup`, `fees.refund`, `fees.neverCharged` (sửa cả `faq/fees.yaml`: học phí tùy chương trình, số buổi, online hay trực tiếp, gửi học phí ngay trong ngày) |
+| Địa chỉ lớp học trực tiếp, giờ mở cửa | `site.yaml` | `offlineAddress`, `offlineHours` (sửa cả `faq/location.yaml`) |
+| Một buổi học: số phút, nghỉ giữa giờ, số buổi mỗi tuần, giờ học, ghi chú | `site.yaml` | `lesson.minutes`, `lesson.breakMinutes`, `lesson.perWeek`, `lesson.hours`, `lesson.notes` (sửa cả `faq/lessons-per-week.yaml`) |
+| Cách tính học phí (không bao giờ ghi giá tiền) | `site.yaml` | `fees.paymentModel`, `fees.makeup`, `fees.refund`, `fees.neverCharged`; câu “Học phí tính theo chương trình và hình thức lớp…” viết trong mã (`src/lib/fees.ts`) và trong `faq/fees.yaml` |
 | Bố mẹ nhận được gì sau buổi học, bao lâu một lần (câu 7) | `src/content/faq/parent-updates.yaml` | `a` (đang ghi: sau mỗi buổi, thầy cô gửi nhận xét trong nhóm Zalo; cập nhật hằng tuần; trường hợp cần thì nhắn riêng bố mẹ); tin nhắn mẫu ở trang chủ viết trong mã, xem dưới |
 | Sĩ số, hình thức lớp | `src/content/faq/class-size.yaml` | `a`; `groupSize` của chương trình để trống trừ khi mọi lớp của chương trình cùng sĩ số (D-053); câu `CLASS_FORMATS` viết trong mã, xem dưới |
-| Mã lớp đang mở | `src/content/programmes/*.md` | `classCodes` |
-| Giáo viên: vai trò, môn, lớp đang dạy, bằng cấp, số năm, lời giáo viên, ảnh | `src/content/teachers/<tên>.md` | `role`, `subjects`, `classes`, `credentials`, `yearsTeaching`, `voice`, `photo`; `draft: false` chỉ khi có **văn bản** đồng ý của chính giáo viên; giáo viên dạy trường công lập: `publicSchool: true` và hỏi anh Trí trước (mục 4) |
-| Thành tích: giáo viên dạy, đầu vào, mã lớp | `src/content/results/<tệp>.yaml` | `teacher`, `start`, `classCode`; sau đó sửa các con số tổng (mục 5) |
-| Câu trả lời nhắc lại các điều trên | `src/content/faq/` | `level-check.yaml`, `make-up-lessons.yaml`, `class-size.yaml`, `online-lessons.yaml`, `online-setup.yaml`, `fees.yaml`, `parent-updates.yaml`, `zoom-account.yaml`, `sit-in.yaml`: sửa `a` cho khớp |
+| Giáo viên: vai trò, môn, bằng cấp, số năm, lời giáo viên, ảnh | `src/content/teachers/<tên>.md` | `role`, `subjects`, `credentials`, `yearsTeaching`, `voice`, `photo`; `draft: false` chỉ khi có **văn bản** đồng ý của chính giáo viên; giáo viên dạy trường công lập: `publicSchool: true` và hỏi anh Trí trước (mục 4) |
+| Thành tích: giáo viên dạy, đầu vào | `src/content/results/<tệp>.yaml` | `teacher`, `start`; sau đó sửa các con số tổng (mục 5) |
+| Câu trả lời nhắc lại các điều trên | `src/content/faq/` | `level-check.yaml`, `trial-lesson.yaml`, `class-size.yaml`, `lessons-per-week.yaml`, `exam-classes.yaml`, `location.yaml`, `online-lessons.yaml`, `online-setup.yaml`, `make-up-lessons.yaml`, `fees.yaml`, `parent-updates.yaml`, `sit-in.yaml`: sửa `a` cho khớp |
 
 Những điều sau đang **viết trong mã**, không có ô trong CMS. Nếu câu trả lời của cô khác, không tự sửa:
 báo anh Trí, kèm câu trả lời của cô.
@@ -265,27 +270,30 @@ báo anh Trí, kèm câu trả lời của cô.
   `src/pages/lich-hoc.astro`, trang chủ, dòng chữ nhỏ dưới nút “Miễn phí · 60 phút”; câu hỏi
   `level-check.yaml` cũng ghi điều này). Cách bố mẹ nhận kết
   quả chưa được xác nhận nên web chưa ghi.
-- Con được **học thử một buổi, không mất phí**, khi lớp còn chỗ (`LevelCheck.astro`, `lich-hoc.astro`,
-  `FEE_FREE_CHECK` trong `src/lib/fees.ts`).
+- Con được **học thử một buổi miễn phí** (`LevelCheck.astro`, `lich-hoc.astro`, `src/i18n/ui.ts`; câu hỏi
+  `trial-lesson.yaml`).
 - Lớp học online qua **Zoom hoặc Google Meet**; chỉ lớp Zoom được ghi là không cần tạo tài khoản (nhiều trang
-  và câu hỏi thường gặp, trong đó `zoom-account.yaml` và `sit-in.yaml`).
-- Sau mỗi buổi, thầy cô **gửi nhận xét trong nhóm Zalo** (trang chủ, Học online, Về Linglot, các trang
-  chương trình, `src/i18n/ui.ts`). Cập nhật hằng tuần và nhắn riêng chỉ ghi trong `parent-updates.yaml`.
-- **Giờ học xếp theo lịch của con** (ô “Lịch học” ở trang chủ, trang Lịch học). Số phút, số buổi mỗi tuần,
-  khung giờ và việc ghi hình buổi học chỉ nằm trong `lesson` của `site.yaml`.
-- **Hình thức lớp**: web ghi “Kèm 1:1, nhóm 3–5 bạn hoặc lớp 10–25 bạn.” (`CLASS_FORMATS` trong
+  và câu hỏi thường gặp, trong đó `online-setup.yaml`).
+- Sau mỗi buổi, thầy cô **gửi nhận xét trong nhóm Zalo** (trang chủ, Học online, Giới thiệu, các trang
+  chương trình, `src/i18n/ui.ts`) và **hằng tuần Linglot cập nhật tình hình học tập** của con (trang chủ,
+  Học online, Giới thiệu, câu hỏi `parent-updates.yaml`).
+- **Bốn bước vào học** (kiểm tra trình độ, xếp lớp, vào học, theo dõi) ở trang chủ, Học online và Lịch học
+  (`src/i18n/ui.ts`, `src/pages/lich-hoc.astro`). Số phút, số buổi mỗi tuần, giờ học và việc ghi hình buổi học
+  lấy từ `lesson` của `site.yaml`.
+- **Các lớp Toán** (lớp nền, lớp chuyên, ôn thi vào 10, thi tốt nghiệp THPT, HSG) và **bốn trình độ Cambridge
+  A2–C1** (`src/components/Tracks.astro`, `CambridgeLevels.astro`, các trang chương trình).
+- **Hình thức lớp**: web ghi “Kèm 1:1, nhóm 3–5 hoặc lớp 10–25 học sinh.” (`CLASS_FORMATS` trong
   `src/lib/classes.ts`; câu hỏi `class-size.yaml`).
 - **Tiêu đề trang chủ** “Tiếng Anh và Toán lớp 6–12, online và tại Vinh” (`src/views/HomeView.astro`), cùng câu
   trên ảnh chia sẻ (`scripts/make-brand-assets.mjs`) và chữ mô tả ảnh (`src/components/Seo.astro`).
-- Giờ gọi điện **8h–22h** (trang Liên hệ, form; cùng giờ với lời hẹn trả lời `replyPromise`).
+- Giờ trả lời **8h–22h** (form, mô tả trang Liên hệ, trang cảm ơn; cùng giờ với lời hẹn trả lời `replyPromise`).
 - **Nhận xét mẫu trong nhóm Zalo sau buổi học** ở trang chủ và trang Học online (`src/components/ParentNote.astro`, chữ trong `src/i18n/ui.ts`).
 - Hộp thư nhận email báo đăng ký và email tuần (`ALERT_TO` và `send_email` trong `wrangler.jsonc`).
 
 ## 5. Con số tổng: sửa ở đâu khi thêm hoặc gỡ thành tích
 
-Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, khung “Tóm tắt” của
-trang Về Linglot, các nhóm kết quả và chữ mô tả ảnh chia sẻ **tự đếm** từ các tệp thành tích, theo năm của số liệu tương
-ứng trong `stats.yaml` (trường `key`). Riêng khối giải ở đầu trang Toán và trang thi chuyên/HSG, và thẻ
+Website ghi các con số tổng của từng năm ở nhiều chỗ. Các câu trong mô tả trang, các nhóm kết
+quả và chữ mô tả ảnh chia sẻ **tự đếm** từ các tệp thành tích, theo năm của số liệu tương ứng trong `stats.yaml` (trường `key`). Riêng khối giải ở đầu trang Toán và trang thi chuyên/HSG, và thẻ
 IELTS ở đầu trang IELTS, lấy **năm mới nhất có kết quả**: thành tích đầu tiên của năm mới (ví dụ một giải
 năm 2027) thay ngay khối đó bằng con số của năm mới, trong khi `stats.yaml` viết tay vẫn nói năm cũ.
 Khi thêm kết quả đầu tiên của một năm mới, báo người nhờ điều này, và sửa `stats.yaml` khi trung tâm
@@ -298,7 +306,7 @@ chuyển số liệu sang năm mới. Chỗ viết tay sau thì phải sửa khi
 Phần giới thiệu của các chương trình (`src/content/programmes/*.md`) không ghi con số tổng (D-054): khối
 giải hoặc thẻ IELTS ở đầu trang đã nói. Nếu thêm lại một câu “Năm 2026, …”, `npm run verify` kiểm tra con số.
 
-Sĩ số: không chương trình nào ghi `groupSize` (D-053). Mọi con số sĩ số trên web (“3–5 bạn”) phải là
+Sĩ số: không chương trình nào ghi `groupSize` (D-053). Mọi con số sĩ số trên web (“3–5”, “10–25”) phải là
 `groupSize` của một chương trình hoặc một hình thức lớp trong `CLASS_FORMAT_SIZES` (`src/lib/classes.ts`);
 `npm run verify` báo khi lệch, và báo khi một trang ghi “mỗi lớp 3–5”. Đổi sĩ số là việc của anh Trí.
 
@@ -341,6 +349,7 @@ dồn nhiều năm mà không nói rõ.
 | lỗi schema (`Expected …`, `Required`) | thiếu trường bắt buộc, sai kiểu (`date` không có ngoặc kép, `exam` lạ) | so lại với mẫu ở mục 4 |
 | `consent` | thiếu dòng `consent:`, hoặc `consent: false` | thêm `consent: true` khi đã có đồng ý; chưa có thì xóa tệp |
 | `đ/tháng`, `VND` | ghi giá tiền | bỏ giá |
+| `no page shows the code of a running class`, kèm tên trang | ghi mã lớp (B1.7, Toán 9.1) trên web (mục 3) | bỏ mã lớp, viết trình độ Cambridge hoặc khối lớp |
 | `never says "báo phí" or "báo giá"`, kèm tên trang | viết “báo phí” hoặc “báo giá” (mục 6.3) | viết “nhắn Zalo để biết học phí” |
 | `every Vietnamese page says "học sinh", not "học viên"`, kèm tên trang | viết “học viên” trên trang tiếng Việt (mục 6.5) | viết “học sinh” |
 | `never shows placeholder wording`, kèm tên trang | viết “đang cập nhật” hoặc chữ tạm (mục 6.3) | xóa chữ đó, để trống ô |

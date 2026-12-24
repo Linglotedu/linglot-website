@@ -2,17 +2,16 @@
 id: ielts
 subject: english
 title:
-  vi: IELTS
-  en: IELTS
+  vi: Luyện thi IELTS
+  en: IELTS preparation
 grades: ""
 goal:
   vi: Luyện bốn kỹ năng Nghe, Nói, Đọc, Viết cho kỳ thi IELTS.
-  en: Practice in all four skills, Listening, Speaking, Reading and Writing, for the IELTS exam.
-classCodes: ["C1.1"]
+  en: Preparation for all four parts of IELTS, Listening, Speaking, Reading and Writing.
 order: 3
 pageId: ielts
 draft: false
 bodyEn: >-
-  All four skills, using IELTS task types.
+  All four skills, practised with IELTS task types.
 ---
-Luyện bốn kỹ năng theo dạng bài của đề IELTS.
+Luyện bốn kỹ năng Nghe, Nói, Đọc, Viết theo dạng bài của đề thi IELTS.

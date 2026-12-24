@@ -3,7 +3,6 @@ name: Hương Giang
 role:
   vi: ""
 subjects: []
-classes: []
 credentials: []
 voice:
   vi: ""

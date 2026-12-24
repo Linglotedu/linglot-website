@@ -2,7 +2,7 @@ q:
   vi: "Học phí tính thế nào?"
   en: "How are fees set?"
 a:
-  vi: "Tùy chương trình, số buổi mỗi tuần và học online hay trực tiếp. Nhắn Zalo, Linglot gửi học phí trong ngày."
-  en: "Fees depend on the programme, lessons per week, and online or in person. Message us on Zalo and we will send the fee the same day."
-order: 5
+  vi: "Học phí tính theo chương trình và hình thức lớp. Bố mẹ nhắn Zalo, Linglot gửi thông tin học phí trong ngày."
+  en: "Fees depend on the programme and class size. Message us on Zalo and we will send you the details the same day."
+order: 10
 pages: ["contact"]

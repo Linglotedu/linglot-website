@@ -9,11 +9,10 @@
  * group: the prize count, or the highest IELTS score (item 22).
  */
 import ResultCard, { type ResultData } from './ResultCard.astro';
-import ClassChip from './ClassChip.astro';
 import Icon from './Icon.astro';
 import type { ResultGroup as Group } from '../content/query';
 import { isPostUrl } from '../lib/contact';
-import { bindNames, groupTitle, prizeBreakdown, prizeNoun, prizeShort, soleBand } from '../lib/results';
+import { bindNames, groupNoun, groupTitle, prizeBreakdown, prizeShort, soleBand } from '../lib/results';
 import type { Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
@@ -34,25 +33,25 @@ const anchor = (id: string) => `ket-qua-${id}`;
 const startOf = (d: ResultData) => (vi ? d.start?.vi : d.start?.en)?.trim();
 
 const urls = [...new Set(group.items.map((e) => e.data.sourceUrl).filter(Boolean))] as string[];
-// One link in the header when the whole group was announced in a single post; otherwise a link per result.
-const shared = urls.length === 1 && group.items.every((e) => e.data.sourceUrl === urls[0]) ? urls[0] : undefined;
 const roster = group.exam.startsWith('hsg') && group.items.every((e) => e.data.prize && !e.data.scores);
+// One link in the header when the whole group was announced in a single post; otherwise a link per
+// result. A single card already carries its own link.
+const shared = urls.length === 1 && (roster || group.items.length > 1) && group.items.every((e) => e.data.sourceUrl === urls[0]) ? urls[0] : undefined;
 const bandOnly = soleBand(group);
 const topScore = (d: ResultData) => (d.overall ? Number(d.overall) * 100 + (d.scores ? Math.max(d.scores.L, d.scores.R, d.scores.W, d.scores.S) : 0) : -1);
 const top = group.items.reduce((best, e) => (topScore(e.data) > topScore(best.data) ? e : best), group.items[0]);
 const subject = group.exam === 'hsg-toan' ? 'maths' : 'english';
+// The heading opens with the count where the count says something: prizes, one IELTS band,
+// certificates. Mixed IELTS scores and a contest with one entry are named without a number.
+const counted = group.provincial || !!bandOnly || group.exam === 'cambridge';
 const g = { ...group, shared, roster, bandOnly, top, subject };
 ---
             <section class:list={['group', g.subject]} id={g.id} aria-labelledby={`${g.id}-h`}>
               <header class="g-head" data-year={g.year}>
                 {/* The heading is the count with its scope and year: "12 giải HSG Toán tỉnh Nghệ An · 2026". */}
                 <H id={`${g.id}-h`}>
-                  {g.provincial ? (
-                    <><span class="n"><mark class="stroke">{g.items.length}</mark></span> <span class="noun">{bindNames(prizeNoun(g.exam, lang, g.items.length))} · {g.year}</span></>
-                  ) : g.bandOnly ? (
-                    <><span class="n">{g.items.length}</span> <span class="noun">{vi ? `học sinh đạt IELTS ${g.bandOnly}` : `${g.items.length === 1 ? 'student' : 'students'} at IELTS ${g.bandOnly}`} · {g.year}</span></>
-                  ) : g.exam === 'cambridge' ? (
-                    <><span class="n">{g.items.length}</span> <span class="noun">{vi ? 'chứng chỉ Cambridge' : `Cambridge ${g.items.length === 1 ? 'certificate' : 'certificates'}`} · {g.year}</span></>
+                  {counted ? (
+                    <><span class="n">{g.provincial ? <mark class="stroke">{g.items.length}</mark> : g.items.length}</span> <span class="noun">{bindNames(groupNoun(g, lang))} · {g.year}</span></>
                   ) : (
                     <span class="noun">{groupTitle(g.exam, g.provincial, lang)} · {g.year}</span>
                   )}
@@ -91,7 +90,6 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
                           <td class="prize">{prizeShort(e.data.prize!, lang)}</td>
                           <th scope="row" class="name">
                             {e.data.student}
-                            {e.data.classCode && <> <ClassChip code={e.data.classCode} subject={g.subject as 'english' | 'maths'} small /></>}
                             {e.data.school && <span class="sub school-sm">{e.data.school}</span>}
                             {e.data.teacher && teachers.get(e.data.teacher) && <span class="sub">{t(lang, 'results.teacher')}: {teachers.get(e.data.teacher)}</span>}
                             {startOf(e.data) && <span class="sub">{t(lang, 'results.start')}: {startOf(e.data)}</span>}
@@ -162,7 +160,6 @@ const g = { ...group, shared, roster, bandOnly, top, subject };
   /* "Khuyến khích" stays on one line; English "Honourable mention" may wrap on a phone. */
   .roster .prize:lang(vi) { white-space: nowrap; }
   .roster tbody th { font-weight: var(--w-semibold); }
-  .roster .name :global(.chip) { margin-left: var(--space-1); vertical-align: 0.1em; }
   .roster .sub { display: block; font-size: var(--step-n1); font-weight: var(--w-regular); color: var(--ink-soft); }
   .roster td.school { color: var(--ink-soft); }
   .roster .school { display: none; }

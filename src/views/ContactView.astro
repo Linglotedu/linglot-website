@@ -32,14 +32,13 @@ const ways: Way[] = [
     icon: 'message-circle',
     h: 'Zalo',
     links: [{ href: zaloHref(s.zalo), text: formatPhone(s.zalo), cta: 'zalo' }],
-    note: vi ? 'Hỏi lịch, học phí hoặc hẹn giờ kiểm tra.' : 'Ask about times and fees, or book a level check.',
+    note: vi ? 'Hỏi lịch học, học phí hoặc hẹn giờ kiểm tra trình độ.' : 'Ask about times and fees, or arrange a placement test.',
   },
   {
     key: 'phone',
     icon: 'phone',
     h: vi ? 'Điện thoại' : 'Phone',
     links: s.phones.map((p) => ({ href: telHref(p), text: formatPhone(p), cta: 'call' })),
-    note: vi ? 'Gọi 8h–22h.' : 'Call 8am–10pm (Vietnam time).',
   },
   {
     key: 'messenger',
@@ -62,7 +61,7 @@ const ways: Way[] = [
     links: maps ? [{ href: maps, text: vi ? 'Xem trên Google Maps' : 'Open in Google Maps' }] : [],
     note: vi
       ? 'Nhắn Zalo để hỏi lịch lớp trực tiếp.'
-      : 'Message us on Zalo for in-person times.',
+      : 'Message us on Zalo for class times.',
   },
   ...(s.email ? [{ key: 'email', icon: 'mail' as const, h: 'Email', links: [{ href: `mailto:${s.email}`, text: s.email }] }] : []),
 ];
@@ -79,8 +78,8 @@ const ways: Way[] = [
     <Fragment slot="title">{vi ? 'Liên hệ Linglot' : 'Contact Linglot'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Tin nhắn sau 22h, Linglot trả lời sáng hôm sau.'
-        : 'Messages sent after 10pm (Vietnam time) are answered the next morning.'}</p>
+        ? 'Linglot trực Zalo và điện thoại từ 8h đến 22h.'
+        : 'We answer Zalo messages and phone calls from 8am to 10pm (Vietnam time).'}</p>
     </Fragment>
     {/* On a computer the hero's right column is the Zalo QR (critique items 6, 19); a phone has the Zalo button. */}
     <div slot="aside" class="qr-card"><ZaloQr lang={lang} note={`Zalo ${formatPhone(s.zalo)}`} /></div>
@@ -113,7 +112,7 @@ const ways: Way[] = [
     </section>
   )}
 
-  <FormSection lang={lang} source="contact" aside={false} title={vi ? 'Để lại số điện thoại' : 'Leave your number'} />
+  <FormSection lang={lang} source="contact" aside={false} title={vi ? 'Để lại số điện thoại' : 'Leave your number'} intro={vi ? 'Linglot nhắn Zalo hẹn giờ kiểm tra trình độ miễn phí.' : 'We will message you on Zalo to arrange a free placement test.'} />
 </Base>
 
 <style>

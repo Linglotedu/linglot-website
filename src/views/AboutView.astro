@@ -1,15 +1,17 @@
 ---
-/** About Linglot (spec §6): what it is, how it teaches, what it does for parents. */
+/** About Linglot (spec §6): what it teaches and where, its results, and how classes are run. */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import FormSection from '../components/FormSection.astro';
+import ProofStrip from '../components/ProofStrip.astro';
 import type { Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import FounderBlock from '../components/FounderBlock.astro';
-import { founderAndTeachers } from '../lib/identity';
+import { founderAndTeachers, inPersonPlace, placeInSentence } from '../lib/identity';
 import { published } from '../content/query';
 import { classSizeFact, commonGroupSize } from '../lib/classes';
+import ProgrammeList from '../components/ProgrammeList.astro';
 
 interface Props {
   lang: Lang;
@@ -26,8 +28,10 @@ const programmes = published(await getCollection('programmes')).map((p) => p.dat
 const commonSize = commonGroupSize(programmes);
 const mathsSize = programmes.find((p) => p.subject === 'maths')?.groupSize?.trim();
 const sizeFact = classSizeFact(programmes, lang);
+const place = inPersonPlace(s, lang);
+const where = vi ? `trực tiếp tại ${placeInSentence(place.text)}` : `in person ${place.street ? 'at' : 'in'} ${place.text}`;
 // The hero's right column (critique item 6): the founder once she agrees to be named, otherwise
-// the facts below once one is known; results are on the results page, not repeated here.
+// the facts below once one is known, otherwise the programmes.
 const facts = [
   ...(commonSize
     ? [{ k: vi ? 'Sĩ số' : 'Class size', v: vi ? `${commonSize} học sinh mỗi lớp` : `${commonSize} students per class` }]
@@ -39,47 +43,51 @@ const facts = [
 
 const ways = vi
   ? [
-      { h: 'Xếp lớp', p: 'Con kiểm tra trình độ trước khi vào lớp. Tiếng Anh xếp theo trình độ, Toán theo khối.' },
-      { h: 'Sĩ số', p: sizeFact },
-      { h: 'Theo dõi hằng tuần', p: 'Linglot báo bố mẹ tiến độ của con.' },
-      { h: 'Nhận xét sau mỗi buổi', p: 'Thầy cô gửi vào nhóm Zalo.' },
+      { h: 'Xếp lớp', p: 'Học sinh làm bài kiểm tra trình độ trước khi vào lớp. Tiếng Anh xếp theo trình độ, Toán xếp theo khối lớp và kết quả kiểm tra.' },
+      { h: 'Hình thức lớp', p: sizeFact },
+      { h: 'Nhận xét', p: 'Sau mỗi buổi, thầy cô gửi nhận xét vào nhóm Zalo. Hằng tuần, Linglot cập nhật tình hình học tập của con cho bố mẹ.' },
+      { h: 'Nghỉ học', p: 'Linglot xếp buổi kèm riêng để con học bù. Buổi học online được ghi hình để con xem lại.' },
     ]
   : [
-      { h: 'Level check', p: 'Your child takes one before joining. English classes go by level, Maths by school grade.' },
+      { h: 'Placement', p: 'Every student takes a placement test before joining. English classes are set by level, Maths classes by school grade and test result.' },
       { h: 'Class size', p: sizeFact },
-      { h: 'Weekly updates', p: 'We send you your child’s progress.' },
-      { h: 'Feedback after every lesson', p: 'The teacher posts it in the Zalo group.' },
+      { h: 'Feedback', p: 'The teacher posts feedback on Zalo after every lesson, and you get a progress update each week.' },
+      { h: 'Missed lessons', p: 'We arrange a one-to-one lesson so your child can catch up. Online lessons are recorded and can be watched again.' },
     ];
 ---
 <Base
   lang={lang}
   pageId="about"
-  title={vi ? 'Về Linglot Academy' : 'About Linglot Academy'}
+  title={vi ? 'Giới thiệu Linglot Academy' : 'About Linglot Academy'}
   description={vi
-    ? 'Linglot Academy dạy Tiếng Anh và Toán lớp 6–12, online qua Zoom hoặc Google Meet và tại Vinh. Cách xếp lớp, sĩ số và nhận xét sau buổi học.'
-    : 'Linglot Academy teaches English and Maths for grades 6–12, online on Zoom or Google Meet and in Vinh. Level check, class sizes and feedback.'}
+    ? 'Linglot Academy dạy Tiếng Anh và Toán cho học sinh lớp 6–12, online qua Zoom, Google Meet và trực tiếp tại Vinh. Cách xếp lớp, hình thức lớp và nhận xét sau buổi học.'
+    : 'Linglot Academy teaches English and Maths to grades 6–12, online on Zoom or Google Meet and in person in Vinh. Placement, class sizes and feedback.'}
 >
   <PageHero lang={lang} eyebrow="Linglot Academy" note={false}>
-    <Fragment slot="title">{vi ? 'Về Linglot' : 'About Linglot'}</Fragment>
+    <Fragment slot="title">{vi ? 'Giới thiệu Linglot Academy' : 'About Linglot Academy'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Linglot dạy Tiếng Anh và Toán lớp 6–12, online qua Zoom hoặc Google Meet và trực tiếp tại Vinh.'
-        : 'Linglot teaches English and Maths for grades 6–12, online and in person in Vinh.'}</p>
+        ? `Linglot Academy dạy Tiếng Anh và Toán cho học sinh lớp 6–12, online qua Zoom, Google Meet và ${where}.`
+        : `Linglot Academy teaches English and Maths to grades 6–12, online on Zoom or Google Meet and ${where}.`}</p>
     </Fragment>
     {founder ? (
       <FounderBlock slot="aside" lang={lang} founder={founder} profile={profile} inHero />
-    ) : facts.length > 0 && (
+    ) : facts.length > 0 ? (
       <div slot="aside" class="facts-card">
         <dl class="facts">
           {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
         </dl>
       </div>
+    ) : (
+      <div slot="aside" class="facts-card"><ProgrammeList lang={lang} /></div>
     )}
   </PageHero>
 
-  <section class="section section--paper">
+  <ProofStrip lang={lang} />
+
+  <section class="section">
     <div class="container">
-      <div class="section-head"><h2>{vi ? 'Cách Linglot làm việc' : 'How we work'}</h2></div>
+      <div class="section-head"><h2>{vi ? 'Học tại Linglot' : 'Studying at Linglot'}</h2></div>
       <ul class="ways">
         {ways.map((w) => <li><strong>{w.h}.</strong> {w.p}</li>)}
       </ul>

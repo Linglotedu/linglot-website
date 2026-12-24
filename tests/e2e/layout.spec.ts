@@ -51,6 +51,43 @@ for (const p of PAGES) {
   });
 }
 
+// The header was 22 px too wide on the narrowest phones, and "Champion" broke into "Champio / n" in
+// the short result rows of the home page.
+test('at 320 and 390 px no page scrolls sideways and no word is split over two lines', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'phone widths only');
+  test.slow();
+  const problems: string[] = [];
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 780 });
+    for (const p of PAGES) {
+      await open(page, p.path);
+      await page.evaluate(() => document.fonts.ready);
+      const found = await page.evaluate((w) => {
+        const out: string[] = [];
+        const extra = document.documentElement.scrollWidth - w;
+        if (extra > 0) out.push(`${extra} px too wide`);
+        for (const d of Array.from(document.querySelectorAll('details'))) d.open = true;
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+          const el = n.parentElement;
+          // .hp is the form's hidden trap field, one pixel wide on purpose.
+          if (!el || el.closest('script, style, svg, noscript, .hp') || !el.checkVisibility()) continue;
+          for (const m of n.data.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
+            const r = document.createRange();
+            r.setStart(n, m.index);
+            r.setEnd(n, m.index + m[0].length);
+            const lines = new Set(Array.from(r.getClientRects()).filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+            if (lines.size > 1) out.push(`splits "${m[0]}"`);
+          }
+        }
+        return Array.from(new Set(out));
+      }, width);
+      problems.push(...found.map((x) => `${width} px ${p.path}: ${x}`));
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
 for (const p of PAGES) {
   test(`${p.path}: layout shift while loading stays at or under 0.05`, async ({ page }) => {
     // Slow 4G, so the fonts arrive late as they do on a phone and any swap shift shows up.
@@ -105,32 +142,6 @@ for (const p of PAGES) {
   });
 }
 
-test('class-code chips stand out from the section behind them (critique item 16)', async ({ page }) => {
-  const problems: string[] = [];
-  for (const path of ['/tieng-anh', '/tieng-anh/ielts', '/tieng-anh/thi-chuyen-hsg', '/en/english', '/lich-hoc', '/doi-ngu', '/thanh-tich']) {
-    await open(page, path);
-    problems.push(
-      ...(await page.evaluate(() => {
-        const out: string[] = [];
-        for (const chip of Array.from(document.querySelectorAll<HTMLElement>('.chip'))) {
-          if (!chip.offsetParent) continue;
-          const own = getComputedStyle(chip);
-          let el = chip.parentElement;
-          let behind = 'rgb(255, 255, 255)';
-          for (; el; el = el.parentElement) {
-            const bg = getComputedStyle(el).backgroundColor;
-            if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') { behind = bg; break; }
-          }
-          if (own.backgroundColor === behind && own.boxShadow === 'none' && own.borderStyle === 'none')
-            out.push(`${location.pathname}: chip "${chip.textContent}" has the same fill as its background`);
-        }
-        return out;
-      })),
-    );
-  }
-  expect(problems).toEqual([]);
-});
-
 test('the programmes submenu opens without JavaScript, and Escape closes it when script runs', async ({ browser }, info) => {
   const desktop = info.project.name === 'desktop';
   const ctx = await browser.newContext({ ...info.project.use, javaScriptEnabled: false });
@@ -165,7 +176,7 @@ test('under 400 px the header shows "EN" and keeps "Nhắn Zalo" on one line', a
 });
 
 test('unbulleted link lists start at the same left edge as their heading (visual-2-V7)', async ({ page }) => {
-  for (const [path, list] of [['/tieng-anh', '.goals ul'], ['/ve-linglot', 'ul.links'], ['/en/about', 'ul.links']] as const) {
+  for (const [path, list] of [['/ve-linglot', 'ul.links'], ['/en/about', 'ul.links']] as const) {
     await open(page, path);
     const [h, a] = await page.evaluate((sel) => {
       const ul = document.querySelector<HTMLElement>(sel)!;

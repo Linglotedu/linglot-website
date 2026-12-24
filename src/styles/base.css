@@ -115,7 +115,7 @@ h1 { font-size: var(--step-4); }
 h2 { font-size: var(--step-3); color: var(--blue); }
 [data-surface='blue'] h2 { color: var(--on-blue); }
 h3 { font-size: var(--step-1); font-weight: var(--w-semibold); letter-spacing: 0; }
-p { text-wrap: pretty; }
+p, li, dd { text-wrap: pretty; }
 
 a { color: var(--blue); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }

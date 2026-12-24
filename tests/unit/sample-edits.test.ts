@@ -44,7 +44,7 @@ function cmsSave(p: string, change: (d: Record<string, unknown>) => void = () =>
 }
 
 describe.skipIf(!!process.env.SAMPLE_EDITS)('documented content edits keep the unit tests green', () => {
-  it('add and remove results, add an FAQ, change a phone, publish a teacher, add a Maths code, fill names, all saved as the CMS saves', () => {
+  it('add and remove results, add an FAQ, change a phone, publish a teacher, fill names, all saved as the CMS saves', () => {
     const root = process.cwd();
     const dir = mkdtempSync(join(tmpdir(), 'sample-edits-'));
     try {
@@ -61,12 +61,12 @@ describe.skipIf(!!process.env.SAMPLE_EDITS)('documented content edits keep the u
 
       // AGENTS.md section 4 samples.
       writeFileSync(
-        c('faq', 'hoc-thu.yaml'),
-        'q:\n  vi: "Con có được học thử không?"\n  en: "Can my child try a lesson?"\na:\n  vi: "Bố mẹ nhắn Zalo cho Linglot."\n  en: "Message us on Zalo."\norder: 10\npages: ["faq", "contact"]\n',
+        c('faq', 'hoc-cuoi-tuan.yaml'),
+        'q:\n  vi: "Con học cuối tuần được không?"\n  en: "Are there weekend lessons?"\na:\n  vi: "Bố mẹ nhắn Zalo cho Linglot."\n  en: "Message us on Zalo."\norder: 13\npages: ["faq", "contact"]\n',
       );
       writeFileSync(
         c('results', 'ielts-nguyen-minh-anh.yaml'),
-        'student: Nguyễn Minh Anh\nschool: THPT chuyên Phan Bội Châu\nexam: ielts\nlabel:\n  vi: IELTS 7.5\n  en: IELTS 7.5\nscores: { L: 8.0, R: 8.0, W: 6.5, S: 7.0 }\noverall: "7.5"\ndate: "2027-01-15"\nclassCode: C1.1\nsourceUrl: https://www.facebook.com/linglotacademy/posts/pfbid0sample\nconsent: true\nfeatured: false\n',
+        'student: Nguyễn Minh Anh\nschool: THPT chuyên Phan Bội Châu\nexam: ielts\nlabel:\n  vi: IELTS 7.5\n  en: IELTS 7.5\nscores: { L: 8.0, R: 8.0, W: 6.5, S: 7.0 }\noverall: "7.5"\ndate: "2027-01-15"\nsourceUrl: https://www.facebook.com/linglotacademy/posts/pfbid0sample\nconsent: true\nfeatured: false\n',
       );
       // "đổi số điện thoại thứ hai"; the address and the representative filled in.
       cmsSave(c('settings', 'site.yaml'), (d) => {
@@ -89,12 +89,9 @@ describe.skipIf(!!process.env.SAMPLE_EDITS)('documented content edits keep the u
             d.name = 'Nguyễn Nhất Linh';
             d.role = { vi: 'Giáo viên Tiếng Anh', en: 'English teacher' };
           },
-          'Cô dạy lớp C1.1 từ năm 2024.\n',
+          'Cô dạy Tiếng Anh từ năm 2024.\n',
         );
       }
-      // A second Maths class code (AGENTS.md section 3: the codes then show on /toan).
-      const maths = readdirSync(c('programmes')).find((f) => (parse(/^---\n([\s\S]*?)\n---/.exec(readFileSync(c('programmes', f), 'utf8'))?.[1] ?? '') as { subject?: string })?.subject === 'maths');
-      if (maths) cmsSave(c('programmes', maths), (d) => { d.classCodes = [...((d.classCodes as string[]) ?? []), 'Toán 8.1']; });
 
       const r = spawnSync(process.execPath, [join(root, 'node_modules/vitest/vitest.mjs'), 'run', '--project', 'unit'], {
         cwd: dir,

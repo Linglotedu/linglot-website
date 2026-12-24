@@ -84,6 +84,7 @@ collections:
           - { label: HSG Tiếng Anh, value: hsg-anh }
           - { label: HSG Toán, value: hsg-toan }
           - { label: Thi vào lớp 10 chuyên, value: chuyen }
+          - { label: English Challenge, value: english-challenge }
           - { label: Cambridge, value: cambridge }
           - { label: Khác, value: other }
       - name: label
@@ -92,7 +93,7 @@ collections:
         hint: 'Ví dụ: "HSG Toán cấp tỉnh, Giải Nhì" hoặc "IELTS 8.0". Giải học sinh giỏi cấp tỉnh phải có đúng chữ "cấp tỉnh" trong tên tiếng Việt, nếu không website không đếm giải đó vào tổng.'
         fields:
           - { name: vi, label: Tiếng Việt, widget: string }
-          - { name: en, label: Tiếng Anh, widget: string, required: false, hint: 'Ví dụ: Provincial Maths HSG, second prize' }
+          - { name: en, label: Tiếng Anh, widget: string, required: false, hint: 'Ví dụ: Provincial Maths competition, second prize' }
       - name: scores
         label: Điểm từng kỹ năng IELTS
         widget: object
@@ -104,9 +105,8 @@ collections:
           - { name: W, label: Writing, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
           - { name: S, label: Speaking, widget: number, value_type: float, step: 0.5, min: 0, max: 9 }
       - { name: overall, label: Điểm IELTS tổng (Overall), widget: string, required: false, hint: 'Ví dụ: 8.0', pattern: ['^\d\.[05]$', 'Viết như 7.5 hoặc 8.0 (luôn có số sau dấu chấm)'] }
-      - { name: prize, label: Giải, widget: select, required: false, options: [Giải Nhất, Giải Nhì, Giải Ba, Giải Khuyến khích] }
+      - { name: prize, label: Giải, widget: select, required: false, options: [Quán quân, Giải Nhất, Giải Nhì, Giải Ba, Giải Khuyến khích] }
       - { name: date, label: Thời gian, widget: string, hint: 'Năm (2026), năm-tháng (2026-12) hoặc ngày thi (2026-08-08).', pattern: ['^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$', 'Viết như 2026, 2026-12 hoặc 2026-08-08 (tháng 01–12, ngày 01–31)'] }
-      - { name: classCode, label: Mã lớp, widget: string, required: false, hint: 'Ví dụ: B2.5, C1.1, Toán 9.1' }
       - { name: teacher, label: Giáo viên dạy, widget: relation, collection: teachers, value_field: '{{slug}}', search_fields: [name], display_fields: [name], filters: [{ field: draft, values: [false] }], required: false, hint: 'Chỉ hiện giáo viên đã công khai hồ sơ. Thầy cô đang dạy ở trường công lập không bao giờ được ghi tên trên thành tích, kể cả khi chọn ở đây.' }
       - name: start
         label: Đầu vào (trình độ khi bắt đầu học ở Linglot)
@@ -118,7 +118,7 @@ collections:
           - { name: en, label: Tiếng Anh, widget: string, required: false }
       - { name: sourceUrl, label: Link bài đăng gốc trên Facebook, widget: string, required: false, hint: 'Mở bài đăng, bấm vào thời gian đăng, rồi chép đường link (có /posts/...).', pattern: ['^https://', 'Link phải bắt đầu bằng https://'] }
       - { name: consent, label: Đã có sự đồng ý của gia đình, widget: boolean, required: true, default: false, hint: 'Chỉ tạo thành tích khi phụ huynh và học sinh đã đồng ý đăng, rồi bật ô này. Chưa có đồng ý thì chưa tạo: kho mã là công khai, tắt ô này vẫn để lộ tên và trường. Gia đình xin gỡ: xóa hẳn thành tích này (xem hướng dẫn).' }
-      - { name: featured, label: Nổi bật (ưu tiên lên trang chủ trong nhóm kỳ thi của mình), widget: boolean, required: false, default: false, hint: 'Trang chủ lấy lần lượt Toán, IELTS, HSG Tiếng Anh; kết quả nổi bật được chọn trước trong nhóm của nó. Chỉ chọn 2–3 kết quả.' }
+      - { name: featured, label: Nổi bật (ưu tiên lên trang chủ trong nhóm kỳ thi của mình), widget: boolean, required: false, default: false, hint: 'Trang chủ lấy lần lượt Toán, IELTS, HSG Tiếng Anh, English Challenge, Cambridge; kết quả nổi bật được chọn trước trong nhóm của nó. Chỉ chọn 2–3 kết quả.' }
 
   - name: quotes
     label: Lời phụ huynh
@@ -175,7 +175,6 @@ collections:
           - { name: vi, label: Tiếng Việt, widget: string, required: false, hint: 'Ví dụ: Giáo viên Tiếng Anh, phụ trách lớp IELTS' }
           - { name: en, label: Tiếng Anh, widget: string, required: false }
       - { name: subjects, label: Môn dạy, widget: select, multiple: true, required: false, options: [Tiếng Anh, Toán] }
-      - { name: classes, label: Lớp đang dạy, widget: list, required: false, hint: 'Mã lớp, ví dụ: B2.5, Toán 9.1' }
       - name: credentials
         label: Bằng cấp và thành tích của giáo viên
         widget: list
@@ -225,7 +224,6 @@ collections:
           - { name: vi, label: Tiếng Việt, widget: string }
           - { name: en, label: Tiếng Anh, widget: string, required: false, hint: 'Hiện chưa dùng trên web.' }
       - { name: groupSize, label: Số học sinh mỗi lớp, widget: string, required: false, hint: 'Để trống: Linglot có nhiều hình thức lớp (kèm 1:1, nhóm 3–5, nhóm 10–15, lớp 15–25), nên web nói về hình thức lớp thay vì một sĩ số. Chỉ điền khi mọi lớp của chương trình có cùng sĩ số; báo anh Trí trước.' }
-      - { name: classCodes, label: Mã lớp, widget: list, required: false, hint: "Tiếng Anh: bắt đầu bằng trình độ A2, B1, B2 hoặc C1, có thể thêm dấu chấm và số, ví dụ B2.5; mã như vậy hiện trên thang trình độ của trang Tiếng Anh; mã khác hiện riêng ở mục Mã lớp. Toán: ví dụ Toán 9.1." }
       - { name: order, label: Thứ tự, widget: number, value_type: int }
       - name: pageId
         label: Trang (không sửa)
@@ -264,7 +262,7 @@ collections:
         widget: select
         multiple: true
         required: false
-        hint: 'Trang Hỏi đáp luôn hiện mọi câu hỏi. Chọn thêm trang khác nếu muốn; chỉ những trang này có khối câu hỏi.'
+        hint: 'Trang Câu hỏi thường gặp luôn hiện mọi câu hỏi. Chọn thêm trang khác nếu muốn; chỉ những trang này có khối câu hỏi.'
         options:
           - { label: Học online, value: online }
           - { label: Tiếng Anh, value: english }
@@ -341,7 +339,7 @@ collections:
                   - { name: vi, label: Tiếng Việt, widget: text, required: false }
                   - { name: en, label: Tiếng Anh, widget: text, required: false }
               - { name: repliesOnZalo, label: Cô trực tiếp trả lời tin nhắn Zalo của phụ huynh, widget: boolean, required: false, default: false, hint: 'Bật thì trang cảm ơn và cạnh form đăng ký ghi tên cô là người nhắn lại.' }
-              - { name: teacher, label: Hồ sơ giáo viên của cô, widget: relation, collection: teachers, value_field: '{{slug}}', search_fields: [name], display_fields: [name], required: false, hint: 'Chọn hồ sơ của cô trong mục Giáo viên. Khi hồ sơ đó đã công khai, khối “Ai đứng sau Linglot” hiện ảnh của cô và link tới hồ sơ, và trang Đội ngũ không hiện cô thêm lần nữa. Để trống thì không có gì thay đổi.' }
+              - { name: teacher, label: Hồ sơ giáo viên của cô, widget: relation, collection: teachers, value_field: '{{slug}}', search_fields: [name], display_fields: [name], required: false, hint: 'Chọn hồ sơ của cô trong mục Giáo viên. Khi hồ sơ đó đã công khai, khối “Người sáng lập” hiện ảnh của cô và link tới hồ sơ, và trang Giáo viên không hiện cô thêm lần nữa. Để trống thì không có gì thay đổi.' }
           - name: offlineAddress
             label: Địa chỉ học trực tiếp (số nhà, đường, phường; để trống thì ghi “TP Vinh, Nghệ An”)
             widget: object
@@ -358,16 +356,23 @@ collections:
               - { name: vi, label: Tiếng Việt, widget: string, required: false }
               - { name: en, label: Tiếng Anh, widget: string, required: false }
           - name: lesson
-            label: Một buổi học (trang Học online; để trống thì không hiện)
+            label: Buổi học và giờ học (để trống thì không hiện)
             widget: object
             required: false
-            hint: 'Chỉ điền điều trung tâm đã chốt. Khối “Một buổi học cụ thể” hiện khi có ít nhất một ô.'
+            hint: 'Chỉ điền điều trung tâm đã chốt. Hiện ở mục Lịch học của trang chủ, các trang chương trình, Lịch học và Học online.'
             fields:
               - { name: minutes, label: Mỗi buổi bao nhiêu phút, widget: string, required: false, pattern: ['^\d{2,3}$', 'Chỉ số phút, ví dụ 90'] }
               - { name: breakMinutes, label: Nghỉ giữa giờ bao nhiêu phút, widget: string, required: false, pattern: ['^\d{1,2}$', 'Chỉ số phút, ví dụ 5'] }
               - { name: perWeek, label: Số buổi mỗi tuần, widget: string, required: false, pattern: ['^\d([-–]\d)?$', 'Ví dụ 2 hoặc 2–3'] }
+              - name: hours
+                label: Giờ học
+                widget: object
+                required: false
+                fields:
+                  - { name: vi, label: Tiếng Việt, widget: string, required: false, hint: 'Ví dụ: Giờ học xếp theo lịch của con, thường 14h–22h.' }
+                  - { name: en, label: Tiếng Anh, widget: string, required: false }
               - name: notes
-                label: Các dòng khác (ví dụ cách chữa bài Toán qua Zoom, bài kiểm tra cuối tháng)
+                label: Các dòng khác (chỉ hiện ở trang Học online, ví dụ ghi hình buổi học)
                 widget: list
                 required: false
                 fields:

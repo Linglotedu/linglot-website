@@ -40,29 +40,30 @@ offlineAddress:
   en: 137 Lê Nin Avenue (opposite Lotte Mart), Vinh, Nghệ An
 # Opening hours of the in-person classes, shown on /lien-he next to the address. Empty: not shown.
 offlineHours: ""
-# How a lesson runs, for "Một buổi học cụ thể" on /hoc-online. Fill only what the centre confirms;
-# the block appears once one field is filled. Minutes and lessons per week are numbers only.
+# How a lesson runs: the "Lịch học" lines on the home, programme, timetable and online pages. Fill only
+# what the centre confirms; minutes and lessons per week are numbers only. `notes` show on /hoc-online.
 lesson:
   minutes: "120"
   breakMinutes: ""
   perWeek: "1–2"
+  hours:
+    vi: Giờ học xếp theo lịch của con, thường 14h–22h.
+    en: Times are set around your child’s school timetable, usually 2pm–10pm.
   notes:
-    - vi: Linglot xếp giờ theo lịch của con, thường 14h–22h.
-      en: Times fit your child’s timetable, usually 2pm–10pm.
-    - vi: Linglot ghi hình buổi học online để con xem lại.
-      en: Online lessons are recorded for rewatching.
-# Fee terms for the "Học phí được tính thế nào" block (spec 8.6). Fill vi (and en) when the
+    - vi: Buổi học online được ghi hình để con xem lại.
+      en: Online lessons are recorded so your child can watch them again.
+# Fee terms for the "Học phí" block (spec 8.6), each shown beside its label (Đóng học phí, Nghỉ học, Hoàn học phí, Miễn phí). Fill vi (and en) when the
 # centre confirms them; an empty field is not shown. Never put a price here.
 fees:
   paymentModel:
-    vi: theo khóa, mỗi khóa 20 buổi.
-    en: per course of 20 lessons.
+    vi: Theo khóa, mỗi khóa 20 buổi.
+    en: Per course of 20 lessons.
   makeup:
     vi: Linglot xếp buổi kèm riêng để con học bù.
-    en: a one-to-one session replaces each one.
+    en: We arrange a one-to-one lesson so your child can catch up.
   refund:
-    vi: không hoàn lại học phí đã đóng.
-    en: fees paid are not refunded.
+    vi: Học phí đã đóng không hoàn lại.
+    en: Fees paid are non-refundable.
   neverCharged:
-    vi: kiểm tra trình độ và một buổi học thử nếu lớp còn chỗ.
-    en: the level check, and one trial lesson if the class has a place.
+    vi: Kiểm tra trình độ và một buổi học thử.
+    en: The placement test and one trial lesson.

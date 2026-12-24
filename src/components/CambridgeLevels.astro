@@ -1,0 +1,38 @@
+---
+/**
+ * The levels English is taught at, by their Cambridge exams, in the hero of the English page. It
+ * replaced the ladder of running class codes: a code is not a level, and nobody signs up for one
+ * (D-057).
+ */
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const levels = [
+  ['A2', 'Key (KET)'],
+  ['B1', 'Preliminary (PET)'],
+  ['B2', 'First (FCE)'],
+  ['C1', 'Advanced (CAE)'],
+] as const;
+---
+<figure class="levels">
+  <figcaption class="cap">{lang === 'vi' ? 'Trình độ Cambridge' : 'Cambridge levels'}</figcaption>
+  <ol class="rungs">
+    {levels.map(([code, name]) => (
+      <li class="rung"><span class="code">{code}</span> <span class="name">{name}</span></li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .levels { margin: 0; padding: var(--space-6); border-radius: var(--radius-card); background: var(--white); border: 1px solid var(--line); }
+  .cap { font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--ink-soft); }
+  .rungs { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+  .rung { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: baseline; padding-block: var(--space-3); border-bottom: 1px solid var(--line); }
+  .rung:last-child { padding-bottom: 0; border-bottom: 0; }
+  .code { font-weight: var(--w-bold); font-size: var(--step-2); line-height: 1.2; color: var(--blue); }
+  .name { font-size: var(--step-1); }
+</style>

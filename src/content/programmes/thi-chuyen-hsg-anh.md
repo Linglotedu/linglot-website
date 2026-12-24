@@ -2,17 +2,16 @@
 id: thi-chuyen-hsg-anh
 subject: english
 title:
-  vi: Thi chuyên và học sinh giỏi Tiếng Anh
-  en: Selective-school and HSG English
+  vi: Luyện thi chuyên Anh và HSG Tiếng Anh
+  en: English for entrance exams and competitions
 grades: ""
 goal:
-  vi: Ôn thi vào lớp 10 chuyên và thi học sinh giỏi cấp tỉnh môn Tiếng Anh.
-  en: Preparation for the grade 10 entrance exam to selective high schools and for provincial English HSG competitions.
-classCodes: ["B2.5", "B2.7", "B2.10", "C1.1"]
+  vi: Luyện thi vào lớp 10 chuyên Anh và thi học sinh giỏi Tiếng Anh cấp tỉnh.
+  en: Preparation for specialised high school entrance and the provincial English competition.
 order: 2
 pageId: english-exams
 draft: false
 bodyEn: >-
-  Practice for the selective-school English paper and the provincial English HSG.
+  Practice papers for specialised high school entrance and the provincial gifted-student competition (HSG).
 ---
-Luyện đề thi vào 10 chuyên Anh và đề HSG Tiếng Anh cấp tỉnh.
+Luyện đề thi vào lớp 10 chuyên Anh và đề thi học sinh giỏi Tiếng Anh cấp tỉnh.

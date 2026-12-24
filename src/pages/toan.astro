@@ -1,7 +1,7 @@
 ---
 import { getTotals } from '../lib/totals';
 import ProgrammeView from '../views/ProgrammeView.astro';
-import MathsTracks from '../views/MathsTracks.astro';
+import Tracks from '../components/Tracks.astro';
 const t = await getTotals();
 ---
 <ProgrammeView
@@ -9,15 +9,29 @@ const t = await getTotals();
   pageId="maths"
   programme="toan"
   title="Toán lớp 6–12, online và tại Vinh"
-  description={`Toán lớp 6–12: nền tảng, thi vào 10, thi chuyên, tốt nghiệp THPT, HSG. Online hoặc tại Vinh.${t.hsgToan.count ? ` Năm ${t.hsgToan.year}, học sinh Linglot đạt ${t.hsgToan.count} giải HSG Toán tỉnh Nghệ An.` : ''}`}
+  description={`Toán lớp 6–12: lớp nền, lớp chuyên, ôn thi vào lớp 10, thi tốt nghiệp THPT, thi học sinh giỏi.${t.hsgToan.count ? ` Năm ${t.hsgToan.year}, học sinh Linglot đạt ${t.hsgToan.count} giải HSG Toán tỉnh Nghệ An.` : ''}`}
   eyebrow="Chương trình"
+  placement="Theo khối lớp và kết quả kiểm tra của con."
   exams={['hsg-toan']}
   hero="prizes"
 >
   <Fragment slot="h1">Toán lớp 6–12</Fragment>
-  <Fragment slot="lesson">
-    <p>Thầy cô xem bài làm, tìm bước sai và chữa trong giờ.</p>
-    <p>Con giải thích từng bước mình làm.</p>
+  <Fragment slot="who">
+    <p>Học sinh cần nắm chắc kiến thức trên lớp; học sinh khá, giỏi ôn thi chuyên, thi học sinh giỏi.</p>
   </Fragment>
-  <MathsTracks slot="extra" lang="vi" />
+  <Fragment slot="lesson">
+    <p>Thầy cô xem bài làm của con, chỉ ra bước sai và chữa trong giờ.</p>
+    <p>Con giải thích từng bước trong lời giải của mình.</p>
+  </Fragment>
+  <Tracks
+    slot="extra"
+    title="Chương trình học"
+    subject="maths"
+    items={[
+      { tag: 'Lớp 6–12', h: 'Củng cố nền tảng', p: 'Bám sát chương trình trên lớp, ôn lại phần còn yếu và rèn cách trình bày lời giải.' },
+      { tag: 'Lớp 9', h: 'Ôn thi vào lớp 10, thi chuyên Toán', p: 'Luyện các dạng bài của đề thi vào lớp 10 và đề thi chuyên, làm đề có bấm giờ.' },
+      { tag: 'Lớp 12', h: 'Ôn thi tốt nghiệp THPT', p: 'Ôn tập theo cấu trúc đề thi tốt nghiệp, luyện tốc độ làm bài.' },
+      { tag: 'Học sinh giỏi', h: 'Ôn thi HSG Toán', p: 'Học chuyên đề nâng cao và giải đề thi học sinh giỏi các năm.' },
+    ]}
+  />
 </ProgrammeView>

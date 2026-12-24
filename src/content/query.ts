@@ -1,4 +1,4 @@
-import { levelRank } from '../lib/results';
+import { EXAMS, levelRank } from '../lib/results';
 
 type Row<D> = { data: D };
 
@@ -9,7 +9,7 @@ export function published<T extends Row<{ draft?: boolean; consent?: boolean }>>
 
 type Rankable = { featured?: boolean; exam: string; prize?: string; overall?: string; date: string; label?: { vi: string } };
 
-const PRIZE_RANK: Record<string, number> = { 'giải nhất': 4, 'giải nhì': 3, 'giải ba': 2, 'giải khuyến khích': 1 };
+const PRIZE_RANK: Record<string, number> = { 'quán quân': 5, 'giải nhất': 4, 'giải nhì': 3, 'giải ba': 2, 'giải khuyến khích': 1 };
 
 type Scores = { L: number; R: number; W: number; S: number };
 type Pickable = Rankable & { school?: string; scores?: Scores };
@@ -51,11 +51,11 @@ function spreadSchools<D extends Pickable>(list: Entry<D>[]): Entry<D>[] {
 }
 
 /** Exam order of the mixed preview: Maths leads (it holds most of the provincial prizes). */
-export const PREVIEW_ORDER = ['hsg-toan', 'ielts', 'hsg-anh', 'chuyen', 'cambridge', 'other'];
+export const PREVIEW_ORDER = ['hsg-toan', 'ielts', 'hsg-anh', 'chuyen', 'english-challenge', 'cambridge', 'other'];
 
 /**
  * The results preview on the home and programme pages (critique item 3): one result from each exam
- * in turn (Maths HSG, IELTS, English HSG, …), so it opens with a Maths prize and no two cards in a
+ * in turn (Maths HSG, IELTS, English HSG, English Challenge, …), so it opens with a Maths prize and no two cards in a
  * row are the same exam while more than one exam has results left.
  */
 export function previewResults<D extends Pickable, T extends Entry<D>>(entries: T[], limit = 6): T[] {
@@ -70,8 +70,8 @@ export function previewResults<D extends Pickable, T extends Entry<D>>(entries: 
 }
 
 /** Group order on the results page: Maths first (critique item 5). */
-export const GROUP_ORDER = ['hsg-toan', 'hsg-anh', 'ielts', 'chuyen', 'cambridge', 'other'];
-const PRIZE_ORDER = ['Giải Nhất', 'Giải Nhì', 'Giải Ba', 'Giải Khuyến khích'];
+export const GROUP_ORDER: readonly string[] = EXAMS;
+const PRIZE_ORDER = ['Quán quân', 'Giải Nhất', 'Giải Nhì', 'Giải Ba', 'Giải Khuyến khích'];
 
 export interface ResultGroup<T> {
   /** Anchor id: exam and year, with "-khac" for results that are not provincial prizes. */

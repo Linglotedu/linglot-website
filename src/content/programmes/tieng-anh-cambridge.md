@@ -3,16 +3,15 @@ id: tieng-anh-cambridge
 subject: english
 title:
   vi: Tiếng Anh theo trình độ
-  en: English by level
+  en: General English
 grades: ""
 goal:
-  vi: Học Tiếng Anh theo từng trình độ, từ A2 lên B2 và C1.
-  en: English taught by level, from A2 up to B2 and C1.
-classCodes: ["A2.4", "A2.5", "A2.6", "B1.1", "B1.5", "B1.6", "B1.7", "B1.8", "B1.9", "B1.10", "B2.2", "B2.7", "B2.10", "B2.11"]
+  vi: Tiếng Anh theo trình độ Cambridge, từ A2 đến C1.
+  en: English by Cambridge level, from A2 to C1.
 order: 1
 pageId: english
 draft: false
 bodyEn: >-
-  Students are placed by level, not by school grade.
+  General English, IELTS, and preparation for specialised high school entrance and competitions.
 ---
-Linglot xếp lớp theo trình độ, không theo lớp ở trường.
+Học sinh lớp 6–12 rèn luyện bốn kỹ năng nghe, nói, đọc, viết, cùng ngữ pháp và từ vựng.

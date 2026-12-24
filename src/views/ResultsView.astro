@@ -12,7 +12,7 @@ import ResultGroup from '../components/ResultGroup.astro';
 import Quotes from '../components/Quotes.astro';
 import FormSection from '../components/FormSection.astro';
 import { groupResults, published, resultTeacherNames } from '../content/query';
-import { bindNames, examShort, groupTitle, prizeNoun, soleBand } from '../lib/results';
+import { bindNames, examShort, groupNoun, groupTitle } from '../lib/results';
 import type { Lang } from '../i18n/routes';
 
 interface Props {
@@ -27,12 +27,13 @@ const teachers = resultTeacherNames(await getCollection('teachers'));
 // "IELTS scores show all four skills" only while every IELTS result carries them (final review C11).
 const examsWithManyYears = new Set(groups.map((g) => g.exam).filter((e, i, a) => a.indexOf(e) !== i));
 
-// Chip labels short enough that three chips fit a 360 px screen: the subject alone, "Toán",
-// "Tiếng Anh" / "Maths", "English" (the group heading right below names the prize in full).
+// Short chip labels for a 360 px screen: "Toán", "Tiếng Anh" / "Maths prizes", "English prizes"
+// (the group heading right below names the prize in full).
 const shortTitle = (exam: string, provincial: boolean) => {
   if (exam === 'cambridge') return 'Cambridge';
   if (!exam.startsWith('hsg') || !provincial) return groupTitle(exam, provincial, lang);
-  return examShort(exam, lang).replace(/^HSG | HSG$/, '');
+  const subject = examShort(exam, lang).replace(/^HSG /, '');
+  return vi ? subject : `${exam === 'hsg-toan' ? 'Maths' : 'English'} prizes`;
 };
 
 const view = groups.map((g) => ({ ...g, subject: g.exam === 'hsg-toan' ? 'maths' : 'english' }));
@@ -40,17 +41,17 @@ const view = groups.map((g) => ({ ...g, subject: g.exam === 'hsg-toan' ? 'maths'
 <Base
   lang={lang}
   pageId="results"
-  title={vi ? 'Thành tích học sinh Linglot' : 'Linglot student results'}
+  title={vi ? 'Thành tích học sinh Linglot' : 'Student results'}
   description={vi
-    ? 'Điểm IELTS, giải HSG Toán và HSG Tiếng Anh tỉnh Nghệ An của học sinh Linglot, kèm tên và năm thi. Chỉ đăng khi gia đình đồng ý.'
-    : 'IELTS scores and Nghệ An provincial HSG prizes won by Linglot students, with names and years. Published with consent.'}
+    ? 'Giải HSG Toán, HSG Tiếng Anh tỉnh Nghệ An, điểm IELTS và chứng chỉ Cambridge của học sinh Linglot, kèm tên và năm thi.'
+    : 'Nghệ An provincial prizes in Maths and English, IELTS scores and Cambridge certificates earned by Linglot students, with names and years.'}
 >
   <PageHero lang={lang} eyebrow="Linglot Academy" actions={false} tight asideDesktopOnly>
     <Fragment slot="title">{vi ? 'Thành tích học sinh' : 'Student results'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Chỉ đăng khi gia đình đồng ý. Muốn gỡ, bố mẹ nhắn Zalo cho Linglot.'
-        : 'Published only with the family’s consent. To remove a result, message us on Zalo.'}</p>
+        ? 'Giải học sinh giỏi cấp tỉnh, điểm IELTS và chứng chỉ Cambridge của học sinh Linglot.'
+        : 'Provincial prizes, IELTS scores and Cambridge certificates earned by Linglot students.'}</p>
     </Fragment>
     {/* Desktop only (critique items 6, 20): the groups with their counts, as links. On a phone the
         sticky chips below do this, and the first result stays near the top. */}
@@ -63,13 +64,7 @@ const view = groups.map((g) => ({ ...g, subject: g.exam === 'hsg-toan' ? 'maths'
                 <span class="g-n">{g.items.length}</span>
                 {/* The same words as the group heading below (visual-2-V6); the year on its own line,
                     so every tile has the same shape. */}
-                <span class="g-t">{g.provincial
-                  ? bindNames(prizeNoun(g.exam, lang, g.items.length))
-                  : soleBand(g)
-                    ? (vi ? `học sinh đạt IELTS ${soleBand(g)}` : `${g.items.length === 1 ? 'student' : 'students'} at IELTS ${soleBand(g)}`)
-                    : g.exam === 'cambridge'
-                      ? (vi ? 'chứng chỉ Cambridge' : `Cambridge ${g.items.length === 1 ? 'certificate' : 'certificates'}`)
-                    : vi ? `kết quả ${groupTitle(g.exam, g.provincial, lang)}` : `${groupTitle(g.exam, g.provincial, lang)} ${g.items.length === 1 ? 'result' : 'results'}`}<span class="g-y">{g.year}</span></span>
+                <span class="g-t">{bindNames(groupNoun(g, lang))}<span class="g-y">{g.year}</span></span>
               </a>
             </li>
           ))}

@@ -2,7 +2,7 @@
 import { getTotals } from '../../lib/totals';
 import { prizeNoun } from '../../lib/results';
 import ProgrammeView from '../../views/ProgrammeView.astro';
-import MathsTracks from '../../views/MathsTracks.astro';
+import Tracks from '../../components/Tracks.astro';
 const t = await getTotals();
 ---
 <ProgrammeView
@@ -10,15 +10,29 @@ const t = await getTotals();
   pageId="maths"
   programme="toan"
   title="Maths for grades 6–12, online and in Vinh"
-  description={`Maths for grades 6–12, from foundations to HSG. Online or in Vinh.${t.hsgToan.count ? ` In ${t.hsgToan.year}, Linglot students won ${t.hsgToan.count} ${prizeNoun('hsg-toan', 'en', t.hsgToan.count)}.` : ''}`}
+  description={`Maths for grades 6–12: foundations, grade 10 entrance, the high school graduation exam and competitions.${t.hsgToan.count ? ` ${t.hsgToan.count} ${prizeNoun('hsg-toan', 'en', t.hsgToan.count)} in ${t.hsgToan.year}.` : ''}`}
   eyebrow="Programme"
+  placement="By school grade and placement test result."
   exams={['hsg-toan']}
   hero="prizes"
 >
   <Fragment slot="h1">Maths for grades 6–12</Fragment>
-  <Fragment slot="lesson">
-    <p>The teacher finds the wrong step and corrects it in class.</p>
-    <p>Students explain each step.</p>
+  <Fragment slot="who">
+    <p>Students who want a firm grip on the school syllabus, and strong students preparing for specialised high school entrance and competitions.</p>
   </Fragment>
-  <MathsTracks slot="extra" lang="en" />
+  <Fragment slot="lesson">
+    <p>Teachers go through each student’s working and correct mistakes in class.</p>
+    <p>Students explain how they reached each answer.</p>
+  </Fragment>
+  <Tracks
+    slot="extra"
+    title="Courses"
+    subject="maths"
+    items={[
+      { tag: 'Grades 6–12', h: 'Foundations', p: 'The school syllabus, revision of weaker topics, and setting out solutions clearly.' },
+      { tag: 'Grade 9', h: 'Grade 10 entrance', p: 'Question types from state and specialised high school entrance papers, with timed practice.' },
+      { tag: 'Grade 12', h: 'High school graduation exam', p: 'Revision in the national exam format, with timed practice.' },
+      { tag: 'Competitions', h: 'Provincial Maths competition', p: 'Advanced topics and past competition papers.' },
+    ]}
+  />
 </ProgrammeView>

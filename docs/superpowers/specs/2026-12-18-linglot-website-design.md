@@ -164,7 +164,7 @@ adjust them.
 |---|---|---|---|
 | Home | `/` | `/en/` (yes) | Section 7 |
 | Online learning | `/hoc-online` | `/en/online-classes` (yes) | How a lesson works, a real clip, the parent note, tech needs, child safety |
-| English by level | `/tieng-anh` | `/en/english` (yes, one combined English page) | Cambridge A2–C1, level-to-grade table, class codes |
+| English by level | `/tieng-anh` | `/en/english` (yes, one combined English page) | Cambridge A2–C1, the exam programmes (no class codes, D-057) |
 | Chuyên & HSG English | `/tieng-anh/thi-chuyen-hsg` | covered by `/en/english` | vào 10 chuyên Anh, HSG tỉnh |
 | IELTS | `/tieng-anh/ielts` | covered by `/en/english` | Teen IELTS, with score breakdowns |
 | Maths 6–12 | `/toan` | `/en/maths` (yes) | Sections for THCS, vào 10 & chuyên, THPT graduation exam, HSG |
@@ -178,7 +178,8 @@ adjust them.
 | Legal info | `/thong-tin-phap-ly` | VI only | Operator identity, terms, complaints |
 
 **Main navigation**, at most five items: Chương trình (Tiếng Anh, Toán, Học online) · Giáo viên ·
-Thành tích · Lịch học & đăng ký · Liên hệ. There is no "Học phí" item, because fees are not published
+Thành tích · Lịch học và đăng ký · Liên hệ. Until a teacher's profile is published, Giới thiệu takes the
+place of Giáo viên (D-057). There is no "Học phí" item, because fees are not published
 (Tri). On mobile, a "Menu" button sits top-left. The language link and a Zalo button sit outside the
 menu, in the top bar.
 
@@ -421,8 +422,7 @@ keeps page weight down.
 1. **The results wall**: large numerals with an amber highlight.
 2. **Speech-bubble frames**, taken from the logo's "L" bubble, around teacher portraits, quotes and
    testimonials. Never around third-party logos such as Zalo or Messenger.
-3. **Class-code chips** (B1.7, B2.5, C1.1, Toán 9.1), coloured by subject. They show Linglot's real
-   structure.
+3. Class-code chips were dropped (D-057): the codes are names of running classes, not levels.
 4. **An amber hand-drawn highlighter stroke**, on at most one key phrase per section.
 
 **Photography.** Real photos only, for people:

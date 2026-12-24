@@ -1,31 +1,29 @@
 ---
 /**
  * One result (spec §8.4): exam and when, the exact score or prize, skill scores for IELTS, then the
- * student, school, class, teacher and starting point when known, and a link to the original post.
+ * student, school, teacher and starting point when known, and a link to the original post.
  * Every card has the same figure size and the same row slots, so cards side by side line up
  * (critique item 15). The amber stroke goes on one figure per wall only (`stroke`, item 22).
  * `compact`: below 40rem the card becomes one short row (figure | student and school | link), as
  * the home page shows its fourth to sixth results (item 3).
  */
 import Icon from './Icon.astro';
-import ClassChip from './ClassChip.astro';
 import type { Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 import { isPostUrl } from '../lib/contact';
-import { examShort, figureOf, kickerOf, whenOf } from '../lib/results';
+import { examShort, figureOf, kickerOf, whenOf, type Exam } from '../lib/results';
 
 type Scores = { L: number; R: number; W: number; S: number };
 type Text = { vi: string; en?: string };
 export interface ResultData {
   student: string;
   school?: string;
-  exam: 'ielts' | 'hsg-anh' | 'hsg-toan' | 'chuyen' | 'cambridge' | 'other';
+  exam: Exam;
   label: Text;
   scores?: Scores;
   overall?: string;
   prize?: string;
   date: string;
-  classCode?: string;
   teacher?: string;
   start?: Text;
   sourceUrl?: string;
@@ -72,12 +70,7 @@ const skills = ['L', 'R', 'W', 'S'] as const;
   )}
   <div class="who">
     <p class="student">{r.student}</p>
-    {(r.school || r.classCode) && (
-      <p class="meta">
-        {r.school && <span>{r.school}</span>}
-        {r.classCode && <ClassChip code={r.classCode} subject={subject} small />}
-      </p>
-    )}
+    {r.school && <p class="meta">{r.school}</p>}
     {teacherName && <p class="meta extra">{t(lang, 'results.teacher')}: {teacherName}</p>}
     {start && <p class="meta extra">{t(lang, 'results.start')}: {start}</p>}
   </div>
@@ -170,10 +163,6 @@ const skills = ['L', 'R', 'W', 'S'] as const;
   .who { align-self: start; padding-top: var(--space-2); }
   .student { font-weight: var(--w-semibold); font-size: var(--step-1); line-height: 1.35; }
   .meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-3);
     margin-top: var(--space-1);
     color: var(--ink-soft);
     font-size: var(--step-n1);
@@ -197,14 +186,15 @@ const skills = ['L', 'R', 'W', 'S'] as const;
     .compact {
       grid-row: auto;
       grid-template-rows: auto auto;
-      grid-template-columns: 5.25rem minmax(0, 1fr) var(--tap);
+      /* 6rem holds "Quán quân" and "Champion" on one line. */
+      grid-template-columns: 6rem minmax(0, 1fr) var(--tap);
       grid-template-areas: 'fig who src' 'short who src';
       align-items: center;
       column-gap: var(--space-2);
       row-gap: 0;
       padding: var(--space-2) 0 var(--space-2) var(--space-3);
     }
-    .compact .kicker, .compact .scores, .compact .extra, .compact .meta :global(.chip) { display: none; }
+    .compact .kicker, .compact .scores, .compact .extra { display: none; }
     .compact .figure { grid-area: fig; align-self: end; font-size: var(--step-0); letter-spacing: 0; }
     .compact .short { display: block; grid-area: short; align-self: start; font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--blue); line-height: 1.35; }
     .compact.maths .short { color: var(--teal); }

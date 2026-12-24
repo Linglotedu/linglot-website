@@ -1,8 +1,8 @@
 /**
  * Pages and layout in the built site (critique items 6, 9, 11, 14, 16, 18, 23): the §6 navigation
  * with its no-JS programmes submenu, a page-specific artefact in every subpage hero, the
- * after-lesson note as an example chat thread, the class codes as a ladder with their meaning,
- * no lone Maths chip, the settings-only lesson block, and principles that are not numbered.
+ * after-lesson note as an example chat thread, the programme pages' fact sheet, the settings-only
+ * lesson block, and principles that are not numbered.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,10 +11,11 @@ import { loadSettings } from '../settings';
 import { describe, expect, it } from 'vitest';
 import { routes, type PageId } from '../../src/i18n/routes';
 import { lessonFacts } from '../../src/lib/lesson';
-import { groupResults, published } from '../../src/content/query';
+import { groupResults, previewResults, published } from '../../src/content/query';
 import { prizeBreakdown } from '../../src/lib/results';
-import { classLadder, showMathsCodes } from '../../src/lib/classes';
-import { loadFaq, loadProgrammes, loadQuotes, loadResults } from '../content';
+import { CLASS_FORMATS } from '../../src/lib/classes';
+import { classInfo } from '../../src/lib/class-info';
+import { loadFaq, loadQuotes, loadResults, loadTeachers } from '../content';
 
 const DIST = join(process.cwd(), 'dist');
 const fileFor = (path: string) => (path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`));
@@ -22,13 +23,17 @@ const html = (path: string) => readFileSync(fileFor(path), 'utf8');
 const decode = (s: string) =>
   s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'");
 const text = (h: string) =>
-  decode(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  decode(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\u2060/g, '').replace(/\s+/g, ' ').trim();
 const part = (h: string, re: RegExp) => h.match(re)?.[0] ?? '';
+const flat = (s: string) => s.replace(/\s+/g, ' ');
+const aside = (p: string) => part(part(html(p), /<section class="hero[\s\S]*?<\/section>\s*(?=<section|<div|<main|$)/), /<div[^>]*data-hero-aside[\s\S]*$/);
 const all = [...new Set(Object.values(routes).flatMap((r) => [r.vi, r.en]).filter((p): p is string => !!p))];
 const site = loadSettings();
 
 describe('main navigation (item 11)', () => {
   const desktopNav = (h: string) => part(h, /<nav class="nav-desktop[\s\S]*?<\/nav>/);
+  // "Giáo viên" is in the menu once a teacher's profile is published (D-057).
+  const hasTeachers = published(loadTeachers()).length > 0;
 
   it('is the §6 menu on every page, with the programmes in a <details> submenu', () => {
     for (const p of all) {
@@ -36,8 +41,8 @@ describe('main navigation (item 11)', () => {
       const nav = desktopNav(h);
       const en = /<html[^>]*lang="en"/.test(h);
       const labels = en
-        ? ['Programmes', 'English', 'Maths', 'Online classes', 'Teachers', 'Results', 'Timetable & sign-up', 'Contact']
-        : ['Chương trình', 'Tiếng Anh', 'Toán', 'Học online', 'Giáo viên', 'Thành tích', 'Lịch học và đăng ký', 'Liên hệ'];
+        ? ['Programmes', 'English', 'Maths', 'Online classes', hasTeachers ? 'Teachers' : 'About us', 'Results', 'Contact']
+        : ['Chương trình', 'Tiếng Anh', 'Toán', 'Học online', hasTeachers ? 'Giáo viên' : 'Giới thiệu', 'Thành tích', 'Lịch học và đăng ký', 'Liên hệ'];
       let at = 0;
       const t = text(nav);
       for (const l of labels) {
@@ -49,32 +54,32 @@ describe('main navigation (item 11)', () => {
       for (const id of ['english', 'maths', 'online'] as PageId[]) expect(sub, p).toContain(`href="${(en ? routes[id].en : routes[id].vi)}"`);
       // The phone menu lists the same links.
       const menu = part(h, /<nav class="menu-panel[\s\S]*?<\/nav>/);
-      expect(text(menu), p).toContain(en ? 'Timetable & sign-up' : 'Lịch học và đăng ký');
+      for (const l of labels) expect(text(menu), p).toContain(l);
     }
   });
 
-  it('on the English site, the Vietnamese-only timetable page is linked and marked as Vietnamese', () => {
-    const nav = desktopNav(html(routes.home.en!));
-    expect(nav).toMatch(/<a href="\/lich-hoc"[^>]*hreflang="vi"/);
-    expect(text(nav)).toContain('(in Vietnamese)');
+  it('the English menu links only to English pages (D-057)', () => {
+    for (const p of all.filter((x) => /<html[^>]*lang="en"/.test(html(x)))) {
+      for (const nav of [desktopNav(html(p)), part(html(p), /<nav class="menu-panel[\s\S]*?<\/nav>/)]) {
+        const links = [...nav.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]).filter((x) => x.startsWith('/'));
+        expect(links.length, p).toBeGreaterThan(4);
+        for (const l of links) expect(l, p).toMatch(/^\/en(\/|$)/);
+      }
+    }
   });
 });
 
 describe('subpage heroes (item 6)', () => {
   const pages: PageId[] = ['maths', 'english', 'ielts', 'english-exams', 'online', 'contact', 'about', 'teachers', 'results'];
-  const aside = (p: string) => part(part(html(p), /<section class="hero[\s\S]*?<\/section>\s*(?=<section|<div|<main|$)/), /<div[^>]*data-hero-aside[\s\S]*$/);
 
   it('every subpage hero has its own artefact in the right column', () => {
-    // About has one only once the founder is named or a fact (founding year, one class size) is
-    // filled: its results line was cut, since the results page lists every result.
-    for (const id of pages.filter((x) => x !== 'about')) for (const p of [routes[id].vi, routes[id].en].filter(Boolean) as string[]) expect(html(p), p).toContain('data-hero-aside');
+    for (const id of pages) for (const p of [routes[id].vi, routes[id].en].filter(Boolean) as string[]) expect(html(p), p).toContain('data-hero-aside');
   });
 
   it('puts each page’s own proof there', () => {
     // Expected figures come from the result files (CONTENT-2-2): adding or removing a prize, or a
     // family's takedown, changes the hero and this test alike.
     const groups = (exams: string[]) => groupResults(loadResults().filter((r) => exams.includes(r.data.exam)));
-    const flat = (s: string) => s.replace(/\u2060/g, '').replace(/\s+/g, ' ');
     for (const [p, exam, subject] of [[routes.maths.vi, 'hsg-toan', 'Toán'], [routes['english-exams'].vi, 'hsg-anh', 'Tiếng Anh']] as const) {
       const g = groups(exam === 'hsg-toan' ? ['hsg-toan'] : ['hsg-anh', 'chuyen']).find((x) => x.provincial);
       if (!g) {
@@ -89,7 +94,7 @@ describe('subpage heroes (item 6)', () => {
       for (const v of Object.values(top.scores ?? {})) expect(aside(routes.ielts.vi)).toMatch(new RegExp(`<dd[^>]*>${v.toFixed(1).replace('.', '\\.')}</dd>`));
     }
     expect(aside(routes.contact.vi)).toContain('data-qr=');
-    expect(text(aside(routes.online.vi))).toContain('Hôm nay lớp học bài nghe');
+    expect(text(aside(routes.online.vi))).toContain('Hôm nay lớp luyện nghe');
   });
 
   it('the results hero tiles say what the group headings say, with the year on its own line (visual-2-V6)', () => {
@@ -150,7 +155,7 @@ describe('after-lesson note (item 9)', () => {
   it('is an example chat message: sender, time, the note and an example caption, with no parent reply', () => {
     for (const p of [routes.home.vi, routes.online.vi]) {
       const note = text(part(html(p), /<figure class="note[\s\S]*?<\/figure>/));
-      expect(note, p).toMatch(/^Cô Cô giáo lớp B1\.7 21h05 · Thứ Ba Hôm nay lớp học bài nghe/);
+      expect(note, p).toMatch(/^Cô Cô giáo Tiếng Anh 21h05 · Thứ Ba Hôm nay lớp luyện nghe/);
       expect(note, p).not.toMatch(/cảm ơn cô|anh chị/);
       // A comment to the class's Zalo group (D-053): no single child's score, so no name to hide.
       expect(note, p).toMatch(/Ví dụ nhận xét sau buổi học$/);
@@ -159,41 +164,36 @@ describe('after-lesson note (item 9)', () => {
   });
 });
 
-describe('class codes (items 16, 23)', () => {
-  it('/tieng-anh shows the ladder of the levels that have classes in the hero, with no glossary (D-054)', () => {
-    // Expected values follow the programme files (final review CONTENT-5-1): adding or closing a
-    // class in the CMS changes the ladder and must not stop the deploy.
-    const ladder = classLadder(published(loadProgrammes()).map((x) => x.data));
-    for (const p of [routes.english.vi, routes.english.en!, routes.schedule.vi]) {
-      if (p !== routes.schedule.vi) {
-        const fig = part(html(p), /<figure class="ladder[\s\S]*?<\/figure>/);
-        const levels = [...fig.matchAll(/<span class="code"[^>]*>([A-C]\d)<\/span>/g)].map((m) => m[1]);
-        expect(levels, p).toEqual(ladder.map((s) => s.level));
-      }
-      expect(text(html(p)), p).not.toMatch(/≈\s*bậc|CEFR|Số sau dấu chấm|number after the dot|Mã lớp nghĩa là gì|What do the codes mean/);
+describe('programme pages (D-057)', () => {
+  const programmes = [routes.english.vi, routes['english-exams'].vi, routes.ielts.vi, routes.maths.vi, routes.english.en!, routes.maths.en!];
+
+  it('/tieng-anh shows the Cambridge levels in the hero, with their exam names and no glossary', () => {
+    for (const p of [routes.english.vi, routes.english.en!]) {
+      const hero = text(aside(p));
+      for (const l of ['A2 Key', 'B1 Preliminary', 'B2 First', 'C1 Advanced']) expect(hero, p).toContain(l);
+      expect(text(html(p)), p).not.toMatch(/≈\s*bậc|CEFR|Số sau dấu chấm|number after the dot/);
     }
   });
 
-  it('/toan shows no lone Maths chip, and says how Maths classes are grouped', () => {
-    // Branches on the content (CONTENT-2-2): a second Maths code makes the chips appear (AGENTS.md §3).
-    const codes = loadProgrammes().find((x) => x.data.subject === 'maths')?.data.classCodes ?? [];
-    const sentence = 'Toán xếp lớp theo khối.';
-    // The teachers page lists the classes without it: that page is about teachers.
-    expect(text(html(routes.teachers.vi))).not.toContain(sentence);
-    for (const p of [routes.maths.vi, routes.schedule.vi]) {
-      if (showMathsCodes(codes)) {
-        expect(text(html(p)), p).not.toContain(sentence);
-        continue;
-      }
-      for (const c of codes) expect(html(p), p).not.toMatch(new RegExp(`class="chip[^"]*maths[^"]*"[^>]*>${c.replace('.', '\\.')}<`));
-      expect(text(html(p)), p).toContain(sentence);
+  it('each has one fact sheet: how students are placed, then every row the settings give', () => {
+    for (const p of programmes) {
+      const en = p.startsWith('/en');
+      const sheet = part(html(p), /<dl[^>]*>\s*<div[^>]*data-class-info[\s\S]*?<\/dl>/);
+      const keys = [...sheet.matchAll(/data-class-info="([a-z]+)"/g)].map((m) => m[1]);
+      const rows = classInfo(site, CLASS_FORMATS[en ? 'en' : 'vi'], en ? 'en' : 'vi');
+      expect(keys, p).toEqual(['placement', ...rows.map((r) => r.key)]);
+      for (const l of rows.flatMap((r) => r.lines)) expect(flat(text(sheet)), p).toContain(flat(l));
     }
   });
 
-  it('chips are the large ones outside results and teacher cards', () => {
-    const ladder = part(html(routes.english.vi), /<figure class="ladder[\s\S]*?<\/figure>/);
-    expect(ladder).toMatch(/class="chip english/);
-    expect(ladder).not.toMatch(/class="chip[^"]*small/);
+  it('the English pages preview results from several exams, with a link to all of them', () => {
+    for (const p of [routes.english.vi, routes.english.en!]) {
+      const exams = ['ielts', 'hsg-anh', 'chuyen', 'english-challenge', 'cambridge'];
+      const shown = previewResults(loadResults().filter((r) => exams.includes(r.data.exam)), 6);
+      const wall = part(html(p), /<section class="section section--paper wall"[\s\S]*?<\/section>/);
+      expect(wall.match(/<li\b[^>]*\bclass="result /g)?.length ?? 0, p).toBe(shown.length);
+      expect(wall, p).toContain(`href="${p.startsWith('/en') ? routes.results.en : routes.results.vi}"`);
+    }
   });
 });
 
@@ -212,7 +212,6 @@ describe('lesson block and FAQ on /hoc-online (item 14)', () => {
 
   it('answers every FAQ entry filed under the online page', () => {
     // The questions come from src/content/faq (CMS-editable), so they are read from there (CONTENT-2-2).
-    const flat = (s: string) => s.replace(/\u2060/g, '').replace(/\s+/g, ' ');
     const t = flat(text(html(routes.online.vi)));
     for (const f of published(loadFaq()).filter((x) => x.data.pages.includes('online'))) expect(t).toContain(flat(f.data.q.vi));
   });
@@ -251,7 +250,7 @@ describe('review round 1 polish', () => {
     expect(text(html(routes.english.en!))).not.toContain('Cambridge scale');
   });
 
-  it('the privacy pages describe the request as a level check, not "tư vấn" or advice', () => {
+  it('the privacy pages describe the request as a placement test, not "tư vấn" or advice', () => {
     expect(html(routes.privacy.vi)).not.toMatch(/đăng ký tư vấn|Zalo tư vấn/);
     expect(html(routes.privacy.en!)).not.toMatch(/ask for advice|with advice about/);
   });
@@ -292,7 +291,7 @@ describe('parent quotes (D-056)', () => {
       const b = block(html(p));
       expect(b, p).not.toBe('');
       expect(html(p).match(/id="quotes-title"/g), p).toHaveLength(1);
-      expect(text(b), p).toContain('Phụ huynh nói gì');
+      expect(text(b), p).toContain('Cảm nhận của phụ huynh');
       expect(b.match(/<blockquote/g), p).toHaveLength(quotes.length);
     }
     // Home: below the results section. Results page: after the last group, before the form.

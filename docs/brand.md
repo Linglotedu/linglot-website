@@ -110,8 +110,10 @@ The only decoration the site uses:
 1. **The results wall:** big result figures with the amber highlighter under them.
 2. **Speech-bubble frames**, taken from the L bubble, around teacher portraits and quotes. Never
    around other companies' logos.
-3. **Class-code chips** (B1.7, B2.5, C1.1, Toán 9.1), blue for English and teal for Maths.
-4. **The amber highlighter stroke**, under at most one phrase per section.
+3. **The amber highlighter stroke**, under at most one phrase per section.
+
+Class codes (B1.7, Toán 9.1) are never shown: they are the names of classes now running, not levels a
+parent can choose (D-057). Pages name the Cambridge level (A2 to C1) or the school grade.
 
 ## Share cards and icons
 

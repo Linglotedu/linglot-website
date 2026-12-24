@@ -1,32 +1,32 @@
 ---
 /**
- * One programme page (Task 5 brief): who it is for, what a lesson looks like, class codes and
- * group size, the level check and trial, how fees work, results of its exams grouped as on the
- * results page, teachers of
- * the subject, the FAQ for this page, and the form. Blocks without data are left out.
- * The hero lead is the programme's own Markdown body, so staff edit it in the CMS.
+ * One programme page (D-057): what it is with its own proof in the hero, who it is for and what
+ * happens in class beside a fact sheet of the class, the page's own exam goals (slot "extra"), the
+ * placement test and fees, results, teachers of the subject, the page's FAQ, and the form. Blocks
+ * without data are left out. The hero lead is the programme's own Markdown body, so staff edit it
+ * in the CMS.
  */
 import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import ClassCodes from '../components/ClassCodes.astro';
-import ClassLadder from '../components/ClassLadder.astro';
+import CambridgeLevels from '../components/CambridgeLevels.astro';
+import ClassFacts from '../components/ClassFacts.astro';
 import HeroPrizes from '../components/HeroPrizes.astro';
 import ResultCard from '../components/ResultCard.astro';
 import LevelCheck from '../components/LevelCheck.astro';
 import FeeExplainer from '../components/FeeExplainer.astro';
 import ResultGroup from '../components/ResultGroup.astro';
+import ResultsWall from '../components/ResultsWall.astro';
 import Icon from '../components/Icon.astro';
 import TeacherCard from '../components/TeacherCard.astro';
 import Faq from '../components/Faq.astro';
 import FormSection from '../components/FormSection.astro';
 import ProofStrip from '../components/ProofStrip.astro';
 import { groupResults, published, resultTeacherNames } from '../content/query';
-import { CLASS_FORMATS, unplacedCodes } from '../lib/classes';
+import { CLASS_FORMATS } from '../lib/classes';
+import type { Exam } from '../lib/results';
 import { t } from '../i18n/ui';
 import { pagePath, type Lang, type PageId } from '../i18n/routes';
-
-type Exam = 'ielts' | 'hsg-anh' | 'hsg-toan' | 'chuyen' | 'cambridge' | 'other';
 
 interface Props {
   lang: Lang;
@@ -36,17 +36,24 @@ interface Props {
   title: string;
   description: string;
   eyebrow: string;
+  /** How students are placed in this programme, for the fact sheet. */
+  placement: string;
   /** Exams whose results appear on this page. */
   exams: Exam[];
   /**
-   * The page's own artefact in the hero's right column (critique item 6): the English class-code
-   * ladder, a provincial prize block (with the winners listed: `prizes-rows`), or the top IELTS
-   * card. A page whose hero shows its own result drops the stats strip, which would repeat it.
+   * Show this many results, one exam in turn, instead of every group in full: for a page that
+   * covers several exams, where the full lists would run past everything else.
    */
-  hero?: 'ladder' | 'prizes' | 'prizes-rows' | 'ielts';
+  preview?: number;
+  /**
+   * The page's own artefact in the hero's right column (critique item 6): the Cambridge levels, a
+   * provincial prize block (with the winners listed: `prizes-rows`), or the top IELTS card. A page
+   * whose hero shows its own result drops the stats strip, which would repeat it.
+   */
+  hero?: 'levels' | 'prizes' | 'prizes-rows' | 'ielts';
 }
 
-const { lang, pageId, title, description, eyebrow, exams, hero } = Astro.props;
+const { lang, pageId, title, description, eyebrow, placement, exams, preview, hero } = Astro.props;
 const vi = lang === 'vi';
 const entry = await getEntry('programmes', Astro.props.programme);
 if (!entry) throw new Error(`programme ${Astro.props.programme} is missing`);
@@ -54,7 +61,8 @@ const p = entry.data;
 const { Content } = await render(entry);
 
 // The programme's results, grouped as on the results page: a prize roster for HSG, cards for IELTS.
-const groups = groupResults(published((await getCollection('results')).filter((r) => exams.includes(r.data.exam))));
+const results = published((await getCollection('results')).filter((r) => exams.includes(r.data.exam)));
+const groups = groupResults(results);
 const teacherNames = resultTeacherNames(await getCollection('teachers'));
 const teachers = published(await getCollection('teachers'))
   .filter((x) => x.data.subjects.some((s) => (p.subject === 'maths' ? /maths|toán/i : /english|anh|ielts/i).test(s)))
@@ -73,17 +81,18 @@ const showStrip = !prizeGroup && !topIelts;
 const heroRows = hero === 'prizes-rows' && !!prizeGroup;
 const listed = heroRows ? groups.filter((g) => g !== prizeGroup) : groups;
 const prizeHref = heroRows ? `${pagePath('results', lang)}#${prizeGroup!.id}` : '#results-title';
+const formats = p.groupSize ? (vi ? `${p.groupSize} học sinh mỗi lớp.` : `${p.groupSize} students per class.`) : CLASS_FORMATS[lang];
 ---
 <Base lang={lang} pageId={pageId} title={title} description={description}>
-  <PageHero lang={lang} eyebrow={eyebrow}>
+  <PageHero lang={lang} eyebrow={eyebrow} tight={!showStrip}>
     <Fragment slot="title"><slot name="h1" /></Fragment>
     <Fragment slot="lead">{vi ? <Content /> : p.bodyEn?.trim() && <p>{p.bodyEn}</p>}</Fragment>
-    {hero === 'ladder' && <ClassLadder slot="aside" lang={lang} />}
+    {hero === 'levels' && <CambridgeLevels slot="aside" lang={lang} />}
     {prizeGroup && <HeroPrizes slot="aside" lang={lang} group={prizeGroup} rows={heroRows} href={prizeHref} />}
     {topIelts && (
       <div slot="aside" class="hero-card">
         <ResultCard lang={lang} result={topIelts.data} />
-        {ieltsCount > 1 && <a class="hero-more" href="#results-title">{vi ? `Xem ${ieltsCount} kết quả IELTS` : `All ${ieltsCount} IELTS results`}</a>}
+        {ieltsCount > 1 && <a class="hero-more" href="#results-title">{vi ? `Xem ${ieltsCount} kết quả IELTS` : `See all ${ieltsCount} IELTS results`}</a>}
       </div>
     )}
   </PageHero>
@@ -92,46 +101,39 @@ const prizeHref = heroRows ? `${pagePath('results', lang)}#${prizeGroup!.id}` : 
 
   <section class="section">
     <div class="container two">
-      {Astro.slots.has('who') && (
+      <div class="about">
+        {Astro.slots.has('who') && (
+          <div>
+            <h2 class="h">{vi ? 'Đối tượng' : 'Who it is for'}</h2>
+            <div class="prose body"><slot name="who" /></div>
+          </div>
+        )}
         <div>
-          <h2 class="h">{vi ? 'Dành cho ai' : 'Who it is for'}</h2>
-          <div class="prose body"><slot name="who" /></div>
+          <h2 class="h">{vi ? 'Trong giờ học' : 'In class'}</h2>
+          <div class="prose body"><slot name="lesson" /></div>
         </div>
-      )}
-      <div>
-        <h2 class="h">{vi ? 'Buổi học' : 'Lessons'}</h2>
-        <div class="prose body"><slot name="lesson" /></div>
       </div>
+      <ClassFacts lang={lang} placement={placement} formats={formats} />
     </div>
   </section>
 
   <slot name="extra" />
 
-  {(p.classCodes.length > 0 || p.groupSize) && (
-    <section class="section section--tint">
-      <div class="container">
-        <h2 class="h" id="ma-lop">{vi ? 'Các lớp' : 'Classes'}</h2>
-        {/* With the hero ladder, only the codes it cannot place are chips here (FE4-4). */}
-        {p.classCodes.length > 0 && <ClassCodes lang={lang} subject={p.subject} codes={hero === 'ladder' ? unplacedCodes(p.classCodes) : p.classCodes} />}
-        <p class="body size">{p.groupSize
-          ? (vi ? `Sĩ số: ${p.groupSize} học sinh mỗi lớp.` : `Class size: ${p.groupSize} students per class.`)
-          : CLASS_FORMATS[lang]}</p>
-      </div>
-    </section>
-  )}
-
-  <section class="section">
+  <section class="section section--tint">
     <div class="container two">
       <LevelCheck lang={lang} />
-      <FeeExplainer lang={lang} id={vi ? 'hoc-phi' : 'fees'} />
+      {/* The fact sheet above says what happens to a missed lesson; the test block, what is free. */}
+      <FeeExplainer lang={lang} id={vi ? 'hoc-phi' : 'fees'} omit={['makeup', 'free']} />
     </div>
   </section>
 
-  {listed.length > 0 && (
+  {preview ? (
+    <ResultsWall lang={lang} results={results} limit={preview} />
+  ) : listed.length > 0 && (
     <section class="section section--paper" aria-labelledby="results-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="results-title">{vi ? 'Thành tích' : 'Results'}</h2>
+          <h2 id="results-title">{t(lang, 'results.title')}</h2>
         </div>
         {listed.map((g) => <ResultGroup lang={lang} group={g} teachers={teacherNames} level={3} />)}
         <p class="more">
@@ -165,14 +167,14 @@ const prizeHref = heroRows ? `${pagePath('results', lang)}#${prizeGroup!.id}` : 
 <style>
   .h { font-size: var(--step-2); margin-bottom: var(--space-4); max-width: calc(28 * var(--ch-bold)); }
   .two { display: grid; gap: var(--space-12); }
+  .about { display: grid; gap: var(--space-10); align-content: start; }
   .body { max-width: calc(60 * var(--ch)); }
   .body :global(ul) { padding-left: 1.2em; display: grid; gap: var(--space-2); }
-  #ma-lop, #results-title { scroll-margin-top: var(--space-24); }
+  #results-title { scroll-margin-top: var(--space-24); }
   /* From 64rem the page's scroll-padding clears the sticky header (base.css). */
-  @media (min-width: 64rem) { #ma-lop, #results-title { scroll-margin-top: 0; } }
+  @media (min-width: 64rem) { #results-title { scroll-margin-top: 0; } }
   .hero-card { display: grid; gap: var(--space-2); }
   .hero-more { justify-self: start; display: inline-flex; align-items: center; min-height: var(--tap); font-weight: var(--w-semibold); }
-  .size { margin-top: var(--space-6); font-weight: var(--w-semibold); }
   .cards { display: grid; gap: var(--space-4); }
   .narrow { max-width: 48rem; }
   .more { margin-top: var(--space-10); }

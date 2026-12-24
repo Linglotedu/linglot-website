@@ -1,8 +1,8 @@
 q:
-  vi: "Bố mẹ ngồi dự buổi học được không?"
+  vi: "Bố mẹ dự buổi học của con được không?"
   en: "Can I sit in on a lesson?"
 a:
   vi: "Được. Bố mẹ nhắn Linglot trước buổi học."
-  en: "Yes. Let us know before the lesson."
-order: 9
-pages: ["faq"]
+  en: "Yes. Just let us know beforehand."
+order: 12
+pages: ["english", "english-exams", "ielts", "maths"]

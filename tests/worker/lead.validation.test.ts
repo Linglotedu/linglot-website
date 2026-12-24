@@ -68,6 +68,6 @@ describe('POST /api/lead validation', () => {
   it('keeps Vietnamese words together in the error page headings, as on the static pages (item 17)', async () => {
     const html = await (await postLead(noJsForm({ phone: '' }))).text();
     expect(html).toContain('<h1>Đăng\u00a0ký kiểm\u00a0tra trình\u00a0độ miễn\u00a0phí</h1>');
-    expect(html).toContain('<h2>Có thông tin cần kiểm\u00a0tra lại:</h2>');
+    expect(html).toContain('<h2>Có thông\u00a0tin cần kiểm\u00a0tra lại:</h2>');
   });
 });

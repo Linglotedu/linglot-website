@@ -6,7 +6,8 @@ test('with JavaScript on, a wrong phone shows an inline Vietnamese error and not
   const phone = form.locator('input[name=phone]');
   await phone.fill('12345');
   await form.locator('input[name=parent_name]').fill('Nguyễn Thị Lan');
-  await form.locator('input[name=grade][value="9"]').check({ force: true });
+  // A plain check() waits for the row to stop moving; a forced one can miss it while the web fonts swap in.
+  await form.locator('input[name=grade][value="9"]').check();
   await form.locator('input[name=consent_contact]').check();
   let posted = false;
   page.on('request', (r) => {

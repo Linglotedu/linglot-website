@@ -2,7 +2,7 @@ items:
   - value: "12"
     label:
       vi: giải HSG Toán tỉnh Nghệ An
-      en: Nghệ An provincial Maths HSG prizes
+      en: Nghệ An provincial Maths prizes
     detail:
       vi: 6 giải Nhì · 4 giải Ba · 2 giải Khuyến khích
       en: 6 second prizes · 4 third prizes · 2 honourable mentions
@@ -12,7 +12,7 @@ items:
   - value: "4"
     label:
       vi: giải HSG Tiếng Anh tỉnh Nghệ An
-      en: Nghệ An provincial English HSG prizes
+      en: Nghệ An provincial English prizes
     detail:
       vi: 2 giải Nhì · 2 giải Ba
       en: 2 second prizes · 2 third prizes
@@ -22,7 +22,7 @@ items:
   - value: "8.0"
     label:
       vi: 3 học sinh đạt IELTS 8.0
-      en: 3 students at IELTS 8.0
+      en: 3 students with IELTS 8.0
     detail:
       vi: 1 bạn đạt 9.0 kỹ năng Đọc
       en: one with 9.0 in Reading

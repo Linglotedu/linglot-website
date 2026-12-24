@@ -1,9 +1,9 @@
 ---
 /**
  * The teachers page (spec §8.3, ruling R3, critique item 11). Without approved profiles it shows
- * no empty portrait frames: the hero's right column lists the classes by subject (real class
- * codes), the founder block appears once she agrees to be named, published profiles appear as
- * cards, and the page explains how Linglot teachers work, then the form.
+ * no empty portrait frames: the hero's right column lists the programmes they teach, the founder
+ * block appears once she agrees to be named, published profiles appear as cards, and the page says
+ * how Linglot teachers work, then the form.
  */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
@@ -11,7 +11,7 @@ import PageHero from '../components/PageHero.astro';
 import TeacherCard from '../components/TeacherCard.astro';
 import TeacherWay from '../components/TeacherWay.astro';
 import FormSection from '../components/FormSection.astro';
-import ClassesBySubject from '../components/ClassesBySubject.astro';
+import ProgrammeList from '../components/ProgrammeList.astro';
 import FounderBlock from '../components/FounderBlock.astro';
 import { getSettings } from '../lib/settings';
 import { founderAndTeachers } from '../lib/identity';
@@ -34,19 +34,19 @@ const { founder, profile, others: teachers } = founderAndTeachers(
 <Base
   lang={lang}
   pageId="teachers"
-  title={vi ? 'Đội ngũ giáo viên Linglot' : 'Linglot teachers'}
+  title={vi ? 'Giáo viên Linglot' : 'Our teachers'}
   description={vi
-    ? 'Giáo viên Tiếng Anh và Toán lớp 6–12 của Linglot. Thầy cô ra đề kiểm tra trình độ và gửi nhận xét qua Zalo sau mỗi buổi học.'
-    : 'Linglot’s English and Maths teachers for grades 6–12. They set the level check and post feedback on Zalo after each lesson.'}
+    ? 'Giáo viên Tiếng Anh và Toán lớp 6–12 của Linglot. Thầy cô ra đề, chấm bài kiểm tra trình độ và gửi nhận xét qua Zalo sau mỗi buổi học.'
+    : 'Linglot’s English and Maths teachers for grades 6–12. They set and mark the placement test and post feedback on Zalo after every lesson.'}
 >
-  <PageHero lang={lang} eyebrow="Linglot Academy">
-    <Fragment slot="title">{vi ? 'Đội ngũ giáo viên' : 'Teachers'}</Fragment>
+  <PageHero lang={lang} eyebrow="Linglot Academy" tight>
+    <Fragment slot="title">{vi ? 'Giáo viên Linglot' : 'Our teachers'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Sau khi kiểm tra trình độ, Linglot cho bố mẹ biết thầy cô dạy lớp của con.'
-        : 'After the level check, we tell you who teaches your child.'}</p>
+        ? 'Thầy cô Linglot dạy Tiếng Anh và Toán cho học sinh lớp 6–12, online và tại Vinh.'
+        : 'English and Maths teachers for grades 6–12, online and in Vinh.'}</p>
     </Fragment>
-    <ClassesBySubject slot="aside" lang={lang} />
+    <div slot="aside" class="teaches"><ProgrammeList lang={lang} /></div>
   </PageHero>
 
   {founder && (
@@ -75,6 +75,7 @@ const { founder, profile, others: teachers } = founderAndTeachers(
 </Base>
 
 <style>
+  .teaches { padding: var(--space-6); border-radius: var(--radius-card); background: var(--white); border: 1px solid var(--line); }
   .cards { display: grid; gap: var(--space-4); }
   .founder-sec { padding-bottom: 0; }
   .founder-sec :global(.founder) { max-width: 44rem; }

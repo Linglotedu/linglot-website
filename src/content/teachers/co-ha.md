@@ -3,7 +3,6 @@ name: Nguyễn Thu Hà
 role:
   vi: ""
 subjects: []
-classes: []
 credentials: []
 voice:
   vi: ""

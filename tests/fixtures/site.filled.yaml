@@ -40,12 +40,15 @@ offlineAddress:
 offlineHours:
   vi: Thứ Hai đến thứ Bảy, 14h–21h
   en: Monday to Saturday, 2pm–9pm
-# How a lesson runs, for "Một buổi học cụ thể" on /hoc-online. Fill only what the centre confirms;
-# the block appears once one field is filled. Minutes and lessons per week are numbers only.
+# How a lesson runs: the "Lịch học" lines on the home, programme, timetable and online pages. Fill only
+# what the centre confirms; minutes and lessons per week are numbers only. `notes` show on /hoc-online.
 lesson:
   minutes: "90"
   breakMinutes: "5"
   perWeek: "2"
+  hours:
+    vi: Giờ học xếp theo lịch của con, thường 14h–22h.
+    en: Times are set around your child’s school timetable, usually 2pm–10pm.
   notes:
     - vi: Con làm bài ra vở rồi giơ lên camera hoặc chụp gửi vào nhóm lớp; thầy cô chữa từng bước trên bảng chung.
       en: Your child works in a notebook and holds it up to the camera or sends a photo to the class group; the teacher corrects it step by step on a shared board.
@@ -65,4 +68,4 @@ fees:
     en: If your child stops mid-course, we refund the lessons not yet taught.
   neverCharged:
     vi: Buổi kiểm tra trình độ, tài liệu và tin nhắn sau buổi học.
-    en: The level check, materials and the after-lesson messages.
+    en: The placement test, materials and the after-lesson messages.

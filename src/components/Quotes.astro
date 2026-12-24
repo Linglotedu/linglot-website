@@ -1,6 +1,6 @@
 ---
 /**
- * "Phụ huynh nói gì" (D-056): a few words from parents and students, copied as they wrote them,
+ * "Cảm nhận của phụ huynh" (D-056): a few words from parents and students, copied as they wrote them,
  * with the child's first name and result and a link to the post. One compact block, under the
  * results on the home page and on /thanh-tich. The English site keeps the Vietnamese words and adds
  * a short English line; a quote with no English line is left out there. Renders nothing when no
@@ -27,7 +27,7 @@ const quotes = published(await getCollection('quotes'))
   <section class="section quotes" aria-labelledby="quotes-title">
     <div class="container">
       <div class="section-head">
-        <h2 id="quotes-title">{vi ? 'Phụ huynh nói gì' : 'What parents say'}</h2>
+        <h2 id="quotes-title">{vi ? 'Cảm nhận của phụ huynh' : 'What parents say'}</h2>
       </div>
       <ul class="quote-list">
         {quotes.map((q) => (

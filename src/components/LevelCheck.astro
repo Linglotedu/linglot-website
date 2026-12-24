@@ -1,7 +1,7 @@
 ---
 /**
- * The offer (spec §8.1): the free 60-minute level check, online or in person, set, marked and
- * commented on by a Linglot teacher; and the free trial lesson, when the right class has a place (D-053).
+ * The offer (spec §8.1): the free 60-minute placement test, online or in person, set, marked and
+ * commented on by a Linglot teacher, then the class and the free trial lesson (D-053, D-057).
  */
 import Icon from './Icon.astro';
 import type { Lang } from '../i18n/routes';
@@ -16,25 +16,25 @@ const { lang, as: H = 'h2' } = Astro.props;
 const vi = lang === 'vi';
 ---
 <div class="level">
-  <H class="title">{vi ? 'Kiểm tra trình độ' : 'Level check'}</H>
+  <H class="title">{vi ? 'Kiểm tra trình độ' : 'Placement test'}</H>
   <ul class="points">
     <li>
       <Icon name="video" />
       <p>{vi
         ? 'Miễn phí, 60 phút, online hoặc trực tiếp. Thầy cô ra đề, chấm và nhận xét.'
-        : 'Free, 60 minutes, online or in person. A teacher sets and marks it.'}</p>
+        : 'Free, 60 minutes, online or in person. A Linglot teacher sets it, marks it and gives feedback.'}</p>
     </li>
     <li>
       <Icon name="message-circle" />
       <p>{vi
-        ? 'Sau đó, Linglot báo trình độ của con, lớp nên học và các giờ còn chỗ.'
-        : 'Then we tell you your child’s level, which class to join and which times still have places.'}</p>
+        ? 'Linglot báo cho bố mẹ trình độ của con, lớp phù hợp và giờ học.'
+        : 'We then tell you your child’s level, class and lesson times.'}</p>
     </li>
     <li>
       <Icon name="users" />
       <p>{vi
-        ? 'Nếu lớp còn chỗ, con học thử một buổi miễn phí.'
-        : 'If there is a place, your child can try one lesson for free.'}</p>
+        ? 'Con được học thử một buổi miễn phí.'
+        : 'Your child can try one lesson free of charge.'}</p>
     </li>
   </ul>
 </div>

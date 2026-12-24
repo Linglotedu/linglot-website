@@ -4,7 +4,7 @@
  * Company details come from settings; a blank field is left out, never shown as a gap.
  */
 import Base from '../layouts/Base.astro';
-import { CONSENT_VERSION } from '../i18n/ui';
+import { PRIVACY_UPDATED } from '../i18n/ui';
 import { pagePath, type Lang } from '../i18n/routes';
 import { getSettings } from '../lib/settings';
 import { formatPhone, zaloHref } from '../lib/contact';
@@ -17,7 +17,7 @@ const { lang } = Astro.props;
 const vi = lang === 'vi';
 const s = await getSettings();
 const c = s.company;
-const [y, m, d] = CONSENT_VERSION.split('-');
+const [y, m, d] = PRIVACY_UPDATED.split('-');
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const updated = vi ? `${d}/${m}/${y}` : `${+d} ${months[+m - 1]} ${y}`;
 const identity = [
@@ -32,7 +32,7 @@ const identity = [
   title={vi ? 'Chính sách bảo mật' : 'Privacy policy'}
   description={vi
     ? 'Linglot Academy thu thập thông tin gì khi phụ huynh đăng ký kiểm tra trình độ cho con, dùng vào việc gì, lưu ở đâu, giữ bao lâu và phụ huynh có những quyền gì.'
-    : 'What Linglot Academy collects when you book a level check for your child, what it is used for, where it is kept, for how long, and your rights.'}
+    : 'What Linglot Academy collects when you book a placement test for your child, what it is used for, where it is kept, for how long, and your rights.'}
 >
   <article class="section">
     <div class="container prose doc">
@@ -43,7 +43,7 @@ const identity = [
           <p class="intro">Trang này nói rõ Linglot làm gì với thông tin anh/chị gửi qua website: thu thập gì, để làm gì, lưu ở đâu, giữ bao lâu, ai được xem và anh/chị có quyền gì. Chính sách này tuân theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.</p>
 
           <h2>Ai chịu trách nhiệm về dữ liệu</h2>
-          <p>Bên kiểm soát và xử lý dữ liệu là {identity}. Người phụ trách các yêu cầu về dữ liệu cá nhân là cô Hà; khi cô vắng, anh Trí thay.</p>
+          <p>Bên kiểm soát và xử lý dữ liệu là {identity}. Người phụ trách các yêu cầu về dữ liệu cá nhân là cô Hà. Khi cô Hà vắng mặt, anh Trí phụ trách thay.</p>
 
           <h2>Linglot thu thập những gì</h2>
           <p>Khi anh/chị gửi mẫu đăng ký trên website, Linglot nhận:</p>
@@ -52,8 +52,8 @@ const identity = [
             <li>số điện thoại hoặc số Zalo;</li>
             <li>con đang học lớp mấy;</li>
             <li>môn con muốn học và ghi chú, nếu anh/chị điền;</li>
-            <li>trang anh/chị gửi mẫu, ngôn ngữ của trang, việc mẫu được mở trong ứng dụng Facebook hay Zalo, và nguồn của đường link (ví dụ một bài đăng Facebook) nếu anh/chị đến từ một link có gắn nguồn;</li>
-            <li>việc anh/chị đã đồng ý cho Linglot liên hệ, có nhận tin khai giảng hay không, kèm thời điểm đồng ý và phiên bản nội dung đồng ý.</li>
+            <li>trang gửi mẫu và ngôn ngữ của trang, mẫu có được mở trong ứng dụng Facebook hoặc Zalo hay không, và nguồn truy cập (ví dụ một bài đăng Facebook) nếu đường link có gắn nguồn;</li>
+            <li>xác nhận đồng ý để Linglot liên hệ, lựa chọn nhận tin khai giảng, thời điểm đồng ý và phiên bản nội dung đồng ý.</li>
           </ul>
           <p>Linglot không hỏi tên, trường hay ngày sinh của con trên website. Ngoài ra, website đếm lượt xem trang và lượt bấm các nút liên hệ, không dùng cookie và không gắn với tên hay số điện thoại của ai.</p>
 
@@ -62,10 +62,11 @@ const identity = [
             <li>Để nhắn Zalo hoặc gọi điện hẹn giờ kiểm tra trình độ và xếp lớp cho con, theo đúng yêu cầu anh/chị gửi.</li>
             <li>Để gửi lịch khai giảng và tin tức của Linglot qua Zalo, chỉ khi anh/chị đã đánh dấu ô nhận tin.</li>
           </ul>
-          <p>Cơ sở để xử lý là sự đồng ý của anh/chị, thể hiện bằng ô đánh dấu trên mẫu đăng ký. Linglot không bán, không cho thuê và không dùng thông tin này để quảng cáo.</p>
+          <p>Cơ sở để xử lý là sự đồng ý của anh/chị, thể hiện bằng ô đánh dấu trên mẫu đăng ký. Linglot không bán, không cho thuê thông tin này và không dùng để chạy quảng cáo.</p>
 
           <h2>Thông tin được lưu ở đâu</h2>
-          <p>Thông tin từ mẫu đăng ký được lưu trên hệ thống của Cloudflare, có máy chủ đặt ngoài Việt Nam. Nhân viên Linglot nhận thông báo đăng ký mới qua email của Google, và bản sao lưu hằng tuần của danh sách đăng ký được giữ trên Google Drive; Google cũng có máy chủ ở nước ngoài. Email thông báo được xóa theo cùng thời hạn 12 tháng; mỗi bản sao lưu chỉ giữ trong 4 tuần, nên một đăng ký đã xóa cũng hết hẳn khỏi bản sao lưu trong vòng 4 tuần. Sau đó, Linglot trao đổi với anh/chị qua Zalo, điện thoại hoặc Facebook Messenger, và lớp học online dùng Zoom hoặc Google Meet. Trong các dịch vụ này, Facebook Messenger, Zoom và Google Meet có máy chủ ở nước ngoài.</p>
+          <p>Thông tin từ mẫu đăng ký được lưu trên hệ thống của Cloudflare, có máy chủ đặt ngoài Việt Nam. Nhân viên Linglot nhận thông báo đăng ký mới qua email của Google, và bản sao lưu hằng tuần của danh sách đăng ký được giữ trên Google Drive; Google cũng có máy chủ ở nước ngoài. Email thông báo được xóa sau 12 tháng. Mỗi bản sao lưu chỉ giữ trong 4 tuần, nên thông tin đã xóa sẽ không còn trong bản sao lưu sau tối đa 4 tuần.</p>
+          <p>Linglot trao đổi với anh/chị qua Zalo, điện thoại hoặc Facebook Messenger; lớp học online dùng Zoom hoặc Google Meet. Trong các dịch vụ này, Facebook Messenger, Zoom và Google Meet có máy chủ ở nước ngoài.</p>
 
           <h2>Giữ thông tin bao lâu</h2>
           <p>Nếu sau buổi kiểm tra trình độ, con không theo học, Linglot xóa thông tin đăng ký sau 12 tháng. Nếu con theo học, thông tin được giữ trong thời gian con học tại Linglot. Anh/chị có thể yêu cầu xóa sớm hơn bất cứ lúc nào.</p>
@@ -73,16 +74,19 @@ const identity = [
           <h2>Ai được xem</h2>
           <p>Chỉ nhân viên Linglot phụ trách xếp lớp và tuyển sinh được xem thông tin đăng ký.</p>
 
+          <h2>Thành tích và cảm nhận đăng trên website</h2>
+          <p>Website đăng họ tên, trường, kết quả thi và thời gian thi của học sinh, cùng cảm nhận của phụ huynh, khi học sinh và gia đình đồng ý. Muốn sửa hoặc gỡ, anh/chị nhắn Zalo cho Linglot.</p>
+
           <h2>Quyền của anh/chị</h2>
           <p>Anh/chị có quyền:</p>
           <ul>
             <li>xem Linglot đang giữ thông tin gì về mình;</li>
             <li>yêu cầu sửa thông tin sai;</li>
             <li>yêu cầu xóa thông tin;</li>
-            <li>rút lại sự đồng ý, kể cả chỉ ngừng nhận tin khai giảng;</li>
+            <li>rút lại sự đồng ý, hoặc chỉ ngừng nhận tin khai giảng;</li>
             <li>phản đối việc Linglot dùng thông tin của mình.</li>
           </ul>
-          <p>Muốn dùng các quyền này, anh/chị nhắn Zalo cho Linglot (<a href={zaloHref(s.zalo)}>{formatPhone(s.zalo)}</a>){s.email && <> hoặc gửi email tới <a href={`mailto:${s.email}`}>{s.email}</a></>}. Muốn ngừng nhận liên hệ, chỉ cần nhắn "HỦY". Linglot trả lời trong 2 ngày làm việc.</p>
+          <p>Để thực hiện các quyền này, anh/chị nhắn Zalo cho Linglot (<a href={zaloHref(s.zalo)}>{formatPhone(s.zalo)}</a>){s.email && <> hoặc gửi email tới <a href={`mailto:${s.email}`}>{s.email}</a></>}. Muốn ngừng nhận liên hệ, chỉ cần nhắn "HỦY". Linglot trả lời trong 2 ngày làm việc.</p>
 
           <h2>Nếu có sự cố</h2>
           <p>Nếu thông tin bị lộ hoặc bị truy cập trái phép, Linglot báo cho cơ quan có thẩm quyền trong 72 giờ theo quy định, và báo cho các gia đình bị ảnh hưởng.</p>
@@ -95,7 +99,7 @@ const identity = [
           <p class="intro">This page explains what Linglot does with the details you send through this website: what we collect, why, where it is kept, for how long, who can see it and what your rights are. It follows Vietnam’s Personal Data Protection Law No. 91/2025/QH15 and Decree 356/2025/NĐ-CP.</p>
 
           <h2>Who is responsible for your data</h2>
-          <p>The data controller is {identity}. Requests about personal data are handled by Ms Hà, with Mr Trí as backup.</p>
+          <p>The data controller is {identity}. Requests about personal data are handled by Ms Hà, or by Mr Trí in her absence.</p>
 
           <h2>What we collect</h2>
           <p>When you send the form on this website, we receive:</p>
@@ -103,7 +107,7 @@ const identity = [
             <li>your name;</li>
             <li>your phone or Zalo number;</li>
             <li>your child’s grade;</li>
-            <li>the subjects and note, if you fill them in;</li>
+            <li>any subjects you choose and any note you add;</li>
             <li>the page you sent the form from, its language, whether it was opened inside the Facebook or Zalo app, and the source of the link (a Facebook post, for example) if you came from a tagged link;</li>
             <li>a record of your consent to be contacted and whether you chose to receive course news, with the time and the version of the consent wording.</li>
           </ul>
@@ -111,19 +115,23 @@ const identity = [
 
           <h2>What we use it for</h2>
           <ul>
-            <li>To message you on Zalo or call you to arrange your child’s level check and class placement, as you asked.</li>
+            <li>To message you on Zalo or call you to arrange your child’s placement test and class, as you asked.</li>
             <li>To send you start dates and news on Zalo, only if you ticked the box for it.</li>
           </ul>
-          <p>The legal basis is your consent, given with the tick box on the form. We do not sell or rent your details, and we do not use them for advertising.</p>
+          <p>The legal basis is your consent, given with the tick boxes on the form. We do not sell or rent your details, and we do not use them for advertising.</p>
 
           <h2>Where it is kept</h2>
-          <p>Form details are stored with Cloudflare, whose servers are outside Vietnam. Staff are alerted to new requests by Google email, and a weekly backup of the list is kept on Google Drive; Google also has servers abroad. Alert emails are deleted on the same 12-month schedule; only the last 4 weekly backups are kept, so a deleted request is gone from the backups within 4 weeks. After that we talk with you on Zalo, by phone or on Facebook Messenger, and online classes use Zoom or Google Meet. Of these, Facebook Messenger, Zoom and Google Meet have servers outside Vietnam.</p>
+          <p>Form details are stored with Cloudflare, whose servers are outside Vietnam. Staff are alerted to new requests by email through Google, and a weekly backup of the list is kept on Google Drive; Google also has servers abroad. Alert emails are deleted after 12 months. Only the last 4 weekly backups are kept, so a deleted request is gone from the backups within 4 weeks.</p>
+          <p>We also contact you on Zalo, by phone or on Facebook Messenger, and online classes use Zoom or Google Meet. Of these, Facebook Messenger, Zoom and Google Meet have servers outside Vietnam.</p>
 
           <h2>How long we keep it</h2>
-          <p>If your child does not go on to study with us after the level check, we delete the request after 12 months. If your child does enrol, we keep it while they study with us. You can ask us to delete it sooner at any time.</p>
+          <p>If your child does not go on to study with us after the placement test, we delete the request after 12 months. If your child does enrol, we keep it while they study with us. You can ask us to delete it sooner at any time.</p>
 
           <h2>Who can see it</h2>
-          <p>Only the Linglot staff who handle level checks and enrolment.</p>
+          <p>Only the Linglot staff who handle placement and enrolment.</p>
+
+          <h2>Results and comments on this website</h2>
+          <p>We publish students’ names, schools, exam results and exam dates, and comments from parents, with the consent of the student and family. To correct or remove any of these, message us on Zalo.</p>
 
           <h2>Your rights</h2>
           <p>You can:</p>
@@ -131,7 +139,7 @@ const identity = [
             <li>see what we hold about you;</li>
             <li>have it corrected;</li>
             <li>have it deleted;</li>
-            <li>withdraw your consent, including only stopping course news;</li>
+            <li>withdraw your consent, or just stop receiving course news;</li>
             <li>object to how we use it.</li>
           </ul>
           <p>To do any of these, message us on Zalo (<a href={zaloHref(s.zalo)}>{formatPhone(s.zalo)}</a>){s.email && <> or email <a href={`mailto:${s.email}`}>{s.email}</a></>}. To stop being contacted, just send “HỦY” (“cancel”). We reply within 2 working days.</p>

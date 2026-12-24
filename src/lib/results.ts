@@ -9,6 +9,14 @@ import type { Lang } from '../i18n/routes';
 
 export const PROVINCE = 'Nghệ An';
 
+/**
+ * What a result file may hold in `exam`, in the order the results page lists the groups: Maths
+ * first (critique item 5). English Challenge is the television contest of Báo và Phát thanh,
+ * Truyền hình Nghệ An, so its labels name Nghệ An, never "national" (D-057).
+ */
+export const EXAMS = ['hsg-toan', 'hsg-anh', 'ielts', 'chuyen', 'english-challenge', 'cambridge', 'other'] as const;
+export type Exam = (typeof EXAMS)[number];
+
 type Text = { vi: string; en?: string };
 interface ResultLike {
   exam: string;
@@ -19,6 +27,7 @@ interface ResultLike {
 }
 
 const PRIZE_EN: Record<string, string> = {
+  'quán quân': 'Champion',
   'giải nhất': 'First prize',
   'giải nhì': 'Second prize',
   'giải ba': 'Third prize',
@@ -68,7 +77,7 @@ export function kickerOf(r: ResultLike, lang: Lang): string {
   // No English label: name the exam in English rather than print the Vietnamese label above an
   // English figure (final review FE4-3). Only "other" has no English name, so it keeps the label.
   if (lang === 'en' && !r.label.en?.trim() && r.exam !== 'other') {
-    if (r.exam.startsWith('hsg') && !isProvincial(r)) return r.exam === 'hsg-toan' ? 'Maths HSG' : 'English HSG';
+    if (r.exam.startsWith('hsg') && !isProvincial(r)) return r.exam === 'hsg-toan' ? 'Maths competition' : 'English competition';
     return r.exam === 'cambridge' ? 'Cambridge' : groupTitle(r.exam, isProvincial(r), 'en');
   }
   const label = (lang === 'en' ? r.label.en : undefined) || r.label.vi;
@@ -89,17 +98,21 @@ export function whenOf(r: ResultLike, lang: Lang): string {
   return lang === 'en' ? `${MONTHS_EN[Number(m) - 1]} ${y}` : `${m}/${y}`;
 }
 
-/** The title of a results-page group: "HSG Toán tỉnh Nghệ An", "Nghệ An provincial English HSG", "IELTS". */
+/**
+ * What a group of results is called: "HSG Toán tỉnh Nghệ An", "IELTS". English says "competition":
+ * "HSG" means nothing to a reader without Vietnamese (D-057).
+ */
 export function groupTitle(exam: string, provincial: boolean, lang: Lang): string {
   const vi = lang === 'vi';
   const subject = exam === 'hsg-toan' ? (vi ? 'Toán' : 'Maths') : vi ? 'Tiếng Anh' : 'English';
   if (exam.startsWith('hsg')) {
-    if (provincial) return vi ? `HSG ${subject} tỉnh ${PROVINCE}` : `${PROVINCE} provincial ${subject} HSG`;
-    return vi ? `Các giải HSG ${subject} khác` : `Other ${subject} HSG results`;
+    if (provincial) return vi ? `HSG ${subject} tỉnh ${PROVINCE}` : `${PROVINCE} provincial ${subject} competition`;
+    return vi ? `Các giải HSG ${subject} khác` : `Other ${subject} competitions`;
   }
   const names: Record<string, [string, string]> = {
     ielts: ['IELTS', 'IELTS'],
-    chuyen: ['Thi vào lớp 10 chuyên', 'Selective high-school entry'],
+    chuyen: ['Thi vào lớp 10 chuyên', 'Specialised high school entrance'],
+    'english-challenge': ['English Challenge', 'English Challenge'],
     cambridge: ['Chứng chỉ Cambridge', 'Cambridge certificates'],
     other: ['Kết quả khác', 'Other results'],
   };
@@ -113,12 +126,53 @@ export function groupTitle(exam: string, provincial: boolean, lang: Lang): strin
 export function prizeNoun(exam: string, lang: Lang, n: number): string {
   const vi = lang === 'vi';
   const subject = exam === 'hsg-toan' ? (vi ? 'Toán' : 'Maths') : vi ? 'Tiếng Anh' : 'English';
-  return vi ? `giải HSG ${subject} tỉnh ${PROVINCE}` : `${PROVINCE} provincial ${subject} HSG ${n === 1 ? 'prize' : 'prizes'}`;
+  return vi ? `giải HSG ${subject} tỉnh ${PROVINCE}` : `${PROVINCE} provincial ${subject} ${n === 1 ? 'prize' : 'prizes'}`;
 }
 
 /** The one IELTS overall band every result in a group shares ("8.0"), or undefined. */
 export function soleBand(g: { exam: string; bands: Array<[string, number]>; items: unknown[] }): string | undefined {
   return g.exam === 'ielts' && g.bands.length === 1 && g.bands[0][1] === g.items.length ? g.bands[0][0] : undefined;
+}
+
+interface GroupLike {
+  exam: string;
+  provincial: boolean;
+  items: unknown[];
+  prizes: Array<[string, number]>;
+  bands: Array<[string, number]>;
+}
+
+/**
+ * The words after a group's count, the same on its heading and on its tile at the top of the
+ * results page: "giải HSG Toán tỉnh Nghệ An", "học sinh đạt IELTS 8.0", "chứng chỉ Cambridge",
+ * "quán quân English Challenge".
+ */
+export function groupNoun(g: GroupLike, lang: Lang): string {
+  const vi = lang === 'vi';
+  const n = g.items.length;
+  const count = (word: string) => (n === 1 ? word : `${word}s`);
+  if (g.provincial) return prizeNoun(g.exam, lang, n);
+  const band = soleBand(g);
+  if (band) return vi ? `học sinh đạt IELTS ${band}` : `${count('student')} with IELTS ${band}`;
+  const subject = g.exam === 'hsg-toan' ? (vi ? 'Toán' : 'Maths') : vi ? 'Tiếng Anh' : 'English';
+  switch (g.exam) {
+    case 'hsg-toan':
+    case 'hsg-anh':
+      return vi ? `giải HSG ${subject} khác` : `other ${subject} ${count('prize')}`;
+    case 'ielts':
+      return vi ? 'kết quả IELTS' : `IELTS ${count('result')}`;
+    case 'cambridge':
+      return vi ? 'chứng chỉ Cambridge' : `Cambridge ${count('certificate')}`;
+    case 'chuyen':
+      return vi ? 'kết quả thi vào lớp 10 chuyên' : `specialised high school ${count('result')}`;
+    case 'english-challenge': {
+      const champions = g.prizes.length === 1 && g.prizes[0][1] === n && g.prizes[0][0].toLowerCase() === 'quán quân';
+      if (champions) return vi ? 'quán quân English Challenge' : `English Challenge ${count('champion')}`;
+      return vi ? 'giải English Challenge' : `English Challenge ${count('prize')}`;
+    }
+    default:
+      return vi ? 'kết quả khác' : `other ${count('result')}`;
+  }
 }
 
 /** Keeps "Nghệ An" and "Khuyến khích" on one line. */
@@ -130,10 +184,11 @@ export function bindNames(text: string): string {
 export function examShort(exam: string, lang: Lang): string {
   const vi = lang === 'vi';
   const names: Record<string, [string, string]> = {
-    'hsg-toan': ['HSG Toán', 'Maths HSG'],
-    'hsg-anh': ['HSG Tiếng Anh', 'English HSG'],
+    'hsg-toan': ['HSG Toán', 'Maths'],
+    'hsg-anh': ['HSG Tiếng Anh', 'English'],
     ielts: ['IELTS', 'IELTS'],
-    chuyen: ['Thi chuyên', 'Selective'],
+    chuyen: ['Thi chuyên', 'Specialised school'],
+    'english-challenge': ['English Challenge', 'English Challenge'],
     cambridge: ['Cambridge', 'Cambridge'],
     other: ['Khác', 'Other'],
   };
@@ -156,9 +211,7 @@ export function prizeBreakdown(prizes: Array<[string, number]>, lang: Lang): str
 
 /**
  * The results a teacher's profile lists (D-040): only those whose `teacher` field is that teacher's
- * file name, and none for a teacher who also teaches at a public school (SPEC2-3). The class code is
- * not enough: it does not say who taught the student, so a code in a teacher's classes could credit
- * them with another teacher's students.
+ * file name, and none for a teacher who also teaches at a public school (SPEC2-3).
  */
 export function resultsOfTeacher<R extends { data: { teacher?: string } }>(results: R[], teacher: { id: string; data: { publicSchool?: boolean } }): R[] {
   if (teacher.data.publicSchool) return [];

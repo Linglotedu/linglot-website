@@ -1,0 +1,50 @@
+---
+/**
+ * The four programmes with one line each, linked: beside the teachers' introduction and on the
+ * timetable page. Names come from the programme files. It took the place of the lists of running
+ * class codes (D-057).
+ */
+import { getCollection } from 'astro:content';
+import { published } from '../content/query';
+import { pagePath, type Lang, type PageId } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  /** A heading level when the list stands under a section heading; plain names otherwise. */
+  as?: 'h3' | 'p';
+}
+
+const { lang, as: H = 'p' } = Astro.props;
+const lines: Partial<Record<PageId, Record<Lang, string>>> = {
+  english: { vi: 'Lớp 6–12, trình độ A2 đến C1', en: 'Grades 6–12, levels A2 to C1' },
+  'english-exams': { vi: 'Thi vào lớp 10 chuyên Anh, thi học sinh giỏi cấp tỉnh', en: 'Grade 10 entrance and provincial competitions' },
+  ielts: { vi: 'Học sinh THCS, THPT', en: 'Lower and upper secondary students' },
+  maths: { vi: 'Lớp 6–12, mỗi khối có lớp nền và lớp chuyên', en: 'Grades 6–12, foundation and advanced classes in every grade' },
+};
+const items = published(await getCollection('programmes'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((p) => ({
+    href: pagePath(p.data.pageId, lang),
+    subject: p.data.subject,
+    h: (lang === 'en' ? p.data.title.en : undefined) || p.data.title.vi,
+    p: lines[p.data.pageId]?.[lang],
+  }));
+---
+<ul class="progs">
+  {items.map((x) => (
+    <li class={x.subject}>
+      <H class="name"><a href={x.href}>{x.h}</a></H>
+      {x.p && <p class="line">{x.p}</p>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .progs { list-style: none; margin: 0; padding: 0; }
+  li { padding-block: var(--space-4); border-bottom: 1px solid var(--line); }
+  li:first-child { padding-top: 0; }
+  li:last-child { padding-bottom: 0; border-bottom: 0; }
+  .name { font-size: var(--step-1); font-weight: var(--w-bold); line-height: 1.35; }
+  .maths a { color: var(--teal); }
+  .line { margin-top: var(--space-1); color: var(--ink-soft); }
+</style>

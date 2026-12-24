@@ -24,8 +24,8 @@ interface StatLike {
 export interface Totals {
   hsgToan: { year: string; count: number };
   hsgAnh: { year: string; count: number };
-  /** Students at `band` overall in `year`, and the highest Reading among them. */
-  ielts: { year: string; count: number; band: string; topReading?: string };
+  /** Students at `band` overall in `year`, the highest Reading among them and how many have it. */
+  ielts: { year: string; count: number; band: string; topReading?: string; topReadingCount?: number };
 }
 
 const yearOf = (date: string) => date.slice(0, 4);
@@ -48,6 +48,7 @@ export function computeTotals(results: ResultLike[], stats: StatLike[]): Totals 
   const band = stats.find((s) => s.key === 'ielts')?.value ?? '8.0';
   const ielts = results.filter((r) => r.exam === 'ielts' && yearOf(r.date) === ieltsYear && r.overall === band);
   const reading = ielts.map((r) => r.scores?.R).filter((x): x is number => typeof x === 'number');
+  const top = Math.max(...reading);
 
   return {
     hsgToan: { year: toanYear, count: provincial('hsg-toan', toanYear) },
@@ -56,7 +57,7 @@ export function computeTotals(results: ResultLike[], stats: StatLike[]): Totals 
       year: ieltsYear,
       count: ielts.length,
       band,
-      ...(reading.length ? { topReading: Math.max(...reading).toFixed(1) } : {}),
+      ...(reading.length ? { topReading: top.toFixed(1), topReadingCount: reading.filter((x) => x === top).length } : {}),
     },
   };
 }

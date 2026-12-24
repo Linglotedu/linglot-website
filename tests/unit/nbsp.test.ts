@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bindCompounds, bindHeadings, NBSP, WJ } from '../../src/lib/nbsp';
+import { bindCompounds, bindHeadings, bindNumbers, NBSP, WJ } from '../../src/lib/nbsp';
 
 describe('binding Vietnamese words in headings (critique item 17)', () => {
   it('joins the syllables of listed words with a no-break space', () => {
@@ -39,7 +39,7 @@ describe('binding Vietnamese words in headings (critique item 17)', () => {
 
   it('keeps "mỗi lớp" and a class number together, so the /toan H1 breaks after the comma', () => {
     expect(bindCompounds('Toán lớp 6–12, mỗi lớp 3–5 học sinh')).toBe(
-      `Toán lớp${NBSP}6${WJ}–${WJ}12, mỗi${NBSP}lớp${NBSP}3${WJ}–${WJ}5 học${NBSP}sinh`,
+      `Toán lớp${NBSP}6${WJ}–${WJ}12, mỗi${NBSP}lớp${NBSP}3${WJ}–${WJ}5${NBSP}học${NBSP}sinh`,
     );
     expect(bindCompounds('Lớp 10 chuyên')).toBe(`Lớp${NBSP}10 chuyên`);
     expect(bindCompounds('các lớp mới')).toBe('các lớp mới');
@@ -48,6 +48,25 @@ describe('binding Vietnamese words in headings (critique item 17)', () => {
   it('keeps a number range on one line', () => {
     expect(bindCompounds('Toán lớp 6–12')).toBe(`Toán lớp${NBSP}6${WJ}–${WJ}12`);
     expect(bindCompounds(bindCompounds('lớp 6–12'))).toBe(`lớp${NBSP}6${WJ}–${WJ}12`);
+  });
+
+  it('keeps ranges on one line in the text of the whole body, never in tags, attributes, scripts or the head', () => {
+    const html =
+      '<head><title>Lớp 6–12</title></head><body><p title="3–5">Lớp 10–25 bạn, <b>14h–22h</b>, 8am–10pm</p>' +
+      '<script>"6–12"</script><textarea>6–12</textarea><p>2026 – nay</p></body>';
+    const out =
+      `<head><title>Lớp 6–12</title></head><body><p title="3–5">Lớp 10${WJ}–${WJ}25${NBSP}bạn, <b>14h${WJ}–${WJ}22h</b>, 8am${WJ}–${WJ}10pm</p>` +
+      '<script>"6–12"</script><textarea>6–12</textarea><p>2026 – nay</p></body>';
+    expect(bindNumbers(html)).toBe(out);
+    expect(bindNumbers(out)).toBe(out);
+    expect(bindNumbers('no body 6–12')).toBe('no body 6–12');
+  });
+
+  it('keeps a count with its noun, and leaves years and scores alone', () => {
+    const html = '<body><p>2026 · 4 third prizes · 2 honourable mentions</p><p>Miễn phí · 60 phút, 3 học sinh đạt IELTS 8.0 năm 2026</p></body>';
+    const out = `<body><p>2026 · 4${NBSP}third prizes · 2${NBSP}honourable mentions</p><p>Miễn phí · 60${NBSP}phút, 3${NBSP}học${NBSP}sinh đạt IELTS 8.0 năm 2026</p></body>`;
+    expect(bindNumbers(html)).toBe(out);
+    expect(bindNumbers(out)).toBe(out);
   });
 
   it('joins words broken over source lines too', () => {

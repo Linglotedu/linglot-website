@@ -50,6 +50,15 @@ describe('previewResults (home and programme walls)', () => {
     expect(toan).toEqual(['Giải Nhì', 'Giải Nhì', 'Giải Nhì', 'Giải Ba']);
   });
 
+  it('takes one of each kind before a second Maths prize: Maths, IELTS, English HSG, the contest, Cambridge (D-057)', () => {
+    const more = [
+      ...all,
+      e('champion', { exam: 'english-challenge', date: '2026-08-13', prize: 'Quán quân' }),
+      e('cambridge-c1', { exam: 'cambridge', date: '2026-09-12' }),
+    ];
+    expect(previewResults(more).map((x) => x.id)).toEqual(['hsg-toan-a', 'ielts-r9', 'hsg-anh-nhi-1', 'champion', 'cambridge-c1', 'hsg-toan-c']);
+  });
+
   it('keeps going with what is left when one exam runs out', () => {
     expect(previewResults(all, 10)).toHaveLength(10);
     expect(previewResults([], 6)).toEqual([]);

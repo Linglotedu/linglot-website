@@ -1,64 +1,41 @@
 ---
 /**
- * The one English page on the English site: it covers English by level, selective-school and
- * HSG preparation, and IELTS, which have three separate pages in Vietnamese.
+ * The one English page on the English site: it covers General English, specialised-school and
+ * competition preparation, and IELTS, which have three separate pages in Vietnamese.
  */
 import { getEntry } from 'astro:content';
 import ProgrammeView from '../../views/ProgrammeView.astro';
+import Tracks from '../../components/Tracks.astro';
 
 const exams = await getEntry('programmes', 'thi-chuyen-hsg-anh');
 const ielts = await getEntry('programmes', 'ielts');
 const tracks = [
-  {
-    tag: 'A2–C1',
-    h: 'English by level',
-    p: 'Listening, speaking, reading, writing, grammar and vocabulary, from A2 to C1.',
-  },
-  ...(exams && !exams.data.draft ? [{ tag: 'Selective entry and HSG', h: 'Selective-school and HSG English', p: exams.data.bodyEn ?? '' }] : []),
-  ...(ielts && !ielts.data.draft ? [{ tag: 'IELTS', h: 'IELTS', p: ielts.data.bodyEn ?? '' }] : []),
+  { tag: 'Levels A2 to C1', h: 'General English', p: 'Listening, speaking, reading, writing, grammar and vocabulary, in classes set by level.' },
+  ...(exams && !exams.data.draft
+    ? [{ tag: 'Specialised high schools', h: exams.data.title.en ?? exams.data.title.vi, p: exams.data.bodyEn ?? '' }]
+    : []),
+  ...(ielts && !ielts.data.draft ? [{ tag: 'IELTS', h: ielts.data.title.en ?? ielts.data.title.vi, p: ielts.data.bodyEn ?? '' }] : []),
 ];
 ---
 <ProgrammeView
   lang="en"
   pageId="english"
   programme="tieng-anh-cambridge"
-  title="English by level, exams and IELTS"
-  description="English for grades 6–12 by level, A2 to C1, plus selective-school, HSG and IELTS prep. Online or in Vinh. Free level check."
+  title="English for grades 6–12, A2 to C1"
+  description="English classes for grades 6–12, A2 to C1, with IELTS, specialised high school entrance and competition preparation. Online or in Vinh, Vietnam."
   eyebrow="Programme"
-  exams={['cambridge', 'hsg-anh', 'chuyen', 'ielts']}
-  hero="ladder"
+  placement="By level, based on the placement test."
+  exams={['ielts', 'hsg-anh', 'chuyen', 'english-challenge', 'cambridge']}
+  preview={6}
+  hero="levels"
 >
-  <Fragment slot="h1">English by level, A2 to C1</Fragment>
+  <Fragment slot="h1">English for grades 6–12, A2 to C1</Fragment>
   <Fragment slot="who">
-    <p>Students in grades 6–12 with gaps to fill, and strong students aiming for B2 or C1.</p>
+    <p>Students who need firmer foundations, and strong students aiming for B2, C1 or a Cambridge certificate.</p>
   </Fragment>
   <Fragment slot="lesson">
-    <p>The teacher asks each student to speak and corrects work in class.</p>
-    <p>Homework is set after every lesson.</p>
+    <p>Teachers get students speaking and correct their work during the lesson.</p>
+    <p>Homework is set at the end of each lesson.</p>
   </Fragment>
-  <section class="section tracks-wrap" slot="extra">
-    <div class="container">
-      <h2>Programmes</h2>
-      <ul class="tracks">
-        {tracks.map((x) => (
-          <li>
-            <p class="tag">{x.tag}</p>
-            <h3>{x.h}</h3>
-            {x.p.trim() && <p>{x.p}</p>}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+  <Tracks slot="extra" title="Courses" subject="english" items={tracks} />
 </ProgrammeView>
-
-<style>
-  .tracks-wrap { padding-top: 0; }
-  .tracks-wrap h2 { font-size: var(--step-2); margin-bottom: var(--space-6); }
-  .tracks { display: grid; gap: var(--space-4); }
-  .tracks li { padding: var(--space-6); border-radius: var(--radius-card); border: 1px solid var(--line); border-top: 4px solid var(--blue); }
-  .tag { font-size: var(--step-n1); font-weight: var(--w-semibold); color: var(--blue); }
-  .tracks h3 { margin-top: var(--space-1); }
-  .tracks li p:last-child { margin-top: var(--space-2); color: var(--ink-soft); }
-  @media (min-width: 64rem) { .tracks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-</style>

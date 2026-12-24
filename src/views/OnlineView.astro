@@ -1,7 +1,8 @@
 ---
 /**
- * The online-learning page (spec §6): the differentiator. How a lesson works, the example parent
- * note, the timetable, what a student needs, missed lessons, and child safety in the online room. Classes run on Zoom or Google Meet and are recorded (D-053).
+ * The online-learning page (spec §6): how studying at Linglot goes, the example parent note, the
+ * timetable, what a student needs, missed lessons, and safety in the online room. Classes run on
+ * Zoom or Google Meet and are recorded (D-053).
  */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
@@ -24,7 +25,7 @@ interface Props {
 const { lang } = Astro.props;
 const vi = lang === 'vi';
 const faq = (await getCollection('faq')).filter((f) => f.data.pages.includes('online'));
-// "Một buổi học cụ thể" (critique item 14): only what the centre has filled in the settings.
+// The timetable lines (critique item 14): only what the centre has filled in the settings.
 const lesson = lessonFacts(await getSettings(), lang);
 
 const needs: Array<{ icon: IconName; text: string }> = vi
@@ -32,29 +33,29 @@ const needs: Array<{ icon: IconName; text: string }> = vi
       { icon: 'video', text: 'Máy tính hoặc máy tính bảng có camera. Điện thoại cũng dùng được.' },
       { icon: 'message-circle', text: 'Tai nghe có mic.' },
       { icon: 'check', text: 'Wifi ổn định.' },
-      { icon: 'send', text: 'Linglot gửi link vào lớp trước buổi học. Lớp Zoom không cần tài khoản.' },
+      { icon: 'send', text: 'Link vào lớp: Linglot gửi trước buổi học. Học qua Zoom không cần tạo tài khoản.' },
     ]
   : [
       { icon: 'video', text: 'A computer or tablet with a camera. A phone also works.' },
       { icon: 'message-circle', text: 'A headset with a microphone.' },
       { icon: 'check', text: 'Steady wifi.' },
-      { icon: 'send', text: 'We send the class link before each lesson. Zoom needs no account.' },
+      { icon: 'send', text: 'The class link, which we send before each lesson. No account is needed for Zoom.' },
     ];
 ---
 <Base
   lang={lang}
   pageId="online"
-  title={vi ? 'Học online qua Zoom hoặc Google Meet' : 'Online classes on Zoom or Google Meet'}
+  title={vi ? 'Học online qua Zoom, Google Meet' : 'Online classes on Zoom or Google Meet'}
   description={vi
-    ? 'Lớp online của Linglot học qua Zoom hoặc Google Meet. Lịch học, cần chuẩn bị gì, nghỉ học và an toàn trong lớp online.'
-    : 'Linglot’s online classes use Zoom or Google Meet. Timetable, what your child needs, missed lessons and safety.'}
+    ? 'Lớp Tiếng Anh và Toán online của Linglot qua Zoom, Google Meet: quy trình học, lịch học, chuẩn bị thiết bị, học bù và an toàn trong lớp.'
+    : 'Linglot’s online English and Maths classes on Zoom or Google Meet: how they work, timetable, equipment, missed lessons and safety.'}
 >
   <PageHero lang={lang} eyebrow={vi ? 'Học online' : 'Online classes'}>
-    <Fragment slot="title">{vi ? 'Lớp online qua Zoom hoặc Google Meet' : 'Classes on Zoom or Google Meet'}</Fragment>
+    <Fragment slot="title">{vi ? 'Học online qua Zoom, Google Meet' : 'Classes on Zoom or Google Meet'}</Fragment>
     <Fragment slot="lead">
       <p>{vi
-        ? 'Con học ở nhà, bật camera, với các bạn cùng trình độ.'
-        : 'Your child learns from home, camera on, with students at the same level.'}</p>
+        ? 'Lớp Tiếng Anh và Toán cho học sinh lớp 6–12. Con học tại nhà với thầy cô và các bạn cùng trình độ.'
+        : 'English and Maths classes for grades 6–12. Your child studies from home with a teacher and students at the same level.'}</p>
     </Fragment>
     <ParentNote slot="aside" lang={lang} />
   </PageHero>
@@ -88,17 +89,17 @@ const needs: Array<{ icon: IconName; text: string }> = vi
         <div>
           <h2 class="h">{vi ? 'Nghỉ học' : 'Missed lessons'}</h2>
           <p>{vi
-            ? 'Bố mẹ nhắn Zalo báo Linglot, trước buổi học nếu có thể. Linglot xếp một buổi kèm riêng để con học bù.'
-            : 'Tell us on Zalo, in advance if you can. We arrange a one-to-one session to catch up.'}</p>
+            ? 'Bố mẹ nhắn Zalo báo Linglot trước buổi học. Linglot xếp buổi kèm riêng để con học bù.'
+            : 'Let us know on Zalo beforehand, and we will arrange a one-to-one lesson so your child can catch up.'}</p>
         </div>
         <Bubble tone="white" tail="br" class="safe">
-          <h2 class="h">{vi ? 'An toàn' : 'Safety'}</h2>
+          <h2 class="h">{vi ? 'An toàn trong lớp' : 'Safety'}</h2>
           <p>{vi
-            ? 'Lớp chỉ có thầy cô, nhân viên Linglot và học sinh của lớp.'
-            : 'Only the teacher, Linglot staff and the class’s own students can join.'}</p>
+            ? 'Phòng học online chỉ dành cho học sinh của lớp, thầy cô và nhân viên Linglot.'
+            : 'Online lessons are open to the class’s students, their teacher and Linglot staff.'}</p>
           <p>{vi
-            ? 'Bố mẹ muốn ngồi dự, nhắn Linglot trước.'
-            : 'Parents can sit in on a lesson if they tell us first.'}</p>
+            ? 'Bố mẹ muốn dự buổi học của con, nhắn Linglot trước.'
+            : 'Parents are also welcome to sit in. Just let us know beforehand.'}</p>
         </Bubble>
       </div>
     </div>

@@ -1,8 +1,8 @@
 /**
  * Identity, contact and the thank-you step in the built site (critique items 1, 2, 4, 7, 19, 21):
  * the desktop Zalo QR encodes the settings' Zalo link, the thank-you pages say who replies from
- * which number and offer the contact card, the in-person city is stated, the level-check note sits
- * only under the level-check button, the reply time is not stamped on every hero, header and
+ * which number and offer the contact card, the in-person city is stated, the placement-test note
+ * sits only under the placement-test button, the reply time is not stamped on every hero, header and
  * footer, and blocks that need facts the centre has not given yet stay hidden.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ const html = (path: string) => readFileSync(fileFor(path), 'utf8');
 const decode = (s: string) =>
   s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'");
 const text = (h: string) =>
-  decode(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  decode(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\u2060/g, '').replace(/\s+/g, ' ');
 const part = (h: string, re: RegExp) => h.match(re)?.[0] ?? '';
 
 const site = loadSettings();
@@ -58,13 +58,13 @@ describe('desktop Zalo QR (item 19)', () => {
 
 describe('thank-you pages (item 4)', () => {
   it('say when, from which number, ask to save it, and offer Zalo, call and the contact card', () => {
-    // The name of the person who replies once the settings give it, else "Linglot" / "we" (item 4).
-    const who = { vi: replierOf(site, 'vi') ?? 'Linglot', en: replierOf(site, 'en') ?? 'we' };
+    // The name of the person who replies once the settings give it, in a sentence of its own (item 4).
+    const who = { vi: replierOf(site, 'vi'), en: replierOf(site, 'en') };
     const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const cap = (x: string) => `${x[0].toUpperCase()}${x.slice(1)}`;
     for (const [p, re] of [
-      [routes.thanks.vi, new RegExp(`${esc(cap(who.vi))} nhắn Zalo từ số (\\d{4} \\d{3} \\d{3}), thường trong 1–2 giờ \\(8h–22h\\)`)],
-      [routes.thanks.en!, new RegExp(`${esc(cap(who.en))} usually messages? you on Zalo within 1–2 hours, 8am–10pm, from (\\d{4} \\d{3} \\d{3})`)],
+      [routes.thanks.vi, new RegExp(`Linglot đã nhận được đăng ký${who.vi ? `\\. ${esc(cap(who.vi))}` : ' và'} sẽ nhắn Zalo cho bố mẹ từ số (\\d{4} \\d{3} \\d{3}), thường trong 1–2 giờ \\(8h–22h\\)`)],
+      [routes.thanks.en!, new RegExp(`We have your request${who.en ? `\\. ${esc(cap(who.en))}` : ' and'} will message you on Zalo from (\\d{4} \\d{3} \\d{3}), usually within 1–2 hours, 8am–10pm`)],
     ] as const) {
       const h = html(p);
       expect(text(h).match(re)?.[1], p).toBe(formatPhone(site.zalo));
@@ -195,7 +195,7 @@ describe('level-check note and reply time (items 7, 21)', () => {
       if (!hero) continue;
       const t = text(hero);
       if (quiet.includes(p)) expect(t, p).not.toMatch(/gửi qua Zalo|sent on Zalo/);
-      else if (/Kiểm tra trình độ miễn phí|Book a free level check/.test(t))
+      else if (/Đăng ký kiểm tra trình độ|Book a placement test/.test(t))
         expect(t, p).toMatch(/Miễn phí · 60 phút|Free · 60 minutes/);
       // The reply time belongs to the contact pages and the form button (item 21).
       if (!contact.includes(p)) expect(t, p).not.toMatch(/1–2 giờ|1–2 hours/);

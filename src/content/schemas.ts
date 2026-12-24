@@ -1,5 +1,6 @@
 import { z } from 'astro/zod';
 import { PAGE_IDS } from '../i18n/routes';
+import { EXAMS } from '../lib/results';
 
 /** A user-visible text: Vietnamese is required, English is optional until translated. */
 export const l10n = z.object({ vi: z.string(), en: z.string().optional() });
@@ -77,15 +78,16 @@ export const settingsSchema = z.object({
   /** Opening hours of the in-person classes (D-044), shown on /lien-he next to the address once filled. */
   offlineHours: z.union([l10nLoose, z.literal('')]).default(''),
   /**
-   * How a lesson runs (critique item 14), for "Một buổi học cụ thể" on /hoc-online: shown only
-   * once filled. Numbers only in the first three; `notes` holds lines the centre confirms in its
-   * own words (how Maths working is checked, a monthly test…).
+   * How a lesson runs (critique item 14): each field is shown only once filled. Length, lessons per
+   * week and `hours` appear wherever a page states the timetable (D-057); `notes` holds lines the
+   * centre confirms in its own words (recordings, a monthly test…), shown on /hoc-online.
    */
   lesson: z
     .object({
       minutes: z.string().regex(/^(\d{2,3})?$/, 'Chỉ số phút, ví dụ 90').default(''),
       breakMinutes: z.string().regex(/^(\d{1,2})?$/, 'Chỉ số phút, ví dụ 5').default(''),
       perWeek: z.string().regex(/^(\d([-–]\d)?)?$/, 'Ví dụ 2 hoặc 2–3').default(''),
+      hours: l10nLoose.optional(),
       notes: z.array(l10nLoose).default([]),
     })
     .default({ minutes: '', breakMinutes: '', perWeek: '', notes: [] }),
@@ -114,7 +116,6 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
     goal: l10nLoose.optional(),
     groupSize: z.string().optional(),
     sessions: z.string().optional(),
-    classCodes: z.array(z.string()).default([]),
     order: z.number(),
     pageId,
     draft: z.boolean().default(false),
@@ -125,7 +126,6 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
     role: l10nLoose.default({ vi: '' }),
     /** A fixed choice in the CMS, so the Maths page and the card colour always recognise it (FE3-5). */
     subjects: z.array(z.enum(['Tiếng Anh', 'Toán'])).default([]),
-    classes: z.array(z.string()).default([]),
     credentials: z.array(z.object({ text: l10n, year: z.number().optional() })).default([]),
     yearsTeaching: z.number().optional(),
     voice: l10nLoose.default({ vi: '' }),
@@ -142,14 +142,13 @@ export const makeSchemas = (image: z.ZodTypeAny = z.string()) => ({
   result: z.object({
     student: z.string(),
     school: z.string().optional(),
-    exam: z.enum(['ielts', 'hsg-anh', 'hsg-toan', 'chuyen', 'cambridge', 'other']),
+    exam: z.enum(EXAMS),
     label: l10n,
     scores: z.object({ L: z.number(), R: z.number(), W: z.number(), S: z.number() }).optional(),
     /** "8.0", "7.5": always with its decimal, so it counts in the band total (final review FE2-7). */
     overall: z.string().regex(/^\d\.[05]$/, 'Viết như 7.5 hoặc 8.0').optional(),
     prize: z.string().optional(),
     date,
-    classCode: z.string().optional(),
     teacher: z.string().optional(),
     /** Where the student started, e.g. "B1 (9/2025)" or "IELTS 6.5"; shown only when filled (spec §8.4). */
     start: l10nLoose.optional(),

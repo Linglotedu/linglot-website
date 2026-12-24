@@ -1,5 +1,6 @@
 ---
 import ProgrammeView from '../views/ProgrammeView.astro';
+import Tracks from '../components/Tracks.astro';
 import { pagePath } from '../i18n/routes';
 ---
 <ProgrammeView
@@ -7,33 +8,38 @@ import { pagePath } from '../i18n/routes';
   pageId="english"
   programme="tieng-anh-cambridge"
   title="Tiếng Anh theo trình độ, A2 đến C1"
-  description="Tiếng Anh lớp 6–12 theo trình độ, từ A2 đến C1. Học online qua Zoom, Google Meet hoặc trực tiếp tại Vinh. Kiểm tra trình độ miễn phí."
+  description="Tiếng Anh lớp 6–12 theo trình độ Cambridge, từ A2 đến C1. Học online qua Zoom, Google Meet hoặc trực tiếp tại Vinh. Kiểm tra trình độ miễn phí."
   eyebrow="Chương trình"
-  exams={['cambridge', 'hsg-anh', 'chuyen', 'ielts']}
-  hero="ladder"
+  placement="Theo trình độ, dựa trên kết quả kiểm tra của con."
+  exams={['ielts', 'hsg-anh', 'chuyen', 'english-challenge', 'cambridge']}
+  preview={6}
+  hero="levels"
 >
   <Fragment slot="h1">Tiếng Anh theo trình độ, A2 đến C1</Fragment>
   <Fragment slot="who">
-    <p>Học sinh lớp 6–12 học nghe, nói, đọc, viết, ngữ pháp và từ vựng.</p>
-    <p>Cho học sinh cần lấp chỗ hổng và học sinh khá muốn lên B2, C1.</p>
+    <p>Học sinh cần củng cố nền tảng; học sinh khá muốn đạt trình độ B2, C1 hoặc thi chứng chỉ Cambridge.</p>
   </Fragment>
   <Fragment slot="lesson">
-    <p>Thầy cô gọi con phát biểu và chữa bài trong giờ.</p>
-    <p>Cuối buổi, thầy cô giao bài về nhà.</p>
+    <p>Con phát biểu, làm bài và được thầy cô chữa ngay trong giờ.</p>
+    <p>Cuối buổi, thầy cô giao bài tập về nhà.</p>
   </Fragment>
-  <section class="section goals" slot="extra">
-    <div class="container">
-      <h2>Luyện thi</h2>
-      <ul class="next">
-        <li><a href={pagePath('english-exams', 'vi')}>Thi chuyên Anh, thi HSG Tiếng Anh</a></li>
-        <li><a href={pagePath('ielts', 'vi')}>Luyện thi IELTS</a></li>
-      </ul>
-    </div>
-  </section>
+  <Tracks
+    slot="extra"
+    title="Luyện thi"
+    subject="english"
+    items={[
+      {
+        tag: 'Lớp 10 chuyên, học sinh giỏi',
+        h: 'Luyện thi chuyên Anh và HSG Tiếng Anh',
+        p: 'Luyện đề thi vào lớp 10 chuyên Anh và đề thi học sinh giỏi cấp tỉnh.',
+        href: pagePath('english-exams', 'vi'),
+      },
+      {
+        tag: 'IELTS',
+        h: 'Luyện thi IELTS',
+        p: 'Luyện bốn kỹ năng theo dạng bài của đề thi IELTS.',
+        href: pagePath('ielts', 'vi'),
+      },
+    ]}
+  />
 </ProgrammeView>
-
-<style>
-  .goals { padding-top: 0; }
-  .goals h2 { font-size: var(--step-2); }
-  .next { margin-top: var(--space-4); display: grid; gap: var(--space-2); font-weight: 600; }
-</style>
