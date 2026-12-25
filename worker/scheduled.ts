@@ -1,14 +1,17 @@
 /**
  * The daily cron (00:00 UTC = 07:00 Vietnam time):
  *  - leads not enrolled are deleted 365 days after they came in (spec §11.3, privacy page);
- *  - beacon events are deleted after 400 days, hashed-IP rate rows after a day;
- *  - a digest email lists leads still "new" after 12 hours. No email when there are none;
+ *  - beacon events are deleted after 400 days, the day's counters (hashed addresses among them) when
+ *    the day is over;
+ *  - a digest email lists leads still "new" after 12 hours, or the newest of all when some of
+ *    yesterday's alerts were paused (D-061). No email when there are none;
  *  - in enrolment season, an email when no real (not suspect) lead has come in for 48 hours
  *    (spec §14, D-042), so a broken form or a dead link in a Facebook post is noticed within two days;
  *  - every Monday, a heartbeat with the week's counts (D-041), sent even when they are zero, so
  *    the staff notice when alert emails stop arriving.
  */
 import { SITE_ORIGIN } from '../src/i18n/routes';
+import { today } from './counters';
 import type { Env } from './env';
 import { digest, sendMail, vnTime, weekly, type DigestRow } from './mail';
 
@@ -22,8 +25,9 @@ const DAY = 86_400_000;
  */
 export async function runDaily(env: Env, now = Date.now()): Promise<void> {
   const steps: [string, () => Promise<void>][] = [
-    ['retention', () => retention(env, now)],
+    // Before the clean-up, which deletes the counters that say whether alerts were paused yesterday.
     ['digest', () => digestStep(env, now)],
+    ['retention', () => retention(env, now)],
     ['quiet alert', () => quietAlert(env, now)],
     ['weekly heartbeat', () => heartbeat(env, now)],
   ];
@@ -40,27 +44,40 @@ export async function runDaily(env: Env, now = Date.now()): Promise<void> {
 }
 
 async function retention(env: Env, now: number): Promise<void> {
-  const [leads, events, rate] = await env.DB.batch([
+  const [leads, events, counters] = await env.DB.batch([
     env.DB.prepare(`DELETE FROM leads WHERE status != 'enrolled' AND created_at < ?`).bind(now - 365 * DAY),
     env.DB.prepare('DELETE FROM events WHERE created_at < ?').bind(now - 400 * DAY),
-    env.DB.prepare('DELETE FROM rate WHERE created_at < ?').bind(now - DAY),
+    env.DB.prepare('DELETE FROM counters WHERE day < ?').bind(today(now)),
+    // Not written since D-061 (migrations/0002_counters.sql). Remove this line one release before the
+    // table: without the table the whole batch fails, and nothing would be deleted.
+    env.DB.prepare('DELETE FROM rate'),
   ]);
-  console.log(`retention: deleted ${leads.meta.changes} leads, ${events.meta.changes} events, ${rate.meta.changes} rate rows`);
+  console.log(`retention: deleted ${leads.meta.changes} leads, ${events.meta.changes} events, ${counters.meta.changes} counters`);
 }
 
 async function digestStep(env: Env, now: number): Promise<void> {
+  const paused = await env.DB.prepare(`SELECT 1 FROM counters WHERE day = ? AND key IN ('paused:alerts', 'paused:alerts:suspect')`)
+    .bind(today(now) - 1)
+    .first();
+  const before = paused ? now : now - 12 * 3600_000;
+  const waiting = await env.DB.prepare(
+    `SELECT COUNT(*) AS total, COALESCE(SUM(suspect), 0) AS suspect FROM leads WHERE status = 'new' AND created_at < ?`,
+  )
+    .bind(before)
+    .first<{ total: number; suspect: number }>();
+  if (!waiting?.total) return;
+  // Suspect ones last, so junk that is marked does not hide a parent, and 100 in all, so a flood does not
+  // make the email too heavy to build. After a pause the newest come first: they had no alert.
   const { results } = await env.DB.prepare(
     `SELECT created_at, parent_name, phone, grade, subjects, suspect FROM leads
-     WHERE status = 'new' AND created_at < ? ORDER BY created_at`,
+     WHERE status = 'new' AND created_at < ? ORDER BY suspect, created_at ${paused ? 'DESC' : 'ASC'} LIMIT 100`,
   )
-    .bind(now - 12 * 3600_000)
+    .bind(before)
     .all<DigestRow>();
-  if (results.length > 0) {
-    try {
-      await sendMail(env, digest(results, SITE_ORIGIN));
-    } catch (e) {
-      console.error('digest email failed:', String(e));
-    }
+  try {
+    await sendMail(env, digest(results, waiting, paused !== null, SITE_ORIGIN));
+  } catch (e) {
+    console.error('digest email failed:', String(e));
   }
 }
 

@@ -32,7 +32,6 @@ test('/admin and /admin/ go to the CMS (D-037)', async ({ request }, info) => {
     const res = await request.get(path, { maxRedirects: 0 });
     expect(res.status(), path).toBe(301);
     expect(res.headers()['location'], path).toBe('/admin/cms/');
-    expect(res.headers()['x-robots-tag'], path).toContain('noindex');
   }
 });
 

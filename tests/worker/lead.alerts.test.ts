@@ -8,7 +8,7 @@ import { fakeMail, leads, noJsForm, ORIGIN, postLead } from './helpers';
 const addr = { ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' };
 
 describe('lead alerts', () => {
-  it('emails the lead to ALERT_TO with a link to /staff/leads', async () => {
+  it('emails the lead to ALERT_TO with a link to the “Mới” tab, where enquiries marked suspect come last (D-061)', async () => {
     const mail = fakeMail();
     await postLead(noJsForm({ website: 'x' }), { env: { ...addr, MAIL: mail as unknown as SendEmail } });
     expect(mail.send).toHaveBeenCalledTimes(1);
@@ -16,9 +16,22 @@ describe('lead alerts', () => {
     expect(m.to).toBe('staff@example.com');
     expect(m.subject).toContain('Nguyễn Thị Lan');
     expect(m.subject).not.toMatch(/[\r\n]/);
-    for (const s of ['Nguyễn Thị Lan', '0961 704 435', 'Lớp 8', 'Tiếng Anh', 'Toán', 'Con cần ôn thi vào lớp 10', 'home', 'https://linglot.vn/staff/leads', 'https://zalo.me/0961704435'])
+    for (const s of ['Nguyễn Thị Lan', '0961 704 435', 'Lớp 8', 'Tiếng Anh', 'Toán', 'Con cần ôn thi vào lớp 10', 'home', 'https://linglot.vn/staff/leads?status=new', 'https://zalo.me/0961704435'])
       expect(m.text).toContain(s);
     expect(m.subject + m.text).toMatch(/nghi spam/i);
+  });
+
+  it('a parent whose connection drops half way is stored and emailed all the same', async () => {
+    const mail = fakeMail();
+    const kept: Promise<unknown>[] = [];
+    const ctx = { waitUntil: (p: Promise<unknown>) => void kept.push(p), passThroughOnException: () => {} } as unknown as ExecutionContext;
+    const request = new Request(`${ORIGIN}/api/lead`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: noJsForm() });
+    void worker.fetch(request as Parameters<typeof worker.fetch>[0], { ...env, ...addr, MAIL: mail as unknown as SendEmail } as Env, ctx);
+    // Nobody waits for the answer: Cloudflare finishes only what it has been asked to by now.
+    await Promise.all([...kept]);
+    await Promise.all(kept);
+    expect(await leads()).toHaveLength(1);
+    expect(mail.send).toHaveBeenCalledTimes(1);
   });
 
   it('sends no email when ALERT_TO is empty', async () => {

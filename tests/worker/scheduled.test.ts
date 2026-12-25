@@ -33,17 +33,65 @@ describe('scheduled()', () => {
     expect(await ids()).toEqual(['old-enrolled', 'recent']);
   });
 
-  it('deletes events older than 400 days and rate rows older than a day', async () => {
+  it('deletes events older than 400 days and the counters of earlier days', async () => {
     const now = Date.now();
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO events (created_at, name) VALUES (?, 'form_start')`).bind(now - 401 * DAY),
       env.DB.prepare(`INSERT INTO events (created_at, name) VALUES (?, 'form_start')`).bind(now - 10 * DAY),
-      env.DB.prepare(`INSERT INTO rate (ip_hash, created_at) VALUES ('a', ?)`).bind(now - 2 * DAY),
-      env.DB.prepare(`INSERT INTO rate (ip_hash, created_at) VALUES ('b', ?)`).bind(now - 60_000),
+      env.DB.prepare(`INSERT INTO counters (day, key, n) VALUES (?, 'ip:yesterday', 3)`).bind(Math.floor(now / DAY) - 1),
+      env.DB.prepare(`INSERT INTO counters (day, key, n) VALUES (?, 'ip:today', 2)`).bind(Math.floor(now / DAY)),
+      env.DB.prepare(`INSERT INTO rate (ip_hash, created_at) VALUES ('a', ?)`).bind(now - 60_000),
     ]);
     await runCron();
     expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM events').first<{ n: number }>())!.n).toBe(1);
-    expect((await env.DB.prepare('SELECT ip_hash FROM rate').all()).results).toEqual([{ ip_hash: 'b' }]);
+    expect((await env.DB.prepare('SELECT key FROM counters').all()).results).toEqual([{ key: 'ip:today' }]);
+    // The table the counters replaced: whatever an older version left there goes at once.
+    expect((await env.DB.prepare('SELECT ip_hash FROM rate').all()).results).toEqual([]);
+  });
+
+  it('a flood of suspect ones does not hide parents in the morning email: they come first, 100 rows at most, with the full count (D-061)', async () => {
+    const t = Date.now() - 20 * 3600_000;
+    const add = (i: number, suspect: number) =>
+      env.DB.prepare(
+        `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, suspect, consent_contact, consent_text_version, updated_at)
+         VALUES (?, ?, ?, ?, 8, 'vi', ?, 1, '2026-12-18', ?)`,
+      ).bind(`${suspect}-${i}`, t + (suspect ? i : 1000 + i), `${suspect ? 'Rác' : 'Phụ huynh'} ${i}.`, `0912345${String(i).padStart(3, '0')}`, suspect, t);
+    await env.DB.batch([...Array.from({ length: 130 }, (_, i) => add(i, 1)), ...Array.from({ length: 20 }, (_, i) => add(200 + i, 0))]);
+    const mail = fakeMail();
+    await runCron({ MAIL: mail as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' });
+    const m = mail.send.mock.calls.map((c) => c[0] as { subject: string; text: string }).find((x) => x.subject.startsWith('Còn '))!;
+    expect(m.subject).toBe('Còn 150 đăng ký chưa liên hệ (đã quá 12 giờ; trong đó 130 nghi spam)');
+    const lines = m.text.split('\n').filter((l) => l.startsWith('- '));
+    expect(lines).toHaveLength(100);
+    expect(lines.slice(0, 20).every((l) => l.includes('Phụ huynh 2'))).toBe(true);
+    expect(lines.slice(20).every((l) => l.includes('[nghi spam]'))).toBe(true);
+    expect(m.text).toContain('… và 50 đăng ký khác.');
+  });
+
+  it('after a day when alerts were paused, the morning email starts with the newest enquiries, which had none (D-061)', async () => {
+    await env.DB.prepare(`INSERT INTO counters (day, key, n) VALUES (?, 'paused:alerts', 1)`).bind(Math.floor(Date.now() / 86_400_000) - 1).run();
+    // 120 in the afternoon, then one in the evening.
+    const t = Date.now() - 15 * 3600_000;
+    await env.DB.batch(
+      Array.from({ length: 120 }, (_, i) =>
+        env.DB.prepare(
+          `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_text_version, updated_at)
+           VALUES (?, ?, 'Buổi chiều', '0912345678', 8, 'vi', 1, '2026-12-18', ?)`,
+        ).bind(`afternoon-${i}`, t + i, t),
+      ),
+    );
+    await addLead('evening', 3 * 3600_000);
+    const mail = fakeMail();
+    await runCron({ MAIL: mail as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' });
+    const m = mail.send.mock.calls.map((c) => c[0] as { subject: string; text: string }).find((x) => x.subject.startsWith('Còn '))!;
+    expect(m.subject).toBe('Còn 121 đăng ký chưa liên hệ');
+    const lines = m.text.split('\n').filter((l) => l.startsWith('- '));
+    expect(lines).toHaveLength(100);
+    expect(lines[0]).toContain('Phụ huynh evening');
+    expect(m.text).toContain('… và 21 đăng ký khác.');
+    expect(m.text).toContain('tạm dừng một số email báo');
+    expect(m.text).toContain('gần nhất lên đầu');
+    expect(m.text).not.toContain('mọi đăng ký');
   });
 
   it('emails a morning digest of new leads older than 12 hours', async () => {
@@ -60,7 +108,10 @@ describe('scheduled()', () => {
     expect(m.text).toContain('Phụ huynh waiting');
     expect(m.text).not.toContain('Phụ huynh fresh');
     expect(m.text).not.toContain('0912 345 678');
-    expect(m.subject).toContain('1');
+    expect(m.subject).toBe('Còn 1 đăng ký chưa liên hệ (đã quá 12 giờ)');
+    expect(m.text).toContain('chọn “Đã liên hệ” và bấm Lưu');
+    // The tab where enquiries marked suspect come last (D-061).
+    expect(m.text).toContain('https://linglot.vn/staff/leads?status=new');
   });
 
   it('sends no digest when nothing is waiting', async () => {

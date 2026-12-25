@@ -6,6 +6,7 @@
  * request: callers run it under ctx.waitUntil and every failure is caught and logged.
  */
 import { t } from '../src/i18n/ui';
+import { today } from './counters';
 import type { Env } from './env';
 import { displayPhone } from './phone';
 import { SUBJECT_KEYS, type Subject } from './thanks';
@@ -81,7 +82,7 @@ export function leadAlert(lead: LeadRecord, origin: string, saved: boolean): Mes
       : '',
     `Lúc: ${vnTime(lead.created_at)} (giờ Việt Nam)`,
     '',
-    `Xem và cập nhật trạng thái: ${origin}/staff/leads`,
+    `Xem và cập nhật trạng thái: ${origin}/staff/leads?status=new`,
   ];
   return {
     subject: oneLine(`${prefix}Đăng ký mới: ${name}, lớp ${lead.grade}, ${phone}`, 160),
@@ -98,24 +99,30 @@ export interface DigestRow {
   suspect: number;
 }
 
-export function digest(rows: DigestRow[], origin: string): Message {
-  const shown = rows.slice(0, 100);
-  const lines = shown.map((r) => {
+/**
+ * The morning email: the rows it lists, how many are waiting in all, and whether some of yesterday's
+ * alerts were paused (then the newest come first, also those younger than 12 hours).
+ */
+export function digest(rows: DigestRow[], waiting: { total: number; suspect: number }, paused: boolean, origin: string): Message {
+  const lines = rows.map((r) => {
     const subj = r.subjects ? subjectNames(r.subjects.split(',').filter((s): s is Subject => s in SUBJECT_KEYS)) : '';
     return [
       `- ${vnTime(r.created_at)} · ${oneLine(r.parent_name, 80)} · ${displayPhone(r.phone)} · lớp ${r.grade}${subj ? ` · ${subj}` : ''}${r.suspect ? ' · [nghi spam]' : ''}`,
       `  Zalo: https://zalo.me/${r.phone}`,
     ].join('\n');
   });
+  const about = [paused ? '' : 'đã quá 12 giờ', waiting.suspect ? `trong đó ${waiting.suspect} nghi spam` : ''].filter(Boolean).join('; ');
   return {
-    subject: `Còn ${rows.length} đăng ký chưa liên hệ (đã quá 12 giờ)`,
+    subject: `Còn ${waiting.total} đăng ký chưa liên hệ${about ? ` (${about})` : ''}`,
     text: [
-      `Các đăng ký dưới đây vẫn ở trạng thái "mới" sau hơn 12 giờ:`,
+      paused
+        ? 'Hôm qua website tạm dừng một số email báo. Dưới đây là các đăng ký còn ở trạng thái “Mới”, xếp đăng ký gần nhất lên đầu, kể cả đăng ký gửi chưa quá 12 giờ:'
+        : 'Các đăng ký dưới đây vẫn ở trạng thái “Mới” sau hơn 12 giờ:',
       '',
       ...lines,
-      ...(rows.length > shown.length ? [`… và ${rows.length - shown.length} đăng ký khác.`] : []),
+      ...(waiting.total > rows.length ? [`… và ${waiting.total - rows.length} đăng ký khác.`] : []),
       '',
-      `Gọi hoặc nhắn Zalo rồi đánh dấu "đã liên hệ" tại: ${origin}/staff/leads`,
+      `Gọi hoặc nhắn Zalo, rồi chọn “Đã liên hệ” và bấm Lưu tại: ${origin}/staff/leads?status=new`,
     ].join('\n'),
   };
 }
@@ -167,14 +174,73 @@ export async function sendTelegram(env: Env, m: Message): Promise<boolean> {
   return true;
 }
 
-/** Sends every configured alert; never throws. True when at least one alert went out. */
-export async function alertLead(env: Env, lead: LeadRecord, origin: string, saved: boolean): Promise<boolean> {
-  const m = leadAlert(lead, origin, saved);
+/*
+ * The four emails that say something is wrong today (D-061), each sent once a day at most (onceADay in
+ * worker/counters.ts). The staff guides quote their subjects.
+ */
+const GUIDE = 'https://github.com/Linglotedu/linglot-website/blob/main/docs/huong-dan/khi-bi-tan-cong.md';
+/** When the limits of a day start again. */
+const morning = (now: number) => `7 giờ sáng ngày ${vnTime((today(now) + 1) * 86_400_000).slice(0, 5)}`;
+
+/**
+ * The day's alerts for suspect enquiries are used up; parents' enquiries still have theirs. It also says
+ * what comes next, because nothing is sent when suspect ones are no longer stored (MAX in worker/lead.ts).
+ */
+export const junkAlertsPaused = (now: number, origin: string): Message => ({
+  subject: 'Nhiều đăng ký nghi spam: website tạm dừng email báo cho loại này',
+  text: [
+    `Hôm nay website nhận nhiều đăng ký nghi spam. Để hộp thư không bị đầy, đăng ký nghi spam sẽ không có email báo riêng cho đến ${morning(now)}. Các đăng ký khác vẫn có email báo.`,
+    '',
+    'Hãy báo anh Trí. Phụ huynh thật đôi khi cũng bị ghi là nghi spam, nên hãy xem qua danh sách này:',
+    `${origin}/staff/leads?suspect=1`,
+    '',
+    'Nếu đăng ký rác vẫn đến nhiều, website sẽ tạm ngừng lưu đăng ký nghi spam và mời người gửi nhắn Zalo hoặc gọi, nên hãy để ý cả tin nhắn Zalo và cuộc gọi.',
+  ].join('\n'),
+});
+
+/** The day's alerts for ordinary enquiries are used up. */
+export const alertsPaused = (now: number, origin: string): Message => ({
+  subject: 'Quá nhiều đăng ký trong ngày: website tạm dừng email báo đăng ký mới',
+  text: [
+    `Hôm nay website nhận quá nhiều đăng ký. Để hộp thư không bị đầy, đăng ký mới sẽ không có email báo riêng cho đến ${morning(now)}.`,
+    '',
+    'Đăng ký vẫn được lưu trong danh sách. Hãy báo anh Trí, và mở danh sách để không bỏ sót phụ huynh:',
+    `${origin}/staff/leads?status=new`,
+  ].join('\n'),
+});
+
+/** The day's room for ordinary enquiries is used up: every parent who sends the form gets it back. */
+export const formClosed = (now: number): Message => ({
+  subject: 'Form đăng ký đã ngừng nhận đến 7 giờ sáng',
+  text: [
+    `Hôm nay website nhận quá nhiều đăng ký nên không nhận thêm cho đến ${morning(now)}. Phụ huynh gửi form sẽ thấy lời nhắn: “Chưa gửi được. Bố mẹ nhắn Zalo hoặc gọi điện cho Linglot.”`,
+    '',
+    'Hãy báo anh Trí ngay, và để ý tin nhắn Zalo, điện thoại của phụ huynh. Cách xử lý, dành cho anh Trí:',
+    GUIDE,
+  ].join('\n'),
+});
+
+/** A good part of the day's free requests is used up (worker/allowance.ts). */
+export const manyRequests = (now: number, count: number): Message => ({
+  subject: 'Website có lượng truy cập bất thường',
+  text: [
+    `Tính từ 7 giờ sáng, máy chủ của website đã nhận khoảng ${count.toLocaleString('vi-VN')} lượt truy cập, bằng một phần tư mức miễn phí của cả ngày. Nếu dùng hết, form đăng ký, danh sách đăng ký và việc đăng nhập trang sửa nội dung sẽ ngừng đến ${morning(now)}. Phụ huynh vẫn xem được website, nhắn Zalo và gọi được.`,
+    '',
+    'Hãy báo anh Trí ngay. Cách xử lý, dành cho anh Trí:',
+    GUIDE,
+  ].join('\n'),
+});
+
+/** Sends a message through every configured channel; never throws. True when at least one took it. */
+export async function notify(env: Env, m: Message, about: string): Promise<boolean> {
   const results = await Promise.allSettled([sendMail(env, m), sendTelegram(env, m)]);
   let sent = false;
   for (const [i, r] of results.entries()) {
     if (r.status === 'fulfilled') sent ||= r.value;
-    else console.error(`lead ${lead.id}: ${i === 0 ? 'email' : 'Telegram'} alert failed:`, String(r.reason));
+    else console.error(`${about}: ${i === 0 ? 'email' : 'Telegram'} alert failed:`, String(r.reason));
   }
   return sent;
 }
+
+export const alertLead = (env: Env, lead: LeadRecord, origin: string, saved: boolean): Promise<boolean> =>
+  notify(env, leadAlert(lead, origin, saved), `lead ${lead.id}`);

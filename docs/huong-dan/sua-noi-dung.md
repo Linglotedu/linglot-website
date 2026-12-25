@@ -19,7 +19,8 @@ trả lời “đồng ý”.
 2. Bấm **Đăng nhập bằng GitHub** rồi đăng nhập tài khoản GitHub của mình. Lần đầu, bấm **Authorize** cho
    “Linglot website editor”. Cửa sổ nhỏ tự đóng.
 
-Tài khoản cần được anh Trí cấp quyền trước.
+Tài khoản cần được anh Trí cấp quyền trước. Nên đăng nhập trên máy của mình; nếu dùng máy của người khác, sửa xong
+thì đăng xuất ở cả hai nơi: ở đây (bấm hình tài khoản → **Đăng xuất**) và ở github.com.
 
 **Tiếng Việt hoặc tiếng Anh:** màn hình sửa nội dung hiện theo ngôn ngữ của trình duyệt. Muốn đổi, bấm hình tài
 khoản ở góc trên bên phải (trên điện thoại: nút **☰** ở góc dưới bên phải) → **Cài đặt** (Settings) → **Ngôn

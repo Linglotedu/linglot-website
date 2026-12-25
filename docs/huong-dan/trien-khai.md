@@ -1,6 +1,6 @@
 # Đưa website linglot.vn lên mạng: các bước còn lại
 
-Cập nhật 19/12/2026. Mỗi bước ghi rõ **ai làm**: **anh Trí** (cần tài khoản hoặc thiết bị của anh),
+Cập nhật 25/12/2026. Mỗi bước ghi rõ **ai làm**: **anh Trí** (cần tài khoản hoặc thiết bị của anh),
 **cô Hà**, hoặc **phiên làm việc trên máy anh Trí** (trợ lý AI chạy trên máy anh, có quyền
 Cloudflare). Các giá trị dưới đây không phải mật khẩu; mật khẩu và mã bí mật không bao giờ ghi vào
 tệp này.
@@ -94,8 +94,8 @@ npx wrangler secret put IP_SALT
 
 Dán chuỗi vừa in ra khi được hỏi. Không lưu chuỗi này ở đâu khác. Làm bước này **trước** bước 3, hoặc
 ngay sau lần triển khai đầu nếu Worker chưa có, và trước khi giới thiệu website. Thiếu `IP_SALT` thì
-website vẫn chạy, nhưng không đếm số lần gửi từ cùng một nơi: không đánh dấu thư rác, và cũng tắt
-giới hạn 20 email báo mỗi nơi gửi, nên một đợt gửi hàng loạt sẽ gửi email báo cho từng lần.
+website vẫn chạy và vẫn giữ các giới hạn chung của mỗi ngày (`khi-bi-tan-cong.md`), nhưng không đếm được số
+đăng ký từ cùng một địa chỉ mạng, nên một nơi gửi hàng loạt có thể dùng hết phần của cả ngày.
 
 Báo đăng ký qua Telegram (không bắt buộc): **trước khi bật**, nhờ trợ lý AI thêm Telegram (máy chủ ở
 nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt và tiếng Anh, vì tin báo chứa tên và số
@@ -128,10 +128,6 @@ nước ngoài) vào trang Chính sách bảo mật, cả bản tiếng Việt v
 Lần triển khai đầu chứa mã, nên chờ anh Trí duyệt: **Review deployments** → `production` → **Approve
 and deploy**. Nếu lần đầu chạy luôn mà **không** hỏi duyệt, bấm **Cancel workflow** ngay, làm lại
 mục 1 (Khóa triển khai cho GitHub), ý 1–4, rồi bấm **Re-run all jobs**.
-
-Bản xem trước của nhánh khác: Actions → **Deploy** → **Run workflow**, chọn nhánh, anh Trí duyệt trong
-`preview`; dòng “Preview URL” hiện trong lần chạy đó. Bản xem trước dùng chung cơ sở dữ liệu thật: form
-gửi ở đó là đăng ký thật, nhớ xóa đăng ký thử.
 
 ## 4. Kiểm tra ngay sau triển khai (phiên làm việc trên máy anh Trí)
 
@@ -169,7 +165,7 @@ Zero Trust → **Access** → **Policies** → `Linglot staff` → thêm email c
 trả lời phụ huynh → **Save**. Người nghỉ việc: xóa email khỏi đây.
 
 **Xóa một loạt đăng ký rác** (khi nhân viên báo có hàng loạt đăng ký “Nghi spam”; trang nhân viên chỉ
-xóa từng đăng ký). Trên máy anh Trí, trong thư mục kho mã, đổi hai mốc giờ (giờ Việt Nam) cho đúng đợt
+xóa từng đăng ký; các bước khác khi bị tấn công ở `khi-bi-tan-cong.md`). Trên máy anh Trí, trong thư mục kho mã, đổi hai mốc giờ (giờ Việt Nam) cho đúng đợt
 rác, đếm trước rồi mới xóa:
 
 ```bash
@@ -223,7 +219,8 @@ một cửa sổ nhỏ qua máy chủ của chính website (`/api/cms-auth`, D-0
    `Linglotedu`** (tổ chức → **People** → **Invite member**). Lời mời này chưa cho cô quyền ghi vào kho.
    Sau khi cô nhận lời mời, anh Trí cấp quyền: kho `linglot-website` → **Settings** → **Collaborators and
    teams** → **Add people** → chọn tài khoản của cô (lúc này đã là thành viên) → vai trò **Write**.
-   Cách khác: mời cô làm **Owner** ngay từ đầu (bước 9 cũng làm vậy).
+   Không cấp vai trò cao hơn: đăng nhập CMS dùng được mọi quyền ghi của tài khoản đó. Trước khi nhận quyền,
+   cô bật xác thực hai bước ở GitHub (**Settings** → **Password and authentication**) và cất mã khôi phục.
 4. **Thử**: mở `https://linglot.vn/admin/cms/` → **Đăng nhập bằng GitHub** → GitHub hỏi cấp quyền cho
    “Linglot website editor” → **Authorize**. Cửa sổ nhỏ tự đóng và CMS hiện danh sách nội dung.
 
@@ -271,7 +268,7 @@ cô Hà hoặc ứng dụng CMS), nên không dựa vào nó. Sau khi bật `UPT
 **Uptime** bằng tay để chắc chắn không lỗi. GitHub tự tắt lịch kiểm tra nếu kho mã 60 ngày không có
 thay đổi nào; khi đó GitHub gửi email báo trước, và chỉ cần bật lại ở tab Actions.
 
-Bật kiểm tra website mỗi 30 phút (sau khi website đã chạy): kho mã → **Settings** → **Secrets and
+Bật kiểm tra website tự động, vài lần mỗi ngày (sau khi website đã chạy): kho mã → **Settings** → **Secrets and
 variables** → **Actions** → tab **Variables** → **New repository variable**: tên `UPTIME_CHECK`, giá
 trị `on`. Khi website không trả lời, issue báo lỗi ở trên được mở và giao cho anh Trí. Ngoài ra, trong mùa tuyển sinh, website
 tự gửi email nếu 2 ngày liền không có đăng ký nào (không tính đăng ký nghi spam). Mỗi sáng thứ Hai,
@@ -282,7 +279,10 @@ không có email đó nghĩa là email báo đăng ký có thể đã ngừng g�
 
 - Cloudflare → **Manage Account** → **Members** → **Invite**: email của cô Hà, vai trò **Super
   Administrator**. Cả hai người bật xác thực hai bước (**My Profile** → **Authentication**).
-- GitHub: tổ chức `Linglotedu` có ít nhất hai **Owner** (anh Trí và cô Hà), cả hai bật 2FA.
+- GitHub: anh Trí là **Owner** duy nhất của tổ chức `Linglotedu`, cô Hà có quyền **Write** ở kho website (bước
+  7), cả hai bật xác thực hai bước. Mỗi người in mã khôi phục của mình (**Settings** → **Password and
+  authentication** → **Recovery codes**) và cất ở chỗ an toàn, để lỡ mất điện thoại vẫn đăng nhập được.
+- Gmail của Linglot: bật xác thực hai bước, in và cất mã khôi phục.
 - Zalo OA (nếu có) và trang Facebook: thêm cô Hà làm quản trị viên.
 
 ## 9b. Bảo mật tên miền (anh Trí, không bắt buộc)

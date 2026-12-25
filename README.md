@@ -107,7 +107,7 @@ run `npm run dev:worker`. Worker secrets (`IP_SALT`, optional Telegram) are set 
 | Launch checks still open | [`docs/launch-checklist.md`](docs/launch-checklist.md) |
 | Decisions (D-001…) | [`docs/decisions.md`](docs/decisions.md) |
 | Brand: logo, colours, type | [`docs/brand.md`](docs/brand.md) |
-| Staff guides (Vietnamese) | [`docs/huong-dan/`](docs/huong-dan/): editing, the lead list, launch |
+| Staff guides (Vietnamese) | [`docs/huong-dan/`](docs/huong-dan/): editing, the lead list, launch, what to do in an attack |
 | Questions for the centre | `D:\Linglot\cau-hoi-cho-trung-tam.md` (+ `.docx`) on Tri's machine, shared with Linglot-Automated, not in the repo (D-052) |
 
 ## Rules that keep it honest

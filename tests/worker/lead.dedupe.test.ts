@@ -27,6 +27,31 @@ describe('POST /api/lead dedupe', () => {
     expect(await leads()).toHaveLength(2);
   });
 
+  it('one number sent over and over costs no more to check than a few forms (D-061)', async () => {
+    const at = Date.now() - 60_000;
+    await env.DB.batch(
+      Array.from({ length: 300 }, (_, i) =>
+        env.DB.prepare(
+          `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_text_version, updated_at)
+           VALUES (?, ?, ?, '0961704435', 8, 'vi', 1, '2026-12-18', ?)`,
+        ).bind(crypto.randomUUID(), at + i, `PH ${i}`, at),
+      ),
+    );
+    let read = 0;
+    const DB = {
+      prepare: (sql: string) => env.DB.prepare(sql),
+      batch: async (statements: D1PreparedStatement[]) => {
+        const results = await env.DB.batch(statements);
+        for (const r of results) read += r.meta.rows_read;
+        return results;
+      },
+    } as unknown as D1Database;
+    // The first is new and kept, the second repeats it.
+    for (let i = 0; i < 2; i++) expect((await postLead(noJsForm(), { env: { DB } })).status).toBe(303);
+    expect(await leads()).toHaveLength(301);
+    expect(read).toBeLessThan(100);
+  });
+
   it('the same phone after 10 minutes is a new lead', async () => {
     await postLead(noJsForm());
     await env.DB.prepare('UPDATE leads SET created_at = created_at - 11 * 60 * 1000').run();

@@ -20,8 +20,8 @@ and self-review allowed; `production-content` with no reviewer.
 - [x] www: a proxied `AAAA www 100::` record and a Redirect Rule `www.linglot.vn/*` → 301
       `https://linglot.vn/${1}` (runbook step 3).
 - [x] Security → WAF → Rate limiting (the one rule the Free plan includes): path starts with `/api/`,
-      60 requests per 10 s per IP, block 10 s. High enough for parents on shared mobile IPs (D-016),
-      low enough that one script cannot use up the free daily Worker and D1 quotas.
+      40 requests per 10 s per IP (60 until 25 Dec 2026), block 10 s. High enough for parents on shared
+      mobile IPs (D-016). The limits for a day are in the Worker (D-061).
 - [x] The Worker secret `IP_SALT` is set (`wrangler secret put IP_SALT`, a long random string).
 - [x] Web Analytics is on for linglot.vn (cookieless).
 

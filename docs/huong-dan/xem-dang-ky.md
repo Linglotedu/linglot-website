@@ -6,7 +6,9 @@ Dành cho nhân viên trả lời phụ huynh. Mỗi khi phụ huynh gửi form 
   nhắn Zalo cho số của phụ huynh. Tiêu đề có thêm **[Nghi spam]** khi form gửi đáng ngờ, hoặc
   **[CHƯA LƯU]** khi hệ thống lỗi: khi đó đăng ký chỉ có trong email, hãy liên hệ phụ huynh ngay;
 - đăng ký được lưu vào **danh sách đăng ký** tại `https://linglot.vn/staff/leads`;
-- **7 giờ sáng mỗi ngày**, một email tổng hợp liệt kê các đăng ký vẫn “Mới” sau 12 giờ;
+- **7 giờ sáng mỗi ngày**, một email tổng hợp liệt kê các đăng ký vẫn “Mới” sau 12 giờ, tối đa 100 đăng
+  ký. Nếu hôm trước website tạm dừng email báo thì email này xếp đăng ký gần nhất lên đầu, kể cả đăng ký
+  gửi chưa quá 12 giờ;
 - **7 giờ sáng thứ Hai**, một email tiêu đề bắt đầu bằng “Tuần qua:”, chỉ có các con số: số đăng ký
   mới trong 7 ngày, số nghi spam, và tổng số đăng ký còn “Mới” (chưa liên hệ), kể cả đăng ký từ các tuần
   trước và đăng ký nghi spam chưa xử lý. Email này đến cả khi mọi số đều là 0.
@@ -43,16 +45,29 @@ lời trước 9 giờ sáng hôm sau.
 5. Chưa liên lạc được: thử lại **ba lần** (cùng ngày, hôm sau, sau 3 ngày) rồi mới chuyển sang “Đã
    đóng”.
 
-Tên người bấm **Lưu** được ghi lại tự động. Nhãn **Nghi spam** chỉ là gợi ý (gửi quá nhanh, hoặc
-nhiều lần từ một nơi): vẫn gọi thử, có khi đó là phụ huynh thật. Mục **Nghi spam** ở đầu danh sách
-gom các đăng ký này lại để xử lý nhanh. Khi một nơi gửi hơn 20 đăng ký trong 10 phút, các đăng ký sau
-vẫn được lưu nhưng không gửi email báo nữa, để hộp thư không bị ngập. Đăng ký gửi từ một trang web khác
-(không phải linglot.vn) cũng mang nhãn này và không gửi email báo. Khi có **hàng loạt** đăng ký rác
-cùng lúc: không cần xóa từng cái, báo anh Trí để xóa một lần (`trien-khai.md`, mục 5).
+Tên người bấm **Lưu** được ghi lại tự động.
+
+**Nhãn Nghi spam** chỉ là gợi ý. Website gắn nhãn này khi form gửi quá nhanh, khi có hơn 10 đăng ký từ cùng một
+địa chỉ mạng trong ngày, khi tên hoặc ghi chú có đường link, hoặc khi form gửi từ một trang web khác (loại này
+không có email báo). Vẫn gọi thử, có khi đó là phụ huynh thật, nhưng **không bấm vào đường link trong tên hay ghi
+chú**. Mục **Nghi spam** ở đầu danh sách gom các đăng ký này lại để xử lý nhanh.
+
+**Email báo chuyện bất thường.** Website gửi một trong bốn email này khi trong ngày có quá nhiều đăng ký hoặc
+lượng truy cập bất thường. Nhận email nào cũng báo anh Trí:
+
+- **“Nhiều đăng ký nghi spam: website tạm dừng email báo cho loại này”**: các đăng ký khác vẫn có email báo.
+  Trong ngày, xem qua mục **Nghi spam**, vì có khi trong đó có phụ huynh thật.
+- **“Quá nhiều đăng ký trong ngày: website tạm dừng email báo đăng ký mới”**: đăng ký vẫn được lưu. Mở mục
+  **Mới** vài lần trong ngày, xem cả các trang sau, để không bỏ sót phụ huynh.
+- **“Form đăng ký đã ngừng nhận đến 7 giờ sáng”** và **“Website có lượng truy cập bất thường”**: báo anh Trí
+  ngay. Phụ huynh vẫn xem được website, nhắn Zalo và gọi được.
+
+Không cần xóa hay đổi trạng thái từng đăng ký rác: cứ để **Mới**, anh Trí xóa cả loạt
+(`khi-bi-tan-cong.md`).
 
 **Tìm một đăng ký theo số điện thoại:** gõ số vào ô **Tìm theo số điện thoại** ở đầu danh sách → **Tìm**.
-Trang hiện mọi đăng ký từ số đó, kể cả đăng ký cũ không còn hiện trong danh sách (danh sách chỉ hiện
-300 đăng ký mới nhất của mỗi mục).
+Trang hiện các đăng ký của số đó, kể cả đăng ký cũ. Danh sách hiện 50 đăng ký mỗi trang; bấm **Xem … đăng ký
+tiếp theo** ở cuối trang để xem tiếp.
 
 ## Đếm mỗi tháng: phụ huynh mới và số con vào học
 

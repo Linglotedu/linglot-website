@@ -1,0 +1,3 @@
+# Answered by Static Assets without running the Worker, so they cost nothing of the day's requests (D-061).
+/admin /admin/cms/ 301
+/admin/ /admin/cms/ 301

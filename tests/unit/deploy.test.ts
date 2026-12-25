@@ -484,10 +484,14 @@ describe('wrangler.jsonc', () => {
     expect(wrangler.preview_urls).toBe(false);
   });
 
-  it('runs the Worker first only on /api, /staff and the two /admin addresses it redirects (D-037)', () => {
-    expect(wrangler.assets.run_worker_first).toEqual(['/api/*', '/staff', '/staff/*', '/admin', '/admin/']);
-    // Never the CMS itself: Sveltia and its config are static files with their own CSP (public/_headers).
-    expect(wrangler.assets.run_worker_first).not.toContain('/admin/*');
+  it('runs the Worker only on /api and /staff: the rate rule guards the one, the sign-in the other (D-061)', () => {
+    // Any other address answered by the Worker would let anyone use up the day's free requests.
+    expect(wrangler.assets.run_worker_first).toEqual(['/api/*', '/staff', '/staff/*']);
+  });
+
+  it('sends /admin and /admin/ to the CMS with a redirect file, not the Worker (D-037, D-061)', () => {
+    const rules = readFileSync('public/_redirects', 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#'));
+    expect(rules).toEqual(['/admin /admin/cms/ 301', '/admin/ /admin/cms/ 301']);
   });
 
   it('keeps request URLs (a staff phone search carries ?q=<phone>) out of Workers Logs (final review SEC5-3)', () => {

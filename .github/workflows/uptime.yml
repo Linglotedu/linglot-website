@@ -1,7 +1,7 @@
 name: Uptime
-# Spec §14: an uptime check on the site and /api/lead. Runs every 30 minutes once the repository
+# Spec §14: an uptime check on the site and /api/lead. Asks to run every 30 minutes once the repository
 # variable UPTIME_CHECK is "on" (docs/huong-dan/trien-khai.md, step 8), so it stays quiet before
-# launch. GitHub's own failure email goes to whoever the run belongs to (for a schedule, whoever last
+# launch; GitHub starts three to five a day (seen in December 2026). GitHub's own failure email goes to whoever the run belongs to (for a schedule, whoever last
 # changed it), so a failure also opens or updates one issue assigned to ALERT_ASSIGNEE (final review
 # DEPLOY-3). GitHub turns schedules off after 60 days without activity in the repository.
 on:

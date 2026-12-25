@@ -49,6 +49,19 @@ export function postLead(
   return call(new Request(`${ORIGIN}/api/lead`, { method: 'POST', headers, body }), opts.env);
 }
 
+/** Today's counters (worker/counters.ts), with the hashed address shown as "ip". */
+export async function counters(): Promise<Record<string, number>> {
+  const { results } = await env.DB.prepare('SELECT key, n FROM counters').all<{ key: string; n: number }>();
+  return Object.fromEntries(results.map((r) => [r.key.replace(/^ip:.*/, 'ip'), r.n]));
+}
+
+/** Makes a counter look as if it already stood at n today; 'ip' is the address the last form came from. */
+export async function setCounter(key: string, n: number) {
+  const day = Math.floor(Date.now() / 86_400_000);
+  if (key === 'ip') await env.DB.prepare("UPDATE counters SET n = ? WHERE key LIKE 'ip:%'").bind(n).run();
+  else await env.DB.prepare('INSERT OR REPLACE INTO counters (day, key, n) VALUES (?, ?, ?)').bind(day, key, n).run();
+}
+
 export async function leads() {
   const { results } = await env.DB.prepare('SELECT * FROM leads ORDER BY created_at').all<Record<string, unknown>>();
   return results;

@@ -1,29 +1,40 @@
 /**
  * POST /api/lead: the form's plain POST (spec §8.2). The rules, in order of importance:
- *  1. Never lose an enquiry. Spam signals only mark a lead `suspect`; nothing is rejected for them.
- *     If D1 fails, the alert carries the lead instead, and the parent only sees an error when both
- *     D1 and every alert channel failed. The one limit is a ceiling no family reaches (FLOOD_LIMIT,
- *     D-059): past it the form comes back filled in, with Zalo and the phone beside it.
- *  2. Never leak data. No raw IP is stored (only SHA-256(ip + IP_SALT), in `rate`, kept a day);
+ *  1. Never lose an enquiry. Spam signals only mark a lead `suspect`. If D1 fails, the alert carries the
+ *     lead instead, and the parent sees an error only when no alert got through or this copy of the
+ *     Worker has sent the day's share. A day has limits far above what one centre gets (ADDRESS_MAX and
+ *     MAX, D-061): past them the form comes back filled in, with Zalo and the phone beside it, and staff
+ *     have had an email that says so.
+ *  2. Never leak data. No raw IP is stored (only SHA-256(ip + IP_SALT), in `counters`, for the day);
  *     logs carry ids and error text, never names or numbers; everything echoed back is escaped.
  *  3. Work without JavaScript. A missing or build-time `ts` is normal for no-JS visitors.
  */
 import { CONSENT_VERSION, NOTE_MAX } from '../src/i18n/ui';
 import { readCapped } from './body';
+import { addOne, counted, onceADay, takeOne, today } from './counters';
 import type { Env } from './env';
-import { alertLead, type LeadRecord } from './mail';
+import { alertLead, alertsPaused, formClosed, junkAlertsPaused, notify, type LeadRecord } from './mail';
 import { normalizePhone } from './phone';
 import { SUBJECTS, renderFormPage, type FieldErrors, type FormValues, type Subject } from './thanks';
 
 export const MAX_LEAD_BODY = 32 * 1024;
 const MIN_FILL_MS = 3000;
-const RATE_WINDOW_MS = 10 * 60_000;
-const RATE_LIMIT = 5;
-/** After this many leads from one address in 10 minutes, further ones are stored without an alert. */
-const ALERT_CAP = 20;
-/** After this many from one address in 10 minutes, further ones are turned away and nothing is written. */
-const FLOOD_LIMIT = 60;
+/** Forms from one address in a day: after the first number they are marked suspect, after the second they come back. */
+const ADDRESS_SUSPECT = 10;
+const ADDRESS_MAX = 100;
+/**
+ * What is stored and emailed in a day, set far above what a very good day could bring. Suspect enquiries
+ * have their own share, so junk uses up neither the room nor the inbox of real ones.
+ */
+const MAX = { stored: 3000, 'stored:suspect': 1000, alerts: 500, 'alerts:suspect': 30 };
+/**
+ * Alerts that this running copy of the Worker has sent today for enquiries the database could not take.
+ * Junk stops at its share of MAX, which leaves the rest to real ones.
+ */
+export const unsaved = { day: 0, sent: 0 };
 const DEDUPE_MS = 10 * 60_000;
+/** A web address, or a link written in HTML or for a forum: advertisers send them, parents hardly ever do. */
+const LINK = /https?:\/\/|www\.|<a\b|\[url/i;
 const IN_APP_UA = /FBAN|FBAV|FB_IAB|FBIOS|Zalo/i;
 
 /** How long a parent waits for the fallback alert when D1 is down (tests shorten it). */
@@ -111,7 +122,7 @@ function samePath(request: Request): string | null {
 }
 
 /**
- * The address the rate signal counts: an IPv4 address as it is, an IPv6 address by its /64, the
+ * The address the forms are counted by: an IPv4 address as it is, an IPv6 address by its /64, the
  * block one subscriber controls; otherwise one phone could rotate addresses and never be counted
  * (final review SEC4-2).
  */
@@ -125,48 +136,55 @@ export function rateKey(ip: string): string {
   return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
-/** Records this post for the IP-rate signal; returns how many came from the same address in the last 10 minutes before it. */
-async function priorFromSameIp(env: Env, request: Request, now: number): Promise<number> {
+/** The counter of the address this form came from; null without an address, or without a salt to hide it. */
+async function addressKey(env: Env, request: Request): Promise<string | null> {
   const ip = request.headers.get('CF-Connecting-IP');
-  if (!ip) return 0;
+  if (!ip) return null;
   if (!env.IP_SALT) {
-    console.error('IP_SALT is not set: the per-IP spam signal is off');
-    return 0;
+    console.error('IP_SALT is not set: forms are not counted by address');
+    return null;
   }
-  const hash = await sha256Hex(rateKey(ip) + env.IP_SALT);
-  const since = now - RATE_WINDOW_MS;
-  const [count] = await env.DB.batch<{ n: number }>([
-    env.DB.prepare('SELECT COUNT(*) AS n FROM rate WHERE ip_hash = ? AND created_at > ?').bind(hash, since),
-    // Past the ceiling nothing is added, so a flood cannot use up the day's database writes.
-    env.DB.prepare(
-      `INSERT INTO rate (ip_hash, created_at)
-       SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM rate WHERE ip_hash = ?1 AND created_at > ?3) < ?4`,
-    ).bind(hash, now, since, FLOOD_LIMIT),
-  ]);
-  return count.results[0]?.n ?? 0;
+  return `ip:${await sha256Hex(rateKey(ip) + env.IP_SALT)}`;
 }
 
 /**
  * Inserts the lead unless the same phone sent the same details (news consent included: a changed
- * consent is a new consent record) in the last 10 minutes.
+ * consent is a new consent record) in the last 10 minutes. It looks at the newest 20 from that phone at
+ * most: one number sent thousands of times would otherwise use up the day's database reads (D-061).
  */
-async function insertLead(env: Env, l: LeadRecord, suspect: boolean): Promise<boolean> {
+function insertLead(env: Env, l: LeadRecord, suspect: boolean): D1PreparedStatement {
   const subjects = l.subjects.join(',');
-  const res = await env.DB.prepare(
+  return env.DB.prepare(
     `INSERT INTO leads (id, created_at, parent_name, phone, grade, subjects, note, lang, page, page_path,
        utm_source, utm_medium, utm_campaign, in_app, suspect, consent_contact, consent_news, consent_text_version, updated_at)
      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, 1, ?16, ?17, ?2
      WHERE NOT EXISTS (
-       SELECT 1 FROM leads WHERE phone = ?4 AND created_at > ?18
-         AND parent_name = ?3 AND grade = ?5 AND subjects = ?6 AND note = ?7 AND consent_news = ?16)`,
+       SELECT 1 FROM (SELECT * FROM leads WHERE phone = ?4 AND created_at > ?18 ORDER BY created_at DESC LIMIT 20)
+       WHERE parent_name = ?3 AND grade = ?5 AND subjects = ?6 AND note = ?7 AND consent_news = ?16)`,
   )
     .bind(
       l.id, l.created_at, l.parent_name, l.phone, l.grade, subjects, l.note, l.lang, l.page, l.page_path,
       l.utm_source, l.utm_medium, l.utm_campaign, l.in_app ? 1 : 0, suspect ? 1 : 0, l.consent_news ? 1 : 0,
       CONSENT_VERSION, l.created_at - DEDUPE_MS,
-    )
-    .run();
-  return res.meta.changes === 1;
+    );
+}
+
+/** One email a day that says why staff get no alerts, or parents their form back. */
+const tellStaff = (env: Env, now: number, about: 'paused:alerts' | 'paused:alerts:suspect' | 'closed', origin: string) => {
+  const message = { 'paused:alerts': alertsPaused, 'paused:alerts:suspect': junkAlertsPaused, closed: formClosed }[about];
+  return onceADay(env, now, about, () => notify(env, message(now, origin), about));
+};
+
+/** The alert of a stored enquiry while the day's share lasts; the staff list and the morning email hold the rest. */
+async function alertStaff(env: Env, now: number, lead: LeadRecord, origin: string): Promise<void> {
+  const share = lead.suspect_reasons.length ? 'alerts:suspect' : 'alerts';
+  // When D1 cannot count it, the alert goes out all the same.
+  if (await takeOne(env, now, share, MAX[share]).catch(() => true)) {
+    await alertLead(env, lead, origin, true);
+    return;
+  }
+  console.warn(`lead ${lead.id}: stored without an alert`);
+  await tellStaff(env, now, `paused:${share}`, origin);
 }
 
 export async function handleLead(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -197,6 +215,7 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
     (!!from && from !== 'null' && from !== new URL(request.url).origin) ||
     request.headers.get('Sec-Fetch-Site') === 'cross-site';
   if (foreign) reasons.push('gửi từ một trang web khác');
+  if (LINK.test(`${name} ${note}`)) reasons.push('có đường link trong tên hoặc ghi chú (đừng bấm vào)');
 
   const lead: LeadRecord = {
     id: crypto.randomUUID(),
@@ -221,34 +240,46 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
   const done = new Response(null, { status: 303, headers: { Location: thanksPath(v.lang) } });
 
   try {
-    const prior = await priorFromSameIp(env, request, now);
-    if (prior >= FLOOD_LIMIT) {
-      console.warn(`lead turned away: ${prior} forms from the same address in 10 minutes`);
-      const res = html(renderFormPage(v, {}, 'error.tooMany'), 429);
-      res.headers.set('Retry-After', String(RATE_WINDOW_MS / 1000));
-      return res;
+    const address = await addressKey(env, request);
+    const n = await counted(env, now, [...(address ? [address] : []), 'stored', 'stored:suspect']);
+    const fromAddress = address ? n(address) : 0;
+    if (fromAddress >= ADDRESS_SUSPECT) reasons.push(`hơn ${ADDRESS_SUSPECT} đăng ký từ cùng một địa chỉ mạng trong ngày`);
+    const suspect = reasons.length > 0;
+    const stored = suspect ? 'stored:suspect' : 'stored';
+    if (fromAddress >= ADDRESS_MAX || n(stored) >= MAX[stored]) {
+      console.warn(`lead turned away: today ${fromAddress} from this address, ${n(stored)} counted as ${stored}`);
+      ctx.waitUntil(tellStaff(env, now, suspect ? 'paused:alerts:suspect' : 'closed', origin));
+      return html(renderFormPage(v, {}, 'error.tooMany'), 429);
     }
-    if (prior >= RATE_LIMIT) reasons.push('hơn 5 đăng ký từ cùng một địa chỉ mạng trong 10 phút');
-    const inserted = await insertLead(env, lead, reasons.length > 0);
-    // A flood from one address is still stored (never rejected), but stops filling the inbox.
-    if (inserted && prior < ALERT_CAP && !foreign) ctx.waitUntil(alertLead(env, lead, origin, true));
-    else if (inserted && foreign) console.warn(`lead ${lead.id}: alert skipped, sent from another website`);
-    else if (inserted) console.warn(`lead ${lead.id}: alert skipped, ${prior} leads from the same address in 10 minutes`);
+    const [inserted] = await env.DB.batch([
+      insertLead(env, lead, suspect),
+      ...(address ? [addOne(env, now, address)] : []),
+      addOne(env, now, stored),
+    ]);
+    if (inserted.meta.changes) {
+      if (foreign) console.warn(`lead ${lead.id}: stored without an alert`);
+      else ctx.waitUntil(alertStaff(env, now, lead, origin));
+    }
     return done;
   } catch (e) {
     console.error(`lead ${lead.id}: could not store in D1:`, String(e));
     // The alert is now the only copy, so wait for it before answering, but never longer than
     // timing.alertWaitMs: a slow mail service must not leave the parent on a spinning page. On a
-    // timeout the alert keeps running and the parent gets the thank-you.
-    const alert = alertLead(env, lead, origin, false);
-    ctx.waitUntil(alert);
-    let timer = 0 as unknown as ReturnType<typeof setTimeout>;
-    const outcome = await Promise.race([
-      alert,
-      new Promise<'timeout'>((r) => (timer = setTimeout(() => r('timeout'), timing.alertWaitMs))),
-    ]);
-    clearTimeout(timer);
-    if (outcome !== false) return done;
+    // timeout the alert keeps running and the parent gets the thank-you. The database cannot count
+    // these alerts, so this copy of the Worker counts its own.
+    if (unsaved.day !== today(now)) Object.assign(unsaved, { day: today(now), sent: 0 });
+    if (unsaved.sent < MAX[reasons.length ? 'alerts:suspect' : 'alerts']) {
+      unsaved.sent += 1;
+      const alert = alertLead(env, lead, origin, false);
+      ctx.waitUntil(alert);
+      let timer = 0 as unknown as ReturnType<typeof setTimeout>;
+      const outcome = await Promise.race([
+        alert,
+        new Promise<'timeout'>((r) => (timer = setTimeout(() => r('timeout'), timing.alertWaitMs))),
+      ]);
+      clearTimeout(timer);
+      if (outcome !== false) return done;
+    }
     console.error(`lead ${lead.id}: no alert could be sent either; asking the parent to retry`);
     return html(renderFormPage(v, {}, 'error.server'), 503);
   }

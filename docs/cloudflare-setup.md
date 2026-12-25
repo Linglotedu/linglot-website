@@ -11,7 +11,11 @@ here.
 | DNSSEC | pending in Cloudflare (DS `2371 13 2 DDBDB1AC8DD506A538EF403A46D74B0ED24990402616300C65BFA46649A703BB`); P.A sells DNSSEC as a paid add-on ("Gia hạn") | optional: if Tri renews P.A's DNSSEC service, enter that DS there; until then DNSSEC stays off and nothing breaks |
 | AI crawler policies | Search **Allow**, Training **Disallow**, Agents **Block**, the four personal agents **Block**; Bot Preference Sync **on** | set 25 Dec 2026 (D-059); read "Crawlers" below before changing Training |
 | Custom rule | `Refuse AI crawlers and scrapers`, action Block | active since 25 Dec 2026; its text is under "Crawlers" |
-| Rate limiting rule | `API flood guard`: paths starting `/api/`, more than 60 requests in 10 s from one address → blocked for 10 s | active since 19 Dec 2026; the Free plan has one such rule |
+| Custom rule | `Form only from browsers on our own pages`, action Block | active since 25 Dec 2026; its text is under "Floods and attacks" |
+| Custom rules for an emergency | `Under attack 1: form from Vietnam only` (Block) and `Under attack 2: check every visitor` (Managed Challenge) | **Disabled**, to be switched on during an attack (`docs/huong-dan/khi-bi-tan-cong.md`). The Free plan has five custom rules; these are the third and the fourth |
+| Rate limiting rule | `API flood guard`: paths starting `/api/`, more than 40 requests in 10 s from one address → blocked for 10 s | active since 19 Dec 2026, at 60 until 25 Dec 2026; the Free plan has one such rule |
+| Emails about attacks | notification `HTTP DDoS Attack Alert`, to the account's own address | on since 25 Dec 2026; the Free plan offers none about usage, but Cloudflare writes by itself when the database's daily limit is reached |
+| Certificate Transparency Monitoring | on, to the account's own address | on since 25 Dec 2026: an email when someone obtains a certificate for the domain elsewhere. Cloudflare leaves its own renewals out |
 | Worker addresses | `linglot.vn` only; the Worker's two `workers.dev` switches (Workers → linglot-website → Domains) are both **off** | off since 25 Dec 2026, and `wrangler.jsonc` keeps them off at every deploy; none of the rules, limits and sign-ins on this page cover a `workers.dev` address (D-061) |
 | Minimum TLS version | 1.2, for the whole zone (`app.linglot.vn` too) | set 25 Dec 2026; no browser of the last ten years needs less |
 | Bot Fight Mode, AI Labyrinth | off | keep off: the first cannot leave `app.linglot.vn` out, the second adds pages of machine-written text to the site |
@@ -32,6 +36,41 @@ here.
 - Deploys use the token `linglot-website-deploy` (Edit Cloudflare Workers + D1 Edit), stored by Tri as
   the GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - Web Analytics is on for linglot.vn (cookieless).
+
+## Floods and attacks (D-061)
+
+The limits for a day are in the Worker (`worker/lead.ts`, `worker/event.ts`). These rules stand in front of
+it, in Security → Security rules. They run in this order, before the rate limit, and a request that is
+refused does not count towards the Worker's 100,000 requests a day.
+
+`Form only from browsers on our own pages` refuses a POST to `/api/` whose user agent is not a browser's, and a
+request that another website's page makes in the background. It lets through old browsers, which send no
+`Sec-Fetch` headers, and a visitor coming back from GitHub's sign-in:
+
+```
+(http.host eq "linglot.vn" and starts_with(http.request.uri.path, "/api/") and ((http.request.method eq "POST" and not http.user_agent contains "Mozilla/" and not http.user_agent contains "Opera/" and not http.user_agent contains "UCWEB") or (any(http.request.headers["sec-fetch-site"][*] eq "cross-site") and not any(http.request.headers["sec-fetch-dest"][*] eq "document"))))
+```
+
+`Under attack 1: form from Vietnam only`:
+
+```
+(http.host eq "linglot.vn" and starts_with(http.request.uri.path, "/api/") and ip.src.country ne "VN")
+```
+
+`Under attack 2: check every visitor`:
+
+```
+(http.host eq "linglot.vn" and not cf.client.bot)
+```
+
+All of them leave `app.linglot.vn` alone. The rate limit cannot name a host on the Free plan, so it counts
+`/api/` there too, which the pages of `app.linglot.vn` do not use. To check after a change (403, 400 and 303):
+
+```bash
+curl -s -o /dev/null -w "script %{http_code}\n" -d "" https://linglot.vn/api/lead
+curl -s -o /dev/null -w "browser %{http_code}\n" -A Mozilla/5.0 -d "" https://linglot.vn/api/lead
+curl -s -o /dev/null -w "opened %{http_code}\n" https://linglot.vn/api/lead
+```
 
 ## Crawlers (D-059)
 

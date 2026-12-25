@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
-import { call, ORIGIN } from './helpers';
+import { call, counters, ORIGIN, setCounter } from './helpers';
 
 const beacon = (body: string, headers: Record<string, string> = {}) =>
   call(new Request(`${ORIGIN}/api/event`, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8', ...headers }, body }));
@@ -41,6 +41,16 @@ describe('POST /api/event', () => {
     expect((await beacon('{not json')).status).toBe(400);
     expect((await call(new Request(`${ORIGIN}/api/event`))).status).toBe(405);
     expect(await events()).toHaveLength(0);
+  });
+
+  it('keeps at most 2,000 clicks a day; past that it writes nothing and answers as usual (D-061)', async () => {
+    await setCounter('clicks', 1999);
+    const click = JSON.stringify({ name: 'cta_click', cta: 'zalo', loc: 'hero', page: '/', lang: 'vi' });
+    expect((await beacon(click)).status).toBe(204);
+    expect(await events()).toHaveLength(1);
+    expect((await beacon(click)).status).toBe(204);
+    expect(await events()).toHaveLength(1);
+    expect(await counters()).toEqual({ clicks: 2000 });
   });
 
   it('rejects events posted from another site', async () => {

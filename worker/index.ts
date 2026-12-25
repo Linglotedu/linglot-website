@@ -1,11 +1,12 @@
 /**
- * The linglot-website Worker. Static Assets serve dist/ directly; only /api/*, /staff, /staff/*, and
- * /admin and /admin/ (a redirect to the CMS) run this code first (wrangler.jsonc run_worker_first),
- * and everything else that reaches it goes to
- * ASSETS. Every response it returns carries the security headers and no cookie, except the CMS
- * GitHub sign-in (/api/cms-auth/*, D-055), which sets its own short-lived state cookie and, on its
- * handshake page, its own nonce CSP. Static files get the same headers from public/_headers.
+ * The linglot-website Worker. Static Assets serve dist/ directly, missing pages included; only /api/*,
+ * /staff and /staff/* run this code (wrangler.jsonc run_worker_first), so nothing else uses up the free
+ * plan's requests for the day (D-061). Every response it returns carries the security headers and no
+ * cookie, except the CMS GitHub sign-in (/api/cms-auth/*, D-055), which sets its own short-lived state
+ * cookie and, on its handshake page, its own nonce CSP. Static files get the same headers from
+ * public/_headers.
  */
+import { countRequest } from './allowance';
 import type { Env } from './env';
 import { handleCmsAuth } from './cms-auth';
 import { handleEvent } from './event';
@@ -47,7 +48,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const m = request.method;
 
   if (pathname === '/api/lead') {
-    if (m === 'POST') return handleLead(request, env, ctx);
+    if (m === 'POST') {
+      // A phone can lose its signal half way, and Cloudflare may then stop work that nobody waits for:
+      // the enquiry is stored and emailed all the same.
+      const answer = handleLead(request, env, ctx);
+      ctx.waitUntil(answer.catch(() => {}));
+      return answer;
+    }
     // A refresh or a shared link of the form's target: send the parent to the form, in English
     // when they came from an English page (or ?lang=en).
     if (m === 'GET' || m === 'HEAD') {
@@ -63,8 +70,6 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // GitHub sign-in for the CMS (D-055).
   if (pathname.startsWith('/api/cms-auth/')) return handleCmsAuth(request, env);
   if (pathname.startsWith('/api/')) return text('Not found', 404);
-  // The CMS lives at /admin/cms/; a typed or remembered /admin used to end on the 404 page (D-037).
-  if (pathname === '/admin' || pathname === '/admin/') return new Response(null, { status: 301, headers: { Location: '/admin/cms/' } });
   // The staff lead list, behind Cloudflare Access; worker/staff.ts checks the Access token itself.
   if (pathname === '/staff' || pathname.startsWith('/staff/')) return handleStaff(request, env);
   return env.ASSETS.fetch(request);
@@ -73,8 +78,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 export default {
   async fetch(request, env, ctx): Promise<Response> {
     const { pathname } = new URL(request.url);
-    const privatePath =
-      pathname.startsWith('/api/') || pathname === '/staff' || pathname.startsWith('/staff/') || pathname === '/admin' || pathname === '/admin/';
+    const privatePath = pathname.startsWith('/api/') || pathname === '/staff' || pathname.startsWith('/staff/');
+    ctx.waitUntil(countRequest(env));
     let res: Response;
     try {
       res = await route(request, env, ctx);

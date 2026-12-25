@@ -34,8 +34,8 @@ const STATUS_HELP: Record<Status, string> = {
 /** Suggestions for "Anh/chị biết Linglot qua đâu?" (spec §8.5); staff can type anything. */
 const HEARD_SUGGESTIONS = ['Facebook', 'Zalo', 'Google', 'Người quen giới thiệu', 'Học sinh cũ', 'Trường học', 'Khác'];
 
-/** How many leads the page shows; the CSV always has all of them. */
-export const LIST_LIMIT = 300;
+/** How many leads a page of the list shows: Cloudflare's free plan allows it 10 ms, and 100 with long notes took longer (D-061). */
+export const LIST_LIMIT = 50;
 const MAX_UPDATE_BODY = 4 * 1024;
 const HEARD_MAX = 120;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -73,12 +73,16 @@ const viewQuery = (v: View | null) => (v === 'suspect' ? 'suspect=1' : v ? `stat
 const viewLabel = (v: View) => (v === 'suspect' ? 'Nghi spam' : STATUS_LABEL[v]);
 /** A phone search (final review SEC4-1): what staff typed, and the number it reads as, if any. */
 export type Search = { typed: string; phone: string | null };
-/** Where a saved or deleted lead goes back to: the same tab, or the same phone search. */
+/** The page of the list a number asks for; anything that is not a page number is the first page. */
+const pageNumber = (s: string | null) => (s && /^[1-9]\d{0,3}$/.test(s) ? Number(s) : 1);
+/** The address of one page of a tab. */
+const listQuery = (view: View | null, page: number) => [viewQuery(view), page > 1 ? `page=${page}` : ''].filter(Boolean).join('&');
+/** Where a saved or deleted lead goes back to: the same page of the same tab, or the same phone search. */
 function backQuery(form: URLSearchParams): URLSearchParams {
   const phone = normalizePhone(form.get('q') ?? '');
   if (phone) return new URLSearchParams({ q: phone });
   const back = form.get('back');
-  return new URLSearchParams(isView(back) ? viewQuery(back) : '');
+  return new URLSearchParams(listQuery(isView(back) ? back : null, pageNumber(form.get('page'))));
 }
 
 const esc = (s: string) =>
@@ -141,7 +145,8 @@ async function staff(request: Request, env: Env): Promise<Response> {
     const deleted = d && /^[1-9]\d{0,3}$/.test(d) ? Number(d) : 0;
     const q = url.searchParams.get('q')?.trim();
     const search: Search | null = q ? { typed: q.slice(0, 40), phone: normalizePhone(q.slice(0, 40)) } : null;
-    return html(await listPage(env, user.email, search ? null : view, saved && UUID.test(saved) ? saved : null, deleted, search));
+    const page = search ? 1 : pageNumber(url.searchParams.get('page'));
+    return html(await listPage(env, user.email, search ? null : view, page, saved && UUID.test(saved) ? saved : null, deleted, search));
   }
   if (pathname === '/staff/leads.csv') {
     if (!read) return text('Method not allowed', 405, { Allow: 'GET' });
@@ -206,26 +211,32 @@ async function deleteLead(request: Request, env: Env, id: string, email: string)
   return redirect(`/staff/leads?${q}`);
 }
 
-async function listPage(env: Env, email: string, filter: View | null, savedId: string | null, deleted = 0, search: Search | null = null): Promise<string> {
+async function listPage(env: Env, email: string, filter: View | null, page: number, savedId: string | null, deleted: number, search: Search | null): Promise<string> {
   const saved = savedId
     ? await env.DB.prepare('SELECT parent_name, status FROM leads WHERE id = ?').bind(savedId).first<{ parent_name: string; status: Status }>()
     : null;
+  const skip = (page - 1) * LIST_LIMIT;
   const [counts, suspects, rows] = await env.DB.batch<Record<string, unknown>>([
     env.DB.prepare('SELECT status, COUNT(*) AS n FROM leads GROUP BY status'),
     env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE suspect = 1'),
-    // Every lead of one phone, with no 300 cap: the way to reach an older lead (SEC4-1).
+    // The leads of one phone: the quick way to an older one (SEC4-1). On a status tab suspect ones fill
+    // the last pages, so junk that is marked cannot push a parent off the first (D-061).
     search
-      ? env.DB.prepare('SELECT * FROM leads WHERE phone = ? ORDER BY created_at DESC').bind(search.phone ?? '')
+      ? env.DB.prepare('SELECT * FROM leads WHERE phone = ? ORDER BY created_at DESC LIMIT ?').bind(search.phone ?? '', LIST_LIMIT)
       : filter === 'suspect'
-      ? env.DB.prepare('SELECT * FROM leads WHERE suspect = 1 ORDER BY created_at DESC LIMIT ?').bind(LIST_LIMIT)
+      ? env.DB.prepare('SELECT * FROM leads WHERE suspect = 1 ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(LIST_LIMIT, skip)
       : filter
-        ? env.DB.prepare('SELECT * FROM leads WHERE status = ? ORDER BY created_at DESC LIMIT ?').bind(filter, LIST_LIMIT)
-        : env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT ?').bind(LIST_LIMIT),
+        ? env.DB.prepare(
+            'SELECT * FROM (SELECT * FROM leads WHERE status = ? ORDER BY suspect, created_at DESC LIMIT ? OFFSET ?) ORDER BY created_at DESC',
+          ).bind(filter, LIST_LIMIT, skip)
+        : env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(LIST_LIMIT, skip),
   ]);
+  // The last lead of the last page was moved to another tab or deleted.
+  if (page > 1 && !rows.results.length) return listPage(env, email, filter, 1, savedId, deleted, search);
   const n: Partial<Record<View, number>> = {};
   for (const r of counts.results as Array<{ status: Status; n: number }>) n[r.status] = r.n;
   n.suspect = (suspects.results[0] as { n: number } | undefined)?.n ?? 0;
-  return renderList(rows.results as unknown as LeadRow[], n, email, filter, saved, deleted, search);
+  return renderList(rows.results as unknown as LeadRow[], n, email, filter, saved, deleted, search, page);
 }
 
 /** The list page from rows already read (newest first) and the count per status. */
@@ -237,6 +248,7 @@ export function renderList(
   saved: { parent_name: string; status: Status } | null = null,
   deleted = 0,
   search: Search | null = null,
+  page = 1,
 ): string {
   const total = STATUSES.reduce((a, s) => a + (n[s] ?? 0), 0);
   const shown = filter ? (n[filter] ?? 0) : total;
@@ -251,11 +263,21 @@ export function renderList(
 
   const empty = `<p class="empty">${search ? (search.phone ? `Không có đăng ký nào từ số ${esc(displayPhone(search.phone))}.` : `Số điện thoại chưa đúng: “${esc(search.typed)}”. Gõ đủ 10 số, ví dụ 0961 704 435.`) : filter ? `Không có đăng ký nào ở mục “${viewLabel(filter)}”.` : 'Chưa có đăng ký nào từ website.'}</p>`;
   const found = search?.phone && leads.length
-    ? `<p class="note">Tìm số ${esc(displayPhone(search.phone))}: ${leads.length} đăng ký. <a href="/staff/leads">Bỏ tìm</a></p>`
+    ? `<p class="note">Tìm số ${esc(displayPhone(search.phone))}: ${leads.length} đăng ký${leads.length === LIST_LIMIT ? ' gần nhất' : ''}. <a href="/staff/leads">Bỏ tìm</a></p>`
     : '';
-  const more =
-    !search && shown > leads.length
-      ? `<p class="note">Đang hiện ${leads.length} đăng ký mới nhất trên tổng số ${shown}. Tải file CSV để xem đủ.</p>`
+  const before = (page - 1) * LIST_LIMIT;
+  const left = search ? 0 : Math.max(0, shown - before - leads.length);
+  const range =
+    before || left
+      ? `<p class="note">Đang hiện đăng ký ${before + 1}–${before + leads.length} trong tổng số ${shown}${isStatus(filter) ? '. Đăng ký nghi spam được dồn về các trang cuối' : ', mới nhất trước'}.${left ? ' Xem tiếp ở cuối trang.' : ''}</p>`
+      : '';
+  const pageLink = (to: number, label: string) => {
+    const query = listQuery(filter, to);
+    return `<a class="btn" href="/staff/leads${query ? `?${esc(query)}` : ''}">${label}</a>`;
+  };
+  const pages =
+    before || left
+      ? `<p class="pages">${before ? pageLink(page - 1, 'Trang trước') : ''}${left ? pageLink(page + 1, `Xem ${Math.min(left, LIST_LIMIT)} đăng ký tiếp theo`) : ''}</p>`
       : '';
 
   return `<!doctype html>
@@ -292,7 +314,8 @@ li:target{outline:3px solid #034090}
 .badge.suspect{background:#FCEDEC;color:#B3261E}
 h2{font-size:19px;line-height:1.3;margin:6px 0 2px;overflow-wrap:anywhere}
 .phone{font-size:18px;font-weight:700;margin:0 0 8px}
-.contact{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.contact,.pages{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.pages{margin:12px 0}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0 0 10px;font-size:15px}
 dt{color:#4A5570}dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
 .meta{font-size:13px;color:#4A5570;margin:0 0 10px}
@@ -329,18 +352,19 @@ input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2px solid #
 <div class="tools"><a class="btn" href="/staff/leads.csv">Tải CSV (Excel)</a><a class="btn" href="/cdn-cgi/access/logout">Đăng xuất</a></div>
 </header>
 <nav aria-label="Lọc theo trạng thái">${tabs}</nav>
-<form class="find" method="get" action="/staff/leads" role="search"><label>Tìm theo số điện thoại <span class="hint">(cả đăng ký cũ không hiện trong danh sách)</span><input type="text" name="q" inputmode="tel" autocomplete="off" value="${esc(search?.typed ?? '')}"></label><button class="btn" type="submit">Tìm</button></form>
+<form class="find" method="get" action="/staff/leads" role="search"><label>Tìm theo số điện thoại <span class="hint">(tìm trong mọi đăng ký, kể cả các trang sau)</span><input type="text" name="q" inputmode="tel" autocomplete="off" value="${esc(search?.typed ?? '')}"></label><button class="btn" type="submit">Tìm</button></form>
 ${saved ? `<p class="saved" role="status">Đã lưu: ${esc(saved.parent_name)} → ${STATUS_LABEL[saved.status]}</p>` : ''}
 ${deleted ? `<p class="saved" role="status">Đã xóa vĩnh viễn ${deleted} đăng ký (mọi đăng ký từ số điện thoại đó) theo yêu cầu của phụ huynh.</p>` : ''}
-${found}${more}
-${leads.length ? `<ol>${leads.map((l) => leadItem(l, filter, search?.phone ?? null)).join('\n')}</ol>` : empty}
+${found}${range}
+${leads.length ? `<ol>${leads.map((l) => leadItem(l, filter, search?.phone ?? null, page)).join('\n')}</ol>` : empty}
+${pages}
 <datalist id="heard-list">${HEARD_SUGGESTIONS.map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
 </div>
 </body>
 </html>`;
 }
 
-function leadItem(l: LeadRow, filter: View | null, searched: string | null = null): string {
+function leadItem(l: LeadRow, filter: View | null, searched: string | null, page: number): string {
   const phone = displayPhone(l.phone);
   const subjects = subjectNames(l.subjects);
   const utm = [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(' / ');
@@ -359,9 +383,7 @@ function leadItem(l: LeadRow, filter: View | null, searched: string | null = nul
   ).join('');
   const back = searched
     ? `<input type="hidden" name="q" value="${esc(searched)}">`
-    : filter
-      ? `<input type="hidden" name="back" value="${filter}">`
-      : '';
+    : `${filter ? `<input type="hidden" name="back" value="${filter}">` : ''}${page > 1 ? `<input type="hidden" name="page" value="${page}">` : ''}`;
   const done = l.handled_by ? `<span class="done">Cập nhật: ${esc(l.handled_by)}, ${vnTime(l.updated_at)}</span>` : '';
   return `<li id="lead-${l.id}">
 <div class="top"><span class="badge ${l.status}">${STATUS_LABEL[l.status]}</span>${l.suspect ? '<span class="badge suspect">Nghi spam</span>' : ''}<time datetime="${new Date(l.created_at).toISOString()}">${vnTime(l.created_at)}</time></div>
@@ -395,8 +417,9 @@ export function csvCell(v: unknown): string {
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   // Excel set to ";" as its list separator (common on Vietnamese Windows, ruling R8) splits a line at
   // ";" whatever the quotes say, so a formula after a ";", a tab or a line break starts a cell too
-  // (SEC4-3, SEC5-2: a line break inside quotes ends the row there).
-  s = s.replace(/([;\t\r\n]\s*)(?=[=+\-@])/g, "$1'");
+  // (SEC4-3, SEC5-2: a line break inside quotes ends the row there), also behind quotation marks. Each gap
+  // is read once, formula behind it or not, so a note full of line breaks costs no more than another (D-061).
+  s = s.replace(/([;\t\r\n][\s"]*)([=+\-@]?)/g, (_, gap: string, sign: string) => (sign ? `${gap}'${sign}` : gap));
   return /[",\r\n]|^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

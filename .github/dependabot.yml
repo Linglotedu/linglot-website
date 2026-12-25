@@ -1,10 +1,14 @@
-# Weekly update PRs, merged by hand after CI (spec §11.2: Astro and Sveltia release often).
+# Weekly update PRs, merged by hand after CI (spec §11.2: Astro and Sveltia release often). A new version
+# waits a week first: a package taken over by someone else is usually found out within days (D-061).
+# Security updates do not wait.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       astro:
@@ -17,3 +21,5 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7

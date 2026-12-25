@@ -232,21 +232,78 @@ describe('staff lead view: deleting a lead on request (spec §13.1)', () => {
 });
 
 describe('staff lead view: long lists', () => {
-  it('shows at most 300 leads and says how many there are in all', async () => {
+  /** 105 enquiries, all older than the two of seed(): 107 in all. */
+  const addMany = () => {
     const at = Date.UTC(2026, 0, 1);
-    const stmts = [];
-    for (let i = 0; i < 305; i++) {
-      stmts.push(
+    return env.DB.batch(
+      Array.from({ length: 105 }, (_, i) =>
         env.DB.prepare(
           `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_text_version, updated_at)
            VALUES (?, ?, ?, '0912345678', 8, 'vi', 1, '2026-12-18', ?)`,
         ).bind(crypto.randomUUID(), at + i, `PH ${i}`, at),
-      );
+      ),
+    );
+  };
+  const ids = (html: string) => [...html.matchAll(/<li id="lead-([^"]+)"/g)].map((m) => m[1]);
+
+  // 50 at a time: Cloudflare's free plan allows a page 10 ms to build, and 100 with long notes took longer (D-061).
+  it('shows 50 leads at a time, and a link to the next ones', async () => {
+    await addMany();
+    const first = await (await get('/staff/leads')).text();
+    expect(ids(first)).toHaveLength(50);
+    expect(first).toContain('Đang hiện đăng ký 1–50 trong tổng số 107');
+    expect(first).toContain('<a class="btn" href="/staff/leads?page=2">Xem 50 đăng ký tiếp theo</a>');
+    expect(first).not.toContain('Trang trước');
+    expect(first).toContain('(tìm trong mọi đăng ký, kể cả các trang sau)');
+    const second = await (await get('/staff/leads?page=2')).text();
+    expect(second).toContain('<a class="btn" href="/staff/leads">Trang trước</a>');
+    expect(second).toContain('<a class="btn" href="/staff/leads?page=3">Xem 7 đăng ký tiếp theo</a>');
+    const last = await (await get('/staff/leads?page=3')).text();
+    expect(last).toContain('Đang hiện đăng ký 101–107 trong tổng số 107');
+    expect(last).not.toContain('tiếp theo');
+    expect(new Set([...ids(first), ...ids(second), ...ids(last)]).size).toBe(107);
+  });
+
+  it('a phone search shows the newest 50 of a number at most', async () => {
+    await addMany();
+    const html = await (await get('/staff/leads?q=0912345678')).text();
+    expect(ids(html)).toHaveLength(50);
+    expect(html).toContain('Tìm số 0912 345 678: 50 đăng ký gần nhất.');
+  });
+
+  it('keeps the tab from page to page, and goes back to the same page after a lead is saved', async () => {
+    await addMany();
+    expect(await (await get('/staff/leads?status=new')).text()).toContain('href="/staff/leads?status=new&amp;page=2"');
+    const second = await (await get('/staff/leads?status=new&page=2')).text();
+    expect(second).toContain('<a class="btn" href="/staff/leads?status=new">Trang trước</a>');
+    expect(second).toContain('<input type="hidden" name="page" value="2">');
+    const res = await post(`/staff/leads/${ID1}`, { status: 'contacted', back: 'new', page: '2' });
+    expect(res.headers.get('location')).toBe(`/staff/leads?status=new&page=2&saved=${ID1}#lead-${ID1}`);
+  });
+
+  it('shows the first page when a page has nothing left, or the number makes no sense', async () => {
+    for (const page of ['2', '0', '-1', '1e9', 'x']) {
+      const html = await (await get(`/staff/leads?status=new&page=${page}`)).text();
+      expect(ids(html), page).toEqual([ID1]);
     }
-    await env.DB.batch(stmts);
+  });
+
+  it('a flood of suspect ones does not push a parent off the “Mới” tab (D-061)', async () => {
+    const at = Date.UTC(2027, 0, 1);
+    await env.DB.batch(
+      Array.from({ length: 130 }, (_, i) =>
+        env.DB.prepare(
+          `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, suspect, consent_contact, consent_text_version, updated_at)
+           VALUES (?, ?, 'Rác', '0912345678', 8, 'vi', 1, 1, '2026-12-18', ?)`,
+        ).bind(crypto.randomUUID(), at + i, at),
+      ),
+    );
     const html = await (await get('/staff/leads?status=new')).text();
-    expect(html.match(/<li id="lead-/g)).toHaveLength(300);
-    expect(html).toContain('Đang hiện 300 đăng ký mới nhất trên tổng số 306');
+    expect(html.match(/<li id="lead-/g)).toHaveLength(50);
+    // Older than every one of them, and still there; the order on the page stays newest first.
+    expect(html).toContain(`id="lead-${ID1}"`);
+    expect(html.lastIndexOf('<li id="lead-')).toBe(html.indexOf(`<li id="lead-${ID1}"`));
+    expect(html).toContain('Đang hiện đăng ký 1–50 trong tổng số 131. Đăng ký nghi spam được dồn về các trang cuối.');
   });
 
   it('answers HEAD like GET', async () => {
@@ -322,10 +379,10 @@ describe('staff lead view: the "Nghi spam" tab', () => {
 });
 
 describe('staff lead view: finding a lead by phone (final review SEC4-1)', () => {
-  it('finds every lead of a phone, however it is typed, even past the 300 newest, with its forms', async () => {
+  it('finds every lead of a phone, however it is typed, even past the 100 newest, with its forms', async () => {
     const at = Date.UTC(2027, 0, 1);
     const stmts = [];
-    for (let i = 0; i < 305; i++) {
+    for (let i = 0; i < 105; i++) {
       stmts.push(
         env.DB.prepare(
           `INSERT INTO leads (id, created_at, parent_name, phone, grade, lang, consent_contact, consent_text_version, updated_at)
@@ -334,7 +391,7 @@ describe('staff lead view: finding a lead by phone (final review SEC4-1)', () =>
       );
     }
     await env.DB.batch(stmts);
-    // Nguyễn Thị Lan (ID1) is older than all 305, so not on the "Mới" tab.
+    // Nguyễn Thị Lan (ID1) is older than all 105, so not on the "Mới" tab.
     expect(await (await get('/staff/leads?status=new')).text()).not.toContain(`lead-${ID1}`);
     for (const q of ['0961704435', '0961 704 435', '+84 961 704 435']) {
       const html = await (await get(`/staff/leads?q=${encodeURIComponent(q)}`)).text();
@@ -370,6 +427,14 @@ describe('staff lead view: CSV formulas behind a separator (final review SEC4-3)
     expect(csvCell('a\t@x')).toBe("a\t'@x");
     expect(csvCell('lớp 9; -')).toBe("lớp 9; '-");
     expect(csvCell('Lan; Hà')).toBe('Lan; Hà');
+  });
+
+  it('defuses it behind quotation marks too, which that Excel reads as an empty start of the cell (D-061)', async () => {
+    const { csvCell } = await import('../../worker/staff');
+    expect(csvCell('a;"=1+1;b')).toBe(`"a;""'=1+1;b"`);
+    expect(csvCell('a;""=1+1')).toBe(`"a;""""'=1+1"`);
+    expect(csvCell('a\n" @SUM(1)')).toBe(`"a\n"" '@SUM(1)"`);
+    expect(csvCell('Lan "Hà"; lớp 9')).toBe('"Lan ""Hà""; lớp 9"');
   });
 
   it('defuses a formula that follows a line break inside a cell (final review SEC5-2)', async () => {

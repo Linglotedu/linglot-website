@@ -55,18 +55,6 @@ describe('routing and headers', () => {
     expectSecurityHeaders(staff);
   });
 
-  it('sends /admin and /admin/ to the CMS at /admin/cms/, not indexed (D-037)', async () => {
-    for (const path of ['/admin', '/admin/']) {
-      const res = await call(new Request(`${ORIGIN}${path}`), { ASSETS: fakeAssets });
-      expect(res.status, path).toBe(301);
-      expect(res.headers.get('location'), path).toBe('/admin/cms/');
-      expect(res.headers.get('x-robots-tag'), path).toContain('noindex');
-      expectSecurityHeaders(res);
-    }
-    // The CMS itself and its files stay static assets.
-    expect((await call(new Request(`${ORIGIN}/admin/cms/`), { ASSETS: fakeAssets })).status).toBe(200);
-  });
-
   it('refuses a lead body over 32 KB', async () => {
     const res = await postLead(noJsForm({ note: 'x'.repeat(40_000) }));
     expect(res.status).toBe(413);
