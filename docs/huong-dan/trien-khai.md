@@ -6,8 +6,8 @@ Cloudflare). Các giá trị dưới đây không phải mật khẩu; mật kh�
 tệp này.
 
 ## Đã xong
-- Khóa triển khai Cloudflare đã tạo và lưu trong GitHub. **Còn phải** chuyển vào ba môi trường và xóa
-  khỏi mục chung (bước 1, mục 1–4) **trước** bước 3.
+- Khóa triển khai Cloudflare đã tạo và lưu trong GitHub. **Còn phải** chuyển vào hai môi trường và xóa
+  khỏi mục chung (bước 1, mục 1–3).
 - Tài khoản Cloudflare của Linglot (ID tài khoản `95ea9602c1565f60bba6d8c01564c3ff`).
 - Tên miền `linglot.vn` đã chuyển DNS sang Cloudflare (gói Free), máy chủ tên `chuck` và `sandra`.
 - Cơ sở dữ liệu D1 `linglot-leads` (`10b15f48-97ae-4a13-a379-3625feeeeb80`), chưa có bảng: bảng được
@@ -18,20 +18,19 @@ tệp này.
 - Các giá trị trên đã nằm trong `wrangler.jsonc`.
 - Ruleset `main` trên GitHub (chặn xóa nhánh và force push), ngày 19/12/2026 (bước 8).
 
-## 1. Khóa triển khai cho GitHub (đã tạo; còn chuyển vào ba môi trường, anh Trí)
+## 1. Khóa triển khai cho GitHub (đã tạo; còn chuyển vào hai môi trường, anh Trí)
 
 Anh Trí đã tạo khóa `linglot-website-deploy` (mẫu **Edit Cloudflare Workers** thêm **D1 Edit**) và lưu
 vào GitHub thành `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` ngày 18/12/2026.
 
 Để một mã sửa nội dung (của CMS hay của trợ lý AI) không thể đưa **mã chương trình** lên website,
-khóa chỉ nằm trong ba “môi trường” của GitHub (D-016). Kho mã → **Settings** → **Environments**:
+khóa chỉ nằm trong hai “môi trường” của GitHub (D-016). Kho mã → **Settings** → **Environments**:
 
 1. **New environment** `production`: bật **Required reviewers**, chọn anh Trí; ở **Deployment branches
    and tags** chọn **Selected branches** → thêm `main`. Ở **Environment secrets**, thêm
    `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` (cùng giá trị như hiện nay).
 2. **New environment** `production-content`: không có người duyệt; nhánh `main`; cùng hai mã.
-3. **New environment** `preview`: người duyệt anh Trí; cùng hai mã.
-4. Quay lại **Settings** → **Secrets and variables** → **Actions** → xóa hai mã ở mục **Repository
+3. Quay lại **Settings** → **Secrets and variables** → **Actions** → xóa hai mã ở mục **Repository
    secrets**.
 
 Nếu quên mục 1 (môi trường `production` chưa có người duyệt), lần chạy **Deploy** dừng ngay với thông
@@ -41,8 +40,8 @@ thiếu hai mã, lần chạy báo lỗi “Deploy failed” (không còn âm th
 Từ đó: một lần lưu chỉ đổi nội dung (thành tích, giáo viên, câu hỏi, ảnh, tài liệu) so với lần đưa lên
 gần nhất thì lên website ngay; mọi thay đổi khác chờ anh Trí bấm **Review deployments** → chọn
 `production` → **Approve and deploy** (GitHub gửi email). Khi một thay đổi đang chờ duyệt, các lần lưu
-nội dung sau cũng chờ theo, nên anh Trí xử lý sớm. Bản xem
-trước của một nhánh chỉ chạy khi bấm tay (Actions → **Deploy** → **Run workflow**) và cũng chờ duyệt.
+nội dung sau cũng chờ theo, nên anh Trí xử lý sớm. Chỉ nhánh `main` được đưa lên, và website chỉ có một
+địa chỉ là linglot.vn: không có bản xem trước (D-061).
 
 **Duyệt là đưa lên cả nhánh `main`, không chỉ commit mới nhất.** Mỗi lần chạy so `main` với commit đang
 chạy trên linglot.vn, nên một thay đổi mã đã **từ chối** (hoặc đã lỗi) vẫn nằm trong mọi lần chạy sau:

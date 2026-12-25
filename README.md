@@ -92,10 +92,10 @@ for Tri's approval in the `production` environment. An approval ships everything
 last live commit, a rejected code commit included, so a rejected commit must be reverted; the
 classify job's summary lists the code an approval would ship (runbook step 1). The run stops unless `production` requires a reviewer, and fails if the
 chosen environment lacks `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; a failed run on `main`
-opens or updates an issue assigned to the `ALERT_ASSIGNEE` repository variable. Previews run only by
-hand (Actions → Deploy → Run workflow on a branch) and wait for approval in the `preview`
-environment. Worker secrets (`IP_SALT`, optional Telegram) are set with `wrangler secret put`, never
-committed. The launch steps, with who does each, are in
+opens or updates an issue assigned to the `ALERT_ASSIGNEE` repository variable. Only `main` is ever
+uploaded, and only `linglot.vn` serves it: there are no preview versions (D-061); to look at a branch,
+run `npm run dev:worker`. Worker secrets (`IP_SALT`, optional Telegram) are set with
+`wrangler secret put`, never committed. The launch steps, with who does each, are in
 [`docs/huong-dan/trien-khai.md`](docs/huong-dan/trien-khai.md).
 
 ## Docs

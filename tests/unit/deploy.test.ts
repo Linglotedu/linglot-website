@@ -352,7 +352,6 @@ describe('deploy workflow', () => {
 
   describe('the environment guard (DEPLOY-1)', () => {
     const classifyGuard = deploy.jobs.classify.steps[0] as Step;
-    const previewGuard = deploy.jobs.preview.steps[0] as Step;
     const guard = (env: string, gh: string) => {
       try {
         execFileSync('bash', ['-c', `${gh}\n${classifyGuard.run}`], { env: { ...process.env, ENV_NAME: env, GITHUB_REPOSITORY: 'o/r' }, stdio: 'ignore' });
@@ -361,12 +360,9 @@ describe('deploy workflow', () => {
         return (e as { status: number }).status;
       }
     };
-    it('runs first in classify (production) and in preview (before checkout), with the same script', () => {
+    it('runs first in classify, before checkout', () => {
       expect(classifyGuard.env!.ENV_NAME).toBe('production');
-      expect(previewGuard.env!.ENV_NAME).toBe('preview');
-      expect(previewGuard.run).toBe(classifyGuard.run);
       expect(deploy.jobs.classify.permissions.actions).toBe('read');
-      expect(deploy.jobs.preview.permissions).toEqual({ contents: 'read', actions: 'read' });
     });
     posix('passes only when the environment requires a reviewer; an unreadable or unprotected one stops the run', () => {
       expect(guard('production', 'gh(){ echo "required_reviewers,branch_policy"; }')).toBe(0);
@@ -433,13 +429,11 @@ describe('deploy workflow', () => {
     });
   });
 
-  it('runs previews only by hand, in the reviewed preview environment, and never migrates or deploys from them', () => {
-    const job = deploy.jobs.preview;
-    expect(job.if).toBe("github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'");
-    expect(job.environment).toBe('preview');
-    const all = runs(job);
-    expect(all).toContain('wrangler versions upload --preview-alias');
-    expect(all).not.toMatch(/migrations apply|wrangler deploy/);
+  it('uploads to Cloudflare from main only: every job that holds the token refuses other branches (D-061)', () => {
+    const withToken = Object.entries(deploy.jobs as Record<string, { if?: string }>).filter(([, job]) => /secrets\./.test(JSON.stringify(job)));
+    expect(withToken.map(([name]) => name)).toEqual(['production']);
+    expect(deploy.jobs.production.if).toBe("github.ref == 'refs/heads/main'");
+    for (const wf of [uptime, ci]) expect(JSON.stringify(wf)).not.toMatch(/secrets\./);
   });
 
   it('never echoes a secret', () => {
@@ -482,8 +476,12 @@ describe('uptime workflow', () => {
 describe('wrangler.jsonc', () => {
   it('serves linglot.vn itself as a custom domain; www is redirected by a zone rule, not served', () => {
     expect(wrangler.routes).toEqual([{ pattern: 'linglot.vn', custom_domain: true }]);
+  });
+
+  it('answers at linglot.vn only: a workers.dev address would pass by the rules, the limits and the sign-in set there (D-061)', () => {
+    // Written out, not left out: wrangler keeps whatever is set at Cloudflare when a key is missing.
     expect(wrangler.workers_dev).toBe(false);
-    expect(wrangler.preview_urls).toBe(true);
+    expect(wrangler.preview_urls).toBe(false);
   });
 
   it('runs the Worker first only on /api, /staff and the two /admin addresses it redirects (D-037)', () => {

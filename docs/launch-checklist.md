@@ -9,10 +9,10 @@ announced on Facebook or Zalo.
 Ruling on code-deploy approval (D-016): the gate stays, because it stops a CMS or agent edit from
 shipping code unreviewed. Tri is not asked to approve each deploy. The local orchestrator session
 reviews the waiting diff and approves the `production` deployment from Tri's `gh` login; it asks Tri
-only when something in the diff looks wrong. Environments: `production` and `preview` with Tri as
-required reviewer and self-review allowed; `production-content` with no reviewer.
+only when something in the diff looks wrong. Environments: `production` with Tri as required reviewer
+and self-review allowed; `production-content` with no reviewer.
 
-- [x] Environments `production`, `production-content` and `preview` exist with the rules above.
+- [x] Environments `production` and `production-content` exist with the rules above.
 - [x] `main` contains the cloud PR (squash merge, no `Co-authored-by:` lines).
 - [x] The GitHub Actions deploy job is green: `verify`, D1 migrations applied remotely, then
       `wrangler deploy`.

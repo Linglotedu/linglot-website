@@ -10,14 +10,16 @@
   "name": "linglot-website",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  // linglot.vn is the only address. Cloudflare can also give every version its own public address on
+  // workers.dev, which none of the protection set for linglot.vn covers (D-061). Both are written out
+  // because a missing key keeps whatever was set before.
   "workers_dev": false,
+  "preview_urls": false,
   // linglot.vn is the Worker's custom domain: the deploy creates its DNS record and certificate.
   // www.linglot.vn is not attached: static files are served before the Worker runs, so the Worker
   // could not redirect it. A zone Redirect Rule sends www to the apex instead (D-015,
   // docs/huong-dan/trien-khai.md step 3).
   "routes": [{ "pattern": "linglot.vn", "custom_domain": true }],
-  // Preview versions of a branch, uploaded only by a manual, approved run (.github/workflows/deploy.yml).
-  "preview_urls": true,
   // Writes worker/generated/settings.json (Zalo and phone numbers) from src/content/settings/contact.yaml.
   "build": { "command": "node scripts/worker-settings.mjs" },
   "assets": {

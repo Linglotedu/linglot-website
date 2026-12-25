@@ -609,3 +609,8 @@ Each entry: date, decision, why, alternatives considered.
 - Why: the owner asked for an editor that is very easy for someone who is not technical, changes as much as possible but not the style, and works in Vietnamese and English.
 - Known limits: a fact written in several texts (the 60 minutes of the level check) has to be changed in each of them; the search box finds them and `AGENTS.md` lists them. The share images are drawn by a script, so a new total or home headline needs `node scripts/make-brand-assets.mjs`. Everything saved is public on GitHub, including a teacher who is not shown. Signing in needs a GitHub account with Write access.
 - Alternatives: a visual page builder (changes layout and colours, heavier pages); keeping a `{ vi, en }` pair on each field (long forms that mix the languages); one file per language (twice the files, which drift apart); user names and passwords through Sveltia CMS Additions (still possible, runbook step 7).
+
+## D-061: Attacks, spam and floods: what can be used up is capped, and everything goes through Cloudflare's rules
+- Date: 2026-12-25
+- Decision (one address, replaces the previews of D-015 and D-016): the site answers at `linglot.vn` only. Cloudflare's preview addresses on `workers.dev` are off, in `wrangler.jsonc` and at Cloudflare, and the workflow's preview job, never used, is gone.
+- Why: the owner asked for protection against attacks, spam and floods, as long as it costs visitors and staff nothing. A preview address runs the same code on the same database, but outside the crawler rule, the rate limit and the sign-in that Cloudflare applies to `linglot.vn`.

@@ -1,17 +1,17 @@
 name: Deploy
-# main: check everything, migrate D1, deploy linglot.vn. Previews: run by hand (Actions → Deploy →
-# Run workflow, pick a branch).
+# main: check everything, migrate D1, deploy linglot.vn. Nothing else is ever uploaded: a manual run
+# on another branch does nothing (D-061).
 #
 # Who may deploy what (D-016): a push that changes only content (texts, images, docs) deploys at
 # once through the `production-content` environment. Any other change (code, dependencies, the
 # build) waits for Tri's approval in the `production` environment. The classification runs here, in
 # the workflow file, which a CMS or content token cannot change (it has no Workflows permission).
 # The approval gate exists only if the environments were set up by hand (docs/huong-dan/trien-khai.md,
-# step 1), so `classify` stops the run unless `production` requires a reviewer, and `preview` checks
-# its own environment the same way (final review DEPLOY-1). CLOUDFLARE_API_TOKEN and
-# CLOUDFLARE_ACCOUNT_ID must be set in the chosen environment: on main a missing secret fails the run
-# (a green run would record a deployment that never happened, DEPLOY-2). A failed run on main opens
-# or updates an issue assigned to ALERT_ASSIGNEE (runbook step 8), whoever pushed (DEPLOY-3).
+# step 1), so `classify` stops the run unless `production` requires a reviewer (final review
+# DEPLOY-1). CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be set in the chosen environment: a
+# missing secret fails the run (a green run would record a deployment that never happened, DEPLOY-2).
+# A failed run opens or updates an issue assigned to ALERT_ASSIGNEE (runbook step 8), whoever pushed
+# (DEPLOY-3).
 on:
   push:
     branches: [main]
@@ -238,59 +238,3 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/issues" "${args[@]}" > /dev/null
           fi
           if [ -z "$ASSIGNEE" ]; then echo "::warning::ALERT_ASSIGNEE is not set, so the issue is assigned to nobody (runbook step 8)."; fi
-
-  preview:
-    # Run by hand only, and approved by a reviewer of `preview`: a preview runs the branch's code
-    # with the Cloudflare token and shares the production D1 database (a form sent there is a real
-    # lead; delete test leads in /staff/leads). Migrations are applied only from main.
-    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment: preview
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      # Before any branch code runs with the token: `preview` must require a reviewer.
-      - name: Check that preview requires a reviewer
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ENV_NAME: preview
-        run: |
-          # An environment named in a job is created on first use with no protection, and the deploy
-          # would then run unreviewed. Stop unless it requires a reviewer (runbook step 1).
-          if ! rules=$(gh api "repos/$GITHUB_REPOSITORY/environments/$ENV_NAME" --jq '[.protection_rules[]?.type] | join(",")'); then
-            echo "::error title=Deploy stopped::Could not read the $ENV_NAME environment. Create it with a required reviewer (docs/huong-dan/trien-khai.md, step 1), then re-run."
-            exit 1
-          fi
-          case ",$rules," in
-            *,required_reviewers,*) echo "$ENV_NAME requires a reviewer." ;;
-            *) echo "::error title=Deploy stopped::The $ENV_NAME environment has no required reviewer, so code would go live unreviewed. Do docs/huong-dan/trien-khai.md, step 1, then re-run."; exit 1 ;;
-          esac
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - name: Upload a preview version
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          WRANGLER_SEND_METRICS: 'false'
-        run: |
-          set -o pipefail
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::notice title=Preview skipped::No Cloudflare token for the preview environment."; exit 0; fi
-          alias=$(echo "${GITHUB_REF_NAME}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40)
-          if ! npx wrangler versions upload --preview-alias "$alias" --message "Preview of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}" 2>&1 | tee upload.log; then
-            # Before the first production deploy the Worker does not exist, so there is nothing to preview yet.
-            if grep -q 'does not yet exist' upload.log; then
-              echo "::notice title=Preview skipped::The Worker has not been deployed to production yet. Previews start after the first deploy from main."
-              exit 0
-            fi
-            exit 1
-          fi
-          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' upload.log | tail -1)
-          echo "Preview: ${url:-see the log above}" >> "$GITHUB_STEP_SUMMARY"
-          echo "::notice title=Preview URL::${url:-see the upload log}"

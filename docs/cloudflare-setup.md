@@ -12,6 +12,7 @@ here.
 | AI crawler policies | Search **Allow**, Training **Disallow**, Agents **Block**, the four personal agents **Block**; Bot Preference Sync **on** | set 25 Dec 2026 (D-059); read "Crawlers" below before changing Training |
 | Custom rule | `Refuse AI crawlers and scrapers`, action Block | active since 25 Dec 2026; its text is under "Crawlers" |
 | Rate limiting rule | `API flood guard`: paths starting `/api/`, more than 60 requests in 10 s from one address → blocked for 10 s | active since 19 Dec 2026; the Free plan has one such rule |
+| Worker addresses | `linglot.vn` only; the Worker's two `workers.dev` switches (Workers → linglot-website → Domains) are both **off** | off since 25 Dec 2026, and `wrangler.jsonc` keeps them off at every deploy; none of the rules, limits and sign-ins on this page cover a `workers.dev` address (D-061) |
 | Minimum TLS version | 1.2, for the whole zone (`app.linglot.vn` too) | set 25 Dec 2026; no browser of the last ten years needs less |
 | Bot Fight Mode, AI Labyrinth | off | keep off: the first cannot leave `app.linglot.vn` out, the second adds pages of machine-written text to the site |
 | D1 database | `linglot-leads`, ID `10b15f48-97ae-4a13-a379-3625feeeeb80`, Asia-Pacific | live; each deploy applies new migrations |
