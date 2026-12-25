@@ -113,6 +113,24 @@ describe('IPv6 addresses count per /64, the block one subscriber controls (final
     await postLead(noJsForm({ phone: '0912345602' }), { headers: { 'CF-Connecting-IP': '2001:db8:0:1::1' } });
     expect((await leads()).at(-1)!.suspect).toBe(0);
   });
+
+  // Some networks give one customer a whole /48. By its /64s alone it would count as 65,536 addresses,
+  // and could use up the day's room for everybody.
+  it('past 100 forms a day from one /48 the next are suspect, whatever their /64; other networks are not (D-061)', async () => {
+    const mail = fakeMail();
+    const post = (i: number, ip: string) => postLead(noJsForm({ phone: `091234560${i}` }), { headers: { 'CF-Connecting-IP': ip }, env: withMail(mail) });
+    await post(1, '2001:db8:1:1::1');
+    await setCounter('block', 99);
+    await post(2, '2001:db8:1:2::1');
+    await post(3, '2001:DB8:0001:3::1');
+    await post(4, '2001:db8:2:1::1');
+    await post(5, '203.0.113.9');
+    expect((await leads()).map((r) => [r.phone, r.suspect])).toEqual([
+      ['0912345601', 0], ['0912345602', 0], ['0912345603', 1], ['0912345604', 0], ['0912345605', 0],
+    ]);
+    expect(texts(mail)[2]).toContain('hơn 100 đăng ký từ cùng một dải địa chỉ mạng trong ngày');
+    expect(JSON.stringify((await env.DB.prepare('SELECT * FROM counters').all()).results)).not.toContain('2001:');
+  });
 });
 
 describe('floods: a day has room for far more than a centre gets, and past it nothing is written (D-061)', () => {

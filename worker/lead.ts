@@ -22,6 +22,8 @@ const MIN_FILL_MS = 3000;
 /** Forms from one address in a day: after the first number they are marked suspect, after the second they come back. */
 const ADDRESS_SUSPECT = 10;
 const ADDRESS_MAX = 100;
+/** Forms from one IPv6 /48 in a day: past this they are marked suspect, never turned away for it. */
+const BLOCK_SUSPECT = 100;
 /**
  * What is stored and emailed in a day, set far above what a very good day could bring. Suspect enquiries
  * have their own share, so junk uses up neither the room nor the inbox of real ones.
@@ -122,29 +124,33 @@ function samePath(request: Request): string | null {
 }
 
 /**
- * The address the forms are counted by: an IPv4 address as it is, an IPv6 address by its /64, the
- * block one subscriber controls; otherwise one phone could rotate addresses and never be counted
- * (final review SEC4-2).
+ * What forms are counted by. An IPv4 address counts as it is. An IPv6 address counts by its /64, the
+ * block one subscriber controls; otherwise one phone could rotate addresses and never be counted (final
+ * review SEC4-2). It also counts by its /48: some networks give one customer that much, which is 65,536
+ * times a /64, enough to fill the day's room for everybody (D-061).
  */
-export function rateKey(ip: string): string {
+function rateKeys(ip: string): { address: string; block?: string } {
   const a = ip.trim().toLowerCase().split('%')[0];
-  if (!a.includes(':')) return a;
+  if (!a.includes(':')) return { address: a };
   const [head, tail] = a.split('::');
   const h = head ? head.split(':') : [];
   const t = tail ? tail.split(':') : [];
   const groups = a.includes('::') ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t] : h;
-  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+  const first = (n: number) => groups.slice(0, n).map((g) => g.replace(/^0+(?=.)/, '')).join(':');
+  return { address: `${first(4)}::/64`, block: `${first(3)}::/48` };
 }
 
-/** The counter of the address this form came from; null without an address, or without a salt to hide it. */
-async function addressKey(env: Env, request: Request): Promise<string | null> {
+/** The counters of the address this form came from; none without an address, or without a salt to hide it. */
+async function addressKeys(env: Env, request: Request): Promise<{ address?: string; block?: string }> {
   const ip = request.headers.get('CF-Connecting-IP');
-  if (!ip) return null;
+  if (!ip) return {};
   if (!env.IP_SALT) {
     console.error('IP_SALT is not set: forms are not counted by address');
-    return null;
+    return {};
   }
-  return `ip:${await sha256Hex(rateKey(ip) + env.IP_SALT)}`;
+  const { address, block } = rateKeys(ip);
+  const hash = (s: string) => sha256Hex(s + env.IP_SALT);
+  return { address: `ip:${await hash(address)}`, block: block && `block:${await hash(block)}` };
 }
 
 /**
@@ -240,10 +246,12 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
   const done = new Response(null, { status: 303, headers: { Location: thanksPath(v.lang) } });
 
   try {
-    const address = await addressKey(env, request);
-    const n = await counted(env, now, [...(address ? [address] : []), 'stored', 'stored:suspect']);
+    const { address, block } = await addressKeys(env, request);
+    const places = [address, block].filter((k) => k !== undefined);
+    const n = await counted(env, now, [...places, 'stored', 'stored:suspect']);
     const fromAddress = address ? n(address) : 0;
     if (fromAddress >= ADDRESS_SUSPECT) reasons.push(`hơn ${ADDRESS_SUSPECT} đăng ký từ cùng một địa chỉ mạng trong ngày`);
+    if (block && n(block) >= BLOCK_SUSPECT) reasons.push(`hơn ${BLOCK_SUSPECT} đăng ký từ cùng một dải địa chỉ mạng trong ngày`);
     const suspect = reasons.length > 0;
     const stored = suspect ? 'stored:suspect' : 'stored';
     if (fromAddress >= ADDRESS_MAX || n(stored) >= MAX[stored]) {
@@ -251,10 +259,10 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
       ctx.waitUntil(tellStaff(env, now, suspect ? 'paused:alerts:suspect' : 'closed', origin));
       return html(renderFormPage(v, {}, 'error.tooMany'), 429);
     }
+    // A repeat that is not stored counts too: these numbers also limit what a day writes to the database.
     const [inserted] = await env.DB.batch([
       insertLead(env, lead, suspect),
-      ...(address ? [addOne(env, now, address)] : []),
-      addOne(env, now, stored),
+      ...[...places, stored].map((key) => addOne(env, now, key)),
     ]);
     if (inserted.meta.changes) {
       if (foreign) console.warn(`lead ${lead.id}: stored without an alert`);

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
-import { fakeMail, leads, noJsForm, postLead } from './helpers';
+import { counters, fakeMail, leads, noJsForm, postLead } from './helpers';
 
 const mailEnv = () => ({ MAIL: fakeMail() as unknown as SendEmail, ALERT_TO: 'staff@example.com', ALERT_FROM: 'web@example.com' });
 
@@ -19,6 +19,15 @@ describe('POST /api/lead dedupe', () => {
     const [a, b] = await Promise.all([postLead(noJsForm()), postLead(noJsForm())]);
     expect([a.status, b.status]).toEqual([303, 303]);
     expect(await leads()).toHaveLength(1);
+  });
+
+  // The day's numbers also limit what is written to the database (D-061). If repeats did not count, the
+  // same form sent from ever new addresses would write without end.
+  it('a repeat is not stored, but counts towards the day', async () => {
+    await postLead(noJsForm());
+    await postLead(noJsForm());
+    expect(await leads()).toHaveLength(1);
+    expect(await counters()).toMatchObject({ ip: 2, stored: 2 });
   });
 
   it('a corrected resend from the same phone (different details) is kept, not dropped', async () => {

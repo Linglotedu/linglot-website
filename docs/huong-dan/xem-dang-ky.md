@@ -48,9 +48,10 @@ lời trước 9 giờ sáng hôm sau.
 Tên người bấm **Lưu** được ghi lại tự động.
 
 **Nhãn Nghi spam** chỉ là gợi ý. Website gắn nhãn này khi form gửi quá nhanh, khi có hơn 10 đăng ký từ cùng một
-địa chỉ mạng trong ngày, khi tên hoặc ghi chú có đường link, hoặc khi form gửi từ một trang web khác (loại này
-không có email báo). Vẫn gọi thử, có khi đó là phụ huynh thật, nhưng **không bấm vào đường link trong tên hay ghi
-chú**. Mục **Nghi spam** ở đầu danh sách gom các đăng ký này lại để xử lý nhanh.
+địa chỉ mạng (hoặc hơn 100 từ cùng một dải địa chỉ mạng) trong ngày, khi tên hoặc ghi chú có đường link, hoặc khi
+form gửi từ một trang web khác (loại này không có email báo). Vẫn gọi thử, có khi đó là phụ huynh thật, nhưng
+**không bấm vào đường link trong tên hay ghi chú**. Mục **Nghi spam** ở đầu danh sách gom các đăng ký này lại để
+xử lý nhanh.
 
 **Email báo chuyện bất thường.** Website gửi một trong bốn email này khi trong ngày có quá nhiều đăng ký hoặc
 lượng truy cập bất thường. Nhận email nào cũng báo anh Trí:

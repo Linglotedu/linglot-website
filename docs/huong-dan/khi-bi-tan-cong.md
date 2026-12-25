@@ -35,9 +35,10 @@ Trong mọi trường hợp đó, các trang và các nút Zalo, Gọi vẫn ch�
    statistics**. Ô **Source IPs** là các địa chỉ gửi nhiều nhất; bấm **Show more top statistics** để thấy quốc
    gia và đường dẫn. Tab **Events** là những gì đã bị chặn.
 2. **Gần hết đến từ vài địa chỉ:** **Security** → **Security rules** → **Create rule** → **Custom rules**: khi
-   **IP Source Address** là các địa chỉ đó và **URI Path** bắt đầu bằng `/api/` → **Block**. Gói miễn phí có 5
-   quy tắc và đang dùng 4, nên gộp mọi địa chỉ vào một quy tắc. Địa chỉ mạng di động ở Việt Nam thường có nhiều
-   người dùng chung, nên xóa quy tắc này khi đã yên.
+   **IP Source Address** là các địa chỉ đó và **URI Path** bắt đầu bằng `/api/` → **Block**. Nhiều địa chỉ IPv6
+   giống nhau ở ba nhóm đầu thường là của một nơi: chặn cả dải, ví dụ `2001:db8:1::/48`. Gói miễn phí có 5 quy tắc
+   và đang dùng 4, nên gộp mọi địa chỉ vào một quy tắc. Địa chỉ mạng di động ở Việt Nam thường có nhiều người dùng
+   chung, nên xóa quy tắc này khi đã yên.
 3. **Form vẫn bị ngập:** ở **Security rules**, dòng **Under attack 1: form from Vietnam only** → **⋯** →
    **Enable**. Chỉ người đang ở Việt Nam gửi được form và đăng nhập được CMS; phụ huynh ở nước ngoài vẫn xem
    website và nhắn Zalo được.
