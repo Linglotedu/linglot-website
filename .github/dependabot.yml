@@ -17,6 +17,10 @@ updates:
         patterns: ['wrangler', '@cloudflare/*']
       test:
         patterns: ['vitest', '@playwright/test', '@axe-core/*']
+    # @astrojs/check needs TypeScript below 7, so npm refuses to install 7. Remove this once it accepts it.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
